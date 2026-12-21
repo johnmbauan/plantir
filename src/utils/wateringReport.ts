@@ -1,4 +1,5 @@
 import type { EnrichedPlant, MeasurementPoint, PlantSnooze } from "@/types";
+import { getEffectiveHumidity } from "@/utils/effectiveHumidity";
 
 const MS_PER_HOUR = 3_600_000;
 
@@ -24,7 +25,10 @@ export function getWateringPauseHours(sleepDurationSeconds: number | null): numb
   return Math.min(WATERING_REPORT_MAX_AGE_HOURS, Math.max(1, intervalHours * 2));
 }
 
-/** Compares what the person said about a watering with what the sensor measured afterwards. */
+/**
+ * Compares what the person said about a watering with what the sensor measured afterwards.
+ * The readings are what the sensor measured, oldest first. This applies the pot height correction to them.
+ */
 export function getWateringReport(
   plant: EnrichedPlant,
   snooze: PlantSnooze | undefined,
@@ -38,6 +42,22 @@ export function getWateringReport(
   if (!plant.lastMeasuredAt || new Date(plant.lastMeasuredAt).getTime() <= reportedAt) return "waiting";
 
   const readingBefore = readings.filter((reading) => new Date(reading.createdAt).getTime() <= reportedAt).pop();
-  const increase = readingBefore ? (plant.humidityPercent ?? 0) - readingBefore.value : 0;
+  const moistureBefore = readingBefore && getEffectiveHumidity(readingBefore.value, plant.potDepthClass);
+  const increase = moistureBefore == null ? 0 : (plant.humidityPercent ?? 0) - moistureBefore;
   return increase >= NOTICED_WATER_INCREASE ? null : "unnoticed";
+}
+
+/** Works out the watering report of every plant that has one, by plant. */
+export function getWateringReportsByPlantId(
+  plants: EnrichedPlant[],
+  snoozesByPlantId: Map<number, PlantSnooze>,
+  readingsByPlantId: Map<number, MeasurementPoint[]>,
+  now: number = Date.now(),
+): Map<number, WateringReport> {
+  const reportsByPlantId = new Map<number, WateringReport>();
+  plants.forEach((plant) => {
+    const report = getWateringReport(plant, snoozesByPlantId.get(plant.id), readingsByPlantId.get(plant.id) ?? [], now);
+    if (report) reportsByPlantId.set(plant.id, report);
+  });
+  return reportsByPlantId;
 }

@@ -11,7 +11,6 @@ import { useDashboardPlants } from './useDashboardPlants';
 const fetchPlants = vi.fn();
 const fetchRecentHumidityReadings = vi.fn();
 const fetchRecentSnoozes = vi.fn();
-const snoozeNotification = vi.fn();
 const reportWatering = vi.fn();
 const unsnoozeNotification = vi.fn();
 
@@ -22,7 +21,6 @@ vi.mock('@/services/plantService', () => ({
 
 vi.mock('@/services/notificationService', () => ({
   fetchRecentSnoozes: (...args: unknown[]) => fetchRecentSnoozes(...args),
-  snoozeNotification: (...args: unknown[]) => snoozeNotification(...args),
   reportWatering: (...args: unknown[]) => reportWatering(...args),
   unsnoozeNotification: (...args: unknown[]) => unsnoozeNotification(...args),
 }));
@@ -63,6 +61,8 @@ const snooze: PlantSnooze = {
   snoozedUntil: '2026-12-22T12:00:00Z',
 };
 
+const wateredSnooze: PlantSnooze = { ...snooze, reason: 'watered' };
+
 async function renderLoadedHook() {
   const view = renderHook(() => useDashboardPlants());
   await waitFor(() => expect(view.result.current.loadState).toBe('ready'));
@@ -85,18 +85,27 @@ describe('useDashboardPlants', () => {
   });
 
   describe('loading', () => {
-    it('loads the plants, their readings and their paused reminders', async () => {
+    it('loads the plants and their paused reminders', async () => {
       fetchRecentSnoozes.mockResolvedValue(new Map([[1, snooze]]));
 
       const { result } = await renderLoadedHook();
 
       expect(result.current.plants).toEqual([plant]);
-      expect(result.current.readingsByPlantId.get(1)).toHaveLength(1);
       expect(result.current.snoozesByPlantId.get(1)).toEqual(snooze);
-      expect(result.current.loadedAt).toBeGreaterThan(0);
+    });
+
+    it('loads recent readings only when a watering was reported', async () => {
+      const { result } = await renderLoadedHook();
+      expect(fetchRecentHumidityReadings).not.toHaveBeenCalled();
+
+      fetchRecentSnoozes.mockResolvedValue(new Map([[1, wateredSnooze]]));
+      await act(() => result.current.refresh());
+
+      expect(result.current.readingsByPlantId.get(1)).toHaveLength(1);
     });
 
     it('shows the plants without readings when only those cannot be loaded', async () => {
+      fetchRecentSnoozes.mockResolvedValue(new Map([[1, wateredSnooze]]));
       fetchRecentHumidityReadings.mockRejectedValue(new Error('Unknown function'));
 
       const { result } = await renderLoadedHook();
@@ -129,17 +138,6 @@ describe('useDashboardPlants', () => {
       expect(result.current.loadState).toBe('ready');
       expect(result.current.plants).toEqual([plant]);
       expect(result.current.refreshing).toBe(false);
-    });
-
-    it('remembers the moisture from before the last load', async () => {
-      fetchPlants.mockResolvedValueOnce([{ ...plant, humidityPercent: 14 }]);
-      const { result } = await renderLoadedHook();
-      expect(result.current.previousMoistureByPlantId.size).toBe(0);
-
-      fetchPlants.mockResolvedValueOnce([{ ...plant, humidityPercent: 70 }]);
-      await act(() => result.current.refresh());
-
-      expect(result.current.previousMoistureByPlantId.get(1)).toBe(14);
     });
 
     it('loads and subscribes once, even when the language changes', async () => {
@@ -193,32 +191,21 @@ describe('useDashboardPlants', () => {
 
   describe('looking after a plant', () => {
     it('saves a watering, with a pause of two reporting intervals', async () => {
-      const watered: PlantSnooze = { ...snooze, reason: 'watered' };
-      reportWatering.mockResolvedValue(watered);
+      reportWatering.mockResolvedValue(wateredSnooze);
       const { result } = await renderLoadedHook();
 
       await act(() => result.current.markAsWatered(plant));
 
       expect(reportWatering).toHaveBeenCalledWith(1, 8);
-      expect(result.current.snoozesByPlantId.get(1)).toEqual(watered);
+      expect(result.current.snoozesByPlantId.get(1)).toEqual(wateredSnooze);
     });
 
-    it('pauses a reminder', async () => {
-      snoozeNotification.mockResolvedValue(snooze);
-      const { result } = await renderLoadedHook();
-
-      await act(() => result.current.remindLater(plant, 48));
-
-      expect(snoozeNotification).toHaveBeenCalledWith(1, 48);
-      expect(result.current.snoozesByPlantId.get(1)).toEqual(snooze);
-    });
-
-    it('undoes both', async () => {
+    it('resumes a paused reminder', async () => {
       fetchRecentSnoozes.mockResolvedValue(new Map([[1, snooze]]));
       unsnoozeNotification.mockResolvedValue(undefined);
       const { result } = await renderLoadedHook();
 
-      await act(() => result.current.undoReminderChange(plant));
+      await act(() => result.current.unsnooze(1));
 
       expect(unsnoozeNotification).toHaveBeenCalledWith(1);
       expect(result.current.snoozesByPlantId.has(1)).toBe(false);

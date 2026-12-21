@@ -3,14 +3,12 @@ import { Divider, Group, Modal, Select, Stack, Switch, Text, TextInput, Tooltip,
 import { IconInfoCircle } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import type { EnrichedPlant, PotDepthClass } from "@/types";
-import { getFoliageShapeForSpecies, type FoliageShape } from "@/constants/foliage";
 import {
   isPotDepthClass,
 } from "@/constants/potDepth";
 import { createPlant, deletePlantImage, updatePlant, uploadPlantImage } from "@/services/plantService";
 import { notifications } from "@mantine/notifications";
 import { getErrorMessage } from "@/utils/error";
-import FoliagePicker from "@/components/plant-form/FoliagePicker";
 import { SpeciesSection } from "@/components/plant-form/SpeciesSection";
 import { PhotoSection } from "@/components/plant-form/PhotoSection";
 import { usePlantSpeciesSelection } from "@/components/plant-form/usePlantSpeciesSelection";
@@ -28,7 +26,6 @@ export default function PlantFormModal({ opened, onClose, editingPlant, onSaved 
   const [name, setName] = useState("");
   const [isOutdoor, setIsOutdoor] = useState(false);
   const [potDepthClass, setPotDepthClass] = useState<PotDepthClass | null>(null);
-  const [foliageShape, setFoliageShape] = useState<FoliageShape | null>(null);
   const [existingImageUrl, setExistingImageUrl] = useState<string | null>(null);
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
@@ -36,7 +33,6 @@ export default function PlantFormModal({ opened, onClose, editingPlant, onSaved 
     name: string;
     isOutdoor: boolean;
     potDepthClass: PotDepthClass | null;
-    foliageShape: FoliageShape | null;
     selectedSpeciesId: string | null;
     selectedSpeciesDbId: number | null;
     useSpeciesImage: boolean;
@@ -74,7 +70,6 @@ export default function PlantFormModal({ opened, onClose, editingPlant, onSaved 
     || initialSnapshot.name !== name.trim()
     || initialSnapshot.isOutdoor !== isOutdoor
     || initialSnapshot.potDepthClass !== potDepthClass
-    || initialSnapshot.foliageShape !== foliageShape
     || initialSnapshot.selectedSpeciesId !== selectedSpeciesId
     || initialSnapshot.selectedSpeciesDbId !== (selectedSpecies?.id ?? null)
     || initialSnapshot.useSpeciesImage !== useSpeciesImage
@@ -98,14 +93,12 @@ export default function PlantFormModal({ opened, onClose, editingPlant, onSaved 
       setName(editingPlant.name);
       setIsOutdoor(editingPlant.is_outdoor);
       setPotDepthClass(editingPlant.potDepthClass);
-      setFoliageShape(editingPlant.foliageShape);
       setExistingImageUrl(editingPlant.image_url);
       initializeSpecies(editingPlant);
     } else {
       setName("");
       setIsOutdoor(false);
       setPotDepthClass(null);
-      setFoliageShape(null);
       setExistingImageUrl(null);
       initializeSpecies(null);
     }
@@ -115,7 +108,6 @@ export default function PlantFormModal({ opened, onClose, editingPlant, onSaved 
       name: editingPlant?.name.trim() ?? "",
       isOutdoor: editingPlant?.is_outdoor ?? false,
       potDepthClass: editingPlant?.potDepthClass ?? null,
-      foliageShape: editingPlant?.foliageShape ?? null,
       selectedSpeciesId: editingPlant?.species?.sourceSpeciesId ?? null,
       selectedSpeciesDbId: editingPlant?.species?.id ?? editingPlant?.speciesId ?? null,
       useSpeciesImage: false,
@@ -156,7 +148,6 @@ export default function PlantFormModal({ opened, onClose, editingPlant, onSaved 
           selectedSpecies?.id ?? null,
           isOutdoor,
           potDepthClass,
-          foliageShape,
         );
       } else {
         await createPlant(
@@ -165,7 +156,6 @@ export default function PlantFormModal({ opened, onClose, editingPlant, onSaved 
           selectedSpecies?.id ?? null,
           isOutdoor,
           potDepthClass,
-          foliageShape,
         );
       }
 
@@ -260,14 +250,6 @@ export default function PlantFormModal({ opened, onClose, editingPlant, onSaved 
           onSearchChange={handleSpeciesSearchChange}
           onSelect={handleSpeciesSelect}
           onRejectSpecies={clearSpeciesSelection}
-        />
-
-        <FoliagePicker
-          value={foliageShape}
-          automaticShape={getFoliageShapeForSpecies(selectedSpecies?.scientificName)}
-          potDepthClass={potDepthClass}
-          disabled={saving}
-          onChange={setFoliageShape}
         />
 
         <Divider label={t("plantForm.photoSectionTitle")} labelPosition="center" mt={10} />

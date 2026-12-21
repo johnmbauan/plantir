@@ -4,7 +4,6 @@ import i18n from "@/i18n";
 import {
   fetchRecentSnoozes,
   reportWatering,
-  snoozeNotification,
   unsnoozeNotification,
 } from "@/services/notificationService";
 import { fetchPlants, fetchRecentHumidityReadings } from "@/services/plantService";
@@ -13,25 +12,18 @@ import type { EnrichedPlant, MeasurementPoint, PlantSnooze } from "@/types";
 import { getErrorMessage } from "@/utils/error";
 import { getWateringPauseHours } from "@/utils/wateringReport";
 
-/** Holds what the shelves need to know about all plants. */
+/** Holds what the dashboard needs to know about all plants. */
 interface DashboardData {
   plants: EnrichedPlant[];
-  readingsByPlantId: Map<number, MeasurementPoint[]>;
   snoozesByPlantId: Map<number, PlantSnooze>;
-  loadedAt: number;
+  /** Recent readings, to check reported waterings against. Empty when no watering was reported. */
+  readingsByPlantId: Map<number, MeasurementPoint[]>;
 }
 
-/** Also holds the moisture of each plant before the last load, so its pot can fill up from there. */
-interface ShownData extends DashboardData {
-  previousMoistureByPlantId: Map<number, number | null>;
-}
-
-const NO_DATA: ShownData = {
+const NO_DATA: DashboardData = {
   plants: [],
-  readingsByPlantId: new Map(),
   snoozesByPlantId: new Map(),
-  loadedAt: 0,
-  previousMoistureByPlantId: new Map(),
+  readingsByPlantId: new Map(),
 };
 
 /** New readings often arrive together, so the page waits this long and then loads once. */
@@ -42,7 +34,7 @@ function showError(error: unknown) {
   notifications.show({ color: "red", title: i18n.t("common.error"), message: getErrorMessage(error) });
 }
 
-/** Reads the recent readings. The shelves also work without them, only without days left. */
+/** Reads the recent readings. The dashboard also works without them. */
 async function readReadingsIfPossible(): Promise<Map<number, MeasurementPoint[]>> {
   try {
     return await fetchRecentHumidityReadings();
@@ -52,15 +44,13 @@ async function readReadingsIfPossible(): Promise<Map<number, MeasurementPoint[]>
   }
 }
 
-/** Reads everything the shelves need. Returns null, and tells the person, when that fails. */
+/** Reads everything the dashboard needs. Returns null, and tells the person, when that fails. */
 async function readDashboardData(): Promise<DashboardData | null> {
   try {
-    const [plants, snoozesByPlantId, readingsByPlantId] = await Promise.all([
-      fetchPlants(),
-      fetchRecentSnoozes(),
-      readReadingsIfPossible(),
-    ]);
-    return { plants, snoozesByPlantId, readingsByPlantId, loadedAt: Date.now() };
+    const [plants, snoozesByPlantId] = await Promise.all([fetchPlants(), fetchRecentSnoozes()]);
+    const hasReportedWatering = [...snoozesByPlantId.values()].some((snooze) => snooze.reason === "watered");
+    const readingsByPlantId = hasReportedWatering ? await readReadingsIfPossible() : NO_DATA.readingsByPlantId;
+    return { plants, snoozesByPlantId, readingsByPlantId };
   } catch (error) {
     showError(error);
     return null;
@@ -113,10 +103,7 @@ export function useDashboardPlants() {
 
   const showLoadedData = useCallback((loadedData: DashboardData | null) => {
     if (loadedData) {
-      setData((previous) => ({
-        ...loadedData,
-        previousMoistureByPlantId: new Map(previous.plants.map((plant) => [plant.id, plant.humidityPercent])),
-      }));
+      setData(loadedData);
       setLoadState("ready");
     } else {
       // Plants that are already on screen stay there when a later load fails.
@@ -157,16 +144,11 @@ export function useDashboardPlants() {
     [saveSnoozeChange],
   );
 
-  const remindLater = useCallback(
-    (plant: EnrichedPlant, hours: 24 | 48) =>
-      saveSnoozeChange(plant.id, () => snoozeNotification(plant.id, hours)),
+  /** Resumes the reminder of a plant. This also takes back a reported watering. */
+  const unsnooze = useCallback(
+    (plantId: number) => saveSnoozeChange(plantId, () => unsnoozeNotification(plantId)),
     [saveSnoozeChange],
   );
 
-  const undoReminderChange = useCallback(
-    (plant: EnrichedPlant) => saveSnoozeChange(plant.id, () => unsnoozeNotification(plant.id)),
-    [saveSnoozeChange],
-  );
-
-  return { ...data, loadState, refreshing, refresh, markAsWatered, remindLater, undoReminderChange };
+  return { ...data, loadState, refreshing, refresh, markAsWatered, unsnooze };
 }

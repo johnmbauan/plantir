@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildPlant } from '@/test/builders/plant';
 import type { PlantSnooze } from '@/types';
-import { getWateringPauseHours, getWateringReport } from './wateringReport';
+import { getWateringPauseHours, getWateringReport, getWateringReportsByPlantId } from './wateringReport';
 
 const NOW = new Date('2026-12-21T12:00:00Z').getTime();
 const hoursAgo = (hours: number) => new Date(NOW - hours * 3_600_000).toISOString();
@@ -42,6 +42,13 @@ describe('getWateringReport', () => {
     expect(getWateringReport(plant, watered, readings, NOW)).toBeNull();
   });
 
+  it('corrects the earlier reading for the pot height before it compares', () => {
+    // In a large pot, a measured 14% counts as 23%. So 25% now is no real rise, although it is 11 more than 14.
+    const plant = buildPlant({ ...thirsty, potDepthClass: 'large', humidityPercent: 25, lastMeasuredAt: hoursAgo(1) });
+
+    expect(getWateringReport(plant, watered, readings, NOW)).toBe('unnoticed');
+  });
+
   it('treats a missing earlier reading as nothing noticed', () => {
     const plant = buildPlant({ ...thirsty, lastMeasuredAt: hoursAgo(1) });
 
@@ -55,5 +62,20 @@ describe('getWateringReport', () => {
     ['the report is more than two days old', { ...thirsty, lastMeasuredAt: hoursAgo(1) }, { ...watered, snoozedAt: hoursAgo(49) }],
   ])('says nothing when %s', (_case, plant, snooze) => {
     expect(getWateringReport(buildPlant(plant), snooze, readings, NOW)).toBeNull();
+  });
+});
+
+describe('getWateringReportsByPlantId', () => {
+  it('holds only the plants that have a report', () => {
+    const plants = [
+      buildPlant({ id: 1, statuses: ['WATERING_NEEDED'], lastMeasuredAt: hoursAgo(5) }),
+      buildPlant({ id: 2, statuses: ['WATERING_NEEDED'], humidityPercent: 14, lastMeasuredAt: hoursAgo(1) }),
+      buildPlant({ id: 3, statuses: ['WATERING_NEEDED'], lastMeasuredAt: hoursAgo(1) }),
+    ];
+    const snoozes = new Map([[1, watered], [2, watered]]);
+
+    expect(getWateringReportsByPlantId(plants, snoozes, new Map([[2, readings]]), NOW)).toEqual(
+      new Map([[1, 'waiting'], [2, 'unnoticed']]),
+    );
   });
 });

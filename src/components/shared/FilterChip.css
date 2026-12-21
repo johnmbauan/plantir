@@ -44,12 +44,14 @@
  * - strong: the background on hover, and of chips that only show an icon
  * - edge: the border
  * - text: the label and icon
+ * - active: the background of a filter that is switched on
  */
 .filter-chip--healthy {
   --chip-tint: var(--green-50);
   --chip-strong: var(--green-100);
   --chip-edge: var(--green-200);
   --chip-text: var(--green-700);
+  --chip-active: var(--green-700);
 }
 
 .filter-chip--watering {
@@ -57,14 +59,17 @@
   --chip-strong: var(--water-100);
   --chip-edge: var(--water-200);
   --chip-text: var(--water-800);
+  --chip-active: var(--water-700);
 }
 
 .filter-chip--offline,
+.filter-chip--snooze,
 .filter-chip--edit {
   --chip-tint: var(--stone-50);
   --chip-strong: var(--stone-200);
   --chip-edge: var(--stone-300);
   --chip-text: var(--ink-quiet);
+  --chip-active: var(--stone-700);
 }
 
 .filter-chip--recharge,
@@ -73,6 +78,7 @@
   --chip-strong: var(--terracotta-100);
   --chip-edge: var(--terracotta-300);
   --chip-text: var(--terracotta-900);
+  --chip-active: var(--terracotta-700);
 }
 
 .filter-chip--danger {
@@ -80,10 +86,18 @@
   --chip-strong: var(--danger-100);
   --chip-edge: var(--danger-200);
   --chip-text: var(--danger-800);
+  --chip-active: var(--danger-700);
 }
 
 .filter-chip:not(.filter-chip--static):hover {
   background: var(--chip-strong);
+}
+
+.filter-chip--active,
+.filter-chip--active:not(.filter-chip--static):hover {
+  background: var(--chip-active);
+  border-color: var(--chip-active);
+  color: var(--surface);
 }
 
 /* Icon-only variant has a hidden label that slides in on hover */
@@ -139,4 +153,10 @@
     min-width: 44px;
     min-height: 44px;
   }
+}
+
+.filter-chip__right {
+  display: flex;
+  align-items: center;
+  margin-left: 2px;
 }

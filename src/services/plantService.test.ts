@@ -85,19 +85,6 @@ describe('plantService', () => {
       });
     });
 
-    it('returns the picked drawing, and none for an unknown one', async () => {
-      mockAuthenticatedUser();
-      const plant = { imageUrl: null, createdAt: '2026-01-01', devices: [] };
-      mockUserPlants([
-        { ...plant, id: 1, name: 'A', foliage_shape: 'cactus' },
-        { ...plant, id: 2, name: 'B', foliage_shape: 'baobab' },
-        { ...plant, id: 3, name: 'C' },
-      ]);
-
-      const plants = await fetchPlants();
-      expect(plants.map((p) => p.foliageShape)).toEqual(['cactus', null, null]);
-    });
-
     it('applies effective humidity from pot_depth_class', async () => {
       mockAuthenticatedUser();
       mockUserPlants([{
@@ -524,18 +511,17 @@ describe('plantService', () => {
       await expect(createPlant('Patio', null, null, true)).resolves.toBeUndefined();
     });
 
-    it('persists the pot height and the drawing when provided', async () => {
+    it('persists pot_depth_class when provided', async () => {
       mockAuthenticatedUser();
       setupFromMocks({ plants: { data: null, error: null } });
 
-      await createPlant('Tall', null, null, false, 'large', 'cactus');
+      await createPlant('Tall', null, null, false, 'large');
 
       const chain = mockFrom.mock.results[0]?.value as { insert: ReturnType<typeof vi.fn> };
       expect(chain.insert).toHaveBeenCalledWith([
         expect.objectContaining({
           name: 'Tall',
           pot_depth_class: 'large',
-          foliage_shape: 'cactus',
           is_outdoor: false,
           user_id: 'user-1',
         }),
@@ -571,18 +557,17 @@ describe('plantService', () => {
       await expect(updatePlant(1, 'Patio', null, null, true)).resolves.toBeUndefined();
     });
 
-    it('persists the pot height and the drawing when provided', async () => {
+    it('persists pot_depth_class when provided', async () => {
       mockAuthenticatedUser();
       setupFromMocks({ plants: { data: null, error: null } });
 
-      await updatePlant(1, 'Tall', null, null, false, 'deep', 'trailing');
+      await updatePlant(1, 'Tall', null, null, false, 'deep');
 
       const chain = mockFrom.mock.results[0]?.value as { update: ReturnType<typeof vi.fn> };
       expect(chain.update).toHaveBeenCalledWith(
         expect.objectContaining({
           name: 'Tall',
           pot_depth_class: 'deep',
-          foliage_shape: 'trailing',
           is_outdoor: false,
         }),
       );

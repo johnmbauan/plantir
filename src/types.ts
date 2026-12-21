@@ -1,4 +1,3 @@
-import type { FoliageShape } from "@/constants/foliage";
 import type { PotDepthClass } from "@/constants/potDepth";
 
 /**
@@ -51,8 +50,6 @@ export interface EnrichedPlant {
   created_at: string;
   is_outdoor: boolean;
   potDepthClass: PotDepthClass | null;
-  /** The drawing the person picked, or null when the app picks one from the species. */
-  foliageShape: FoliageShape | null;
   speciesId?: number | null;
   species?: PlantSpeciesSummary | null;
   statuses: PlantStatus[];

@@ -67,10 +67,6 @@
   --terracotta-800: #753b23;
   --terracotta-900: #4a2b1c;
 
-  /* Soil in the pot drawings. It gets darker where it is wet. */
-  --soil-dry: #dcc6b4;
-  --soil-wet: #6d5444;
-
   /* Errors and deleting */
   --danger-50: #fcf2f3;
   --danger-100: #f5e2e5;
