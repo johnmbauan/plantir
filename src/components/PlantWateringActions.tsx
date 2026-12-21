@@ -12,6 +12,8 @@ interface PlantWateringActionsProps {
   wateringReport: WateringReport | null;
   onMarkAsWatered: (plant: EnrichedPlant) => Promise<void>;
   onUndo: (plantId: number) => Promise<void>;
+  /** Says next to the button what reporting a watering does. The plant page has room for it; the list has not. */
+  isHintShown?: boolean;
 }
 
 /** Says that the watering is saved, and when the sensor can confirm it. */
@@ -34,6 +36,7 @@ export default function PlantWateringActions({
   wateringReport,
   onMarkAsWatered,
   onUndo,
+  isHintShown = false,
 }: PlantWateringActionsProps) {
   const { t } = useTranslation();
   const noteId = useId();
@@ -85,12 +88,14 @@ export default function PlantWateringActions({
             size="xs"
             color="blue"
             aria-label={getLabelWithPlant(t("plantLeaderboard.watered"))}
+            aria-describedby={isHintShown && wateringReport !== "unnoticed" ? noteId : undefined}
             disabled={saving}
             onClick={() => void save(onMarkAsWatered(plant))}
           >
             {t("plantLeaderboard.watered")}
           </Button>
           {wateringReport === "unnoticed" && <span>{t("plantLeaderboard.unnoticed")}</span>}
+          {isHintShown && wateringReport !== "unnoticed" && <span id={noteId}>{t("plantLeaderboard.wateredHint")}</span>}
         </>
       )}
     </div>

@@ -1,11 +1,9 @@
-import { useEffect, useState } from "react";
 import { Accordion, Button, Group, Image, Paper, SimpleGrid, Skeleton, Stack, Text } from "@mantine/core";
 import { useTranslation } from "react-i18next";
-import { useLanguage } from "@/context/LanguageContext";
 import FilterChip from "@/components/shared/FilterChip";
 import IconLeaf from "@/components/icons/IconLeaf";
 import { capitalizeFirstLetter } from "@/utils/text";
-import { fetchSpeciesTranslation, type SpeciesCareTranslation } from "@/services/plantSpeciesService";
+import { useSpeciesCareTranslation } from "@/components/shared/useSpeciesCareTranslation";
 
 export interface SpeciesCareFields {
   displayName?: string | null;
@@ -31,36 +29,14 @@ interface SpeciesCareCardProps {
 
 export function SpeciesCareCard({ species, showImage = false, onClear }: SpeciesCareCardProps) {
   const { t } = useTranslation();
-  const { locale } = useLanguage();
-
-  const [translation, setTranslation] = useState<SpeciesCareTranslation | null>(null);
-  const [translating, setTranslating] = useState(false);
-
-  useEffect(() => {
-    if (locale === "en" || !species.sourceSpeciesId) {
-      return;
-    }
-
-    let cancelled = false;
-    setTranslating(true);
-
-    fetchSpeciesTranslation(species.sourceSpeciesId, locale)
-      .then((result) => {
-        if (!cancelled) setTranslation(result);
-      })
-      .catch(() => {
-        // fall back to English on error
-      })
-      .finally(() => {
-        if (!cancelled) setTranslating(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [species.sourceSpeciesId, locale]);
-
-  const care = locale !== "en" && species.sourceSpeciesId && translation ? translation : species;
+  const { care, isTranslating: translating } = useSpeciesCareTranslation({
+    soil: species.soil ?? null,
+    sunlight: species.sunlight ?? null,
+    watering: species.watering ?? null,
+    fertilization: species.fertilization ?? null,
+    pruning: species.pruning ?? null,
+    sourceSpeciesId: species.sourceSpeciesId,
+  });
 
   const scientificName = species.scientificName?.trim() ?? null;
   const primaryName = species.displayName ?? scientificName ?? species.sourceSpeciesId ?? "";

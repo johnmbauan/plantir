@@ -12,13 +12,19 @@ const minutesAgo = (minutes: number) => new Date(NOW - minutes * 60_000).toISOSt
 
 const thirsty = { name: 'Basilico', statuses: ['WATERING_NEEDED' as const] };
 
-function renderActions(changes: Partial<EnrichedPlant>, wateringReport: WateringReport | null = null) {
+function renderActions(
+  changes: Partial<EnrichedPlant>,
+  wateringReport: WateringReport | null = null,
+  isHintShown = false,
+) {
   const plant = buildPlant({ id: 7, name: 'Basilico', ...changes });
   const handlers = {
     onMarkAsWatered: vi.fn().mockResolvedValue(undefined),
     onUndo: vi.fn().mockResolvedValue(undefined),
   };
-  renderWithProviders(<PlantWateringActions plant={plant} wateringReport={wateringReport} {...handlers} />);
+  renderWithProviders(
+    <PlantWateringActions plant={plant} wateringReport={wateringReport} isHintShown={isHintShown} {...handlers} />,
+  );
   return { plant, ...handlers };
 }
 
@@ -34,6 +40,20 @@ describe('PlantWateringActions', () => {
     await user.click(screen.getByRole('button', { name: 'I watered it: Basilico' }));
 
     expect(onMarkAsWatered).toHaveBeenCalledWith(plant);
+  });
+
+  it('says what reporting a watering does, when there is room for it', () => {
+    renderActions(thirsty, null, true);
+
+    expect(screen.getByRole('button', { name: 'I watered it: Basilico' })).toHaveAccessibleDescription(
+      "Pauses the reminder until the sensor's next reading.",
+    );
+  });
+
+  it('leaves out what reporting a watering does in the list', () => {
+    renderActions(thirsty);
+
+    expect(screen.queryByText("Pauses the reminder until the sensor's next reading.")).not.toBeInTheDocument();
   });
 
   it('offers to undo a reported watering, and nothing else', async () => {

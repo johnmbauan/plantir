@@ -57,7 +57,13 @@ vi.mock('@/pages/dashboard/PlantActionDialogs', () => ({
 function describeDialog(dialog: PlantDialog | null): string {
   if (dialog == null) return 'none';
   if (dialog.kind === 'calibrateSensor') return `calibrateSensor ${dialog.deviceId}`;
-  return `${dialog.kind} ${dialog.plant?.name ?? 'new plant'}`;
+  if (dialog.kind === 'restartSensor') return `restartSensor ${dialog.plant.name}`;
+  return dialog.kind;
+}
+
+/** Shows the path of the current address, so tests can see where the page went. */
+function CurrentPath() {
+  return <p>Path: {useLocation().pathname}</p>;
 }
 
 /** Shows the query of the current address, so tests can see the parameters the page removes. */
@@ -291,22 +297,6 @@ describe('Dashboard', () => {
     });
   });
 
-  it('opens plant detail modal when a plant is clicked', async () => {
-    const user = userEvent.setup();
-
-    renderWithProviders(<Dashboard />);
-
-    await waitFor(() => {
-      expect(screen.getByText('Monstera')).toBeInTheDocument();
-    });
-
-    await user.click(screen.getByText('Monstera'));
-
-    await waitFor(() => {
-      expect(screen.getByRole('dialog')).toBeInTheDocument();
-    });
-  });
-
   it('refreshes on request', async () => {
     const user = userEvent.setup();
     const { refresh } = setupPlants();
@@ -365,7 +355,7 @@ describe('Dashboard', () => {
     expect(screen.getByText('No plants yet')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Add first plant' }));
 
-    expect(screen.getByText('Open dialog: plantForm new plant')).toBeInTheDocument();
+    expect(screen.getByText('Open dialog: addPlant')).toBeInTheDocument();
   });
 
   it('opens the form to add a plant from the toolbar', async () => {
@@ -374,13 +364,13 @@ describe('Dashboard', () => {
 
     await user.click(screen.getByRole('button', { name: 'Add plant' }));
 
-    expect(screen.getByText('Open dialog: plantForm new plant')).toBeInTheDocument();
+    expect(screen.getByText('Open dialog: addPlant')).toBeInTheDocument();
   });
 
   it('opens the form to add a plant when getting started links here', async () => {
     renderWithProviders(<><Dashboard /><CurrentQuery /></>, { route: '/plants?addPlant=1' });
 
-    expect(await screen.findByText('Open dialog: plantForm new plant')).toBeInTheDocument();
+    expect(await screen.findByText('Open dialog: addPlant')).toBeInTheDocument();
     expect(screen.getByText('Query: empty')).toBeInTheDocument();
   });
 
@@ -399,15 +389,13 @@ describe('Dashboard', () => {
     expect(screen.getByText('Ficus')).toBeInTheDocument();
   });
 
-  it('closes the details and opens the form when the person edits a plant', async () => {
+  it('opens the page of a plant when the person picks it', async () => {
     const user = userEvent.setup();
-    renderWithProviders(<Dashboard />);
+    renderWithProviders(<><Dashboard /><CurrentPath /></>);
 
-    await user.click(screen.getByText('Monstera'));
-    await user.click(await screen.findByRole('button', { name: 'Edit plant' }));
+    await user.click(screen.getByRole('button', { name: 'Monstera' }));
 
-    expect(screen.getByText('Open dialog: plantForm Monstera')).toBeInTheDocument();
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(screen.getByText('Path: /plants/1')).toBeInTheDocument();
   });
 
   it('opens the sensor dialogs from the notes in the plant rows', async () => {
@@ -449,24 +437,4 @@ describe('Dashboard', () => {
     expect(refresh).toHaveBeenCalledTimes(1);
   });
 
-  it('closes plant detail modal', async () => {
-    const user = userEvent.setup();
-
-    renderWithProviders(<Dashboard />);
-
-    await waitFor(() => {
-      expect(screen.getByText('Monstera')).toBeInTheDocument();
-    });
-
-    await user.click(screen.getByText('Monstera'));
-    await waitFor(() => {
-      expect(screen.getByRole('dialog')).toBeInTheDocument();
-    });
-
-    await user.keyboard('{Escape}');
-
-    await waitFor(() => {
-      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    });
-  });
 });

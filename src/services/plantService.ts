@@ -1,9 +1,7 @@
 import supabase from "@/supabase";
 import type {
   EnrichedPlant,
-  HistoryRange,
   MeasurementPoint,
-  PlantHistory,
   PlantSpeciesSummary,
   PlantStatus,
 } from "@/types";
@@ -18,7 +16,6 @@ import {
 } from "@/utils/imageVariants";
 import { getEffectiveHumidity } from "@/utils/effectiveHumidity";
 import { getSessionUser, requireUser } from "@/utils/requireUser";
-import { findLastWateredAt } from "@/utils/watering";
 
 // ---------------------------------------------------------------------------
 // Raw DB shapes (reflect get_user_plants RPC + history table rows)
@@ -89,12 +86,10 @@ interface RawPlantSpeciesSummary {
 
 const BATTERY_WARNING_THRESHOLD = 10; // Percent below which we consider the battery needs recharge
 const OFFLINE_SLEEP_MULTIPLIER = 2; // How many sleep cycles without measurements before considering the plant offline
-const HISTORY_RANGE_HOURS: Record<HistoryRange, number> = {
-  "7d": 24 * 7,
-  "14d": 24 * 14,
-  "30d": 24 * 30,
-  "90d": 24 * 90,
-};
+/** How far back the plant page reads moisture: its longest range. */
+export const MOISTURE_HISTORY_DAYS = 90;
+/** The most rows the database returns for one request, as set by max_rows in supabase/config.toml. */
+const ROWS_PER_REQUEST = 1000;
 
 // ---------------------------------------------------------------------------
 // Enrichment helpers
@@ -273,21 +268,16 @@ export async function fetchRecentHumidityReadings(): Promise<Map<number, Measure
   return new Map(Object.entries(readingsByPlantId).map(([plantId, readings]) => [Number(plantId), readings]));
 }
 
-function rangeStartIso(range: HistoryRange): string {
-  const nowMs = Date.now();
-  const rangeMs = HISTORY_RANGE_HOURS[range] * 60 * 60 * 1000;
-  return new Date(nowMs - rangeMs).toISOString();
-}
-
 function toHumidityPoints(rows: RawMeasurement[]): MeasurementPoint[] {
   return rows.map((row) => ({ value: row.humidityPercentage, createdAt: row.createdAt }));
 }
 
-function toBatteryPoints(rows: RawBatteryMeasurement[]): MeasurementPoint[] {
-  return rows.map((row) => ({ value: row.batteryPercent, createdAt: row.createdAt }));
-}
-
-export async function fetchPlantHistory(plantId: number, range: HistoryRange): Promise<PlantHistory> {
+/**
+ * Reads the moisture readings of a plant's sensors over the last 90 days, oldest first.
+ * The database returns at most 1,000 rows a request, which an hourly sensor passes in 42 days,
+ * so it reads them in parts until a part comes back empty or short.
+ */
+export async function fetchMoistureHistory(plantId: number): Promise<MeasurementPoint[]> {
   const user = await requireUser();
 
   const { data: plantData, error: plantError } = await supabase
@@ -299,41 +289,27 @@ export async function fetchPlantHistory(plantId: number, range: HistoryRange): P
 
   if (plantError) throw plantError;
 
-  const devices = (plantData?.devices ?? []) as RawPlantDevice[];
-  if (devices.length === 0) return { humidity: [], battery: [] };
+  const deviceIds = ((plantData?.devices ?? []) as RawPlantDevice[]).map((device) => device.id);
+  if (deviceIds.length === 0) return [];
 
-  const since = rangeStartIso(range);
-  const deviceIds = devices.map((d) => d.id);
+  const since = new Date(Date.now() - MOISTURE_HISTORY_DAYS * 24 * 60 * 60 * 1000).toISOString();
+  const rows: RawMeasurement[] = [];
+  for (;;) {
+    const { data, error } = await supabase
+      .from("humidity_measurements")
+      .select("humidityPercentage, createdAt")
+      .in("deviceId", deviceIds)
+      .gte("createdAt", since)
+      .order("createdAt", { ascending: true })
+      .range(rows.length, rows.length + ROWS_PER_REQUEST - 1);
 
-  const [{ data: humidityRows, error: humidityError }, { data: batteryRows, error: batteryError }] =
-    await Promise.all([
-      supabase
-        .from("humidity_measurements")
-        .select("humidityPercentage, createdAt")
-        .in("deviceId", deviceIds)
-        .gte("createdAt", since)
-        .order("createdAt", { ascending: true }),
-      supabase
-        .from("battery_measurements")
-        .select("batteryPercent, createdAt")
-        .in("deviceId", deviceIds)
-        .gte("createdAt", since)
-        .order("createdAt", { ascending: true }),
-    ]);
+    if (error) throw error;
+    const part = (data ?? []) as RawMeasurement[];
+    rows.push(...part);
+    if (part.length < ROWS_PER_REQUEST) break;
+  }
 
-  if (humidityError) throw humidityError;
-  if (batteryError) throw batteryError;
-
-  return {
-    humidity: toHumidityPoints((humidityRows ?? []) as RawMeasurement[]),
-    battery: toBatteryPoints((batteryRows ?? []) as RawBatteryMeasurement[]),
-  };
-}
-
-/** Detects the most recent watering from humidity history (90-day lookback). */
-export async function fetchLastWateredAt(plantId: number): Promise<string | null> {
-  const { humidity } = await fetchPlantHistory(plantId, "90d");
-  return findLastWateredAt(humidity);
+  return toHumidityPoints(rows);
 }
 
 // ---------------------------------------------------------------------------

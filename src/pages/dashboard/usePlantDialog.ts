@@ -1,10 +1,9 @@
 import { useCallback, useState } from "react";
 import type { EnrichedPlant } from "@/types";
 
-/** Names a dialog of the Plants page, with the plant or sensor it is about. A plant form without a plant adds one. */
+/** Names a dialog of the Plants page or a plant's page, with the plant or sensor it is about. */
 export type PlantDialog =
-  | { kind: "plantForm"; plant: EnrichedPlant | null }
-  | { kind: "deletePlant"; plant: EnrichedPlant }
+  | { kind: "addPlant" }
   | { kind: "calibrateSensor"; deviceId: number }
   | { kind: "restartSensor"; plant: EnrichedPlant };
 
@@ -20,7 +19,7 @@ interface PlantDialogState {
 }
 
 /**
- * Keeps track of which dialog of the Plants page is open. Only one is open at a time.
+ * Keeps track of which dialog of the Plants page or a plant's page is open. Only one is open at a time.
  * A dialog keeps showing what it was about while it closes, even when another one opens in its place.
  */
 export function usePlantDialog() {

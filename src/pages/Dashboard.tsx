@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Stack } from "@mantine/core";
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import type { PlantStatus } from "@/types";
 import PlantFilterBar from "@/components/PlantFilterBar";
 import PlantLeaderboard from "@/components/PlantLeaderboard";
-import PlantDetailModal from "@/components/PlantDetailModal";
 import WeatherWidget from "@/components/WeatherWidget";
 import OnboardingChecklist from "@/components/OnboardingChecklist";
 import { isPlantStatus } from "@/constants/plantStatus";
+import { buildPlantPagePath } from "@/constants/routes";
 import { recordDashboardVisit, showUnlockToasts } from "@/services/achievementService";
 import { useDashboardPlants } from "@/pages/dashboard/useDashboardPlants";
 import { usePlantDialog } from "@/pages/dashboard/usePlantDialog";
@@ -27,6 +27,7 @@ type DashboardFilter = PlantStatus | "all";
 
 export default function Dashboard() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const {
     plants,
@@ -42,10 +43,8 @@ export default function Dashboard() {
   const { currentDialog, lastDialogByKind, openDialog, closeDialog } = usePlantDialog();
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState<DashboardSort>(readDashboardSort);
-  const [selectedPlantId, setSelectedPlantId] = useState<number | null>(null);
 
   const loading = loadState === "loading";
-  const selectedPlant = plants.find((plant) => plant.id === selectedPlantId) ?? null;
   // Links in notifications name the plant they are about.
   const highlightedPlantId = Number(searchParams.get("highlightPlant")) || null;
   // The filter lives in the address, so a notification can link to the plants it is about.
@@ -66,7 +65,7 @@ export default function Dashboard() {
   }
 
   const openAddPlantForm = useCallback(() => {
-    openDialog({ kind: "plantForm", plant: null });
+    openDialog({ kind: "addPlant" });
   }, [openDialog]);
 
   const changeSort = useCallback((sort: DashboardSort) => {
@@ -219,26 +218,16 @@ export default function Dashboard() {
         snoozesByPlantId={snoozesByPlantId}
         wateringReportsByPlantId={wateringReportsByPlantId}
         uncalibratedDeviceIds={uncalibratedDeviceIds}
-        onPlantClick={(plant) => setSelectedPlantId(plant.id)}
+        onPlantClick={(plant) => navigate(buildPlantPagePath(plant.id))}
         onCalibrateSensor={(deviceId) => openDialog({ kind: "calibrateSensor", deviceId })}
         onShowRestartHelp={(plant) => openDialog({ kind: "restartSensor", plant })}
         onMarkAsWatered={markAsWatered}
         onUnsnooze={unsnooze}
         emptyState={emptyState}
       />
-      <PlantDetailModal
-        plant={selectedPlant}
-        opened={selectedPlant !== null}
-        onClose={() => setSelectedPlantId(null)}
-        onEdit={(plant) => {
-          setSelectedPlantId(null);
-          openDialog({ kind: "plantForm", plant });
-        }}
-      />
       <PlantActionDialogs
         currentDialog={currentDialog}
         lastDialogByKind={lastDialogByKind}
-        onOpenDialog={openDialog}
         onClose={closeDialog}
         onPlantsChanged={() => void refresh()}
       />

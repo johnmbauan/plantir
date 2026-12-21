@@ -1,6 +1,6 @@
 # UI and UX plan
 
-**Status:** In progress. Steps 1 and 2 are done. Step 3 was built and then withdrawn, except for "I watered it". In step 4, the Plants and Sensors pages are done, and the plant page is still to do.
+**Status:** In progress. Steps 1, 2 and 4 are done. Step 3 was built and then withdrawn, except for "I watered it".
 **Scope:** every screen except Admin
 **Based on:** reading the code, and opening the main screens on phone and desktop sizes with made-up data. The password pages, the later setup and calibration steps and the expedition return screen were reviewed in code only.
 
@@ -26,7 +26,7 @@ These are rough mocks that test the idea. They are not final artwork.
 
 ## 2. What was wrong before step 1
 
-Step 1 fixed everything in the first two tables except the history chart, which waits for step 4.
+Step 1 fixed everything in the first two tables except the history chart, which step 4 replaced.
 
 ### It misleads
 
@@ -180,6 +180,13 @@ Sensor    PLT-001, battery 62%, reads every 4 h    [Adjust]
 - Editing happens on this page.
 - It has its own address, so notifications can open it directly.
 
+Done in step 4, with photos instead of the pot drawing, which step 3 withdrew:
+
+- The page is at `/plants/:id`, and a row on the Plants page opens it. Watering and single-plant offline notifications, the Sensors page and the old `/plants-center?plantId=` address link to it.
+- The top shows the photo, the species, the moisture against the alert line, the sensor note and "I watered it".
+- The chart shows 7 to 90 days and says how often the plant was watered lately. Care is a list of plain sentences. The sensor card gives battery, reading interval and last reading, with Calibrate and Edit sensor.
+- Editing is a page of its own, at `/plants/:id/edit`, with the existing form fields and a delete section. Adding a plant stays a dialog on the Plants page.
+
 ### Sensors
 
 A page for managing sensors: setting them up, calibrating, editing and deleting them. Each row shows the sensor's plant, battery, last reading and how often it reads, and marks a silent or uncalibrated sensor. What to do about it is said on the Plants page, next to the plant, so nobody has to visit Sensors to find out that something is wrong. "Add manually" moves inside the setup guide as "I already have a serial number". On phones, rows become stacked entries, so nothing sits off-screen. Done in step 4.
@@ -263,7 +270,7 @@ Each step can ship on its own.
 | 1. Repairs (done) | Everything in "It misleads" and "It shuts people out", except the chart. Needs no new design. | Helps people now, whatever happens to the rest |
 | 2. Foundations (done) | Colours, type, sizes, bottom bar | Everything later builds on it |
 | 3. The shelf (withdrawn) | Pot drawing, shelves, "I watered it", days-left estimate. Only "I watered it" stayed. | The biggest gain in both use and identity |
-| 4. Plant page and Sensors (half done) | New chart, editing in place, end of Plants Center. Plants, Sensors and the end of Plants Center are done. The plant page, with the chart and editing in place, is still to do. | Finishes the everyday path |
+| 4. Plant page and Sensors (done) | New chart, editing in place, end of Plants Center | Finishes the everyday path |
 | 5. Garden | Full-width scene, team picker, profiles, journal | Independent of 3 and 4 |
 | 6. Landing and sign-in | Cut-away page, interactive pot | Reuses the pot drawing |
 | 7. Setup and settings | Phone-first setup, calibration view, Telegram link | Needs testing with a real sensor |
@@ -275,7 +282,7 @@ Each step can ship on its own.
 - **Step 3, withdrawn:** the shelves, the pot drawings, the days-left estimate and the drawing picker in the plant form were removed on 21 December 2026. Their code is in commit `6697fb7`, in `src/components/PlantShelf/`, if a later step wants parts of it.
 - **Step 3, what stayed:** "I watered it" pauses the reminder for two reporting intervals and can be undone. When the next reading shows no water, the row says so. It is `src/components/PlantWateringActions.tsx`.
 - **Step 3, database:** its three migrations are live. The app no longer uses `plants.foliage_shape`, and reads `get_recent_humidity_readings` only to check a reported watering. Removing the column needs a new migration.
-- **Step 4, chart:** the date labels shrink with the drawing, to about 10 px on phones. Draw them at a fixed 14 px.
+- **Step 4, chart:** the chart is drawn in `src/pages/plant/MoistureChart.tsx`. Its labels and dates are HTML on top of the drawing, so they keep their size on phones. It reads 90 days of readings, in parts of 1,000 rows, because the database returns at most 1,000 rows at a time.
 - **Step 4, old addresses:** `/dashboard` and `/plants-center` redirect to Plants and Sensors, in `src/pages/OldAddressRedirect.tsx`. Keep them: alert emails link to `/dashboard`, in `supabase/functions/alert-notifier/emailTemplate.ts`, which is deployed separately.
 - **Step 4, sensor notes:** the Plants page reads the sensors as well as the plants, to know which sensors were never calibrated. If reading the sensors fails, the plants still show, without calibration notes.
 - **Step 5:** the Garden scene is marked as a single image but contains buttons, so some screen readers skip the creatures. Fix this when the scene is rebuilt.

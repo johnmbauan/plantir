@@ -71,7 +71,16 @@ export function usePlantSpeciesSelection({ opened }: UsePlantSpeciesSelectionPar
       setSelectedSpeciesId(prefilledSpecies?.sourceSpeciesId ?? null);
       setSpeciesQuery(prefilledSpecies?.displayName ?? prefilledSpecies?.scientificName ?? "");
       setUseSpeciesImage(false);
-      setSpeciesResults([]);
+      // The species field shows its choice only when the choice is among its options.
+      setSpeciesResults(
+        prefilledSpecies
+          ? [{
+              value: prefilledSpecies.sourceSpeciesId,
+              label: prefilledSpecies.displayName ?? prefilledSpecies.scientificName ?? prefilledSpecies.sourceSpeciesId,
+              scientificName: prefilledSpecies.scientificName,
+            }]
+          : [],
+      );
       setSpeciesError(null);
       return;
     }

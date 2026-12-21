@@ -1,5 +1,5 @@
 import supabase from "@/supabase";
-import { PLANTS_PATH, GARDEN_PATH } from "@/constants/routes";
+import { PLANTS_PATH, GARDEN_PATH, buildPlantPagePath } from "@/constants/routes";
 import { fetchPlantStatusesByIds } from "@/services/plantService";
 import type { PlantSnooze, PlantStatus } from "@/types";
 import { evaluateAndToastUnlocks, recordClientEvent, showUnlockToasts } from "@/services/achievementService";
@@ -412,14 +412,14 @@ export function getNotificationHref(notification: AppNotification): string {
     return GARDEN_PATH;
   if (notification.type === "onboardingCompleted") return PLANTS_PATH;
   if (notification.type === "offline" && isOfflinePayload(notification.payload)) {
-    // The Plants page says what to do about a silent sensor, next to its plant.
+    // The page of a plant says what to do about its silent sensor; the Plants page lists all silent ones.
     const [onlyPlant, ...otherPlants] = notification.payload.plants;
     return onlyPlant && otherPlants.length === 0
-      ? `${PLANTS_PATH}?highlightPlant=${onlyPlant.plantId}`
+      ? buildPlantPagePath(onlyPlant.plantId)
       : `${PLANTS_PATH}?filter=OFFLINE`;
   }
   if (isWateringPayload(notification.payload)) {
-    return `${PLANTS_PATH}?highlightPlant=${notification.payload.plantId}`;
+    return buildPlantPagePath(notification.payload.plantId);
   }
   return PLANTS_PATH;
 }

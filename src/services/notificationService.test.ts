@@ -269,8 +269,8 @@ describe('notificationService', () => {
   });
 
   describe('getNotificationHref', () => {
-    it('links watering alerts to the highlighted plant', () => {
-      expect(getNotificationHref(wateringNotification)).toBe('/plants?highlightPlant=1');
+    it('links watering alerts to the page of the plant', () => {
+      expect(getNotificationHref(wateringNotification)).toBe('/plants/1');
     });
 
     it('links an offline alert about one plant to that plant, which says what to do', () => {
@@ -280,7 +280,7 @@ describe('notificationService', () => {
         type: 'offline',
         payload: { plants: [{ plantId: 1, plantName: 'Monstera', lastSeenAt: null }] },
       };
-      expect(getNotificationHref(offline)).toBe('/plants?highlightPlant=1');
+      expect(getNotificationHref(offline)).toBe('/plants/1');
     });
 
     it('links an offline alert about several plants to the offline plants', () => {

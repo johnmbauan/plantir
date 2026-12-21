@@ -10,6 +10,14 @@ vi.mock('@/pages/Dashboard', () => ({
   default: () => <div>Dashboard page</div>,
 }));
 
+vi.mock('@/pages/PlantPage', () => ({
+  default: () => <div>Plant page</div>,
+}));
+
+vi.mock('@/pages/PlantEditPage', () => ({
+  default: () => <div>Plant edit page</div>,
+}));
+
 vi.mock('@/pages/SensorsPage', () => ({
   default: () => <div>Sensors page</div>,
 }));
@@ -68,6 +76,21 @@ describe('App', () => {
     await waitFor(() => {
       expect(screen.getByText('Dashboard page')).toBeInTheDocument();
     });
+  });
+
+  it('renders the page of a plant', async () => {
+    mockSession(buildSession());
+
+    renderApp('/plants/4');
+    expect(await screen.findByText('Plant page')).toBeInTheDocument();
+  });
+
+  it('renders the page that edits a plant', async () => {
+    mockSession(buildSession());
+
+    renderApp('/plants/4/edit');
+
+    expect(await screen.findByText('Plant edit page')).toBeInTheDocument();
   });
 
   it('renders the Sensors page for authenticated users', async () => {

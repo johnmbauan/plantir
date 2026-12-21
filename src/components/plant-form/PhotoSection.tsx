@@ -37,6 +37,8 @@ export function PhotoSection({
         ]}
         disabled={saving}
         fullWidth
+        // Long names, such as the Italian ones, wrap on a phone instead of being cut off.
+        styles={{ label: { whiteSpace: "normal", lineHeight: 1.3 } }}
       />
       {previewSrc && (
         <Image

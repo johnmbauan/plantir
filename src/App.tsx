@@ -4,6 +4,8 @@ import AuthGuard from "@/components/AuthGuard";
 import Layout from "@/components/Layout";
 import LandingPage from "@/pages/LandingPage";
 import Dashboard from "@/pages/Dashboard";
+import PlantPage from "@/pages/PlantPage";
+import PlantEditPage from "@/pages/PlantEditPage";
 import SensorsPage from "@/pages/SensorsPage";
 import OldAddressRedirect from "@/pages/OldAddressRedirect";
 import SettingsPage from "@/pages/SettingsPage";
@@ -32,6 +34,8 @@ function App() {
           <Route element={<AuthGuard />}>
             <Route element={<Layout />}>
               <Route path="plants" element={<Dashboard />} />
+              <Route path="plants/:plantId" element={<PlantPage />} />
+              <Route path="plants/:plantId/edit" element={<PlantEditPage />} />
               <Route path="sensors" element={<SensorsPage />} />
               <Route path="garden" element={<GardenPage />} />
               <Route path="profile" element={<ProfilePage />} />

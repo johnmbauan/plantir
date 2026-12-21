@@ -5,7 +5,7 @@ import { PLANTS_PATH, SENSORS_PATH } from "@/constants/routes";
  * It keeps what the old address asked for:
  * - /dashboard keeps its whole query, such as the plant that an alert email points to.
  * - /plants-center with the sensors tab keeps the sensor to edit, or the request to set one up.
- * - /plants-center with the plants tab shows the plant it named on the Plants page.
+ * - /plants-center with the plants tab opens the page of the plant it named.
  */
 export function getReplacementAddress(pathname: string, search: string): string {
   if (pathname !== "/plants-center") return `${PLANTS_PATH}${search}`;
@@ -18,5 +18,5 @@ export function getReplacementAddress(pathname: string, search: string): string 
   }
 
   const plantId = params.get("plantId");
-  return plantId ? `${PLANTS_PATH}?highlightPlant=${encodeURIComponent(plantId)}` : PLANTS_PATH;
+  return plantId ? `${PLANTS_PATH}/${encodeURIComponent(plantId)}` : PLANTS_PATH;
 }

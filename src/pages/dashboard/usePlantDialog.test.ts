@@ -15,23 +15,23 @@ describe('usePlantDialog', () => {
     const plant = buildPlant();
     const { result } = renderHook(() => usePlantDialog());
 
-    act(() => result.current.openDialog({ kind: 'plantForm', plant }));
-    act(() => result.current.openDialog({ kind: 'deletePlant', plant }));
+    act(() => result.current.openDialog({ kind: 'addPlant' }));
+    act(() => result.current.openDialog({ kind: 'restartSensor', plant }));
 
-    expect(result.current.currentDialog).toEqual({ kind: 'deletePlant', plant });
+    expect(result.current.currentDialog).toEqual({ kind: 'restartSensor', plant });
   });
 
   it('remembers what each dialog was about after it closes or another opens', () => {
     const plant = buildPlant();
     const { result } = renderHook(() => usePlantDialog());
 
-    act(() => result.current.openDialog({ kind: 'plantForm', plant }));
+    act(() => result.current.openDialog({ kind: 'restartSensor', plant }));
     act(() => result.current.openDialog({ kind: 'calibrateSensor', deviceId: 4 }));
     act(() => result.current.closeDialog());
 
     expect(result.current.currentDialog).toBeNull();
     expect(result.current.lastDialogByKind).toEqual({
-      plantForm: { kind: 'plantForm', plant },
+      restartSensor: { kind: 'restartSensor', plant },
       calibrateSensor: { kind: 'calibrateSensor', deviceId: 4 },
     });
   });

@@ -667,7 +667,7 @@ describe('SensorsPage', () => {
 
     await user.click(screen.getByRole('button', { name: 'Fern' }));
 
-    expect(mockNavigate).toHaveBeenCalledWith('/plants?highlightPlant=7');
+    expect(mockNavigate).toHaveBeenCalledWith('/plants/7');
   });
 
   it('loads the sensors again after one is deleted', async () => {

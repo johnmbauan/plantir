@@ -13,8 +13,8 @@ describe('getReplacementAddress', () => {
     expect(getReplacementAddress('/plants-center', '?tab=devices')).toBe('/sensors');
   });
 
-  it('sends the plants tab to the Plants page and shows the plant it named', () => {
-    expect(getReplacementAddress('/plants-center', '?tab=plants&plantId=7')).toBe('/plants?highlightPlant=7');
+  it('sends the plants tab to the page of the plant it named, or to the Plants page', () => {
+    expect(getReplacementAddress('/plants-center', '?tab=plants&plantId=7')).toBe('/plants/7');
     expect(getReplacementAddress('/plants-center', '?tab=plants')).toBe('/plants');
     expect(getReplacementAddress('/plants-center', '')).toBe('/plants');
   });

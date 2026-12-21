@@ -1,0 +1,139 @@
+import { Button, Tooltip } from "@mantine/core";
+import { IconPencil, IconSun } from "@tabler/icons-react";
+import { Link } from "react-router-dom";
+import { Trans, useTranslation } from "react-i18next";
+import type { EnrichedPlant } from "@/types";
+import { getMoistureBarColor } from "@/constants/plantStatus";
+import { buildPlantEditPath } from "@/constants/routes";
+import { speciesLabel } from "@/utils/plantDisplay";
+import { capitalizeFirstLetter } from "@/utils/text";
+import { relativeTime } from "@/utils/time";
+import type { WateringReport } from "@/utils/wateringReport";
+import HumidityBar from "@/components/HumidityBar";
+import PlantSensorNote from "@/components/PlantSensorNote";
+import PlantWateringActions from "@/components/PlantWateringActions";
+import PlantStatusChips from "@/components/shared/PlantStatusChips";
+import PlantPhoto from "@/pages/plant/PlantPhoto";
+
+type Translate = ReturnType<typeof useTranslation>["t"];
+
+interface PlantPageSummaryProps {
+  plant: EnrichedPlant;
+  wateringReport: WateringReport | null;
+  isSensorCalibrated: boolean;
+  onMarkAsWatered: (plant: EnrichedPlant) => Promise<void>;
+  onUndoWatering: (plantId: number) => Promise<void>;
+  onCalibrateSensor: (deviceId: number) => void;
+  onShowRestartHelp: (plant: EnrichedPlant) => void;
+}
+
+/** Names the species of the plant and says when it is kept outdoors, or returns null when there is nothing to say. */
+function getPlantSubtitle(plant: EnrichedPlant, t: Translate): string | null {
+  const species = speciesLabel(plant);
+  if (species && plant.is_outdoor) return t("plantPage.speciesOutdoors", { species: capitalizeFirstLetter(species) });
+  if (species) return capitalizeFirstLetter(species);
+  if (plant.is_outdoor) return t("plantPage.outdoors");
+  return null;
+}
+
+/** Picks the sentence that compares the moisture of the plant with the line under which it needs water. */
+function getMoistureSentenceKey({ humidityPercent, threshold }: EnrichedPlant): string {
+  if (threshold == null) return "plantPage.moistureOnly";
+  return humidityPercent! < threshold ? "plantPage.moistureUnderLine" : "plantPage.moistureAboveLine";
+}
+
+/** Says how moist the soil is and when the sensor last read it. It says nothing for a plant without a sensor. */
+function PlantReading({ plant }: { plant: EnrichedPlant }) {
+  const { t } = useTranslation();
+  if (plant.deviceId == null) return null;
+  if (plant.humidityPercent == null) return <p className="plant-page__reading">{t("plantPage.noReadingYet")}</p>;
+
+  const time = relativeTime(plant.lastMeasuredAt, t);
+  return (
+    <p className="plant-page__reading">
+      <Trans
+        i18nKey={getMoistureSentenceKey(plant)}
+        values={{ moisture: plant.humidityPercent, threshold: plant.threshold }}
+        components={{ strong: <strong /> }}
+      />
+      {time && ` ${t("plantPage.lastReading", { time })}`}
+    </p>
+  );
+}
+
+/**
+ * Shows the top of the plant page: the photo, the name and species, the state of the plant,
+ * and what to do about it now, such as reporting a watering or looking after its sensor.
+ */
+export default function PlantPageSummary({
+  plant,
+  wateringReport,
+  isSensorCalibrated,
+  onMarkAsWatered,
+  onUndoWatering,
+  onCalibrateSensor,
+  onShowRestartHelp,
+}: PlantPageSummaryProps) {
+  const { t } = useTranslation();
+  const subtitle = getPlantSubtitle(plant, t);
+
+  return (
+    <div className="plant-page__summary">
+      <PlantPhoto plant={plant} />
+      <div className="plant-page__summary-body">
+        <div className="plant-page__title-row">
+          <div className="plant-page__title">
+            <h1 className="plant-page__name">
+              {plant.name}
+              {plant.is_outdoor && (
+                <Tooltip label={t("plantLeaderboard.outdoorPlant")} withArrow>
+                  <span className="plant-page__outdoor" role="img" aria-label={t("plantLeaderboard.outdoorPlant")}>
+                    <IconSun size={20} />
+                  </span>
+                </Tooltip>
+              )}
+            </h1>
+            {subtitle && <p className="plant-page__subtitle">{subtitle}</p>}
+          </div>
+          <Button
+            component={Link}
+            to={buildPlantEditPath(plant.id)}
+            variant="default"
+            leftSection={<IconPencil size={16} />}
+            className="plant-page__edit"
+          >
+            {t("plantPage.edit")}
+          </Button>
+        </div>
+
+        <div className="plant-page__status-row">
+          <PlantStatusChips statuses={plant.statuses} expanded />
+          <PlantReading plant={plant} />
+        </div>
+
+        {plant.deviceId != null && (
+          <HumidityBar
+            humidityPercent={plant.humidityPercent}
+            threshold={plant.threshold}
+            barColor={getMoistureBarColor(plant.statuses)}
+            style={{ maxWidth: 560 }}
+          />
+        )}
+
+        <PlantSensorNote
+          plant={plant}
+          isSensorCalibrated={isSensorCalibrated}
+          onCalibrate={onCalibrateSensor}
+          onShowRestartHelp={onShowRestartHelp}
+        />
+        <PlantWateringActions
+          plant={plant}
+          wateringReport={wateringReport}
+          onMarkAsWatered={onMarkAsWatered}
+          onUndo={onUndoWatering}
+          isHintShown
+        />
+      </div>
+    </div>
+  );
+}

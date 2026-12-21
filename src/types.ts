@@ -111,11 +111,6 @@ export interface PlantSnooze {
   snoozedUntil: string;
 }
 
-export interface PlantHistory {
-  humidity: MeasurementPoint[];
-  battery: MeasurementPoint[];
-}
-
 export interface DevicePairingToken {
   id: string;
   expiresAt: string;

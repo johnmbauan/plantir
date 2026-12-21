@@ -14,8 +14,7 @@ import {
   createPlant,
   updatePlant,
   deletePlant,
-  fetchPlantHistory,
-  fetchLastWateredAt,
+  fetchMoistureHistory,
   fetchPlantStatusesByIds,
   fetchRecentHumidityReadings,
   uploadPlantImage,
@@ -642,20 +641,17 @@ describe('plantService', () => {
     });
   });
 
-  describe('fetchPlantHistory', () => {
-    it('returns empty history when plant has no devices', async () => {
+  describe('fetchMoistureHistory', () => {
+    it('returns no readings when the plant has no sensor', async () => {
       mockAuthenticatedUser();
       setupFromMocks({
         plants: { data: { devices: [] }, error: null },
       });
 
-      await expect(fetchPlantHistory(1, '7d')).resolves.toEqual({
-        humidity: [],
-        battery: [],
-      });
+      await expect(fetchMoistureHistory(1)).resolves.toEqual([]);
     });
 
-    it('returns measurement history for plant devices', async () => {
+    it('returns the readings of the plant sensors from the last 90 days', async () => {
       mockAuthenticatedUser();
       setupFromMocks({
         plants: { data: { devices: [{ id: 10 }] }, error: null },
@@ -663,16 +659,34 @@ describe('plantService', () => {
           data: [{ humidityPercentage: 42, createdAt: '2026-07-06T10:00:00Z' }],
           error: null,
         },
-        battery_measurements: {
-          data: [{ batteryPercent: 88, createdAt: '2026-07-06T10:00:00Z' }],
-          error: null,
-        },
       });
 
-      await expect(fetchPlantHistory(1, '7d')).resolves.toEqual({
-        humidity: [{ value: 42, createdAt: '2026-07-06T10:00:00Z' }],
-        battery: [{ value: 88, createdAt: '2026-07-06T10:00:00Z' }],
+      await expect(fetchMoistureHistory(1)).resolves.toEqual([{ value: 42, createdAt: '2026-07-06T10:00:00Z' }]);
+      const readingsQuery = mockFrom.mock.results[1].value;
+      expect(readingsQuery.in).toHaveBeenCalledWith('deviceId', [10]);
+      expect(readingsQuery.gte).toHaveBeenCalledWith('createdAt', '2026-04-07T12:00:00.000Z');
+    });
+
+    it('reads in parts, because the database returns at most 1,000 rows at a time', async () => {
+      mockAuthenticatedUser();
+      const fullPart = Array.from({ length: 1000 }, (_, index) => ({
+        humidityPercentage: index % 100,
+        createdAt: new Date(Date.UTC(2026, 5, 1) + index * 3600_000).toISOString(),
+      }));
+      setupFromMocks({
+        plants: { data: { devices: [{ id: 10 }] }, error: null },
+        humidity_measurements: [
+          { data: fullPart, error: null },
+          { data: [{ humidityPercentage: 7, createdAt: '2026-07-06T11:00:00Z' }], error: null },
+        ],
       });
+
+      const readings = await fetchMoistureHistory(1);
+
+      expect(readings).toHaveLength(1001);
+      expect(readings[1000]).toEqual({ value: 7, createdAt: '2026-07-06T11:00:00Z' });
+      expect(mockFrom.mock.results[1].value.range).toHaveBeenCalledWith(0, 999);
+      expect(mockFrom.mock.results[2].value.range).toHaveBeenCalledWith(1000, 1999);
     });
 
     it('throws when the plant lookup fails', async () => {
@@ -681,90 +695,27 @@ describe('plantService', () => {
         plants: { data: null, error: new Error('Plant missing') },
       });
 
-      await expect(fetchPlantHistory(1, '7d')).rejects.toThrow('Plant missing');
+      await expect(fetchMoistureHistory(1)).rejects.toThrow('Plant missing');
     });
 
-    it('throws when humidity history fails', async () => {
+    it('throws when the readings cannot be read', async () => {
       mockAuthenticatedUser();
       setupFromMocks({
         plants: { data: { devices: [{ id: 10 }] }, error: null },
         humidity_measurements: { data: null, error: new Error('Humidity failed') },
-        battery_measurements: { data: [], error: null },
       });
 
-      await expect(fetchPlantHistory(1, '14d')).rejects.toThrow('Humidity failed');
+      await expect(fetchMoistureHistory(1)).rejects.toThrow('Humidity failed');
     });
 
-    it('throws when battery history fails', async () => {
-      mockAuthenticatedUser();
-      setupFromMocks({
-        plants: { data: { devices: [{ id: 10 }] }, error: null },
-        humidity_measurements: { data: [], error: null },
-        battery_measurements: { data: null, error: new Error('Battery failed') },
-      });
-
-      await expect(fetchPlantHistory(1, '30d')).rejects.toThrow('Battery failed');
-    });
-
-    it('coalesces null measurement rows to empty history arrays', async () => {
+    it('treats missing rows as no readings', async () => {
       mockAuthenticatedUser();
       setupFromMocks({
         plants: { data: { devices: [{ id: 10 }] }, error: null },
         humidity_measurements: { data: null, error: null },
-        battery_measurements: { data: null, error: null },
       });
 
-      await expect(fetchPlantHistory(1, '90d')).resolves.toEqual({
-        humidity: [],
-        battery: [],
-      });
-    });
-  });
-
-  describe('fetchLastWateredAt', () => {
-    it('returns null when plant has no devices', async () => {
-      mockAuthenticatedUser();
-      setupFromMocks({
-        plants: { data: { devices: [] }, error: null },
-      });
-
-      await expect(fetchLastWateredAt(1)).resolves.toBeNull();
-    });
-
-    it('returns null when humidity never rises by the watering threshold', async () => {
-      mockAuthenticatedUser();
-      setupFromMocks({
-        plants: { data: { devices: [{ id: 10 }] }, error: null },
-        humidity_measurements: {
-          data: [
-            { humidityPercentage: 20, createdAt: '2026-07-01T10:00:00Z' },
-            { humidityPercentage: 35, createdAt: '2026-07-02T10:00:00Z' },
-          ],
-          error: null,
-        },
-        battery_measurements: { data: [], error: null },
-      });
-
-      await expect(fetchLastWateredAt(1)).resolves.toBeNull();
-    });
-
-    it('returns the timestamp of the most recent watering rise', async () => {
-      mockAuthenticatedUser();
-      setupFromMocks({
-        plants: { data: { devices: [{ id: 10 }] }, error: null },
-        humidity_measurements: {
-          data: [
-            { humidityPercentage: 15, createdAt: '2026-06-01T10:00:00Z' },
-            { humidityPercentage: 50, createdAt: '2026-06-01T18:00:00Z' },
-            { humidityPercentage: 20, createdAt: '2026-07-04T10:00:00Z' },
-            { humidityPercentage: 60, createdAt: '2026-07-04T18:00:00Z' },
-          ],
-          error: null,
-        },
-        battery_measurements: { data: [], error: null },
-      });
-
-      await expect(fetchLastWateredAt(1)).resolves.toBe('2026-07-04T18:00:00Z');
+      await expect(fetchMoistureHistory(1)).resolves.toEqual([]);
     });
   });
 

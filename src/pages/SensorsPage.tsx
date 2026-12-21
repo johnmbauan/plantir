@@ -13,7 +13,7 @@ import { fetchDevices } from "@/services/deviceService";
 import { notifications } from "@mantine/notifications";
 import { fetchPlants } from "@/services/plantService";
 import { useTranslation } from "react-i18next";
-import { PLANTS_PATH } from "@/constants/routes";
+import { PLANTS_PATH, buildPlantPagePath } from "@/constants/routes";
 import type { Device, EnrichedPlant } from "@/types";
 import { buildPlantAssignmentOptions } from "@/components/DeviceFormModal/plantOptions";
 import { getErrorMessage } from "@/utils/error";
@@ -162,7 +162,7 @@ export default function SensorsPage() {
   };
 
   const openPlant = (plantId: number) => {
-    navigate(`${PLANTS_PATH}?highlightPlant=${plantId}`);
+    navigate(buildPlantPagePath(plantId));
   };
 
   const plantById = useMemo(() => new Map(plants.map((plant) => [plant.id, plant])), [plants]);

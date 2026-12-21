@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { findLastWateredAt, WATERING_HUMIDITY_INCREASE } from './watering';
+import { findWateringTimes, getAverageDaysBetweenWaterings, WATERING_HUMIDITY_INCREASE } from './watering';
 import type { MeasurementPoint } from '@/types';
 
 function point(value: number, createdAt: string): MeasurementPoint {
@@ -12,72 +12,85 @@ describe('WATERING_HUMIDITY_INCREASE', () => {
   });
 });
 
-describe('findLastWateredAt', () => {
-  it('returns null for an empty series', () => {
-    expect(findLastWateredAt([])).toBeNull();
+describe('findWateringTimes', () => {
+  it('finds no watering for an empty series', () => {
+    expect(findWateringTimes([])).toEqual([]);
   });
 
-  it('returns null for a single reading', () => {
-    expect(findLastWateredAt([point(40, '2026-07-01T10:00:00Z')])).toBeNull();
+  it('finds no watering for a single reading', () => {
+    expect(findWateringTimes([point(40, '2026-07-01T10:00:00Z')])).toEqual([]);
   });
 
-  it('returns null when humidity never rises by the threshold', () => {
+  it('finds no watering when humidity never rises by the threshold', () => {
     expect(
-      findLastWateredAt([
+      findWateringTimes([
         point(20, '2026-07-01T10:00:00Z'),
         point(35, '2026-07-01T18:00:00Z'),
         point(49, '2026-07-02T10:00:00Z'),
       ]),
-    ).toBeNull();
+    ).toEqual([]);
   });
 
-  it('returns null when humidity only decreases', () => {
+  it('finds no watering when humidity only decreases', () => {
     expect(
-      findLastWateredAt([
+      findWateringTimes([
         point(70, '2026-07-01T10:00:00Z'),
         point(50, '2026-07-02T10:00:00Z'),
         point(20, '2026-07-03T10:00:00Z'),
       ]),
-    ).toBeNull();
+    ).toEqual([]);
   });
 
   it('detects a rise of exactly the threshold', () => {
     expect(
-      findLastWateredAt([
+      findWateringTimes([
         point(20, '2026-07-01T10:00:00Z'),
         point(50, '2026-07-01T18:00:00Z'),
       ]),
-    ).toBe('2026-07-01T18:00:00Z');
+    ).toEqual(['2026-07-01T18:00:00Z']);
   });
 
   it('detects a rise above the threshold', () => {
     expect(
-      findLastWateredAt([
+      findWateringTimes([
         point(15, '2026-07-01T10:00:00Z'),
         point(55, '2026-07-01T18:00:00Z'),
       ]),
-    ).toBe('2026-07-01T18:00:00Z');
+    ).toEqual(['2026-07-01T18:00:00Z']);
   });
 
-  it('returns the most recent watering when several qualify', () => {
+  it('lists every watering, oldest first', () => {
     expect(
-      findLastWateredAt([
+      findWateringTimes([
         point(10, '2026-07-01T10:00:00Z'),
         point(50, '2026-07-01T18:00:00Z'),
         point(25, '2026-07-05T10:00:00Z'),
         point(60, '2026-07-05T18:00:00Z'),
       ]),
-    ).toBe('2026-07-05T18:00:00Z');
+    ).toEqual(['2026-07-01T18:00:00Z', '2026-07-05T18:00:00Z']);
   });
 
   it('ignores rises below the threshold between watering events', () => {
     expect(
-      findLastWateredAt([
+      findWateringTimes([
         point(20, '2026-07-01T10:00:00Z'),
         point(55, '2026-07-01T18:00:00Z'),
         point(40, '2026-07-02T10:00:00Z'),
         point(55, '2026-07-02T18:00:00Z'),
       ]),
-    ).toBe('2026-07-01T18:00:00Z');
+    ).toEqual(['2026-07-01T18:00:00Z']);
+  });
+});
+
+describe('getAverageDaysBetweenWaterings', () => {
+  it('needs at least two waterings', () => {
+    expect(getAverageDaysBetweenWaterings([])).toBeNull();
+    expect(getAverageDaysBetweenWaterings(['2026-07-01T10:00:00Z'])).toBeNull();
+  });
+
+  it('averages the gaps between waterings', () => {
+    expect(
+      getAverageDaysBetweenWaterings(['2026-07-01T10:00:00Z', '2026-07-05T10:00:00Z', '2026-07-11T10:00:00Z']),
+    ).toBe(5);
   });
 });
