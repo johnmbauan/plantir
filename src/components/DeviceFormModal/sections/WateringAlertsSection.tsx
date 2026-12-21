@@ -1,6 +1,7 @@
 import { Box, Group, Slider, Stack, Text, Title } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 import type { DeviceFormValidationErrors } from "@/components/DeviceFormModal/types";
+import "./WateringAlertsSection.css";
 
 interface Props {
   threshold: number;
@@ -32,19 +33,22 @@ export default function WateringAlertsSection({
           {t("deviceForm.suggestedFromSpecies", { threshold: recommendedThreshold })}
         </Text>
       )}
-      <Box pb="lg">
+      <Box>
         <Slider
           min={0}
           max={100}
           step={1}
           value={threshold}
           onChange={onThresholdChange}
-          marks={[
-            { value: 0, label: "0%" },
-            { value: 50, label: "50%" },
-            { value: 100, label: "100%" },
-          ]}
+          thumbLabel={t("deviceForm.alertWhenBelow")}
+          marks={[{ value: 0 }, { value: 50 }, { value: 100 }]}
         />
+        {/* The scale sits under the slider rather than in its marks, whose end labels stick out of the form on phones. */}
+        <div className="watering-alert-scale" aria-hidden="true">
+          <span>0%</span>
+          <span>50%</span>
+          <span>100%</span>
+        </div>
       </Box>
       {validation.threshold && (
         <Text size="xs" c="red">

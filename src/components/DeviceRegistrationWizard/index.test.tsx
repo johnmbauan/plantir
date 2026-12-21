@@ -411,7 +411,7 @@ describe('DeviceRegistrationWizard', () => {
     );
 
     const dialog = getDialog();
-    await user.click(screen.getByPlaceholderText('You can assign a plant now or later'));
+    await user.click(screen.getByPlaceholderText('Choose a plant'));
     await user.click(await screen.findByText('Monstera'));
     await user.click(within(dialog).getByRole('button', { name: 'Next' }));
 
@@ -432,8 +432,8 @@ describe('DeviceRegistrationWizard', () => {
       />,
     );
 
-    expect(screen.getByPlaceholderText('You can assign a plant now or later')).toHaveValue('Orchid');
-    await user.click(screen.getByPlaceholderText('You can assign a plant now or later'));
+    expect(screen.getByPlaceholderText('Choose a plant')).toHaveValue('Orchid');
+    await user.click(screen.getByPlaceholderText('Choose a plant'));
     await user.click(await screen.findByText('Monstera'));
     await user.click(within(getDialog()).getByRole('button', { name: 'Next' }));
 

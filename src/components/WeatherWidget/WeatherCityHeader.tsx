@@ -1,6 +1,7 @@
 import { Group, Text, ActionIcon, Skeleton } from "@mantine/core";
 import { IconMapPin, IconPencil, IconX } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
+import { UNNAMED_LOCATION } from "@/services/weatherService";
 import type { StoredCity, LocationSource } from "./types";
 
 interface WeatherCityHeaderProps {
@@ -21,7 +22,7 @@ export function WeatherCityHeader({ city, locationSource, editMode, onToggleEdit
       {locationSource === "none" ? (
         <Text className="weather-city-name">{t("weather.forecastTitle")}</Text>
       ) : city ? (
-        <Text className="weather-city-name">{city.name}</Text>
+        <Text className="weather-city-name">{city.name === UNNAMED_LOCATION ? t("weather.unnamedLocation") : city.name}</Text>
       ) : (
         <Skeleton height={14} width={110} radius="sm" />
       )}

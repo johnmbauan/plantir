@@ -45,7 +45,7 @@ describe('PrepareStep', () => {
     );
 
     expect(screen.getByText(/registering a Plantir moisture sensor/i)).toBeInTheDocument();
-    expect(screen.getByPlaceholderText('You can assign a plant now or later')).toBeInTheDocument();
+    expect(screen.getByPlaceholderText('Choose a plant')).toBeInTheDocument();
   });
 
   it('shows helper text for plants that already have a device', () => {

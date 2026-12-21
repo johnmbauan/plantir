@@ -72,6 +72,9 @@ export async function getWeatherForecast(lat: number, lng: number): Promise<Weat
   }));
 }
 
+/** Names a location that the city lookup could not name. It is translated where it is shown. */
+export const UNNAMED_LOCATION = "My Location";
+
 export async function reverseGeocode(lat: number, lng: number): Promise<string> {
   const url = `${NOMINATIM_BASE}/reverse?lat=${lat}&lon=${lng}&format=json`;
   const res = await fetch(url, {
@@ -89,6 +92,6 @@ export async function reverseGeocode(lat: number, lng: number): Promise<string> 
     address.village ??
     address.municipality ??
     address.county ??
-    "My Location"
+    UNNAMED_LOCATION
   );
 }

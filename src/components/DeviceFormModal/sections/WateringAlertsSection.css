@@ -1,0 +1,12 @@
+/* Shows 0%, 50% and 100% under the slider, with the end labels lined up with the ends of the track. */
+.watering-alert-scale {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  margin-top: 6px;
+  color: var(--mantine-color-dimmed);
+  font-size: var(--text-small);
+}
+
+.watering-alert-scale span:last-child {
+  justify-self: end;
+}

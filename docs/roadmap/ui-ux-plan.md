@@ -261,6 +261,19 @@ Dialogs and pop-ups to check:
 
 Admin stays out of scope, as in the rest of this plan. Where a later step rebuilds a screen, such as the team picker in step 5 or sensor setup in step 7, fix only what stops people using it today.
 
+Done in step 8. The 36 screens that the screen checks open, which cover the lists above, pass at 320, 390 and 430 px in both languages. What changed:
+
+- The notifications panel was 360 px wide on every phone, so at 320 px it ran off the screen and made the page wider. It now fits the screen.
+- At the end of a dialog, the buttons share its width on phones. When they do not fit side by side, each takes the whole width, with the main button on top. Before, they wrapped into a ragged column.
+- On the narrowest phones, Add plant takes a row of its own under the three icon buttons, instead of being cut to "Aggiungi p".
+- The steps of sensor setup and calibration stay on one line, instead of leaving the last step alone on a second one.
+- Getting started keeps its close button beside its title, and each step's buttons move under its text when there is no room beside it.
+- The alert slider in the sensor form no longer sticks out of the form, and no longer shows through its footer when the form scrolls.
+- The clear button in the species and plant fields can be tapped from 44 px around it.
+- The button for a custom photo wraps its label instead of cutting it off.
+- Hints in the city, creature and plant fields were shortened to fit. The field labels already say the rest.
+- A location that the city lookup cannot name shows as "Your location" in the language of the app, instead of "My Location" in English.
+
 ## 5. Order of work
 
 Each step can ship on its own.
@@ -274,7 +287,7 @@ Each step can ship on its own.
 | 5. Garden | Full-width scene, team picker, profiles, journal | Independent of 3 and 4 |
 | 6. Landing and sign-in | Cut-away page, interactive pot | Reuses the pot drawing |
 | 7. Setup and settings | Phone-first setup, calibration view, Telegram link | Needs testing with a real sensor |
-| 8. Phone layout | Every page and dialog checked and fixed on phones, as described in "Phones" | Independent of 4 to 7, so it can start now. Every later step keeps to it. |
+| 8. Phone layout (done) | Every page and dialog checked and fixed on phones, as described in "Phones" | Independent of 4 to 7, so it can start now. Every later step keeps to it. |
 
 ### Technical notes
 
@@ -288,7 +301,7 @@ Each step can ship on its own.
 - **Step 5:** the Garden scene is marked as a single image but contains buttons, so some screen readers skip the creatures. Fix this when the scene is rebuilt.
 - **Step 6:** load pages separately. The last local build is a single 1.2 MB script (334 KB compressed), so landing visitors download the whole app, Admin included.
 - **Step 7:** the Telegram link needs a small server endpoint to receive the bot's start message.
-- **Step 8:** the screen checks used in steps 1 to 3 measured overflow, touch targets, text sizes and contrast in a browser, with made-up data. They are not in the repository. Add them, so step 8 and every later step can run them before release.
+- **Step 8, screen checks:** `npm run check:screens` opens all 36 screens at 320, 390 and 430 px in both languages, about a minute in all. The code is in `scripts/screen-checks/`: `screens.mjs` lists the screens and how to open each, `measurements.mjs` holds the checks, and `madeUpAccount.mjs` answers in place of Supabase. Add a screen there when a step adds one. It measures against the phone's screen, not the browser window, because a phone browser widens its window to fit a page that is too wide. It does not measure contrast: the step 2 contrast checks are not in the repository.
 - **Tests:** every new component, hook and function gets its own test file, and test cases move with any logic that moves.
 
 ## 6. How we will know it worked

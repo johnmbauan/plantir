@@ -46,6 +46,7 @@ export default function DeviceCalibrationWizard({ opened, onClose, deviceId, onC
         allowNextStepsSelect={false}
         size="sm"
         iconSize={22}
+        wrap={false}
         styles={{ stepBody: { display: "none" } }}
       >
         <Stepper.Step label={t("calibrationWizard.steps.prepare")}>
@@ -86,7 +87,7 @@ export default function DeviceCalibrationWizard({ opened, onClose, deviceId, onC
         </Stepper.Completed>
       </Stepper>
 
-      <Group justify="space-between" mt="xl">
+      <Group justify="space-between" mt="xl" className="dialog-actions">
         {isCompleted ? (
           <Button fullWidth onClick={handleClose}>
             {t("common.done")}

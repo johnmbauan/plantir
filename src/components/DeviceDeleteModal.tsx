@@ -45,7 +45,7 @@ export default function DeviceDeleteModal({ opened, onClose, device, onDeleted }
         <br />
         {t("deviceDelete.warning")}
       </Text>
-      <Group justify="flex-end">
+      <Group justify="flex-end" className="dialog-actions">
         <Button variant="default" onClick={onClose}>
           {t("common.cancel")}
         </Button>

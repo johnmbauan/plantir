@@ -435,7 +435,8 @@
       "uploadCustomPhoto": "Carica foto personalizzata",
       "replaceCustomPhoto": "Sostituisci foto personalizzata",
       "usingSpeciesPhoto": "Foto della specie in uso",
-      "translationLoading": "Traduzione della guida alla cura in corso…"
+      "translationLoading": "Traduzione della guida alla cura in corso…",
+      "clearAria": "Togli la specie"
     },
     "plantDelete": {
       "title": "Elimina pianta",
@@ -539,7 +540,7 @@
         "pcRecommendation": "Per comodità, ti consigliamo di completare questa configurazione da un computer.",
         "intro": "Questa procedura guidata ti aiuterà a registrare un sensore di umidità Plantir e ad associarlo al tuo account.",
         "assignPlant": "Associa a una pianta (facoltativo)",
-        "assignPlantPlaceholder": "Puoi associare una pianta ora o in un secondo momento",
+        "assignPlantPlaceholder": "Scegli una pianta",
         "haveSerialNumber": "Ho già un numero di serie"
       },
       "setupCode": {
@@ -641,7 +642,7 @@
       "cancelCityChangeAria": "Annulla cambio città",
       "locationSetupHint": "Imposta la tua città per permettere a Plantir di tenere conto delle previsioni di pioggia negli avvisi per le piante da esterno.",
       "introHint": "Scegli una città per vedere le previsioni dei prossimi giorni.",
-      "searchPlaceholder": "Cerca una città per vedere le previsioni…",
+      "searchPlaceholder": "Cerca una città",
       "searchAria": "Cerca città per le previsioni meteo",
       "noCitiesFound": "Nessuna città trovata. Prova con un altro nome.",
       "couldNotLoadForecast": "Impossibile caricare le previsioni meteo.",
@@ -659,7 +660,8 @@
         "storm": "Temporale",
         "unknown": "Non disponibile"
       },
-      "cityLabel": "Città"
+      "cityLabel": "Città",
+      "unnamedLocation": "La tua posizione"
     },
     "garden": {
       "title": "Il tuo giardino",
@@ -810,7 +812,7 @@
       "mapLocked": "Le missioni si sbloccano quando nel giardino vivono almeno tre creature.",
       "stepTrail": "Scegli un sentiero",
       "teamPicked": "{{count}} su 3",
-      "searchCreatures": "Cerca per nome o talento",
+      "searchCreatures": "Nome o talento",
       "searchCreaturesAria": "Cerca un compagno",
       "filterAll": "Tutti",
       "filterHelpful": "Utili qui",

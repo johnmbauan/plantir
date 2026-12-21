@@ -18,7 +18,7 @@ export default function CreatedDeviceSuccess({ showCalibrate, onCalibrate, onDon
       <Text size="sm" c="dimmed" ta="center">
         {t("deviceForm.calibratePrompt")}
       </Text>
-      <Group gap="xs" justify="center">
+      <Group gap="xs" justify="center" className="dialog-actions">
         {showCalibrate && (
           <Button
             variant="light"

@@ -17,6 +17,21 @@ describe('WateringAlertsSection', () => {
     expect(screen.getByText(/Alert when moisture drops below/i)).toBeInTheDocument();
   });
 
+  it('names the slider after what it sets and shows its scale under it', () => {
+    renderWithProviders(
+      <WateringAlertsSection
+        threshold={25}
+        validation={{}}
+        onThresholdChange={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByRole('slider', { name: 'Alert when moisture drops below this value' })).toHaveAttribute('aria-valuenow', '25');
+    expect(screen.getByText('0%')).toBeInTheDocument();
+    expect(screen.getByText('50%')).toBeInTheDocument();
+    expect(screen.getByText('100%')).toBeInTheDocument();
+  });
+
   it('shows validation error when threshold is invalid', () => {
     renderWithProviders(
       <WateringAlertsSection

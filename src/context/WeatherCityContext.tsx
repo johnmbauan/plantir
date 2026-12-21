@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import type { GeocodingResult, WeatherForecast } from "@/services/weatherService";
-import { getWeatherForecast, reverseGeocode } from "@/services/weatherService";
+import { UNNAMED_LOCATION, getWeatherForecast, reverseGeocode } from "@/services/weatherService";
 import type { StoredCity, LocationSource } from "@/components/WeatherWidget/types";
 import { recordClientEvent, showUnlockToasts } from "@/services/achievementService";
 import { fetchSettings, updateWeatherLocation } from "@/services/notificationService";
@@ -103,7 +103,7 @@ export function WeatherCityProvider({ children }: { children: React.ReactNode })
             try {
               name = await reverseGeocode(lat, lng);
             } catch {
-              name = cached?.name ?? "My Location";
+              name = cached?.name ?? UNNAMED_LOCATION;
             }
           }
           if (cancelled) return;

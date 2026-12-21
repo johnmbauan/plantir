@@ -39,6 +39,7 @@ export function SpeciesSection({
         placeholder={t("species.placeholder")}
         searchable
         clearable
+        clearButtonProps={{ "aria-label": t("species.clearAria") }}
         searchValue={speciesQuery}
         onSearchChange={onSearchChange}
         value={selectedSpeciesId}

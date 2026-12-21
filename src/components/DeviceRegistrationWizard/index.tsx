@@ -169,7 +169,7 @@ export default function DeviceRegistrationWizard({
       closeOnClickOutside={false}
       closeButtonProps={{ "aria-label": t("common.close") }}
     >
-      <Stepper active={active} onStepClick={setActive} allowNextStepsSelect={false} size="sm" iconSize={22} styles={{ stepBody: { display: "none" } }}>
+      <Stepper active={active} onStepClick={setActive} allowNextStepsSelect={false} size="sm" iconSize={22} wrap={false} styles={{ stepBody: { display: "none" } }}>
         <Stepper.Step label={t("registrationWizard.steps.prepare")}>
           <PrepareStep
             plantOptions={plantOptions}
@@ -204,7 +204,7 @@ export default function DeviceRegistrationWizard({
         </Stepper.Completed>
       </Stepper>
 
-      <Group justify="space-between" mt="xl">
+      <Group justify="space-between" mt="xl" className="dialog-actions">
         {active < 4 ? (
           <>
             <Button variant="default" onClick={active === 0 ? handleClose : prevStep}>
@@ -218,7 +218,7 @@ export default function DeviceRegistrationWizard({
             </Button>
           </>
         ) : (
-          <Group justify="space-between" w="100%">
+          <Group justify="space-between" w="100%" className="dialog-actions">
             <Button variant="default" onClick={handleClose}>
               {t("registrationWizard.completed.skipForNow")}
             </Button>

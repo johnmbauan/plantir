@@ -29,12 +29,17 @@
     justify-content: center;
   }
 
-  /* For links and small buttons that must keep their size: extends only the area that can be tapped. */
-  .touch-target {
+  /*
+   * For links and small buttons that must keep their size, such as the clear button inside a field:
+   * extends only the area that can be tapped.
+   */
+  .touch-target,
+  .mantine-InputClearButton-root {
     position: relative;
   }
 
-  .touch-target::after {
+  .touch-target::after,
+  .mantine-InputClearButton-root::after {
     content: "";
     position: absolute;
     top: 50%;

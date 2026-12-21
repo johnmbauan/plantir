@@ -435,7 +435,8 @@
     "uploadCustomPhoto": "Upload custom photo",
     "replaceCustomPhoto": "Replace custom photo",
     "usingSpeciesPhoto": "Using species photo",
-    "translationLoading": "Translating care guidance…"
+    "translationLoading": "Translating care guidance…",
+    "clearAria": "Clear species"
   },
   "plantDelete": {
     "title": "Delete plant",
@@ -539,7 +540,7 @@
       "pcRecommendation": "For the best experience, we recommend completing this setup from a PC or laptop.",
       "intro": "This wizard will guide you through registering a Plantir moisture sensor and linking it to your account.",
       "assignPlant": "Assign to plant (optional)",
-      "assignPlantPlaceholder": "You can assign a plant now or later",
+      "assignPlantPlaceholder": "Choose a plant",
       "haveSerialNumber": "I already have a serial number"
     },
     "setupCode": {
@@ -641,7 +642,7 @@
     "cancelCityChangeAria": "Cancel city change",
     "locationSetupHint": "Set your city so Plantir can include rain forecasts in watering alerts for outdoor plants.",
     "introHint": "Choose a city to see the upcoming forecast.",
-    "searchPlaceholder": "Search for a city to see the forecast…",
+    "searchPlaceholder": "Search for a city",
     "searchAria": "Search city for weather forecast",
     "noCitiesFound": "No cities found. Try a different name.",
     "couldNotLoadForecast": "Could not load forecast.",
@@ -659,7 +660,8 @@
       "storm": "Storm",
       "unknown": "Unknown"
     },
-    "cityLabel": "City"
+    "cityLabel": "City",
+    "unnamedLocation": "Your location"
   },
   "garden": {
     "title": "Your Garden",
@@ -810,7 +812,7 @@
     "mapBusyHint": "They come back before you can send another.",
     "stepTrail": "Choose a trail",
     "teamPicked": "{{count}} of 3",
-    "searchCreatures": "Search by name or talent",
+    "searchCreatures": "Name or talent",
     "searchCreaturesAria": "Search companions",
     "filterAll": "All",
     "filterHelpful": "Helpful here",

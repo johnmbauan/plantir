@@ -1,9 +1,17 @@
 /* Shared filter toolbar of the Plants and Sensors pages */
 .filter-toolbar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
   gap: 8px;
+}
+
+/* On the narrowest phones, Add plant does not fit next to the three icon buttons: it takes a row of its own. */
+@media (max-width: 380px) {
+  .filter-toolbar__add {
+    flex: 1 1 100%;
+  }
 }
 
 .filter-icon-btn {
@@ -212,5 +220,20 @@
 
   .filter-search__clear {
     margin-right: 0;
+  }
+}
+
+/*
+ * On phones, the buttons at the end of a dialog share its width. When they do not fit side by side,
+ * each takes the whole width, with the main button, which comes last, on top.
+ */
+@media (max-width: 480px) {
+  .mantine-Group-root.dialog-actions {
+    flex: 1 1 auto;
+    flex-wrap: wrap-reverse;
+  }
+
+  .mantine-Group-root.dialog-actions > .mantine-Button-root {
+    flex: 1 1 auto;
   }
 }

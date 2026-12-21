@@ -45,7 +45,7 @@ export default function PlantDeleteModal({ opened, onClose, plant, onDeleted }: 
         <br />
         {t("plantDelete.unassignWarning")}
       </Text>
-      <Group justify="flex-end">
+      <Group justify="flex-end" className="dialog-actions">
         <Button variant="default" onClick={onClose}>
           {t("common.cancel")}
         </Button>

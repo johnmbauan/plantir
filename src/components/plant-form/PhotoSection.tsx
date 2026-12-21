@@ -54,7 +54,12 @@ export function PhotoSection({
       <Group gap="sm" align="center">
         <FileButton resetRef={resetFileRef} onChange={onFileChange} accept="image/*" inputProps={{ "aria-label": t("species.photoFileAria") }}>
           {(props) => (
-            <Button variant="default" disabled={saving} {...props}>
+            <Button
+              variant="default"
+              disabled={saving}
+              styles={{ root: { height: "auto", paddingBlock: 8 }, label: { whiteSpace: "normal", lineHeight: 1.3, textAlign: "center" } }}
+              {...props}
+            >
               {imageFile || (!useSpeciesImage && previewSrc)
                 ? t("species.replaceCustomPhoto")
                 : t("species.uploadCustomPhoto")}

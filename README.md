@@ -19,6 +19,7 @@ The following commands are defined in the `scripts` section of the `package.json
 - **`build`**: Builds the application for production. Run the command `npm run build`.
 - **`lint`**: Runs ESLint to analyze the code and find potential issues. Run the command `npm run lint`.
 - **`preview`**: Starts a preview of the production build. Run the command `npm run preview`.
+- **`check:screens`**: Opens every page, dialog, menu and pop-up in Chrome at phone widths, in English and Italian, and lists what does not fit: sideways scrolling, cut-off text, touch targets under 44 px, text off the type scale, dialogs whose buttons leave the screen, and pop-ups outside it. It uses a made-up account and never reaches the network or the real database. Needs Google Chrome. Run the command `npm run check:screens`; `npm run check:screens -- --screens=plants --widths=320 --screenshots=<folder>` checks less and saves pictures.
 
 ## Deno (Edge Functions)
 

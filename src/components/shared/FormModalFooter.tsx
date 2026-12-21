@@ -34,7 +34,8 @@ export function FormModalFooter({
           ? {
               position: "sticky",
               bottom: 0,
-              zIndex: 2,
+              // Above a slider's handle, which Mantine puts at 3, when the form scrolls under the footer.
+              zIndex: 4,
               borderTop: "1px solid var(--mantine-color-gray-3)",
               background: "var(--mantine-color-body)",
               paddingTop: 12,
@@ -46,7 +47,7 @@ export function FormModalFooter({
       <Text size="xs" c="dimmed">
         {helperText ?? " "}
       </Text>
-      <Group>
+      <Group className="dialog-actions">
         <Button variant="default" onClick={onCancel} disabled={saving}>
           {t("common.cancel")}
         </Button>

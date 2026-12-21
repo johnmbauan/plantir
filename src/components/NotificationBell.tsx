@@ -167,7 +167,7 @@ export default function NotificationBell() {
   return (
     <Menu
       position="bottom-end"
-      width={360}
+      width="min(360px, calc(100vw - 16px))"
       shadow="md"
       onOpen={() => {
         // Realtime keeps the inbox fresh; only re-fetch when that channel is down.

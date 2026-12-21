@@ -137,8 +137,8 @@ export default function OnboardingChecklist() {
 
   return (
     <Paper shadow="xs" radius="md" p="lg" style={{ border: "1px solid var(--line)" }}>
-      <Group justify="space-between" mb="md" align="flex-start">
-        <Stack gap={2}>
+      <Group justify="space-between" mb="md" align="flex-start" wrap="nowrap">
+        <Stack gap={2} style={{ flex: 1, minWidth: 0 }}>
           <Text className="card-title">
             {t("onboarding.title")}
           </Text>
@@ -192,7 +192,8 @@ export default function OnboardingChecklist() {
                 {done ? <IconCheck size={13} /> : step.icon}
               </ThemeIcon>
 
-              <Stack gap={0} style={{ flex: 1 }}>
+              {/* At least 160 px for the text: on narrow phones the buttons move to a line of their own. */}
+              <Stack gap={0} style={{ flex: "1 1 160px" }}>
                 <Text
                   size="sm"
                   fw={500}
@@ -209,7 +210,7 @@ export default function OnboardingChecklist() {
               </Stack>
 
               {!done && (
-                <Group gap={4} wrap="nowrap" onClick={(e) => e.stopPropagation()}>
+                <Group gap={4} wrap="nowrap" ml="auto" onClick={(e) => e.stopPropagation()}>
                   {skippable && (
                     <Button
                       variant="subtle"

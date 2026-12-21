@@ -28,7 +28,7 @@ describe('WeatherCitySearch', () => {
   it('renders search input and button', () => {
     renderWithProviders(<WeatherCitySearch onCitySelect={vi.fn()} />);
 
-    expect(screen.getByPlaceholderText('Search for a city to see the forecast…')).toBeInTheDocument();
+    expect(screen.getByPlaceholderText('Search for a city')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Search city for weather forecast' })).toBeInTheDocument();
   });
 
@@ -36,7 +36,7 @@ describe('WeatherCitySearch', () => {
     const user = userEvent.setup();
     renderWithProviders(<WeatherCitySearch onCitySelect={vi.fn()} />);
 
-    await user.type(screen.getByPlaceholderText('Search for a city to see the forecast…'), 'Rome');
+    await user.type(screen.getByPlaceholderText('Search for a city'), 'Rome');
     expect(mockSetSearchQuery).toHaveBeenCalled();
   });
 
@@ -91,7 +91,7 @@ describe('WeatherCitySearch', () => {
     const user = userEvent.setup();
     renderWithProviders(<WeatherCitySearch onCitySelect={vi.fn()} />);
 
-    await user.type(screen.getByPlaceholderText('Search for a city to see the forecast…'), 'Rome{Enter}');
+    await user.type(screen.getByPlaceholderText('Search for a city'), 'Rome{Enter}');
 
     expect(mockHandleSearch).toHaveBeenCalled();
   });
