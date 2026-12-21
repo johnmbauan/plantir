@@ -35,8 +35,8 @@ export default function PlantTableRow({
   const species = speciesLabel(plant);
 
   return (
-    <Table.Tr>
-      <Table.Td>
+    <Table.Tr className="stacked-table__entry">
+      <Table.Td className="stacked-table__title">
         <Group gap="sm" wrap="nowrap">
           <Avatar src={thumbnail} radius="sm" size={36} alt="">
             {plant.name.charAt(0).toUpperCase()}
@@ -48,7 +48,7 @@ export default function PlantTableRow({
               </Text>
               {plant.is_outdoor && (
                 <Tooltip label={t("plantsTab.outdoorPlant")} withArrow>
-                  <Text component="span" display="inline-flex" lh={0} aria-label={t("plantsTab.outdoorPlant")}>
+                  <Text component="span" display="inline-flex" lh={0} role="img" aria-label={t("plantsTab.outdoorPlant")}>
                     <IconSun size={14} color="var(--terracotta-500)" />
                   </Text>
                 </Tooltip>
@@ -62,12 +62,12 @@ export default function PlantTableRow({
           </div>
         </Group>
       </Table.Td>
-      <Table.Td>
+      <Table.Td data-label={t("plantsTab.columns.status")}>
         <Group gap={4}>
           <PlantStatusChips statuses={plant.statuses} expanded />
         </Group>
       </Table.Td>
-      <Table.Td>
+      <Table.Td data-label={t("plantsTab.columns.moisture")}>
         {plant.humidityPercent != null ? (
           <Group gap={4} wrap="nowrap">
             <Text size="sm" fw={500}>
@@ -85,13 +85,15 @@ export default function PlantTableRow({
           </Text>
         )}
       </Table.Td>
-      <Table.Td className="col-hide-mobile">
+      <Table.Td data-label={t("plantsTab.columns.assignedDevice")}>
         {plant.serialNumber && plant.deviceId ? (
           <Anchor
+            component="button"
+            type="button"
+            className="touch-target"
             size="sm"
             ff="monospace"
             onClick={() => onOpenDevice(plant.deviceId!)}
-            style={{ cursor: "pointer" }}
           >
             {plant.serialNumber}
           </Anchor>
@@ -100,13 +102,13 @@ export default function PlantTableRow({
             <Text size="sm" c="dimmed">
               {t("common.none")}
             </Text>
-            <Anchor size="sm" onClick={onAssignDevice} style={{ cursor: "pointer" }}>
+            <Anchor component="button" type="button" className="touch-target" size="sm" onClick={onAssignDevice}>
               {t("plantsTab.assign")}
             </Anchor>
           </Group>
         )}
       </Table.Td>
-      <Table.Td>
+      <Table.Td className="stacked-table__actions">
         <Group gap={4} wrap="nowrap">
           <Tooltip label={t("plantsTab.editPlant")} withArrow>
             <FilterChip

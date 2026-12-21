@@ -33,7 +33,7 @@ describe('ProfilePhotoModal', () => {
     );
 
     const dialog = screen.getByRole('dialog', { name: 'Profile photo' });
-    await user.click(within(dialog).getByRole('button'));
+    await user.click(within(dialog).getByRole('button', { name: 'Close' }));
 
     expect(onClose).toHaveBeenCalledOnce();
   });

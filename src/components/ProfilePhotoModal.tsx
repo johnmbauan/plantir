@@ -15,6 +15,7 @@ export default function ProfilePhotoModal({ opened, onClose, src }: ProfilePhoto
       opened={opened}
       onClose={onClose}
       title={t("profile.avatar.modalTitle")}
+      closeButtonProps={{ "aria-label": t("common.close") }}
       centered
       size="auto"
       padding="md"

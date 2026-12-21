@@ -87,6 +87,7 @@ export default function UserMenu() {
     >
       <Menu.Target>
         <UnstyledButton
+          className="touch-target"
           aria-label={t("userMenu.accountMenuAria")}
           style={{
             width: HEADER_AVATAR_WIDTH,

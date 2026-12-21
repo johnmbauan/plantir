@@ -75,6 +75,7 @@ describe('PlantFormModal', () => {
     const dialog = getDialog();
     expect(within(dialog).getByPlaceholderText('e.g. Ficus')).toHaveValue('');
     expect(within(dialog).getByRole('button', { name: 'Add plant' })).toBeDisabled();
+    expect(within(dialog).getByRole('button', { name: 'Close' })).toBeInTheDocument();
   });
 
   it('prefills fields when editing a plant', () => {
@@ -141,14 +142,15 @@ describe('PlantFormModal', () => {
 
     const dialog = getDialog();
     expect(within(dialog).getByText('Pot height')).toBeInTheDocument();
-    const info = within(dialog).getByLabelText('Why pot height matters for moisture readings');
-    expect(info).toBeInTheDocument();
+    const info = within(dialog).getByRole('button', {
+      name: 'Why pot height matters for moisture readings',
+    });
     expect(within(dialog).getByRole('textbox', { name: 'Pot height' })).toBeInTheDocument();
 
     await user.hover(info);
     expect(
       await screen.findByText(
-        'In taller pots, the surface can dry out sooner than the soil below. Plantir uses pot height to give you more reliable humidity readings and watering alerts.',
+        'In taller pots, the surface can dry out sooner than the soil below. Plantir uses pot height to give you more reliable moisture readings and watering alerts.',
       ),
     ).toBeInTheDocument();
   });

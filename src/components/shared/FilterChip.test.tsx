@@ -37,7 +37,7 @@ describe('FilterChip', () => {
 
   it('applies the snooze variant class', () => {
     renderWithProviders(
-      <FilterChip icon={<span>🔕</span>} label="Snoozed · 23h left" variant="snooze" />,
+      <FilterChip {...defaultProps} label="Snoozed · 23h left" variant="snooze" />,
     );
     expect(screen.getByRole('button')).toHaveClass('filter-chip--snooze');
   });
@@ -53,20 +53,13 @@ describe('FilterChip', () => {
     expect(screen.getByRole('button')).not.toHaveClass('filter-chip--active');
   });
 
-  it('does not add the active modifier class when onClick is omitted', () => {
+  it('is a plain label, not a button, when onClick is omitted', () => {
     renderWithProviders(
       <FilterChip icon={<span>🌿</span>} label="Healthy" variant="healthy" active />,
     );
-    expect(screen.getByRole('button')).not.toHaveClass('filter-chip--active');
-    expect(screen.getByRole('button')).toHaveClass('filter-chip--static');
-  });
 
-  it('adds the static modifier class when onClick is omitted', () => {
-    renderWithProviders(
-      <FilterChip icon={<span>🌿</span>} label="Healthy" variant="healthy" />,
-    );
-    expect(screen.getByRole('button')).toHaveClass('filter-chip--static');
-    expect(screen.getByRole('button')).toHaveAttribute('tabindex', '-1');
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(screen.getByText('Healthy')).toBeInTheDocument();
   });
 
   it('keeps clickable chips in the tab order', () => {
@@ -75,13 +68,15 @@ describe('FilterChip', () => {
     expect(screen.getByRole('button')).not.toHaveClass('filter-chip--static');
   });
 
-  it('keeps expand-label on static icon-only chips', () => {
+  it('names a static icon-only chip for screen readers', () => {
     renderWithProviders(
       <FilterChip icon={<span>🌿</span>} label="Healthy" variant="healthy" iconOnly />,
     );
-    expect(screen.getByRole('button')).toHaveClass('filter-chip--static');
-    expect(screen.getByRole('button')).toHaveClass('filter-chip--icon-only');
-    expect(screen.getByRole('button')).toHaveClass('filter-chip--expand-label');
+
+    const chip = screen.getByRole('img', { name: 'Healthy' });
+    expect(chip).toHaveClass('filter-chip--static');
+    expect(chip).toHaveClass('filter-chip--icon-only');
+    expect(chip).toHaveClass('filter-chip--expand-label');
   });
 
   it('adds the icon-only modifier class when iconOnly=true', () => {
@@ -105,27 +100,27 @@ describe('FilterChip', () => {
     expect(screen.getByRole('button', { name: 'healthy' })).toBeInTheDocument();
   });
 
-  it('applies the calibration, edit, and danger variant classes', () => {
-    const { rerender } = renderWithProviders(
-      <FilterChip icon={<span>⚙</span>} label="Calibration recommended" variant="calibration" />,
-    );
-    expect(screen.getByRole('button')).toHaveClass('filter-chip--calibration');
-
-    rerender(<FilterChip icon={<span>✎</span>} label="Edit plant" variant="edit" />);
-    expect(screen.getByRole('button')).toHaveClass('filter-chip--edit');
-
-    rerender(<FilterChip icon={<span>🗑</span>} label="Delete plant" variant="danger" />);
-    expect(screen.getByRole('button')).toHaveClass('filter-chip--danger');
+  it.each(['calibration', 'edit', 'danger'] as const)('applies the %s variant class', (variant) => {
+    renderWithProviders(<FilterChip {...defaultProps} variant={variant} />);
+    expect(screen.getByRole('button')).toHaveClass(`filter-chip--${variant}`);
   });
 
-  it('renders rightSection content', () => {
+  it('holds a working button in a static chip', async () => {
+    const user = userEvent.setup();
+    const onRemove = vi.fn();
     renderWithProviders(
       <FilterChip
-        {...defaultProps}
-        rightSection={<button type="button" aria-label="Remove snooze">×</button>}
+        icon={<span>🔕</span>}
+        label="Snoozed"
+        variant="snooze"
+        rightSection={<button type="button" aria-label="Remove snooze" onClick={onRemove}>×</button>}
       />,
     );
-    expect(screen.getByRole('button', { name: 'Remove snooze' })).toBeInTheDocument();
+
+    await user.tab();
+    expect(screen.getByRole('button', { name: 'Remove snooze' })).toHaveFocus();
+    await user.keyboard('{Enter}');
+    expect(onRemove).toHaveBeenCalledOnce();
   });
 
   it('calls onClick when the button is clicked', async () => {

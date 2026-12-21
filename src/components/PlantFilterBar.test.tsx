@@ -16,6 +16,7 @@ const defaultCounts = {
   wateringNeeded: 1,
   offline: 0,
   rechargeNeeded: 2,
+  noSensor: 0,
 };
 
 const defaultProps = {
@@ -87,6 +88,33 @@ describe('PlantFilterBar', () => {
     expect(onToggleFilter).toHaveBeenCalledWith('RECHARGE_NEEDED');
   });
 
+  it('offers the no-sensor filter only when a plant has no sensor', async () => {
+    const user = userEvent.setup();
+    const onToggleFilter = vi.fn();
+    const { rerender } = renderWithProviders(
+      <PlantFilterBar {...defaultProps} onToggleFilter={onToggleFilter} />,
+    );
+
+    expect(screen.queryByText(/without a sensor/)).not.toBeInTheDocument();
+
+    rerender(
+      <PlantFilterBar
+        {...defaultProps}
+        counts={{ ...defaultCounts, noSensor: 1 }}
+        onToggleFilter={onToggleFilter}
+      />,
+    );
+
+    await user.click(screen.getByText('1 without a sensor'));
+    expect(onToggleFilter).toHaveBeenCalledWith('NO_SENSOR');
+  });
+
+  it('keeps the no-sensor filter visible while it is active, so it can be turned off', () => {
+    renderWithProviders(<PlantFilterBar {...defaultProps} activeFilter="NO_SENSOR" />);
+
+    expect(screen.getByRole('button', { name: 'without a sensor' })).toHaveClass('filter-chip--active');
+  });
+
   it('calls onSortChange when sort option is selected', async () => {
     const user = userEvent.setup();
     const onSortChange = vi.fn();
@@ -94,7 +122,7 @@ describe('PlantFilterBar', () => {
     renderWithProviders(<PlantFilterBar {...defaultProps} onSortChange={onSortChange} />);
 
     await user.click(screen.getByRole('button', { name: 'Sort plants' }));
-    await user.click(await screen.findByText('Humidity (lowest first)'));
+    await user.click(await screen.findByText('Moisture (lowest first)'));
 
     expect(onSortChange).toHaveBeenCalledWith('humidity-low');
   });

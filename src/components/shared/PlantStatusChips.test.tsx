@@ -3,51 +3,43 @@ import { renderWithProviders, screen } from '@/test/render';
 import PlantStatusChips from '@/components/shared/PlantStatusChips';
 
 describe('PlantStatusChips', () => {
-  it('renders a chip for each status with its label', () => {
+  it('shows a label for each status', () => {
     renderWithProviders(
       <PlantStatusChips statuses={['WATERING_NEEDED', 'RECHARGE_NEEDED']} />,
     );
 
-    expect(screen.getByRole('button', { name: 'Needs water' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Needs recharge' })).toBeInTheDocument();
+    expect(screen.getByText('Needs water')).toBeInTheDocument();
+    expect(screen.getByText('Needs recharge')).toBeInTheDocument();
   });
 
-  it('keeps Healthy icon-only by default and expands labels when expanded', () => {
+  it('keeps Healthy icon-only by default and shows its label when expanded', () => {
     const { rerender } = renderWithProviders(<PlantStatusChips statuses={['HEALTHY']} />);
 
-    const healthy = screen.getByRole('button', { name: 'Healthy' });
+    const healthy = screen.getByRole('img', { name: 'Healthy' });
     expect(healthy).toHaveClass('filter-chip--icon-only');
     expect(healthy).toHaveClass('filter-chip--expand-label');
-    expect(healthy).toHaveClass('filter-chip--static');
 
     rerender(<PlantStatusChips statuses={['HEALTHY']} expanded />);
 
-    expect(screen.getByRole('button', { name: 'Healthy' })).not.toHaveClass('filter-chip--icon-only');
+    expect(screen.queryByRole('img', { name: 'Healthy' })).not.toBeInTheDocument();
+    expect(screen.getByText('Healthy')).toBeInTheDocument();
   });
 
-  it('never collapses attention statuses to icon-only', () => {
+  it('never collapses statuses that need attention, or a missing sensor, to an icon', () => {
     renderWithProviders(
-      <PlantStatusChips statuses={['WATERING_NEEDED', 'OFFLINE', 'RECHARGE_NEEDED']} />,
+      <PlantStatusChips statuses={['WATERING_NEEDED', 'OFFLINE', 'RECHARGE_NEEDED', 'NO_SENSOR']} />,
     );
 
-    expect(screen.getByRole('button', { name: 'Needs water' })).not.toHaveClass('filter-chip--icon-only');
-    expect(screen.getByRole('button', { name: 'Offline' })).not.toHaveClass('filter-chip--icon-only');
-    expect(screen.getByRole('button', { name: 'Needs recharge' })).not.toHaveClass('filter-chip--icon-only');
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
+    expect(screen.getByText('Needs water')).toBeInTheDocument();
+    expect(screen.getByText('Offline')).toBeInTheDocument();
+    expect(screen.getByText('Needs recharge')).toBeInTheDocument();
+    expect(screen.getByText('No sensor')).toBeInTheDocument();
   });
 
-  it('applies the matching variant class for each status', () => {
-    renderWithProviders(
-      <PlantStatusChips
-        statuses={['HEALTHY', 'WATERING_NEEDED', 'OFFLINE', 'RECHARGE_NEEDED']}
-        expanded
-      />,
-    );
+  it('does not offer the statuses as buttons', () => {
+    renderWithProviders(<PlantStatusChips statuses={['HEALTHY', 'RECHARGE_NEEDED']} />);
 
-    expect(screen.getByRole('button', { name: 'Healthy' })).toHaveClass('filter-chip--healthy');
-    expect(screen.getByRole('button', { name: 'Healthy' })).toHaveClass('filter-chip--static');
-    expect(screen.getByRole('button', { name: 'Needs water' })).toHaveClass('filter-chip--watering');
-    expect(screen.getByRole('button', { name: 'Needs water' })).toHaveClass('filter-chip--static');
-    expect(screen.getByRole('button', { name: 'Offline' })).toHaveClass('filter-chip--offline');
-    expect(screen.getByRole('button', { name: 'Needs recharge' })).toHaveClass('filter-chip--recharge');
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 });

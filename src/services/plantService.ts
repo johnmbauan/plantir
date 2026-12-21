@@ -169,7 +169,7 @@ function enrichPlant(plant: RawPlant): EnrichedPlant {
       potDepthClass,
       speciesId: plant.species_id ?? null,
       species,
-      statuses: ["OFFLINE"],
+      statuses: ["NO_SENSOR"],
       humidityPercent: null,
       rawHumidityPercent: null,
       threshold: null,

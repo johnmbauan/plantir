@@ -106,7 +106,7 @@ export default function ForgotPasswordPage() {
             </Button>
           )}
 
-          <Anchor component={Link} to="/login" size="sm" ta="center">
+          <Anchor component={Link} to="/login" className="touch-target" size="sm" ta="center">
             {t("auth.forgotPassword.backToSignIn")}
           </Anchor>
         </Stack>

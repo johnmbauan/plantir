@@ -6,6 +6,8 @@ import { useTranslation } from "react-i18next";
 import { useAuth } from "@/context/AuthContext";
 import supabase from "@/supabase";
 import { DASHBOARD_PATH } from "@/constants/routes";
+import { readGuestLocale } from "@/i18n/guestLocale";
+import { updateLocale } from "@/services/notificationService";
 import {
   clearPendingPasswordSetup,
   needsPasswordSetup,
@@ -64,6 +66,11 @@ export default function SetPasswordPage() {
       });
       if (updateError) throw updateError;
       clearPendingPasswordSetup();
+      // New accounts are created in Italian. Save the language this person is already reading, so
+      // the app and the alert emails match it. The account works without it, so a failure is only logged.
+      await updateLocale(readGuestLocale()).catch((err) =>
+        console.error("Failed to save the language of a new account:", err),
+      );
       navigate(DASHBOARD_PATH, { replace: true });
     } catch (err) {
       setError(getErrorMessage(err));

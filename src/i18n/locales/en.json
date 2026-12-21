@@ -26,6 +26,12 @@
   "errors": {
     "unknown": "An unknown error occurred"
   },
+  "notFound": {
+    "title": "This page doesn't exist",
+    "body": "The address may be mistyped, or the page may have moved.",
+    "goToDashboard": "Go to the dashboard",
+    "goToHome": "Go to the home page"
+  },
   "nav": {
     "homeAria": "Plantir home",
     "dashboard": "Dashboard",
@@ -167,14 +173,16 @@
     "needWatering": "need watering",
     "offline": "offline",
     "needRecharge": "need recharge",
+    "noSensor": "without a sensor",
     "searchPlantsPlaceholder": "Search plants…",
     "searchPlantsAria": "Search plants",
     "searchDevicesPlaceholder": "Search by serial or plant…",
     "searchDevicesAria": "Search sensors",
     "clearSearchAria": "Clear search",
     "sortAria": "Sort plants",
-    "sortHumidityLow": "Humidity (lowest first)",
-    "sortHumidityHigh": "Humidity (highest first)",
+    "sortUrgency": "Most urgent first",
+    "sortHumidityLow": "Moisture (lowest first)",
+    "sortHumidityHigh": "Moisture (highest first)",
     "sortLastSeen": "Last seen (recent first)",
     "sortName": "Name (A-Z)"
   },
@@ -182,7 +190,8 @@
     "healthy": "Healthy",
     "needsWater": "Needs water",
     "offline": "Offline",
-    "needsRecharge": "Needs recharge"
+    "needsRecharge": "Needs recharge",
+    "noSensor": "No sensor"
   },
   "humidityBar": {
     "minThreshold": "min {{threshold}}%"
@@ -250,9 +259,11 @@
     },
     "alerts": {
       "wateringTitle": "{{plantName}} needs water",
-      "wateringBody": "Humidity reading: {{humidity}}%",
+      "wateringBody": "Moisture reading: {{humidity}}%",
       "lastReading": "last reading {{time}}",
+      "lastReadingSummary": "Last reading {{time}}",
       "neverSeen": "never seen",
+      "neverSeenSummary": "No reading received yet",
       "offlineTitleSingle": "{{plantName}} is offline",
       "offlineTitleMulti": "{{count}} sensors offline",
       "offlineBodyIntro": "The following plants haven't sent data in too long:"
@@ -363,7 +374,7 @@
     },
     "addPlant": "Add Plant",
     "emptyTitle": "No plants yet",
-    "emptyDescription": "Add a plant to start tracking its humidity. Give it a name and optionally a photo.",
+    "emptyDescription": "Add a plant to start tracking its moisture. Give it a name and optionally a photo.",
     "addFirstPlant": "Add your first plant",
     "noSearchMatch": "No plants match your search.",
     "assign": "Assign",
@@ -394,7 +405,7 @@
     "updatedMessage": "Plant updated successfully"
   },
   "potDepth": {
-    "tooltip": "In taller pots, the surface can dry out sooner than the soil below. Plantir uses pot height to give you more reliable humidity readings and watering alerts.",
+    "tooltip": "In taller pots, the surface can dry out sooner than the soil below. Plantir uses pot height to give you more reliable moisture readings and watering alerts.",
     "notSure": "Not sure / skip",
     "compact": "≤ 15 cm",
     "small": "15–25 cm",
@@ -448,20 +459,20 @@
     "fullSizeAria": "Full size photo of {{name}}",
     "closeFullSizeAria": "Close full size photo",
     "currentStatus": "Current status",
-    "humidity": "Humidity",
+    "humidity": "Moisture",
     "noReading": "No reading",
     "lastWatered": "Last watered",
     "noDevice": "No sensor",
     "battery": "Battery",
     "reportingInterval": "Reporting interval",
     "connectDeviceTitle": "Connect a sensor to track history",
-    "connectDeviceBody": "Assign a sensor to this plant to collect humidity, battery, and measurement history.",
+    "connectDeviceBody": "Assign a sensor to this plant to collect moisture, battery, and measurement history.",
     "measurementHistory": "Measurement history",
     "range7d": "7 days",
     "range14d": "14 days",
     "range30d": "30 days",
     "range90d": "90 days",
-    "humidityTrend": "Humidity trend",
+    "humidityTrend": "Moisture trend",
     "batteryTrend": "Battery trend"
   },
   "historyChart": {
@@ -506,14 +517,14 @@
     "serialNumber": "Serial number",
     "serialPlaceholder": "e.g. SN-001",
     "serialRequired": "Serial number is required",
-    "humiditySensor": "Humidity sensor",
+    "humiditySensor": "Moisture sensor",
     "plant": "Plant",
     "plantPlaceholder": "Select a plant",
     "clearPlantAria": "Clear plant",
     "plantsWithDeviceDisabled": "Plants that already have a sensor assigned are disabled.",
     "deviceAssigned": "sensor assigned",
     "wateringAlerts": "Watering alerts",
-    "alertWhenBelow": "Alert when humidity drops below this value",
+    "alertWhenBelow": "Alert when moisture drops below this value",
     "suggestedFromSpecies": "Suggested from species: {{threshold}}%",
     "thresholdRangeError": "Threshold must be between 0 and 100",
     "reportingInterval": "Reporting interval",
@@ -544,7 +555,7 @@
     "prepare": {
       "title": "Prepare",
       "pcRecommendation": "For the best experience, we recommend completing this setup from a PC or laptop.",
-      "intro": "This wizard will guide you through registering a Plantir humidity sensor and linking it to your account.",
+      "intro": "This wizard will guide you through registering a Plantir moisture sensor and linking it to your account.",
       "assignPlant": "Assign to plant (optional)",
       "assignPlantPlaceholder": "You can assign a plant now or later"
     },

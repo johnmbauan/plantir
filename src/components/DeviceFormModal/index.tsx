@@ -54,6 +54,7 @@ export default function DeviceFormModal({
     <Modal
       opened={opened}
       onClose={handleClose}
+      closeButtonProps={{ "aria-label": t("common.close") }}
       title={
         createdDevice ? (
           t("deviceForm.createdTitle")

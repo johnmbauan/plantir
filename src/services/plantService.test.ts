@@ -237,7 +237,7 @@ describe('plantService', () => {
       expect(plants[0].statuses).toEqual(expect.arrayContaining(['OFFLINE', 'WATERING_NEEDED', 'RECHARGE_NEEDED']));
     });
 
-    it('returns offline plant without humidity device', async () => {
+    it('says a plant has no sensor, instead of calling it offline', async () => {
       mockAuthenticatedUser();
       mockUserPlants([{
         id: 1,
@@ -248,7 +248,7 @@ describe('plantService', () => {
       }]);
 
       const plants = await fetchPlants();
-      expect(plants[0].statuses).toEqual(['OFFLINE']);
+      expect(plants[0].statuses).toEqual(['NO_SENSOR']);
     });
 
     it('sorts plants with null humidity after those with readings', async () => {
@@ -457,7 +457,7 @@ describe('plantService', () => {
 
       const plants = await fetchPlants();
       expect(plants[0]).toMatchObject({
-        statuses: ['OFFLINE'],
+        statuses: ['NO_SENSOR'],
         deviceId: null,
         serialNumber: null,
       });

@@ -8,9 +8,9 @@ const navLinkStyle = ({ isActive }: { isActive: boolean }) => ({
   textDecoration: "none",
   fontWeight: 500,
   fontSize: "0.95rem",
-  color: isActive ? "var(--terracotta-900)" : "var(--green-500)",
+  color: isActive ? "var(--terracotta-900)" : "var(--green-600)",
   borderBottom: isActive ? "2px solid var(--terracotta-500)" : "2px solid transparent",
-  paddingBottom: "2px",
+  paddingBlock: "11px",
   transition: "color 0.2s, border-color 0.2s",
 });
 
@@ -27,9 +27,11 @@ export default function NavDrawer({ opened, onClose, isAdmin }: Props) {
       opened={opened}
       onClose={onClose}
       size="xs"
+      closeButtonProps={{ "aria-label": t("common.close") }}
       title={
         <UnstyledButton
           component={Link}
+          className="touch-target"
           to={DASHBOARD_PATH}
           onClick={onClose}
           aria-label={t("nav.homeAria")}
@@ -40,7 +42,7 @@ export default function NavDrawer({ opened, onClose, isAdmin }: Props) {
       }
       styles={{ header: { background: "var(--terracotta-50)", borderBottom: "1px solid var(--terracotta-100)" } }}
     >
-      <Stack gap="xl" pt="md">
+      <Stack gap={4} pt="md">
         <NavLink to={DASHBOARD_PATH} end style={navLinkStyle} onClick={onClose}>
           {t("nav.dashboard")}
         </NavLink>

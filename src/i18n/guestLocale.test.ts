@@ -11,11 +11,18 @@ describe("guestLocale", () => {
     vi.restoreAllMocks();
   });
 
-  it("returns Italian when nothing is stored", () => {
-    expect(readGuestLocale()).toBe("it");
+  it.each([
+    ["Italian", ["it-IT", "en-US"], "it"],
+    ["English", ["en-GB", "it"], "en"],
+    ["the first language Plantir speaks", ["fr-FR", "it", "en"], "it"],
+    ["English when Plantir speaks none of them", ["fr-FR", "de"], "en"],
+  ])("follows the browser on a first visit: %s", (_description, languages, expectedLocale) => {
+    vi.spyOn(navigator, "languages", "get").mockReturnValue(languages);
+    expect(readGuestLocale()).toBe(expectedLocale);
   });
 
-  it("returns a stored English or Italian locale", () => {
+  it("returns a stored English or Italian locale, whatever the browser prefers", () => {
+    vi.spyOn(navigator, "languages", "get").mockReturnValue(["it-IT"]);
     localStorage.setItem(GUEST_LOCALE_STORAGE_KEY, "en");
     expect(readGuestLocale()).toBe("en");
 
@@ -23,12 +30,14 @@ describe("guestLocale", () => {
     expect(readGuestLocale()).toBe("it");
   });
 
-  it("returns Italian for an unknown stored value", () => {
+  it("follows the browser when the stored value is unknown", () => {
+    vi.spyOn(navigator, "languages", "get").mockReturnValue(["it-IT"]);
     localStorage.setItem(GUEST_LOCALE_STORAGE_KEY, "fr");
     expect(readGuestLocale()).toBe("it");
   });
 
-  it("returns Italian when storage cannot be read", () => {
+  it("follows the browser when storage cannot be read", () => {
+    vi.spyOn(navigator, "languages", "get").mockReturnValue(["it-IT"]);
     vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
       throw new Error("denied");
     });

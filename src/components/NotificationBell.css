@@ -1,0 +1,17 @@
+.notification-item__main {
+  height: auto;
+  padding-block: 10px;
+  white-space: normal;
+}
+
+/* Lines the snooze actions up with the text: item padding, picture width and the gap after it. */
+.notification-item__snooze {
+  padding: 0 0 8px 48px;
+}
+
+.notification-item__snooze .mantine-Menu-item {
+  width: auto;
+  color: var(--green-700);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+}

@@ -36,7 +36,7 @@
 .expedition-journal__stat-label {
   font-size: 0.78rem;
   letter-spacing: 0.02em;
-  color: var(--stone-500);
+  color: var(--stone-600);
 }
 
 .expedition-journal__section-title {
@@ -72,12 +72,12 @@
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--green-500);
+  color: var(--green-600);
 }
 
 .expedition-journal__story-hook {
   font-style: italic;
-  color: var(--stone-500);
+  color: var(--stone-600);
 }
 
 .expedition-journal__threads {
@@ -124,7 +124,8 @@
 }
 
 .expedition-journal__trail--unvisited {
-  opacity: 0.78;
+  border-style: dashed;
+  background: transparent;
 }
 
 @media (max-width: 36rem) {

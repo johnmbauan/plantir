@@ -4,6 +4,8 @@ import userEvent from '@testing-library/user-event';
 import { renderWithProviders, screen, waitFor } from '@/test/render';
 import { buildSession } from '@/test/builders/session';
 import { mockSession, mockGetSession, resetSupabaseMocks, supabaseMock } from '@/test/mocks/supabase';
+import { GUEST_LOCALE_STORAGE_KEY, writeGuestLocale } from '@/i18n/guestLocale';
+import { updateLocale } from '@/services/notificationService';
 import { clearPendingPasswordSetup, PASSWORD_REQUIREMENTS_MESSAGE } from '@/pages/password/password-helper';
 import SetPasswordPage from './SetPasswordPage';
 
@@ -19,11 +21,19 @@ vi.mock('react-router-dom', async () => {
   };
 });
 
+vi.mock('@/services/notificationService', () => ({
+  updateLocale: vi.fn(),
+}));
+
+const mockUpdateLocale = vi.mocked(updateLocale);
+
 describe('SetPasswordPage', () => {
   beforeEach(() => {
     resetSupabaseMocks();
     clearPendingPasswordSetup();
     vi.clearAllMocks();
+    localStorage.removeItem(GUEST_LOCALE_STORAGE_KEY);
+    mockUpdateLocale.mockResolvedValue(undefined);
     supabaseMock.auth.updateUser.mockResolvedValue({ error: null });
   });
 
@@ -106,6 +116,34 @@ describe('SetPasswordPage', () => {
       data: { needs_password_setup: false },
     });
     expect(navigate).toHaveBeenCalledWith('/dashboard', { replace: true });
+  });
+
+  it.each([
+    ['saves the language the person is reading', () => mockUpdateLocale.mockResolvedValue(undefined)],
+    ['still opens the app when the language cannot be saved', () => mockUpdateLocale.mockRejectedValue(new Error('offline'))],
+  ])('%s', async (_description, arrangeUpdate) => {
+    arrangeUpdate();
+    writeGuestLocale('it');
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const user = userEvent.setup();
+    mockSession(buildSession({
+      user: {
+        id: 'user-1',
+        email: 'invited@example.com',
+        user_metadata: { needs_password_setup: true },
+      },
+    }));
+
+    renderWithProviders(<SetPasswordPage />);
+
+    await user.type(await screen.findByLabelText(/^Password/), 'Secret123');
+    await user.type(screen.getByLabelText(/^Confirm password/), 'Secret123');
+    await user.click(screen.getByRole('button', { name: 'Set password' }));
+
+    await waitFor(() => {
+      expect(navigate).toHaveBeenCalledWith('/dashboard', { replace: true });
+    });
+    expect(mockUpdateLocale).toHaveBeenCalledWith('it');
   });
 
   it('shows error when passwords do not match', async () => {

@@ -3,6 +3,7 @@ import { Stack } from "@mantine/core";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import type { EnrichedPlant, PlantStatus } from "@/types";
+import i18n from "@/i18n";
 import { fetchPlants } from "@/services/plantService";
 import { notifications } from "@mantine/notifications";
 import { getErrorMessage } from "@/utils/error";
@@ -17,12 +18,20 @@ import {
   fetchActiveSnoozedPlants,
   unsnoozeNotification,
 } from "@/services/notificationService";
+import {
+  DEFAULT_DASHBOARD_SORT,
+  readDashboardSort,
+  sortDashboardPlants,
+  writeDashboardSort,
+  type DashboardSort,
+} from "@/utils/dashboardSort";
 import "@/pages/Dashboard.css";
 
 type DashboardFilter = PlantStatus | "all";
-type DashboardSort = "humidity-low" | "humidity-high" | "name" | "last-seen";
 
 export default function Dashboard() {
+  // Effects that load or subscribe use the shared i18n instance instead of t. The t from this hook
+  // changes with the language, so depending on it would load the plants and subscribe again.
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -31,11 +40,7 @@ export default function Dashboard() {
   const [refreshing, setRefreshing] = useState(false);
   const [search, setSearch] = useState("");
   const [activeFilter, setActiveFilter] = useState<DashboardFilter>("all");
-  const [sortBy, setSortBy] = useState<DashboardSort>(() => {
-    const stored = localStorage.getItem("plantir_dashboard_sort");
-    const valid: DashboardSort[] = ["humidity-low", "humidity-high", "name", "last-seen"];
-    return valid.includes(stored as DashboardSort) ? (stored as DashboardSort) : "humidity-low";
-  });
+  const [sortBy, setSortBy] = useState<DashboardSort>(readDashboardSort);
   const [selectedPlant, setSelectedPlant] = useState<EnrichedPlant | null>(null);
   const [highlightedPlantId, setHighlightedPlantId] = useState<number | null>(null);
   const [snoozedUntilByPlantId, setSnoozedUntilByPlantId] = useState<Map<number, string>>(new Map());
@@ -43,6 +48,11 @@ export default function Dashboard() {
   function toggleFilter(status: PlantStatus) {
     setActiveFilter((prev) => (prev === status ? "all" : status));
   }
+
+  const changeSort = useCallback((sort: DashboardSort) => {
+    setSortBy(sort);
+    writeDashboardSort(sort);
+  }, []);
 
   const reloadPlants = useCallback(async (source: "initial" | "manual" | "realtime" = "manual") => {
     if (source === "initial") setLoading(true);
@@ -58,12 +68,12 @@ export default function Dashboard() {
       });
     } catch (err) {
       console.error(err);
-      notifications.show({ color: "red", title: t("common.error"), message: getErrorMessage(err) });
+      notifications.show({ color: "red", title: i18n.t("common.error"), message: getErrorMessage(err) });
     } finally {
       if (source === "initial") setLoading(false);
       if (source !== "initial") setRefreshing(false);
     }
-  }, [t]);
+  }, []);
 
   useEffect(() => {
     // Initial dashboard hydration.
@@ -73,13 +83,9 @@ export default function Dashboard() {
 
   useEffect(() => {
     void recordDashboardVisit()
-      .then((newly) => showUnlockToasts(newly, t))
+      .then((newly) => showUnlockToasts(newly))
       .catch((err) => console.error("Dashboard achievement visit failed:", err));
-  }, [t]);
-
-  useEffect(() => {
-    localStorage.setItem("plantir_dashboard_sort", sortBy);
-  }, [sortBy]);
+  }, []);
 
   const locationSetupPrompt = searchParams.get("setLocation") === "1";
 
@@ -160,8 +166,8 @@ export default function Dashboard() {
           warned = true;
           notifications.show({
             color: "yellow",
-            title: t("dashboard.realtimeUnavailable.title"),
-            message: t("dashboard.realtimeUnavailable.message"),
+            title: i18n.t("dashboard.realtimeUnavailable.title"),
+            message: i18n.t("dashboard.realtimeUnavailable.message"),
           });
         }
       });
@@ -170,13 +176,14 @@ export default function Dashboard() {
       if (debounceTimer) window.clearTimeout(debounceTimer);
       void supabase.removeChannel(channel);
     };
-  }, [reloadPlants, t]);
+  }, [reloadPlants]);
 
   const counts = useMemo(() => ({
     healthy: plants.filter((p) => p.statuses.includes("HEALTHY")).length,
     wateringNeeded: plants.filter((p) => p.statuses.includes("WATERING_NEEDED")).length,
     offline: plants.filter((p) => p.statuses.includes("OFFLINE")).length,
     rechargeNeeded: plants.filter((p) => p.statuses.includes("RECHARGE_NEEDED")).length,
+    noSensor: plants.filter((p) => p.statuses.includes("NO_SENSOR")).length,
   }), [plants]);
 
   const visible = useMemo(() => {
@@ -186,28 +193,7 @@ export default function Dashboard() {
       return matchesSearch && matchesFilter;
     });
 
-    return [...filtered].sort((a, b) => {
-      if (sortBy === "name") return a.name.localeCompare(b.name);
-
-      if (sortBy === "last-seen") {
-        const aTime = a.lastMeasuredAt ? new Date(a.lastMeasuredAt).getTime() : 0;
-        const bTime = b.lastMeasuredAt ? new Date(b.lastMeasuredAt).getTime() : 0;
-        if (bTime !== aTime) return bTime - aTime;
-        return a.name.localeCompare(b.name);
-      }
-
-      if (sortBy === "humidity-high") {
-        const aHumidity = a.humidityPercent ?? Number.NEGATIVE_INFINITY;
-        const bHumidity = b.humidityPercent ?? Number.NEGATIVE_INFINITY;
-        if (bHumidity !== aHumidity) return bHumidity - aHumidity;
-        return a.name.localeCompare(b.name);
-      }
-
-      const aHumidity = a.humidityPercent ?? Number.POSITIVE_INFINITY;
-      const bHumidity = b.humidityPercent ?? Number.POSITIVE_INFINITY;
-      if (aHumidity !== bHumidity) return aHumidity - bHumidity;
-      return a.name.localeCompare(b.name);
-    });
+    return sortDashboardPlants(filtered, sortBy);
   }, [plants, search, activeFilter, sortBy]);
 
   const emptyState = useMemo(() => {
@@ -228,13 +214,13 @@ export default function Dashboard() {
         onAction: () => {
           setSearch("");
           setActiveFilter("all");
-          setSortBy("humidity-low");
+          changeSort(DEFAULT_DASHBOARD_SORT);
         },
       };
     }
 
     return undefined;
-  }, [plants.length, visible.length, navigate, t]);
+  }, [plants.length, visible.length, navigate, changeSort, t]);
 
   const handleUnsnooze = useCallback(async (plantId: number) => {
     setSnoozedUntilByPlantId((prev) => {
@@ -266,7 +252,7 @@ export default function Dashboard() {
         refreshing={refreshing}
         onToggleFilter={toggleFilter}
         onSearchChange={setSearch}
-        onSortChange={setSortBy}
+        onSortChange={changeSort}
         onRefresh={() => void reloadPlants("manual")}
       />
       <PlantLeaderboard

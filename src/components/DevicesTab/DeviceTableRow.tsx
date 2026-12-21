@@ -1,4 +1,4 @@
-import { Table, Group, Text, Anchor, Avatar, Tooltip } from "@mantine/core";
+import { Table, Group, Text, Anchor, Avatar, Tooltip, UnstyledButton } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 import type { Device } from "@/types";
 import { formatInterval } from "@/utils/time";
@@ -29,9 +29,9 @@ export default function DeviceTableRow({
   const calibrated = isDeviceCalibrated(device);
 
   return (
-    <Table.Tr>
-      <Table.Td>
-        <Group gap="xs" wrap="nowrap">
+    <Table.Tr className="stacked-table__entry">
+      <Table.Td className="stacked-table__title">
+        <Group gap="xs">
           <Text fw={500} ff="monospace" size="sm">
             {device.serialNumber}
           </Text>
@@ -44,28 +44,25 @@ export default function DeviceTableRow({
           )}
         </Group>
       </Table.Td>
-      <Table.Td>
+      <Table.Td data-label={t("devicesTab.columns.plant")}>
         {device.plantName && device.plantId != null ? (
-          <Group
-            gap="sm"
-            wrap="nowrap"
-            style={{ cursor: "pointer" }}
-            onClick={() => onOpenPlant(device.plantId!)}
-          >
-            <Avatar src={plantImageUrl} radius="sm" size={36} alt={device.plantName}>
-              {device.plantName.charAt(0).toUpperCase()}
-            </Avatar>
-            <Anchor size="sm" component="span">
-              {device.plantName}
-            </Anchor>
-          </Group>
+          <UnstyledButton className="touch-target" onClick={() => onOpenPlant(device.plantId!)}>
+            <Group gap="sm" wrap="nowrap">
+              <Avatar src={plantImageUrl} radius="sm" size={36} alt="" aria-hidden>
+                {device.plantName.charAt(0).toUpperCase()}
+              </Avatar>
+              <Anchor size="sm" component="span">
+                {device.plantName}
+              </Anchor>
+            </Group>
+          </UnstyledButton>
         ) : (
           <Text size="sm" c="dimmed">
             {t("devicesTab.unassigned")}
           </Text>
         )}
       </Table.Td>
-      <Table.Td className="col-hide-mobile">
+      <Table.Td data-label={t("devicesTab.columns.interval")}>
         {device.humidityConfig ? (
           formatInterval(device.humidityConfig.sleepDurationSeconds, t)
         ) : (
@@ -74,7 +71,7 @@ export default function DeviceTableRow({
           </Text>
         )}
       </Table.Td>
-      <Table.Td>
+      <Table.Td className="stacked-table__actions">
         <Group gap={4} wrap="nowrap">
           {device.type === "humidity" && (
             <Tooltip

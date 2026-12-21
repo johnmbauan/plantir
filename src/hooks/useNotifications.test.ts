@@ -3,6 +3,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, waitFor, act } from '@testing-library/react';
 import { resetSupabaseMocks, supabaseMock } from '@/test/mocks/supabase';
 import { buildSession } from '@/test/builders/session';
+import { WATERING_COLOR } from '@/constants/plantStatus';
 import type { AppNotification } from '@/services/notificationService';
 
 const mockFetchUnreadNotifications = vi.fn();
@@ -246,7 +247,7 @@ describe('useNotifications', () => {
     });
 
     expect(mockNotificationsShow).toHaveBeenCalledWith(
-      expect.objectContaining({ title: 'Monstera needs water', color: 'yellow' }),
+      expect.objectContaining({ title: 'Monstera needs water', color: WATERING_COLOR }),
     );
 
     vi.mocked(document.hasFocus).mockRestore();

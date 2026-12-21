@@ -41,6 +41,14 @@ export default function LeafAvatar({
       w={innerWidth}
       h={innerHeight}
       style={leafStyle}
+      styles={{
+        placeholder: {
+          background: "var(--green-50)",
+          color: "var(--green-700)",
+          // The leaf narrows towards its tip, so two letters need less than Mantine's usual size.
+          fontSize: Math.round(innerWidth * 0.34),
+        },
+      }}
     >
       {initials}
     </Avatar>

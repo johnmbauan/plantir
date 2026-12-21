@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import {
   Alert,
-  Badge,
   Box,
   Button,
   Center,
@@ -24,27 +23,22 @@ import {
   ThemeIcon,
   UnstyledButton,
 } from "@mantine/core";
+import { useFocusReturn } from "@mantine/hooks";
 import { IconBattery, IconBucketDroplet, IconClock, IconDroplet, IconPencil, IconTool } from "@tabler/icons-react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import type { EnrichedPlant, HistoryRange, PlantHistory } from "@/types";
-import { STATUS_CONFIG } from "@/constants/plantStatus";
+import { getMoistureBarColor } from "@/constants/plantStatus";
 import { batteryMantineColor } from "@/utils/color-utils";
 import { getErrorMessage } from "@/utils/error";
 import { getEffectiveHumidity } from "@/utils/effectiveHumidity";
 import { formatInterval, relativeTime } from "@/utils/time";
 import HumidityBar from "@/components/HumidityBar";
 import HistoryLineChart from "@/components/HistoryLineChart";
+import PlantStatusChips from "@/components/shared/PlantStatusChips";
 import { SpeciesCareCard } from "@/components/shared/SpeciesCareCard";
 import { fetchLastWateredAt, fetchPlantHistory } from "@/services/plantService";
 import { recordClientEvent, showUnlockToasts } from "@/services/achievementService";
-
-const STATUS_LABEL_KEY: Record<string, string> = {
-  HEALTHY: "plantStatus.healthy",
-  WATERING_NEEDED: "plantStatus.needsWater",
-  OFFLINE: "plantStatus.offline",
-  RECHARGE_NEEDED: "plantStatus.needsRecharge",
-};
 
 interface Props {
   plant: EnrichedPlant | null;
@@ -88,6 +82,8 @@ export default function PlantDetailModal({ plant, opened, onClose }: Props) {
   const [lastWateredAt, setLastWateredAt] = useState<string | null>(null);
   const [lastWateredLoading, setLastWateredLoading] = useState(false);
   const [imageExpanded, setImageExpanded] = useState(false);
+  // The dialog unmounts as soon as no plant is selected, so it cannot send focus back by itself.
+  useFocusReturn({ opened });
 
   const loadHistory = useCallback(async (plantId: number, selectedRange: HistoryRange) => {
     setHistoryLoading(true);
@@ -158,21 +154,19 @@ export default function PlantDetailModal({ plant, opened, onClose }: Props) {
 
   if (!plant) return null;
 
-  const SEVERITY = ["OFFLINE", "WATERING_NEEDED", "HEALTHY"] as const;
-  const primaryStatus = SEVERITY.find((s) => plant.statuses.includes(s)) ?? "HEALTHY";
-  const { barColor } = STATUS_CONFIG[primaryStatus];
+  const barColor = getMoistureBarColor(plant.statuses);
 
   return (
-    <Modal opened={opened} onClose={onClose} title={<Text fw={700}>{plant.name}</Text>} size="lg">
+    <Modal
+      opened={opened}
+      onClose={onClose}
+      title={<Text fw={700}>{plant.name}</Text>}
+      size="lg"
+      closeButtonProps={{ "aria-label": t("common.close") }}
+    >
       <Stack gap="md">
         <Group justify="space-between" align="center">
-          <Group gap={6}>
-            {plant.statuses.map((s) => (
-              <Badge key={s} color={STATUS_CONFIG[s].color} variant="light">
-                {t(STATUS_LABEL_KEY[s] ?? `plantStatus.${s.toLowerCase()}`)}
-              </Badge>
-            ))}
-          </Group>
+          <PlantStatusChips statuses={plant.statuses} expanded />
           <Group gap="xs">
             <Button
               component={Link}

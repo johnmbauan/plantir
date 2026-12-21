@@ -46,7 +46,7 @@ describe('AssignmentSection', () => {
     );
 
     expect(screen.getByDisplayValue('SN-001')).toHaveAttribute('readonly');
-    expect(screen.getByText('Humidity sensor')).toBeInTheDocument();
+    expect(screen.getByText('Moisture sensor')).toBeInTheDocument();
   });
 
   it('shows serial validation error', () => {

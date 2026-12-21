@@ -35,6 +35,17 @@ describe('PlantFilterSearch', () => {
     expect(screen.getByTestId('filter-search')).toHaveClass('filter-search--open');
   });
 
+  it('expands when the keyboard reaches the field', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<PlantFilterSearch value="" onChange={vi.fn()} />);
+
+    await user.tab();
+    await user.tab();
+
+    expect(screen.getByPlaceholderText('Search plants…')).toHaveFocus();
+    expect(screen.getByTestId('filter-search')).toHaveClass('filter-search--open');
+  });
+
   it('calls onChange when typing', async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();

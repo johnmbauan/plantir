@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
+import userEvent from '@testing-library/user-event';
 import { renderWithProviders, screen, within } from '@/test/render';
 import NavDrawer from '@/components/NavDrawer';
 
@@ -15,6 +16,16 @@ describe('NavDrawer', () => {
     expect(screen.getByRole('link', { name: 'Garden' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Settings' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Profile' })).not.toBeInTheDocument();
+  });
+
+  it('closes from the button in the header', async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    renderWithProviders(<NavDrawer opened onClose={onClose} />);
+
+    await user.click(screen.getByRole('button', { name: 'Close' }));
+
+    expect(onClose).toHaveBeenCalledOnce();
   });
 
   it('shows admin link for admin users', () => {

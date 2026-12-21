@@ -1,0 +1,46 @@
+/*
+ * Makes controls at least 44 px on touch screens, where a finger is less exact than a mouse.
+ * Our own chips, icon buttons and search box do the same next to their own styles.
+ */
+@media (pointer: coarse) {
+  .mantine-ActionIcon-root,
+  .mantine-Burger-root,
+  .mantine-CloseButton-root,
+  .mantine-SegmentedControl-label,
+  .mantine-Stepper-step {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .mantine-Button-root,
+  .mantine-Input-input,
+  .mantine-Menu-item,
+  .mantine-Tabs-tab {
+    min-height: 44px;
+  }
+
+  .mantine-SegmentedControl-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .mantine-Stepper-step {
+    justify-content: center;
+  }
+
+  /* For links and small buttons that must keep their size: extends only the area that can be tapped. */
+  .touch-target {
+    position: relative;
+  }
+
+  .touch-target::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
+}

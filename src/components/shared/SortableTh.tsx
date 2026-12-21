@@ -9,7 +9,6 @@ interface SortableThProps {
   activeKey: string;
   direction: SortDirection;
   onSort: (key: string) => void;
-  className?: string;
   w?: number | string;
 }
 
@@ -19,7 +18,6 @@ export function SortableTh({
   activeKey,
   direction,
   onSort,
-  className,
   w,
 }: SortableThProps) {
   const { t } = useTranslation();
@@ -31,7 +29,7 @@ export function SortableTh({
     : IconSelector;
 
   return (
-    <Table.Th className={className} w={w}>
+    <Table.Th w={w}>
       <UnstyledButton
         onClick={() => onSort(columnKey)}
         onKeyDown={(e) => {

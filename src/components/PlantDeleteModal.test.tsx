@@ -38,6 +38,18 @@ describe('PlantDeleteModal', () => {
     expect(within(dialog).getByText(/sensors currently assigned/i)).toBeInTheDocument();
   });
 
+  it('closes from the button in the header', async () => {
+    const user = userEvent.setup();
+
+    renderWithProviders(
+      <PlantDeleteModal opened plant={buildPlant()} onClose={onClose} onDeleted={onDeleted} />,
+    );
+
+    await user.click(within(getDialog()).getByRole('button', { name: 'Close' }));
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
   it('calls onClose when cancel is clicked', async () => {
     const user = userEvent.setup();
 

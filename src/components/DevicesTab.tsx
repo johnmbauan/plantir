@@ -66,10 +66,10 @@ export default function DevicesTab({ reloadKey, onMutated }: { reloadKey: number
     });
   }
 
-  const SORTABLE_COLUMNS: { key: DevicesTabSortKey; label: string; className?: string }[] = [
+  const SORTABLE_COLUMNS: { key: DevicesTabSortKey; label: string }[] = [
     { key: "serial", label: t("devicesTab.columns.serialNumber") },
     { key: "plant", label: t("devicesTab.columns.plant") },
-    { key: "interval", label: t("devicesTab.columns.interval"), className: "col-hide-mobile" },
+    { key: "interval", label: t("devicesTab.columns.interval") },
   ];
 
   const loadData = async () => {
@@ -186,7 +186,7 @@ export default function DevicesTab({ reloadKey, onMutated }: { reloadKey: number
         </div>
       </div>
 
-      <Table.ScrollContainer minWidth={550}>
+      <Table.ScrollContainer minWidth={550} className="stacked-table">
         <Table verticalSpacing="sm">
           <Table.Thead>
             <Table.Tr>
@@ -198,10 +198,9 @@ export default function DevicesTab({ reloadKey, onMutated }: { reloadKey: number
                   activeKey={sortKey}
                   direction={sortDir}
                   onSort={handleSort}
-                  className={col.className}
                 />
               ))}
-              <Table.Th w={100}>{t("devicesTab.columns.actions")}</Table.Th>
+              <Table.Th w={100} className="stacked-table__actions">{t("devicesTab.columns.actions")}</Table.Th>
             </Table.Tr>
           </Table.Thead>
           <Table.Tbody>

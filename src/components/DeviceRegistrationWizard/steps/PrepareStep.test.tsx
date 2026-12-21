@@ -23,7 +23,7 @@ describe('PrepareStep', () => {
       <PrepareStep plantOptions={plantOptions} plantId={null} onPlantChange={vi.fn()} />,
     );
 
-    expect(screen.getByText(/registering a Plantir humidity sensor/i)).toBeInTheDocument();
+    expect(screen.getByText(/registering a Plantir moisture sensor/i)).toBeInTheDocument();
     expect(screen.getByPlaceholderText('You can assign a plant now or later')).toBeInTheDocument();
   });
 

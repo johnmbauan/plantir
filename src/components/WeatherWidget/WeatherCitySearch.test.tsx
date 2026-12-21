@@ -81,7 +81,7 @@ describe('WeatherCitySearch', () => {
 
     renderWithProviders(<WeatherCitySearch onCitySelect={onCitySelect} />);
 
-    await user.click(screen.getByText('Rome'));
+    await user.click(screen.getByRole('button', { name: /Rome/ }));
     expect(onCitySelect).toHaveBeenCalledWith(
       expect.objectContaining({ name: 'Rome', country: 'Italy' }),
     );

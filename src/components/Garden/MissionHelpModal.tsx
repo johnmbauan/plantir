@@ -53,6 +53,7 @@ export default function MissionHelpModal({ opened, mode, onClose, onStartFirst }
       size="md"
       centered
       closeOnClickOutside={false}
+      closeButtonProps={{ "aria-label": t("common.close") }}
       transitionProps={{ duration: 0 }}
     >
       <Stack gap="md">

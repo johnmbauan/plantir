@@ -13,7 +13,7 @@ describe('PlantSortMenu', () => {
 
   it('does not mark the button active for the default sort', () => {
     renderWithProviders(
-      <PlantSortMenu value="humidity-low" onChange={vi.fn()} />,
+      <PlantSortMenu value="urgency" onChange={vi.fn()} />,
     );
     expect(screen.getByRole('button', { name: 'Sort plants' })).not.toHaveClass(
       'filter-icon-btn--active',
@@ -38,7 +38,7 @@ describe('PlantSortMenu', () => {
     );
 
     await user.click(screen.getByRole('button', { name: 'Sort plants' }));
-    await user.click(await screen.findByText('Humidity (lowest first)'));
+    await user.click(await screen.findByText('Moisture (lowest first)'));
 
     expect(onChange).toHaveBeenCalledWith('humidity-low');
   });
@@ -52,8 +52,9 @@ describe('PlantSortMenu', () => {
 
     await user.click(screen.getByRole('button', { name: 'Sort plants' }));
 
-    expect(await screen.findByText('Humidity (lowest first)')).toBeInTheDocument();
-    expect(screen.getByText('Humidity (highest first)')).toBeInTheDocument();
+    expect(await screen.findByText('Most urgent first')).toBeInTheDocument();
+    expect(screen.getByText('Moisture (lowest first)')).toBeInTheDocument();
+    expect(screen.getByText('Moisture (highest first)')).toBeInTheDocument();
     expect(screen.getByText('Last seen (recent first)')).toBeInTheDocument();
     expect(screen.getByText('Name (A-Z)')).toBeInTheDocument();
   });

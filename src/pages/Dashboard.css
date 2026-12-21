@@ -90,6 +90,25 @@
   text-overflow: ellipsis;
 }
 
+.leaderboard-name--button {
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* The whole card opens the plant, so the whole card shows the keyboard focus. */
+.leaderboard-row:has(.leaderboard-name--button:focus-visible) {
+  outline: 2px solid var(--green-700);
+  outline-offset: 2px;
+}
+
+.leaderboard-row:has(.leaderboard-name--button:focus-visible) .leaderboard-name--button {
+  outline: none;
+}
+
 .leaderboard-name-row {
   display: inline-flex;
   align-items: center;
@@ -128,6 +147,17 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 4px;
+}
+
+.leaderboard-unsnooze {
+  padding: 0 2px;
+  border: none;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
 }
 
 .leaderboard-track {
@@ -190,7 +220,7 @@
 .leaderboard-time {
   font-size: 11px;
   font-weight: 500;
-  color: var(--green-400);
+  color: var(--green-600);
   line-height: 1.1;
 }
 
@@ -255,9 +285,26 @@
     font-size: 1.2rem;
   }
 
+  /* The status chips get a line of their own, because their labels do not fit beside the name. */
   .leaderboard-row {
-    gap: 10px;
+    display: grid;
+    grid-template-columns: 130px 1fr auto;
+    gap: 8px 10px;
     padding: 10px 12px;
+  }
+
+  .leaderboard-track-wrapper {
+    display: contents;
+  }
+
+  .leaderboard-meta {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .leaderboard-badges-row {
+    grid-column: 1 / -1;
+    grid-row: 2;
   }
 }
 

@@ -134,6 +134,24 @@ describe('notificationService', () => {
       expect(mockFetchPlantStatusesByIds).toHaveBeenCalledWith([2]);
     });
 
+    it('resolves offline notifications once the sensor is no longer assigned', async () => {
+      mockAuthenticatedUser();
+      const offlineNotification: AppNotification = {
+        id: 'n-offline',
+        type: 'offline',
+        title: 'Plants offline',
+        body: 'Monstera is offline',
+        payload: { plants: [{ plantId: 2, plantName: 'Monstera', lastSeenAt: null }] },
+        created_at: '2026-07-06T08:00:00Z',
+      };
+      mockFetchPlantStatusesByIds.mockResolvedValue(new Map([[2, ['NO_SENSOR']]]));
+      setupFromMocks({
+        notifications: { data: null, error: null },
+      });
+
+      await expect(autoResolveNotifications([offlineNotification])).resolves.toEqual([]);
+    });
+
     it('keeps notifications that still need attention', async () => {
       mockAuthenticatedUser();
       mockFetchPlantStatusesByIds.mockResolvedValue(new Map([[1, ['WATERING_NEEDED']]]));

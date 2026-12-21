@@ -1,4 +1,4 @@
-import { Box, Group, TextInput, ActionIcon, Stack, Text } from "@mantine/core";
+import { Box, Group, TextInput, ActionIcon, Stack, Text, UnstyledButton } from "@mantine/core";
 import { IconSearch } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import type { GeocodingResult } from "@/services/weatherService";
@@ -65,7 +65,7 @@ export function WeatherCitySearch({
       {searchResults.length > 0 && (
         <Stack gap={0} className="weather-search-results" mt={6}>
           {searchResults.map((result) => (
-            <Box
+            <UnstyledButton
               key={result.id}
               className="weather-search-result"
               onClick={() => onCitySelect(result)}
@@ -76,7 +76,7 @@ export function WeatherCitySearch({
               <Text size="xs" c="dimmed">
                 {[result.admin1, result.country].filter(Boolean).join(", ")}
               </Text>
-            </Box>
+            </UnstyledButton>
           ))}
         </Stack>
       )}

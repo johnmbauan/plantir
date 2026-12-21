@@ -47,11 +47,11 @@ export default function PlantsTab({ reloadKey, onMutated }: { reloadKey: number;
   const [plantToDelete, setPlantToDelete] = useState<EnrichedPlant | null>(null);
   const [deleteOpened, { open: openDelete, close: closeDelete }] = useDisclosure(false);
 
-  const SORTABLE_COLUMNS: { key: PlantsTabSortKey; label: string; className?: string }[] = [
+  const SORTABLE_COLUMNS: { key: PlantsTabSortKey; label: string }[] = [
     { key: "name", label: t("plantsTab.columns.name") },
     { key: "status", label: t("plantsTab.columns.status") },
     { key: "moisture", label: t("plantsTab.columns.moisture") },
-    { key: "device", label: t("plantsTab.columns.assignedDevice"), className: "col-hide-mobile" },
+    { key: "device", label: t("plantsTab.columns.assignedDevice") },
   ];
 
   const loadData = async () => {
@@ -130,7 +130,7 @@ export default function PlantsTab({ reloadKey, onMutated }: { reloadKey: number;
         </div>
       </div>
 
-      <Table.ScrollContainer minWidth={560}>
+      <Table.ScrollContainer minWidth={560} className="stacked-table">
         <Table verticalSpacing="sm">
           <Table.Thead>
             <Table.Tr>
@@ -142,10 +142,9 @@ export default function PlantsTab({ reloadKey, onMutated }: { reloadKey: number;
                   activeKey={sortKey}
                   direction={sortDir}
                   onSort={handleSort}
-                  className={col.className}
                 />
               ))}
-              <Table.Th w={100}>{t("plantsTab.columns.actions")}</Table.Th>
+              <Table.Th w={100} className="stacked-table__actions">{t("plantsTab.columns.actions")}</Table.Th>
             </Table.Tr>
           </Table.Thead>
           <Table.Tbody>

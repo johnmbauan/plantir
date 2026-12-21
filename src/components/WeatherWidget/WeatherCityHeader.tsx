@@ -31,7 +31,7 @@ export function WeatherCityHeader({ city, locationSource, editMode, onToggleEdit
           size={22}
           onClick={onToggleEdit}
           aria-label={editMode ? t("weather.cancelCityChangeAria") : t("weather.changeCityAria")}
-          styles={{ root: { color: "var(--green-400)" } }}
+          styles={{ root: { color: "var(--green-600)" } }}
         >
           {editMode ? <IconX size={12} /> : <IconPencil size={12} />}
         </ActionIcon>

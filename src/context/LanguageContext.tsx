@@ -1,8 +1,9 @@
 import { createContext, useContext, useEffect, useState } from "react";
-import { useTranslation } from "react-i18next";
+import i18n from "@/i18n";
+import { readGuestLocale, writeGuestLocale, type GuestLocale } from "@/i18n/guestLocale";
 import { fetchSettings, updateLocale } from "@/services/notificationService";
 
-type Locale = "it" | "en";
+type Locale = GuestLocale;
 
 interface LanguageContextValue {
   locale: Locale;
@@ -11,24 +12,32 @@ interface LanguageContextValue {
 
 export const LanguageContext = createContext<LanguageContextValue | null>(null);
 
+/**
+ * Applies the language saved in the account.
+ *
+ * It also remembers that language on this device, so the next visit starts in the right language
+ * instead of showing another one while the settings load.
+ */
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const { i18n } = useTranslation();
-  const [locale, setLocaleState] = useState<Locale>("it");
+  const [locale, setLocaleState] = useState<Locale>(readGuestLocale);
 
   useEffect(() => {
     fetchSettings()
       .then((settings) => {
-        const saved = (settings?.locale ?? "it") as Locale;
+        if (!settings?.locale) return;
+        const saved = settings.locale as Locale;
         setLocaleState(saved);
+        writeGuestLocale(saved);
         void i18n.changeLanguage(saved);
       })
       .catch(() => {
-        // fall back to i18next default ("it") on error
+        // Keep the language the app started with when the settings cannot be loaded.
       });
-  }, [i18n]);
+  }, []);
 
   async function setLocale(next: Locale) {
     setLocaleState(next);
+    writeGuestLocale(next);
     await Promise.all([i18n.changeLanguage(next), updateLocale(next)]);
   }
 

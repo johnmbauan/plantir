@@ -1,0 +1,253 @@
+# UI and UX plan
+
+**Status:** In progress. Step 1 is done.
+**Scope:** every screen except Admin
+**Based on:** reading the code, and opening the main screens on phone and desktop sizes with made-up data. The password pages, the later setup and calibration steps and the expedition return screen were reviewed in code only.
+
+## 1. Summary
+
+The app is solid underneath. Its main weakness is that it reports readings instead of answering the question people open it with: *who needs water today?*
+
+It also has two looks. The Garden has its own illustrated world. Everything else is default component styling on a pale pink background.
+
+The plan does three things:
+
+1. Fix the places where the app misleads people or shuts them out.
+2. Rebuild the dashboard around one idea that only Plantir can own: **your plants as cut-away pots on a shelf, sorted by when they need water.**
+3. Carry that idea, and the Garden's drawing style, through the rest of the app.
+
+![Proposed dashboard, desktop](images/ui-ux-dashboard-desktop.png)
+
+<img src="images/ui-ux-dashboard-mobile.png" alt="Proposed dashboard, mobile" width="300">
+
+These are rough mocks that test the idea. They are not final artwork.
+
+## 2. What was wrong before step 1
+
+Step 1 fixed everything in the first two tables except the history chart, which waits for step 4.
+
+### It misleads
+
+| Problem | Where |
+| --- | --- |
+| The default sort is lowest humidity first, so a healthy cactus at 9% sits above a basil at 14% that needs water. | `Dashboard.tsx` |
+| A plant with no sensor is labelled "Offline", as if something broke. | `plantService.ts`, `enrichPlant` |
+| "Needs water" has four colours: blue chip, terracotta bar, orange badge, yellow notification. | `FilterChip.css`, `plantStatus.ts`, `NotificationBell.tsx` |
+| The offline notification stops at "The following plants haven't sent data in too long:" and never names them. | `NotificationBell.tsx` |
+| The history chart has no alert line and no scale. Each chart stretches to fit, so a battery going from 70% to 62% looks like a collapse. | `HistoryLineChart` |
+| The same reading is called "humidity" on the dashboard and "moisture" in Plants Center. | `en.json`, `it.json` |
+
+### It shuts people out
+
+| Problem | Where |
+| --- | --- |
+| Dashboard rows cannot be reached or opened with a keyboard. | `PlantLeaderboard.tsx` |
+| On a 390 px phone, the edit and delete buttons in Plants Center are off-screen with no hint to scroll. On the Plants tab, so is moisture. | `PlantsTab.tsx`, `DevicesTab.tsx` |
+| On a phone, "Register new sensor" is cut off in both languages, and the Italian snooze chip runs past its card. | `DevicesTab.tsx`, `PlantLeaderboard.tsx` |
+| Several text colours are too faint. The minimum is 4.5:1. Reading times are 2.99, grey help text is 3.0 to 3.3, the landing button is 3.09 and the landing labels are 2.77. | `index.css`, `Dashboard.css`, landing styles |
+| Most touch targets on the phone dashboard are under 44 px. Changing city is 22 px. | shared styles |
+| An unknown address shows a blank page. | `App.tsx` |
+| English speakers see Italian on their first visit, and a flash of Italian each time the app loads. The page always tells browsers and screen readers it is in English. | `guestLocale.ts`, `LanguageContext.tsx`, `index.html` |
+
+### It makes people work
+
+- **There is no way to say "I watered it".** The core action of the product is missing.
+- **Plants are listed twice**, on the dashboard and in Plants Center, with different tools in each. Editing from a plant's details closes them, changes page and opens another window.
+- **Plant details have no address**, so they can't be linked to, and the phone's back button leaves the dashboard instead of closing them.
+- **Choosing an expedition team on a phone** is a page about 3,900 px tall, because the creatures are stacked one per row.
+- **The sensor setup guide recommends a computer**, although people do this standing next to the plant with a phone.
+- **Telegram setup** asks people to find a numeric ID through a third-party bot.
+
+### It looks like other apps
+
+- Cream background, terracotta accent, uppercase labels above headings, 01/02/03 cards and rows of identical rounded cards are the most common template look right now. The landing page has all of them.
+- No typeface is chosen, so the app looks different on every device. About 30 different font sizes are in use, with no shared scale.
+- The landing page never mentions the Garden, the most original thing in the product.
+- A new user's Garden says "Empty soil. Possibility. A lonely pebble." and shows 21 grey ghosts.
+
+## 3. Design direction
+
+### The signature: the cut-away pot
+
+Wet soil is darker than dry soil, and pots dry from the top down. Everyone who owns a plant knows this. So each plant is drawn as a pot cut in half, with dark soil up to the current reading and pale soil above it.
+
+The drawing carries real data, most of which the app already stores:
+
+| Part of the drawing | Data |
+| --- | --- |
+| Height of the dark soil | Current moisture |
+| Dashed line | The plant's alert level |
+| Pot height | Pot height setting |
+| Sensor in the soil | A sensor is assigned |
+| Grey soil | No recent reading, or no sensor |
+| Foliage | One of six drawn shapes, picked in the plant form (new) |
+
+It replaces the progress bar, the status chip and the 🪴 placeholder. The number and a short sentence always sit beside it, so nothing depends on colour or drawing alone.
+
+### The layout: shelves
+
+Shelves are a schedule: **Today**, **This week**, **Later** and **Can't tell**. The heading on the dashboard is a sentence, not a row of counters.
+
+- Content is left-aligned, with a maximum width of about 1,180 px. Today the bars stretch across the whole monitor.
+- On desktop, short shelves share a row, which removes the empty space visible in the mock.
+- Above 12 plants, shelves switch to small pots and search appears.
+
+### Colour
+
+| Name | Hex | Used for |
+| --- | --- | --- |
+| Ink | `#1A2E22` | Text and outlines. Already the outline of all 21 creatures. |
+| Quiet ink | `#3E5347` | Secondary text |
+| Sensor green | `#17463B` | Brand, links, selected items |
+| Glasshouse | `#E6EEE9` | Page background |
+| Water | `#1F6F9F` | Anything about watering, and nothing else |
+| Wet soil / Dry soil | `#4A3226` / `#D8B58F` | Inside pots and on the moisture chart |
+| Variegation | `#E3E27E` | New or just unlocked |
+
+Terracotta stops being an accent and becomes what it is: the pot. Every text pairing here measures at least 4.6:1.
+
+### Type
+
+- **Aleo** for headings, plant names and large numbers. It is a sturdy slab with soft corners, close to the lettering on plant markers, and was drawn by an Italian designer.
+- **Atkinson Hyperlegible Next** for everything else. It was made for legibility, which suits a phone at arm's length and serial numbers with 0/O and 1/l.
+- Six sizes: 14, 16, 18, 21, 28, 40. Nothing smaller than 14.
+- Both are free, and are served from our own site.
+
+### Motion
+
+One moment matters: when the sensor confirms a watering, the soil darkens and rises. Everything else only moves in response to a tap. All of it respects the reduced-motion setting, which only the Garden does today.
+
+### Checked against the obvious choice
+
+| First instinct | Why it changed |
+| --- | --- |
+| Keep cream and terracotta, and polish them | It is the template look, and it fails contrast in several places. |
+| Large circular moisture gauges | Any smart-home app could use them. The pot could not belong to anyone else. |
+| Put creatures on every screen | It would turn a care tool into a game. They appear only where there is nothing else to show. |
+| A dark theme | Doubles the work and solves none of the problems above. |
+
+## 4. Screen by screen
+
+### Navigation
+
+Three places instead of a dashboard, a Plants Center with tabs, and a Garden: **Plants**, **Sensors**, **Garden**. On phones they become a bottom bar, replacing the menu button and drawer. Old addresses redirect, because existing links use them.
+
+### Plants (today's dashboard)
+
+- Heading sentence, then shelves, as in the mock.
+- Weather becomes part of the sentence, and appears only when it changes what to do: "Rain is due tomorrow, so Basilico may not need you."
+- **I watered it** pauses the reminder until the next reading. If the soil then rises, the pot fills. If it doesn't: "The sensor hasn't noticed any water. Check that the probe is all the way in."
+- Tapping it earns nothing in the Garden. Only a sensor reading does, which keeps the existing rule against rewarding false care.
+- **About 3 days left** is estimated from how fast the soil has dried since the last watering. With under three days of data it is not shown, and the plant goes on a shelf called **Fine for now**.
+- Silent sensors get a likely cause: "Silent since yesterday. Battery was at 8%."
+
+### Plant page (replaces the details window)
+
+```
+< Plants
++--------------+  Basilico                          [Edit]
+|  large pot   |  Basil, on the balcony
+|  or photo    |  14%. Needs water today.
++--------------+  [ I watered it ]  Wait for the rain
+
+Moisture                              7 d  14 d  30 d  90 d
+100 |
+    |   ^ watered         ^ watered
+    |  / \___            / \___
+ 28 |--------\----------/------\---- alert line
+  0 +-------------------------------
+Usually needs water every 6 days.
+
+Care      Light, soil, feeding, in plain sentences
+Sensor    PLT-001, battery 62%, reads every 4 h    [Adjust]
+```
+
+- One moisture chart on a fixed 0 to 100 scale, with the alert line, waterings and the range recommended for the species. Battery becomes one line of text.
+- Editing happens on this page.
+- It has its own address, so notifications can open it directly.
+
+### Sensors
+
+A list ordered by what needs attention: silent, low battery, not calibrated, then fine. Each row says what to do. "Add manually" moves inside the setup guide as "I already have a serial number". On phones, rows become stacked entries, so nothing sits off-screen.
+
+### Setup and calibration
+
+- Built for a phone first. Joining the sensor's Wi-Fi can cut off the internet, so all instructions and the code stay on one screen that works offline, and progress survives closing the page.
+- Step names are visible. Today they are hidden, leaving only numbers.
+- Each step gets a drawing of the real sensor: twist the cap, press Restart, three green flashes.
+- Calibration uses the same cut-away view, with the probe in air, then in a glass up to the white line, moving with the live reading. Today the picture for "your sensor" is a floppy disk.
+
+### Garden
+
+- The scene fills the width and becomes the page, instead of sitting in a card inside a card.
+- Locked creatures leave the scene. **Who might visit next** shows three outlines with the hint for each.
+- Sending an expedition opens beside the scene on desktop and as three short steps on phones, with creatures three per row. The chosen three walk to the path as you pick them.
+- Creature profiles lead with a large portrait and their latest memory. Empty sections and the six help icons go.
+- The journal reads as a journal, latest story first, with a drawing for each keepsake.
+
+### Creatures elsewhere
+
+They appear in five places only: the empty plant list, a page that doesn't exist, the end of sensor setup, the end of first-time setup, and the "all fine today" dashboard.
+
+### Landing page
+
+```
+Your plant can't tell you                  [ photo of the sensor
+it's thirsty. This can.                      in a real pot      ]
+[ Ask for a sensor ]
+======================= soil line =========================
+(dark soil background; the probe continues down the page)
+Drag the soil level. See the message you would get.
+[ interactive pot ]  ->  "Pothos needs water."
+```
+
+- The page is one long cut-away: air above, soil below, with the probe running down into it.
+- The interactive pot explains the product faster than three feature cards.
+- Then a real family chat, three setup photos and the Garden at full width.
+- "Without guessing", "Stop guessing" and "Stop guessing when to water" become one promise, made once.
+
+### Sign in, profile and settings
+
+- Sign-in pages show the Garden painting for the current time of day, and gain the language switch.
+- Profile moves into Settings. It has two fields.
+- Settings save as you change them. Today language saves instantly and everything else needs a button at the bottom.
+- Telegram becomes one button that opens the bot already linked to the account.
+
+## 5. Order of work
+
+Each step can ship on its own.
+
+| Step | What | Why here |
+| --- | --- | --- |
+| 1. Repairs (done) | Everything in "It misleads" and "It shuts people out", except the chart. Needs no new design. | Helps people now, whatever happens to the rest |
+| 2. Foundations | Colours, type, sizes, bottom bar | Everything later builds on it |
+| 3. The shelf | Pot drawing, shelves, "I watered it", days-left estimate | The biggest gain in both use and identity |
+| 4. Plant page and Sensors | New chart, editing in place, end of Plants Center | Finishes the everyday path |
+| 5. Garden | Full-width scene, team picker, profiles, journal | Independent of 3 and 4 |
+| 6. Landing and sign-in | Cut-away page, interactive pot | Reuses the pot drawing |
+| 7. Setup and settings | Phone-first setup, calibration view, Telegram link | Needs testing with a real sensor |
+
+### Technical notes
+
+- **Step 1, still open:** alert emails and Telegram messages still say "humidity". Their text is in `supabase/functions/alert-notifier/i18n.ts`, which is deployed separately.
+- **Step 2:** put the tokens in the Mantine theme in `main.tsx` so default components inherit them. Delete `App.css` and the unused template images. Stop the status chips capitalising every word, which is wrong in Italian ("Da Annaffiare").
+- **Step 3, estimate:** add a database function that returns 14 days of readings for all of a user's plants, and calculate days left in the app, where `getEffectiveHumidity` already is.
+- **Step 3, "I watered it":** reuse `plant_notification_snooze` with a new reason column, so existing alerts already respect it.
+- **Step 4:** keep `/dashboard` and `/plants-center` as redirects. `/dashboard` is linked from alert emails.
+- **Step 5:** the Garden scene is marked as a single image but contains buttons, so some screen readers skip the creatures. Fix this when the scene is rebuilt.
+- **Step 6:** load pages separately. The last local build is a single 1.2 MB script (334 KB compressed), so landing visitors download the whole app, Admin included.
+- **Step 7:** the Telegram link needs a small server endpoint to receive the bot's start message.
+- **Tests:** every new component, hook and function gets its own test file, and test cases move with any logic that moves.
+
+## 6. How we will know it worked
+
+- A person who has never seen the app can say which plant needs water within five seconds.
+- Every action on the Plants page works with a keyboard, and at 390 px in both languages.
+- All text meets 4.5:1 and all touch targets are at least 44 px.
+- At least half of confirmed waterings start with "I watered it".
+
+## 7. Decisions made
+
+1. **Plants and Sensors replace Plants Center.** This is the largest change to how people move around.
+2. **Drawn pots on the shelf, photos on the plant page.** Photos can't show moisture, and most look alike when small.
+3. **The Garden is shown on the landing page.** It is the clearest difference from other sensors.

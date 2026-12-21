@@ -1,6 +1,8 @@
 import '@/test/mocks/supabase';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import i18n from '@/i18n';
 import { renderWithProviders, screen, waitFor } from '@/test/render';
 import { buildPlant } from '@/test/builders/plant';
 import { buildSession } from '@/test/builders/session';
@@ -200,20 +202,51 @@ describe('Dashboard', () => {
     });
   });
 
-  it('sorts plants when sort option changes', async () => {
+  it('puts plants that need water first', async () => {
+    renderWithProviders(<Dashboard />);
+
+    await screen.findByText('Monstera');
+
+    // Monstera has less moisture, but Ficus is the one that needs water.
+    const rows = screen.getAllByText(/Monstera|Ficus/);
+    expect(rows[0]).toHaveTextContent('Ficus');
+  });
+
+  it('changes the order from the sort menu and opens with it next time', async () => {
     const user = userEvent.setup();
+    const { unmount } = renderWithProviders(<Dashboard />);
+    await screen.findByText('Monstera');
+
+    await user.click(screen.getByRole('button', { name: 'Sort plants' }));
+    await user.click(await screen.findByText('Moisture (lowest first)'));
+    expect(screen.getAllByText(/Monstera|Ficus/)[0]).toHaveTextContent('Monstera');
+
+    unmount();
+    renderWithProviders(<Dashboard />);
+    await screen.findByText('Monstera');
+    expect(screen.getAllByText(/Monstera|Ficus/)[0]).toHaveTextContent('Monstera');
+  });
+
+  it('loads and subscribes once, even when the language changes', async () => {
+    renderWithProviders(<Dashboard />);
+    await screen.findByText('Monstera');
+
+    await act(async () => { await i18n.changeLanguage('it'); });
+    expect(await screen.findByText(/da annaffiare/)).toBeInTheDocument();
+
+    expect(fetchPlants).toHaveBeenCalledTimes(1);
+    expect(supabaseMock.channel).toHaveBeenCalledTimes(1);
+
+    await act(async () => { await i18n.changeLanguage('en'); });
+  });
+
+  it('counts plants without a sensor apart from offline ones', async () => {
+    fetchPlants.mockResolvedValue([buildPlant({ name: 'Orchid', statuses: ['NO_SENSOR'] })]);
 
     renderWithProviders(<Dashboard />);
 
-    await waitFor(() => {
-      expect(screen.getByText('Monstera')).toBeInTheDocument();
-    });
-
-    await user.click(screen.getByRole('button', { name: 'Sort plants' }));
-    await user.click(await screen.findByText('Name (A-Z)'));
-
-    const rows = screen.getAllByText(/Monstera|Ficus/);
-    expect(rows[0]).toHaveTextContent('Ficus');
+    expect(await screen.findByText('1 without a sensor')).toBeInTheDocument();
+    expect(screen.getByText('0 offline')).toBeInTheDocument();
   });
 
   it('scrolls to weather widget when setLocation param is present', async () => {
@@ -357,13 +390,13 @@ describe('Dashboard', () => {
     renderWithProviders(<Dashboard />);
 
     await waitFor(() => {
-      expect(screen.getByRole('button', { name: /Snoozed · \d+h left/ })).toBeInTheDocument();
+      expect(screen.getByText(/Snoozed · \d+h left/)).toBeInTheDocument();
     });
 
     await user.click(screen.getByLabelText('Remove snooze'));
 
     expect(unsnoozeNotification).toHaveBeenCalledWith(1);
-    expect(screen.queryByRole('button', { name: /Snoozed · \d+h left/ })).not.toBeInTheDocument();
+    expect(screen.queryByText(/Snoozed · \d+h left/)).not.toBeInTheDocument();
   });
 
   it('reloads plants after realtime humidity insert', async () => {
@@ -408,41 +441,6 @@ describe('Dashboard', () => {
     }
   });
 
-  it('persists sort preference to localStorage', async () => {
-    const user = userEvent.setup();
-
-    renderWithProviders(<Dashboard />);
-
-    await waitFor(() => {
-      expect(screen.getByText('Monstera')).toBeInTheDocument();
-    });
-
-    await user.click(screen.getByRole('button', { name: 'Sort plants' }));
-    await user.click(await screen.findByText('Name (A-Z)'));
-
-    expect(localStorage.getItem('plantir_dashboard_sort')).toBe('name');
-  });
-
-  it('sorts by humidity high and handles null humidity', async () => {
-    const user = userEvent.setup();
-    fetchPlants.mockResolvedValue([
-      buildPlant({ id: 1, name: 'Alpha', humidityPercent: 30 }),
-      buildPlant({ id: 2, name: 'Beta', humidityPercent: null }),
-    ]);
-
-    renderWithProviders(<Dashboard />);
-
-    await waitFor(() => {
-      expect(screen.getByText('Alpha')).toBeInTheDocument();
-    });
-
-    await user.click(screen.getByRole('button', { name: 'Sort plants' }));
-    await user.click(await screen.findByText('Humidity (highest first)'));
-
-    const rows = screen.getAllByText(/Alpha|Beta/);
-    expect(rows[0]).toHaveTextContent('Alpha');
-  });
-
   it('navigates to plants center from empty plants state', async () => {
     const user = userEvent.setup();
     fetchPlants.mockResolvedValue([]);
@@ -475,25 +473,5 @@ describe('Dashboard', () => {
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
-  });
-
-  it('sorts by last seen with null timestamps', async () => {
-    const user = userEvent.setup();
-    fetchPlants.mockResolvedValue([
-      buildPlant({ id: 1, name: 'Recent', lastMeasuredAt: '2026-07-06T10:00:00Z' }),
-      buildPlant({ id: 2, name: 'Old', lastMeasuredAt: null }),
-    ]);
-
-    renderWithProviders(<Dashboard />);
-
-    await waitFor(() => {
-      expect(screen.getByText('Recent')).toBeInTheDocument();
-    });
-
-    await user.click(screen.getByRole('button', { name: 'Sort plants' }));
-    await user.click(await screen.findByText('Last seen (recent first)'));
-
-    const rows = screen.getAllByText(/Recent|Old/);
-    expect(rows[0]).toHaveTextContent('Recent');
   });
 });

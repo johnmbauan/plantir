@@ -1,7 +1,7 @@
-import { afterEach, describe, it, expect } from 'vitest';
+import { afterEach, describe, it, expect, vi } from 'vitest';
 import i18n from '@/i18n';
 import type { AppNotification } from '@/services/notificationService';
-import { formatNotificationCopy } from '@/utils/notificationDisplay';
+import { formatNotificationCopy, formatNotificationSummary } from '@/utils/notificationDisplay';
 
 afterEach(async () => {
   await i18n.changeLanguage('en');
@@ -38,7 +38,7 @@ describe('formatNotificationCopy', () => {
     it('builds English watering copy from the payload', () => {
       expect(formatNotificationCopy(wateringNotification())).toEqual({
         title: 'Monstera needs water',
-        body: 'Humidity reading: 18%',
+        body: 'Moisture reading: 18%',
       });
     });
 
@@ -57,7 +57,7 @@ describe('formatNotificationCopy', () => {
         ),
       ).toEqual({
         title: 'Monstera needs water',
-        body: 'Humidity reading: 18%\nRain expected — watering may not be needed.',
+        body: 'Moisture reading: 18%\nRain expected — watering may not be needed.',
       });
     });
 
@@ -265,5 +265,55 @@ describe('formatNotificationCopy', () => {
       title: 'Stored title',
       body: 'Stored body',
     });
+  });
+});
+
+describe('formatNotificationSummary', () => {
+  it('names every plant when several sensors are offline', () => {
+    expect(
+      formatNotificationSummary(
+        offlineNotification({
+          payload: {
+            plants: [
+              { plantId: 1, plantName: 'Monstera', lastSeenAt: null },
+              { plantId: 2, plantName: 'Fern', lastSeenAt: null },
+            ],
+          },
+        }),
+      ),
+    ).toBe('Monstera, Fern');
+  });
+
+  it('says when a single offline sensor last reported', () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date('2024-01-03T12:00:00Z'));
+
+      expect(
+        formatNotificationSummary(
+          offlineNotification({
+            payload: {
+              plants: [{ plantId: 1, plantName: 'Monstera', lastSeenAt: '2024-01-01T12:00:00Z' }],
+            },
+          }),
+        ),
+      ).toBe('Last reading 2d ago');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('says when a single offline sensor has never reported', () => {
+    expect(formatNotificationSummary(offlineNotification())).toBe('No reading received yet');
+  });
+
+  it('uses the first line of the body for other notifications', () => {
+    expect(
+      formatNotificationSummary(
+        wateringNotification({
+          payload: { plantId: 1, plantName: 'Monstera', humidity: 18, imageUrl: null, rain_forecasted: true },
+        }),
+      ),
+    ).toBe('Moisture reading: 18%');
   });
 });

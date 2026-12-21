@@ -9,12 +9,12 @@ export default function LandingNav() {
 
   return (
     <header className={styles.nav}>
-      <Link to="/" className={styles.logoLink} aria-label={t("nav.homeAria")}>
+      <Link to="/" className={`${styles.logoLink} touch-target`} aria-label={t("nav.homeAria")}>
         <BrandLogo />
       </Link>
       <div className={styles.navActions}>
         <GuestLanguageToggle />
-        <Link to="/login" className={styles.navLink}>
+        <Link to="/login" className={`${styles.navLink} touch-target`}>
           {t("auth.login.signIn")}
         </Link>
       </div>

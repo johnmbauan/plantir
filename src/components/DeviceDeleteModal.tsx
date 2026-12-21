@@ -33,7 +33,13 @@ export default function DeviceDeleteModal({ opened, onClose, device, onDeleted }
   };
 
   return (
-    <Modal opened={opened} onClose={onClose} title={t("deviceDelete.title")} size="sm">
+    <Modal
+      opened={opened}
+      onClose={onClose}
+      title={t("deviceDelete.title")}
+      size="sm"
+      closeButtonProps={{ "aria-label": t("common.close") }}
+    >
       <Text size="sm" mb="lg">
         <Trans i18nKey="deviceDelete.confirm" values={{ serialNumber: device?.serialNumber }} components={{ bold: <b /> }} />
         <br />

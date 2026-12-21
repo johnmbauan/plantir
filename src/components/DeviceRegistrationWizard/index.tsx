@@ -156,6 +156,7 @@ export default function DeviceRegistrationWizard({
       title={t("registrationWizard.title")}
       size="lg"
       closeOnClickOutside={false}
+      closeButtonProps={{ "aria-label": t("common.close") }}
     >
       <Stepper active={active} onStepClick={setActive} allowNextStepsSelect={false} size="sm" iconSize={22} styles={{ stepBody: { display: "none" } }}>
         <Stepper.Step label={t("registrationWizard.steps.prepare")}>

@@ -32,6 +32,16 @@ describe("MissionHelpModal", () => {
     expect(onClose).toHaveBeenCalled();
   });
 
+  it("closes from the button in the header", async () => {
+    const onClose = vi.fn();
+    const user = userEvent.setup();
+    renderWithProviders(<MissionHelpModal opened mode="help" onClose={onClose} />);
+
+    await user.click(screen.getByRole("button", { name: "Close" }));
+
+    expect(onClose).toHaveBeenCalled();
+  });
+
   it("closes help without starting a mission", async () => {
     const onClose = vi.fn();
     const user = userEvent.setup();

@@ -15,6 +15,7 @@ const STATUS_RANK: Record<PlantStatus, number> = {
   RECHARGE_NEEDED: 1,
   WATERING_NEEDED: 2,
   HEALTHY: 3,
+  NO_SENSOR: 4,
 };
 
 export function plantMatchesSearch(plant: EnrichedPlant, search: string): boolean {

@@ -16,7 +16,7 @@ const navLinkStyle = ({ isActive }: { isActive: boolean }) => ({
   textDecoration: "none",
   fontWeight: 500,
   fontSize: "0.95rem",
-  color: isActive ? "var(--terracotta-900)" : "var(--green-500)",
+  color: isActive ? "var(--terracotta-900)" : "var(--green-600)",
   borderBottom: isActive ? "2px solid var(--terracotta-500)" : "2px solid transparent",
   paddingBottom: "2px",
   transition: "color 0.2s, border-color 0.2s",
@@ -56,6 +56,7 @@ export default function Layout() {
           <Group h="100%" px="lg" justify="space-between">
             <UnstyledButton
               component={Link}
+              className="touch-target"
               to={DASHBOARD_PATH}
               aria-label={t("nav.homeAria")}
               style={{ textDecoration: "none", color: "inherit" }}

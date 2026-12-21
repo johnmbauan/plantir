@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Divider, Group, Modal, Select, Stack, Switch, Text, TextInput, Tooltip } from "@mantine/core";
+import { Divider, Group, Modal, Select, Stack, Switch, Text, TextInput, Tooltip, UnstyledButton } from "@mantine/core";
 import { IconInfoCircle } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import type { EnrichedPlant, PotDepthClass } from "@/types";
@@ -180,6 +180,7 @@ export default function PlantFormModal({ opened, onClose, editingPlant, onSaved 
       onClose={requestClose}
       title={editingPlant ? t("plantForm.editTitle") : t("plantForm.addTitle")}
       size="lg"
+      closeButtonProps={{ "aria-label": t("common.close") }}
       styles={{ body: { paddingBottom: 0 } }}
     >
       <Stack gap="md">
@@ -212,14 +213,14 @@ export default function PlantFormModal({ opened, onClose, editingPlant, onSaved 
               withArrow
               events={{ hover: true, focus: true, touch: true }}
             >
-              <Text
-                component="span"
+              <UnstyledButton
+                className="touch-target"
                 c="dimmed"
                 style={{ display: "inline-flex", cursor: "help" }}
                 aria-label={t("plantForm.potHeightWhyAria")}
               >
                 <IconInfoCircle size={16} />
-              </Text>
+              </UnstyledButton>
             </Tooltip>
           </Group>
           <Select

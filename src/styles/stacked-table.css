@@ -1,0 +1,81 @@
+/*
+ * Turns a table into a list of entries on phones, so no column ends up off-screen.
+ *
+ * How to use it:
+ * - Put stacked-table on Table.ScrollContainer.
+ * - Put stacked-table__entry on each row that holds data.
+ * - Put stacked-table__title on the cell that names the entry.
+ * - Put stacked-table__actions on the cell that holds the buttons.
+ * - Give every other cell a data-label. It replaces the column heading on phones.
+ */
+@media (max-width: 640px) {
+  .stacked-table {
+    --table-min-width: 0 !important;
+  }
+
+  .stacked-table table,
+  .stacked-table thead,
+  .stacked-table tbody,
+  .stacked-table tr,
+  .stacked-table td {
+    display: block;
+  }
+
+  /* The headings stay as a row of sort buttons. */
+  .stacked-table thead tr {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 16px;
+  }
+
+  .stacked-table th {
+    display: flex;
+    align-items: center;
+    padding-inline: 0;
+  }
+
+  .stacked-table th button {
+    min-height: 44px;
+  }
+
+  .stacked-table th.stacked-table__actions {
+    display: none;
+  }
+
+  .stacked-table tr.stacked-table__entry {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px 12px;
+    align-items: center;
+    padding-block: 12px;
+  }
+
+  .stacked-table__entry td {
+    grid-column: 1 / -1;
+    padding: 0;
+  }
+
+  .stacked-table__entry .stacked-table__title {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+  }
+
+  .stacked-table__entry .stacked-table__actions {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .stacked-table__entry td[data-label] {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .stacked-table__entry td[data-label]::before {
+    content: attr(data-label);
+    flex: 0 0 110px;
+    color: var(--mantine-color-dimmed);
+    font-size: var(--mantine-font-size-xs);
+  }
+}

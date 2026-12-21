@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import { renderWithProviders, screen, waitFor } from '@/test/render';
 import { buildPlant } from '@/test/builders/plant';
+import type { EnrichedPlant } from '@/types';
 import PlantDetailModal from './PlantDetailModal';
 
 const fetchPlantHistory = vi.fn();
@@ -12,6 +14,24 @@ vi.mock('@/services/plantService', () => ({
   fetchPlantHistory: (...args: unknown[]) => fetchPlantHistory(...args),
   fetchLastWateredAt: (...args: unknown[]) => fetchLastWateredAt(...args),
 }));
+
+/** Opens the dialog the way the dashboard does: no plant is selected while it is closed. */
+function PlantOpener({ plant }: { plant: EnrichedPlant }) {
+  const [selectedPlant, setSelectedPlant] = useState<EnrichedPlant | null>(null);
+
+  return (
+    <>
+      <button type="button" onClick={() => setSelectedPlant(plant)}>
+        Open {plant.name}
+      </button>
+      <PlantDetailModal
+        plant={selectedPlant}
+        opened={selectedPlant !== null}
+        onClose={() => setSelectedPlant(null)}
+      />
+    </>
+  );
+}
 
 describe('PlantDetailModal', () => {
   beforeEach(() => {
@@ -34,6 +54,19 @@ describe('PlantDetailModal', () => {
       <PlantDetailModal plant={null} opened onClose={onClose} />,
     );
 
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('sends focus back to the control that opened it when it closes', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    renderWithProviders(<PlantOpener plant={buildPlant({ name: 'Fern', deviceId: null })} />);
+
+    await user.click(screen.getByRole('button', { name: 'Open Fern' }));
+    await user.click(await screen.findByRole('button', { name: 'Close' }));
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Open Fern' })).toHaveFocus();
+    });
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
@@ -171,7 +204,7 @@ describe('PlantDetailModal', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText('Humidity trend')).toBeInTheDocument();
+      expect(screen.getByText('Moisture trend')).toBeInTheDocument();
       expect(screen.getByText('Battery trend')).toBeInTheDocument();
     });
   });
@@ -194,7 +227,7 @@ describe('PlantDetailModal', () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText('Humidity trend')).toBeInTheDocument();
+      expect(screen.getByText('Moisture trend')).toBeInTheDocument();
     });
 
     // History chart summary uses effective humidity (15 raw → 24 for large).
@@ -245,7 +278,7 @@ describe('PlantDetailModal', () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText('Humidity trend')).toBeInTheDocument();
+      expect(screen.getByText('Moisture trend')).toBeInTheDocument();
     });
 
     await user.click(screen.getByText('14 days'));
@@ -264,7 +297,7 @@ describe('PlantDetailModal', () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText('Humidity trend')).toBeInTheDocument();
+      expect(screen.getByText('Moisture trend')).toBeInTheDocument();
     });
 
     await user.click(screen.getByText('90 days'));

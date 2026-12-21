@@ -68,8 +68,8 @@
   border-color: var(--slate-500);
 }
 .filter-chip--watering.filter-chip--active {
-  background: var(--slate-500);
-  border-color: var(--slate-500);
+  background: var(--slate-700);
+  border-color: var(--slate-700);
   color: #fff;
   box-shadow: 0 2px 8px rgba(93, 138, 160, 0.3);
 }
@@ -85,8 +85,8 @@
   border-color: var(--stone-500);
 }
 .filter-chip--offline.filter-chip--active {
-  background: var(--stone-500);
-  border-color: var(--stone-500);
+  background: var(--stone-700);
+  border-color: var(--stone-700);
   color: #fff;
   box-shadow: 0 2px 8px rgba(138, 126, 116, 0.28);
 }
@@ -102,8 +102,8 @@
   border-color: var(--terracotta-500);
 }
 .filter-chip--recharge.filter-chip--active {
-  background: var(--terracotta-500);
-  border-color: var(--terracotta-500);
+  background: var(--terracotta-700);
+  border-color: var(--terracotta-700);
   color: #fff;
   box-shadow: 0 2px 8px rgba(214, 122, 91, 0.32);
 }
@@ -130,8 +130,8 @@
   border-color: var(--terracotta-500);
 }
 .filter-chip--calibration.filter-chip--active {
-  background: var(--terracotta-500);
-  border-color: var(--terracotta-500);
+  background: var(--terracotta-700);
+  border-color: var(--terracotta-700);
   color: #fff;
   box-shadow: 0 2px 8px rgba(214, 122, 91, 0.32);
 }
@@ -221,9 +221,24 @@
   margin-left: 2px;
 }
 
-/* Display-only chips: no hover, press, or pointer affordance */
+/* Display-only chips: no hover, press, or pointer affordance. Long labels wrap inside their card. */
 .filter-chip--static {
+  max-width: 100%;
   cursor: default;
+}
+
+.filter-chip--static:not(.filter-chip--icon-only) {
+  border-radius: 14px;
+  line-height: 1.2;
+  white-space: normal;
+}
+
+@media (pointer: coarse) {
+  .filter-chip:not(.filter-chip--static) {
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
 }
 
 .filter-chip__right {

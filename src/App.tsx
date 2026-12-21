@@ -12,6 +12,7 @@ import LoginPage from "@/pages/LoginPage";
 import SetPasswordPage from "@/pages/SetPasswordPage";
 import ForgotPasswordPage from "@/pages/ForgotPasswordPage";
 import ResetPasswordPage from "@/pages/ResetPasswordPage";
+import NotFoundPage from "@/pages/NotFoundPage";
 import AdminGuard from "@/admin/AdminGuard";
 import AdminPage from "@/admin/AdminPage";
 
@@ -37,6 +38,7 @@ function App() {
               </Route>
             </Route>
           </Route>
+          <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>

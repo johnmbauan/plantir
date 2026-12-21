@@ -51,6 +51,8 @@ export default function PlantFilterSearch({
         placeholder={resolvedPlaceholder}
         value={value}
         onChange={(e) => onChange(e.target.value)}
+        // The keyboard can reach the field while it is closed, so it opens as soon as it has focus.
+        onFocus={() => setOpen(true)}
         onBlur={handleBlur}
       />
       {value && (

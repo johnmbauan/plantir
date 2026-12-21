@@ -8,7 +8,8 @@ import {
   NOTIFICATIONS_CHANGED_EVENT,
   type AppNotification,
 } from "@/services/notificationService";
-import { formatNotificationCopy } from "@/utils/notificationDisplay";
+import { WATERING_COLOR } from "@/constants/plantStatus";
+import { formatNotificationCopy, formatNotificationSummary } from "@/utils/notificationDisplay";
 
 const POLL_INTERVAL_MS = 30 * 60 * 1000;
 
@@ -53,15 +54,15 @@ export function useNotifications() {
 
     // Achievement and onboarding already toast from the action that created them.
     if (document.hasFocus() && notification.type !== "achievement" && notification.type !== "onboardingCompleted") {
-      const { title, body } = formatNotificationCopy(notification);
+      const { title } = formatNotificationCopy(notification);
       const gardenType =
         notification.type === "expedition_returned" ||
         notification.type === "bond_level" ||
         notification.type === "personal_expedition";
       notifications.show({
         title,
-        message: body.split("\n")[0],
-        color: notification.type === "watering" ? "yellow" : gardenType ? "green" : "red",
+        message: formatNotificationSummary(notification),
+        color: notification.type === "watering" ? WATERING_COLOR : gardenType ? "green" : "red",
         autoClose: 8000,
       });
     }

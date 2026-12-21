@@ -1,3 +1,4 @@
+import { IconCpuOff } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import type { PlantStatus } from "@/types";
 import FilterChip from "@/components/shared/FilterChip";
@@ -7,13 +8,15 @@ import IconOffline from "@/components/icons/IconOffline";
 import IconBattery from "@/components/icons/IconBattery";
 import IconRefresh from "@/components/icons/IconRefresh";
 import PlantFilterSearch from "@/components/PlantFilterSearch";
-import PlantSortMenu, { type DashboardSort } from "@/components/PlantSortMenu";
+import PlantSortMenu from "@/components/PlantSortMenu";
+import type { DashboardSort } from "@/utils/dashboardSort";
 
 interface PlantCounts {
   healthy: number;
   wateringNeeded: number;
   offline: number;
   rechargeNeeded: number;
+  noSensor: number;
 }
 
 interface PlantFilterBarProps {
@@ -76,6 +79,16 @@ export default function PlantFilterBar({
           active={activeFilter === "RECHARGE_NEEDED"}
           onClick={() => onToggleFilter("RECHARGE_NEEDED")}
         />
+        {(counts.noSensor > 0 || activeFilter === "NO_SENSOR") && (
+          <FilterChip
+            icon={<IconCpuOff size={14} />}
+            count={counts.noSensor}
+            label={t("plantFilter.noSensor")}
+            variant="offline"
+            active={activeFilter === "NO_SENSOR"}
+            onClick={() => onToggleFilter("NO_SENSOR")}
+          />
+        )}
       </div>
 
       <div className="filter-toolbar">

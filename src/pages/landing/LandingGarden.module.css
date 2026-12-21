@@ -144,7 +144,7 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--terracotta-500);
+  color: var(--terracotta-700);
 }
 
 .sectionTitle {
@@ -215,7 +215,7 @@
   font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.08em;
-  color: var(--terracotta-500);
+  color: var(--terracotta-700);
 }
 
 .cardTitle {

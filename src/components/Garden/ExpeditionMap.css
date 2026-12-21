@@ -90,7 +90,7 @@
 
 .expedition-map__trail-family {
   font-size: 0.75rem;
-  color: var(--stone-500);
+  color: var(--stone-600);
 }
 
 .expedition-map__trail-premise {
@@ -159,8 +159,13 @@
   color: var(--green-900);
 }
 
+.expedition-map__search:focus-within {
+  border-color: var(--green-600);
+  box-shadow: 0 0 0 1px var(--green-600);
+}
+
 .expedition-map__search input::placeholder {
-  color: var(--stone-500);
+  color: var(--stone-600);
 }
 
 .expedition-map__filters {
@@ -237,7 +242,7 @@
 
 .expedition-map__creature-talent {
   font-size: 0.72rem;
-  color: var(--stone-500);
+  color: var(--stone-600);
   text-align: center;
 }
 
@@ -322,5 +327,13 @@
   .expedition-map__toolbar {
     grid-template-columns: minmax(12rem, 1fr) auto;
     align-items: center;
+  }
+}
+
+@media (pointer: coarse) {
+  .expedition-map__duration,
+  .expedition-map__filter,
+  .expedition-map__search input {
+    min-height: 44px;
   }
 }

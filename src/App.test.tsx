@@ -70,6 +70,14 @@ describe('App', () => {
     });
   });
 
+  it('renders the not-found page for an unknown address', async () => {
+    renderApp('/no-such-page');
+
+    expect(
+      await screen.findByRole('heading', { name: "This page doesn't exist" }),
+    ).toBeInTheDocument();
+  });
+
   it('renders plant center route', async () => {
     mockSession(buildSession());
 

@@ -1,4 +1,5 @@
 import { Group } from "@mantine/core";
+import { IconCpuOff } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import FilterChip from "@/components/shared/FilterChip";
 import IconLeaf from "@/components/icons/IconLeaf";
@@ -12,6 +13,7 @@ const STATUS_LABEL_KEY: Record<PlantStatus, string> = {
   WATERING_NEEDED: "plantStatus.needsWater",
   OFFLINE: "plantStatus.offline",
   RECHARGE_NEEDED: "plantStatus.needsRecharge",
+  NO_SENSOR: "plantStatus.noSensor",
 };
 
 type Variant = "healthy" | "watering" | "offline" | "recharge";
@@ -21,6 +23,7 @@ const STATUS_VARIANT: Record<PlantStatus, Variant> = {
   WATERING_NEEDED: "watering",
   OFFLINE: "offline",
   RECHARGE_NEEDED: "recharge",
+  NO_SENSOR: "offline",
 };
 
 const STATUS_ICON: Record<PlantStatus, React.ReactNode> = {
@@ -28,10 +31,11 @@ const STATUS_ICON: Record<PlantStatus, React.ReactNode> = {
   WATERING_NEEDED: <IconDrop size={13} />,
   OFFLINE: <IconOffline size={13} />,
   RECHARGE_NEEDED: <IconBattery size={13} />,
+  NO_SENSOR: <IconCpuOff size={13} />,
 };
 
 /** HEALTHY is icon-only by default and expands on hover; attention statuses always show their label. */
-const ALWAYS_EXPANDED: PlantStatus[] = ["WATERING_NEEDED", "OFFLINE", "RECHARGE_NEEDED"];
+const ALWAYS_EXPANDED: PlantStatus[] = ["WATERING_NEEDED", "OFFLINE", "RECHARGE_NEEDED", "NO_SENSOR"];
 
 interface PlantStatusChipsProps {
   statuses: PlantStatus[];

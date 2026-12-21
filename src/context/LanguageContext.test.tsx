@@ -3,6 +3,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, waitFor, act } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import i18n from '@/i18n';
+import { readGuestLocale, writeGuestLocale } from '@/i18n/guestLocale';
 import type { NotificationSettings } from '@/services/notificationService';
 import { LanguageProvider, useLanguage } from './LanguageContext';
 
@@ -38,6 +39,7 @@ describe('LanguageContext', () => {
     mockFetchSettings.mockReset();
     mockUpdateLocale.mockReset();
     mockUpdateLocale.mockResolvedValue(undefined);
+    localStorage.clear();
   });
 
   it('applies the saved locale fetched from settings', async () => {
@@ -61,14 +63,38 @@ describe('LanguageContext', () => {
     await act(async () => { await i18n.changeLanguage('en'); });
   });
 
-  it('falls back to Italian when fetchSettings rejects', async () => {
-    mockFetchSettings.mockRejectedValue(new Error('network error'));
+  it('starts in the language last used on this device, before the settings load', () => {
+    writeGuestLocale('it');
+    mockFetchSettings.mockReturnValue(new Promise(() => {}));
 
     const { result } = renderHook(() => useLanguage(), { wrapper });
 
-    // Default is 'it' — still 'it' after the rejection
-    await waitFor(() => expect(mockFetchSettings).toHaveBeenCalled());
     expect(result.current.locale).toBe('it');
+  });
+
+  it('remembers the saved locale on this device for the next visit', async () => {
+    writeGuestLocale('en');
+    mockFetchSettings.mockResolvedValue(buildSettings('it'));
+
+    renderHook(() => useLanguage(), { wrapper });
+
+    await waitFor(() => expect(readGuestLocale()).toBe('it'));
+
+    // Restore for other tests
+    await act(async () => { await i18n.changeLanguage('en'); });
+  });
+
+  it.each([
+    ['the settings cannot be loaded', () => mockFetchSettings.mockRejectedValue(new Error('network error'))],
+    ['the account has no settings yet', () => mockFetchSettings.mockResolvedValue(null)],
+  ])('keeps the starting language when %s', async (_description, arrangeSettings) => {
+    arrangeSettings();
+
+    const { result } = renderHook(() => useLanguage(), { wrapper });
+
+    await waitFor(() => expect(mockFetchSettings).toHaveBeenCalled());
+    expect(result.current.locale).toBe('en');
+    expect(i18n.language).toBe('en');
   });
 
   it('setLocale updates the locale in state and persists via updateLocale', async () => {
@@ -84,6 +110,9 @@ describe('LanguageContext', () => {
 
     await waitFor(() => expect(result.current.locale).toBe('it'));
     await waitFor(() => expect(mockUpdateLocale).toHaveBeenCalledWith('it'));
+    expect(readGuestLocale()).toBe('it');
+    // Loading the settings again here could bring back the old language before the new one is saved.
+    expect(mockFetchSettings).toHaveBeenCalledTimes(1);
 
     // Restore
     await act(async () => { await i18n.changeLanguage('en'); });

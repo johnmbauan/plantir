@@ -91,10 +91,8 @@ describe('PlantsTab', () => {
 
     expect(await screen.findByText('Monstera')).toBeInTheDocument();
 
-    const healthy = screen.getByRole('button', { name: 'Healthy' });
-    expect(healthy).toHaveClass('filter-chip--healthy');
-    expect(healthy).not.toHaveClass('filter-chip--icon-only');
-    expect(healthy).toHaveClass('filter-chip--static');
+    expect(screen.getByText('Healthy')).toBeInTheDocument();
+    expect(screen.queryByRole('img', { name: 'Healthy' })).not.toBeInTheDocument();
 
     const edit = screen.getByRole('button', { name: 'Edit plant' });
     expect(edit).toHaveClass('filter-chip--edit');
@@ -412,7 +410,7 @@ describe('PlantsTab', () => {
       await screen.findByText('Monstera');
 
       expect(screen.getByText('None')).toBeInTheDocument();
-      expect(screen.getByText('Assign')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Assign' })).toBeInTheDocument();
       expect(screen.queryByText('SN-')).not.toBeInTheDocument();
     });
 

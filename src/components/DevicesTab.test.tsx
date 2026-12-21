@@ -109,10 +109,7 @@ describe('DevicesTab', () => {
     renderWithProviders(<DevicesTab reloadKey={0} onMutated={vi.fn()} />);
     await screen.findByText('SN-001');
 
-    const chip = screen.getByRole('button', { name: 'Calibration recommended' });
-    expect(chip).toHaveClass('filter-chip--calibration');
-    expect(chip).toHaveClass('filter-chip--static');
-    expect(chip).toHaveTextContent('Calibration recommended');
+    expect(screen.getByText('Calibration recommended')).toBeInTheDocument();
   });
 
   it('does not show calibration-recommended chip for calibrated devices', async () => {
@@ -125,7 +122,7 @@ describe('DevicesTab', () => {
     renderWithProviders(<DevicesTab reloadKey={0} onMutated={vi.fn()} />);
     await screen.findByText('SN-001');
 
-    expect(screen.queryByRole('button', { name: 'Calibration recommended' })).not.toBeInTheDocument();
+    expect(screen.queryByText('Calibration recommended')).not.toBeInTheDocument();
   });
 
   it('renders icon-only action chips without label expansion', async () => {
@@ -288,7 +285,7 @@ describe('DevicesTab', () => {
 
     expect(screen.getByText('Unassigned')).toBeInTheDocument();
     expect(screen.getByText('—')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Calibration recommended' })).toBeInTheDocument();
+    expect(screen.getByText('Calibration recommended')).toBeInTheDocument();
   });
 
   it('clears the calibrating device when the calibration wizard closes', async () => {
@@ -651,7 +648,7 @@ describe('DevicesTab', () => {
     renderWithProviders(<DevicesTab reloadKey={0} onMutated={vi.fn()} />);
     await screen.findByText('Monstera');
 
-    expect(screen.getByRole('img')).toHaveAttribute('src', 'https://cdn/plant.jpg');
+    expect(screen.getByAltText('')).toHaveAttribute('src', 'https://cdn/plant.jpg');
   });
 
   it('switches to plants tab with plantId when the plant name is clicked', async () => {
@@ -673,7 +670,7 @@ describe('DevicesTab', () => {
     );
     await screen.findByText('Fern');
 
-    await user.click(screen.getByText('Fern'));
+    await user.click(screen.getByRole('button', { name: 'Fern' }));
 
     await waitFor(() => {
       expect(screen.getByTestId('params').textContent).toBe('tab=plants&plantId=7');

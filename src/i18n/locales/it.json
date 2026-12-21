@@ -26,6 +26,12 @@
     "errors": {
       "unknown": "Si è verificato un errore sconosciuto"
     },
+    "notFound": {
+      "title": "Questa pagina non esiste",
+      "body": "L'indirizzo potrebbe essere sbagliato, oppure la pagina è stata spostata.",
+      "goToDashboard": "Vai alla dashboard",
+      "goToHome": "Vai alla pagina iniziale"
+    },
     "nav": {
       "homeAria": "Home di Plantir",
       "dashboard": "Dashboard",
@@ -167,12 +173,14 @@
       "needWatering": "da annaffiare",
       "offline": "offline",
       "needRecharge": "da ricaricare",
+      "noSensor": "senza sensore",
       "searchPlantsPlaceholder": "Cerca piante…",
       "searchPlantsAria": "Cerca piante",
       "searchDevicesPlaceholder": "Cerca per numero di serie o pianta…",
       "searchDevicesAria": "Cerca sensori",
       "clearSearchAria": "Cancella ricerca",
       "sortAria": "Ordina piante",
+      "sortUrgency": "Dalla più urgente",
       "sortHumidityLow": "Umidità (dalla più bassa)",
       "sortHumidityHigh": "Umidità (dalla più alta)",
       "sortLastSeen": "Ultima lettura (dalla più recente)",
@@ -182,7 +190,8 @@
       "healthy": "In salute",
       "needsWater": "Da annaffiare",
       "offline": "Offline",
-      "needsRecharge": "Da ricaricare"
+      "needsRecharge": "Da ricaricare",
+      "noSensor": "Nessun sensore"
     },
     "humidityBar": {
       "minThreshold": "min {{threshold}}%"
@@ -252,7 +261,9 @@
         "wateringTitle": "{{plantName}} ha bisogno d'acqua",
         "wateringBody": "Umidità rilevata: {{humidity}}%",
         "lastReading": "ultima lettura {{time}}",
+        "lastReadingSummary": "Ultima lettura {{time}}",
         "neverSeen": "nessun dato ricevuto",
+        "neverSeenSummary": "Nessuna lettura ricevuta finora",
         "offlineTitleSingle": "{{plantName}} è offline",
         "offlineTitleMulti": "{{count}} sensori offline",
         "offlineBodyIntro": "Le seguenti piante non inviano dati da troppo tempo:"

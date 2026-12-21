@@ -17,7 +17,7 @@ export default function LandingContact() {
           <a className={pageStyles.cta} href={href}>
             {t("landing.contact.cta")}
           </a>
-          <a className={styles.mailLink} href={href}>
+          <a className={`${styles.mailLink} touch-target`} href={href}>
             {CONTACT_EMAIL}
           </a>
         </div>

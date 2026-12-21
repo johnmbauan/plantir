@@ -33,7 +33,13 @@ export default function PlantDeleteModal({ opened, onClose, plant, onDeleted }: 
   };
 
   return (
-    <Modal opened={opened} onClose={onClose} title={t("plantDelete.title")} size="sm">
+    <Modal
+      opened={opened}
+      onClose={onClose}
+      title={t("plantDelete.title")}
+      size="sm"
+      closeButtonProps={{ "aria-label": t("common.close") }}
+    >
       <Text size="sm" mb="lg">
         <Trans i18nKey="plantDelete.confirm" values={{ name: plant?.name }} components={{ bold: <b /> }} />
         <br />

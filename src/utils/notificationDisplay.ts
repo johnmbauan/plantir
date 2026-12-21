@@ -6,6 +6,7 @@ import {
   type AppNotification,
 } from "@/services/notificationService";
 import { achievementCopy } from "@/utils/achievementDisplay";
+import { relativeTime } from "@/utils/time";
 
 function dateLocale(language: string): string {
   return language.startsWith("it") ? "it-IT" : "en-US";
@@ -98,3 +99,21 @@ export function formatNotificationCopy(
   return { title: notification.title, body: notification.body };
 }
 
+/**
+ * Builds the short text shown under a notification's title, where the full body does not fit.
+ * An offline notification names its plants. When there is only one, the title already names it, so
+ * the text says when it last reported.
+ */
+export function formatNotificationSummary(notification: AppNotification): string {
+  if (notification.type === "offline" && isOfflinePayload(notification.payload)) {
+    const { plants } = notification.payload;
+    if (plants.length !== 1) return plants.map((plant) => plant.plantName).join(", ");
+
+    const lastReading = relativeTime(plants[0].lastSeenAt, i18n.t);
+    return lastReading
+      ? i18n.t("notifications.alerts.lastReadingSummary", { time: lastReading })
+      : i18n.t("notifications.alerts.neverSeenSummary");
+  }
+
+  return formatNotificationCopy(notification).body.split("\n")[0];
+}

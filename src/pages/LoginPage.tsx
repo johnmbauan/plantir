@@ -101,7 +101,7 @@ export default function LoginPage() {
             {t("auth.login.signIn")}
           </Button>
 
-          <Anchor component={Link} to="/forgot-password" size="sm" ta="center">
+          <Anchor component={Link} to="/forgot-password" className="touch-target" size="sm" ta="center">
             {t("auth.login.forgotPassword")}
           </Anchor>
         </Stack>

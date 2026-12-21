@@ -1,10 +1,7 @@
 import { Menu } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 import IconSortLines from "@/components/icons/IconSortLines";
-
-export type DashboardSort = "humidity-low" | "humidity-high" | "name" | "last-seen";
-
-const DEFAULT_SORT: DashboardSort = "humidity-low";
+import { DEFAULT_DASHBOARD_SORT, type DashboardSort } from "@/utils/dashboardSort";
 
 interface PlantSortMenuProps {
   value: DashboardSort;
@@ -13,9 +10,10 @@ interface PlantSortMenuProps {
 
 export default function PlantSortMenu({ value, onChange }: PlantSortMenuProps) {
   const { t } = useTranslation();
-  const isNonDefault = value !== DEFAULT_SORT;
+  const isNonDefault = value !== DEFAULT_DASHBOARD_SORT;
 
   const SORT_OPTIONS: { value: DashboardSort; label: string }[] = [
+    { value: "urgency", label: t("plantFilter.sortUrgency") },
     { value: "humidity-low", label: t("plantFilter.sortHumidityLow") },
     { value: "humidity-high", label: t("plantFilter.sortHumidityHigh") },
     { value: "last-seen", label: t("plantFilter.sortLastSeen") },

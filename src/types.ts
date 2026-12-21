@@ -1,6 +1,16 @@
 import type { PotDepthClass } from "@/constants/potDepth";
 
-export type PlantStatus = "HEALTHY" | "WATERING_NEEDED" | "OFFLINE" | "RECHARGE_NEEDED";
+/**
+ * Holds what the app can say about a plant right now:
+ * - OFFLINE: the plant has a sensor, but the sensor stopped reporting or never reported.
+ * - NO_SENSOR: no sensor is assigned, so nothing is broken and nothing is known.
+ */
+export type PlantStatus =
+  | "HEALTHY"
+  | "WATERING_NEEDED"
+  | "OFFLINE"
+  | "RECHARGE_NEEDED"
+  | "NO_SENSOR";
 export type HistoryRange = "7d" | "14d" | "30d" | "90d";
 
 export type DeviceType = "humidity";

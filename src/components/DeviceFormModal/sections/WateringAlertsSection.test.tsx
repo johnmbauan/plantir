@@ -14,7 +14,7 @@ describe('WateringAlertsSection', () => {
 
     expect(screen.getByText('Watering alerts')).toBeInTheDocument();
     expect(screen.getByText('25%')).toBeInTheDocument();
-    expect(screen.getByText(/Alert when humidity drops below/i)).toBeInTheDocument();
+    expect(screen.getByText(/Alert when moisture drops below/i)).toBeInTheDocument();
   });
 
   it('shows validation error when threshold is invalid', () => {

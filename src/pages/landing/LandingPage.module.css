@@ -43,9 +43,10 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  min-height: 44px;
   padding: 10px 20px;
   border-radius: 99px;
-  background: var(--terracotta-500);
+  background: var(--terracotta-700);
   color: #fff;
   font-size: 0.95rem;
   font-weight: 600;
@@ -59,7 +60,7 @@
 }
 
 .cta:hover {
-  background: #c86b4e;
+  background: #8f3f26;
   transform: translateY(-1px);
   box-shadow: 0 6px 16px rgba(214, 122, 91, 0.28);
 }

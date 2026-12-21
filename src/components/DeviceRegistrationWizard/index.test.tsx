@@ -72,8 +72,9 @@ describe('DeviceRegistrationWizard', () => {
     );
 
     const dialog = getDialog();
-    expect(within(dialog).getByText(/registering a Plantir humidity sensor/i)).toBeInTheDocument();
+    expect(within(dialog).getByText(/registering a Plantir moisture sensor/i)).toBeInTheDocument();
     expect(within(dialog).getByRole('button', { name: 'Next' })).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Close' })).toBeInTheDocument();
   });
 
   it('calls onClose when cancel is clicked on first step', async () => {

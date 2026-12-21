@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import { renderWithProviders, screen } from '@/test/render';
 import { buildPlant } from '@/test/builders/plant';
-import type { PlantStatus } from '@/types';
+import { WATERING_COLOR } from '@/constants/plantStatus';
 import PlantLeaderboard from './PlantLeaderboard';
 
 vi.mock('@/components/HumidityBar', () => ({
@@ -75,22 +75,42 @@ describe('PlantLeaderboard', () => {
 
     await user.click(screen.getByText('Fern'));
     expect(onPlantClick).toHaveBeenCalledWith(plant);
+    expect(onPlantClick).toHaveBeenCalledTimes(1);
   });
 
-  it.each([
-    ['var(--green-400)', { statuses: ['HEALTHY'] as PlantStatus[], humidityPercent: 35, threshold: 30 }],
-    ['var(--terracotta-500)', { statuses: ['WATERING_NEEDED'] as PlantStatus[], humidityPercent: 25, threshold: 30 }],
-    ['#9ca3af', { statuses: ['OFFLINE'] as PlantStatus[], humidityPercent: 25, threshold: 30 }],
-  ])(
-    'passes %s to HumidityBar for primary status',
-    (expectedColor, overrides) => {
-      renderWithProviders(
-        <PlantLeaderboard plants={[buildPlant(overrides)]} loading={false} />,
-      );
+  it.each(['{Enter}', ' '])('opens the plant from the keyboard with "%s"', async (key) => {
+    const user = userEvent.setup();
+    const plant = buildPlant({ id: 5, name: 'Fern' });
+    const onPlantClick = vi.fn();
 
-      expect(screen.getByTestId('humidity-bar')).toHaveAttribute('data-bar-color', expectedColor);
-    },
-  );
+    renderWithProviders(
+      <PlantLeaderboard plants={[plant]} loading={false} onPlantClick={onPlantClick} />,
+    );
+
+    await user.tab();
+    expect(screen.getByRole('button', { name: 'Fern' })).toHaveFocus();
+    await user.keyboard(key);
+
+    expect(onPlantClick).toHaveBeenCalledWith(plant);
+    expect(onPlantClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not offer a button when rows cannot be opened', () => {
+    renderWithProviders(
+      <PlantLeaderboard plants={[buildPlant({ name: 'Fern' })]} loading={false} />,
+    );
+
+    expect(screen.getByText('Fern')).toBeInTheDocument();
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('colours the moisture bar from the plant statuses', () => {
+    renderWithProviders(
+      <PlantLeaderboard plants={[buildPlant({ statuses: ['WATERING_NEEDED'] })]} loading={false} />,
+    );
+
+    expect(screen.getByTestId('humidity-bar')).toHaveAttribute('data-bar-color', WATERING_COLOR);
+  });
 
   it('uses status bar color regardless of missing humidity or threshold', () => {
     renderWithProviders(
@@ -108,39 +128,20 @@ describe('PlantLeaderboard', () => {
     expect(bars[1]).toHaveAttribute('data-bar-color', 'var(--green-400)');
   });
 
-  it('renders status chips for plant statuses', () => {
+  it('shows the plant statuses', () => {
     renderWithProviders(
       <PlantLeaderboard
-        plants={[buildPlant({ statuses: ['WATERING_NEEDED', 'RECHARGE_NEEDED'] })]}
+        plants={[
+          buildPlant({ id: 1, statuses: ['WATERING_NEEDED', 'RECHARGE_NEEDED'] }),
+          buildPlant({ id: 2, statuses: ['HEALTHY'] }),
+        ]}
         loading={false}
       />,
     );
 
-    expect(screen.getByRole('button', { name: 'Needs water' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Needs recharge' })).toBeInTheDocument();
-  });
-
-  it('keeps the healthy status chip icon-only and shows labels for attention statuses', () => {
-    const { rerender } = renderWithProviders(
-      <PlantLeaderboard
-        plants={[buildPlant({ statuses: ['HEALTHY'] })]}
-        loading={false}
-      />,
-    );
-
-    expect(screen.getByRole('button', { name: 'Healthy' })).toHaveClass('filter-chip--icon-only');
-    expect(screen.getByRole('button', { name: 'Healthy' })).toHaveClass('filter-chip--expand-label');
-    expect(screen.getByRole('button', { name: 'Healthy' })).toHaveClass('filter-chip--static');
-
-    rerender(
-      <PlantLeaderboard
-        plants={[buildPlant({ statuses: ['WATERING_NEEDED', 'OFFLINE'] })]}
-        loading={false}
-      />,
-    );
-
-    expect(screen.getByRole('button', { name: 'Needs water' })).not.toHaveClass('filter-chip--icon-only');
-    expect(screen.getByRole('button', { name: 'Offline' })).not.toHaveClass('filter-chip--icon-only');
+    expect(screen.getByText('Needs water')).toBeInTheDocument();
+    expect(screen.getByText('Needs recharge')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Healthy' })).toBeInTheDocument();
   });
 
   it('does not render list rank numbers', () => {
@@ -224,10 +225,7 @@ describe('PlantLeaderboard', () => {
         />,
       );
 
-      const snoozeChip = screen.getByRole('button', { name: 'Snoozed · 23h left' });
-      expect(snoozeChip).toBeInTheDocument();
-      expect(snoozeChip).not.toHaveClass('filter-chip--icon-only');
-      expect(snoozeChip).toHaveClass('filter-chip--static');
+      expect(screen.getByText('Snoozed · 23h left')).toBeInTheDocument();
     } finally {
       vi.useRealTimers();
     }

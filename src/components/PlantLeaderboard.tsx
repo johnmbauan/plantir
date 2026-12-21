@@ -1,8 +1,8 @@
-import { Skeleton, Stack, Text, Button, ActionIcon, Tooltip } from "@mantine/core";
+import { Skeleton, Stack, Text, Button, Tooltip } from "@mantine/core";
 import { IconBellOff, IconSun } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
-import type { EnrichedPlant, PlantStatus } from "@/types";
-import { STATUS_CONFIG } from "@/constants/plantStatus";
+import type { EnrichedPlant } from "@/types";
+import { getMoistureBarColor } from "@/constants/plantStatus";
 import { relativeTime } from "@/utils/time";
 import { plantThumbnailUrl } from "@/utils/plantDisplay";
 import HumidityBar from "@/components/HumidityBar";
@@ -10,8 +10,8 @@ import FilterChip from "@/components/shared/FilterChip";
 import PlantStatusChips from "@/components/shared/PlantStatusChips";
 
 function batteryColor(percent: number): string {
-  if (percent < 15) return "var(--mantine-color-red-6)";
-  if (percent < 30) return "var(--mantine-color-orange-6)";
+  if (percent < 15) return "var(--mantine-color-red-9)";
+  if (percent < 30) return "var(--terracotta-700)";
   return "var(--green-500)";
 }
 
@@ -91,9 +91,7 @@ function PlantLeaderboardRow({
   onUnsnooze?: (plantId: number) => void;
 }) {
   const { t } = useTranslation();
-  const SEVERITY = ["OFFLINE", "WATERING_NEEDED", "HEALTHY"] as const;
-  const primaryStatus = SEVERITY.find((s) => plant.statuses.includes(s)) ?? "HEALTHY";
-  const { barColor } = STATUS_CONFIG[primaryStatus];
+  const barColor = getMoistureBarColor(plant.statuses);
   const timeAgo = relativeTime(plant.lastMeasuredAt, t);
   const readingStale = isReadingStale(plant);
   const thumbUrl = plantThumbnailUrl(plant);
@@ -115,10 +113,18 @@ function PlantLeaderboardRow({
         </div>
         <div className="leaderboard-name-group">
           <span className="leaderboard-name-row">
-            <span className="leaderboard-name">{plant.name}</span>
+            {onClick ? (
+              // The click bubbles up to the row, which opens the plant. This button is here so the
+              // keyboard and screen readers can open it too.
+              <button type="button" className="leaderboard-name leaderboard-name--button">
+                {plant.name}
+              </button>
+            ) : (
+              <span className="leaderboard-name">{plant.name}</span>
+            )}
             {plant.is_outdoor && (
               <Tooltip label={t("plantLeaderboard.outdoorPlant")} withArrow>
-                <span className="leaderboard-outdoor" aria-label={t("plantLeaderboard.outdoorPlant")} onClick={(e) => e.stopPropagation()}>
+                <span className="leaderboard-outdoor" role="img" aria-label={t("plantLeaderboard.outdoorPlant")} onClick={(e) => e.stopPropagation()}>
                   <IconSun size={14} color="var(--terracotta-500)" />
                 </span>
               </Tooltip>
@@ -161,11 +167,9 @@ function PlantLeaderboardRow({
               label={t("plantLeaderboard.snoozedWithTime", { timeLeft: snoozeTimeLeft(snoozedUntil, t) })}
               rightSection={
                 <Tooltip label={t("plantLeaderboard.removeSnooze")} withArrow position="top">
-                  <ActionIcon
-                    component="span"
-                    size={12}
-                    variant="transparent"
-                    color="gray"
+                  <button
+                    type="button"
+                    className="leaderboard-unsnooze touch-target"
                     aria-label={t("plantLeaderboard.removeSnooze")}
                     onClick={(e) => {
                       e.stopPropagation();
@@ -173,7 +177,7 @@ function PlantLeaderboardRow({
                     }}
                   >
                     ×
-                  </ActionIcon>
+                  </button>
                 </Tooltip>
               }
             />

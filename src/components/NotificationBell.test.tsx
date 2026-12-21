@@ -89,6 +89,16 @@ describe('NotificationBell', () => {
     expect(screen.getByRole('button', { name: 'Notifications' })).toBeInTheDocument();
   });
 
+  it('tells screen readers that the bell opens a menu', async () => {
+    const user = userEvent.setup({ pointerEventsCheck: 0 });
+    renderBell();
+    const bell = screen.getByRole('button', { name: 'Notifications' });
+
+    expect(bell).toHaveAttribute('aria-expanded', 'false');
+    await user.click(bell);
+    expect(bell).toHaveAttribute('aria-expanded', 'true');
+  });
+
   it('shows unread count on the indicator', () => {
     vi.mocked(useNotifications).mockReturnValue({
       items: [sampleNotification],
@@ -311,6 +321,36 @@ describe('NotificationBell', () => {
     expect(screen.getByText('📡')).toBeInTheDocument();
   });
 
+  it('names the plants when several sensors are offline', async () => {
+    const user = userEvent.setup({ pointerEventsCheck: 0 });
+    vi.mocked(useNotifications).mockReturnValue({
+      items: [{
+        id: 'n-offline',
+        type: 'offline',
+        title: 'Devices offline',
+        body: 'stored body',
+        payload: {
+          plants: [
+            { plantId: 1, plantName: 'Monstera', lastSeenAt: null },
+            { plantId: 2, plantName: 'Fern', lastSeenAt: null },
+          ],
+        },
+        created_at: new Date().toISOString(),
+      }],
+      loading: false,
+      unreadCount: 1,
+      refresh: mockRefresh,
+      removeItem: mockRemoveItem,
+      clearAll: mockClearAll,
+      realtimeAvailable: true,
+    });
+
+    renderBell();
+    await user.click(screen.getByRole('button', { name: 'Notifications' }));
+
+    expect(await screen.findByText('Monstera, Fern')).toBeInTheDocument();
+  });
+
   it('renders achievement notification with a garden avatar', async () => {
     const user = userEvent.setup({ pointerEventsCheck: 0 });
     const achievementNotification: AppNotification = {
@@ -370,8 +410,14 @@ describe('NotificationBell', () => {
     renderBell();
     await user.click(screen.getByRole('button', { name: 'Notifications' }));
 
-    expect(await screen.findByText('Snooze 24h')).toBeInTheDocument();
-    expect(screen.getByText('Snooze 48h')).toBeInTheDocument();
+    // Each action is its own menu item, so none of them is a button inside another button.
+    // jsdom has no layout, so Mantine hides the open menu. "hidden" lets the queries see it.
+    await screen.findByText('Snooze 24h');
+    expect(screen.getByRole('menuitem', { name: 'Snooze 24h', hidden: true })).toBeInTheDocument();
+    expect(screen.getByRole('menuitem', { name: 'Snooze 48h', hidden: true })).toBeInTheDocument();
+    expect(
+      screen.getByRole('menuitem', { name: /Monstera needs water/, hidden: true }),
+    ).not.toHaveTextContent('Snooze');
   });
 
   it('snoozes a watering notification for 24 hours', async () => {
