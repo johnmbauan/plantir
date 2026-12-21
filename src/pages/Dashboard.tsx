@@ -1,85 +1,108 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Stack } from "@mantine/core";
+import { Button, Skeleton } from "@mantine/core";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import type { EnrichedPlant, PlantStatus } from "@/types";
-import i18n from "@/i18n";
-import { fetchPlants } from "@/services/plantService";
-import { notifications } from "@mantine/notifications";
-import { getErrorMessage } from "@/utils/error";
-import supabase from "@/supabase";
-import PlantFilterBar from "@/components/PlantFilterBar";
-import PlantLeaderboard from "@/components/PlantLeaderboard";
-import PlantDetailModal from "@/components/PlantDetailModal";
-import WeatherWidget from "@/components/WeatherWidget";
+import IconRefresh from "@/components/icons/IconRefresh";
 import OnboardingChecklist from "@/components/OnboardingChecklist";
+import PlantDetailModal from "@/components/PlantDetailModal";
+import PlantFilterSearch from "@/components/PlantFilterSearch";
+import PlantShelves from "@/components/PlantShelf/PlantShelves";
+import ThirstHeading from "@/components/PlantShelf/ThirstHeading";
+import WeatherWidget from "@/components/WeatherWidget";
+import { useWeatherCity } from "@/context/WeatherCityContext";
+import { useDashboardPlants } from "@/pages/dashboard/useDashboardPlants";
 import { recordDashboardVisit, showUnlockToasts } from "@/services/achievementService";
-import {
-  fetchActiveSnoozedPlants,
-  unsnoozeNotification,
-} from "@/services/notificationService";
-import {
-  DEFAULT_DASHBOARD_SORT,
-  readDashboardSort,
-  sortDashboardPlants,
-  writeDashboardSort,
-  type DashboardSort,
-} from "@/utils/dashboardSort";
+import { buildPlantShelves } from "@/utils/plantShelves";
+import { getRainDay } from "@/utils/rainForecast";
 import "@/pages/Dashboard.css";
 
-type DashboardFilter = PlantStatus | "all";
+/** With more plants than this, the pots are small and there is a search field. */
+const MAX_LARGE_POTS = 12;
+
+function LoadingShelves() {
+  return (
+    <div data-testid="dashboard-loading">
+      <Skeleton height={44} maw={420} radius="md" />
+      <div className="dashboard__loading-pots">
+        {[0, 1, 2].map((pot) => (
+          <Skeleton key={pot} height={190} width={140} radius="md" />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Says why there are no plants to show, and offers the way out. */
+function DashboardMessage({
+  title,
+  description,
+  actionLabel,
+  onAction,
+}: {
+  title: string;
+  description: string;
+  actionLabel: string;
+  onAction: () => void;
+}) {
+  return (
+    <div className="dashboard-heading">
+      <div>
+        <h1 className="dashboard-heading__headline">{title}</h1>
+        <p className="dashboard-heading__explanation">{description}</p>
+        <Button mt="md" onClick={onAction}>
+          {actionLabel}
+        </Button>
+      </div>
+    </div>
+  );
+}
 
 export default function Dashboard() {
-  // Effects that load or subscribe use the shared i18n instance instead of t. The t from this hook
-  // changes with the language, so depending on it would load the plants and subscribe again.
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const [plants, setPlants] = useState<EnrichedPlant[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
+  const { forecast, ensureForecast } = useWeatherCity();
+  const {
+    plants,
+    readingsByPlantId,
+    snoozesByPlantId,
+    loadedAt,
+    previousMoistureByPlantId,
+    loadState,
+    refreshing,
+    refresh,
+    markAsWatered,
+    remindLater,
+    undoReminderChange,
+  } = useDashboardPlants();
   const [search, setSearch] = useState("");
-  const [activeFilter, setActiveFilter] = useState<DashboardFilter>("all");
-  const [sortBy, setSortBy] = useState<DashboardSort>(readDashboardSort);
-  const [selectedPlant, setSelectedPlant] = useState<EnrichedPlant | null>(null);
-  const [highlightedPlantId, setHighlightedPlantId] = useState<number | null>(null);
-  const [snoozedUntilByPlantId, setSnoozedUntilByPlantId] = useState<Map<number, string>>(new Map());
+  const [selectedPlantId, setSelectedPlantId] = useState<number | null>(null);
 
-  function toggleFilter(status: PlantStatus) {
-    setActiveFilter((prev) => (prev === status ? "all" : status));
-  }
+  const loading = loadState === "loading";
+  const hasManyPlants = plants.length > MAX_LARGE_POTS;
+  const hasOutdoorPlant = plants.some((plant) => plant.is_outdoor);
+  // Links in notifications name the plant they are about.
+  const highlightedPlantId = Number(searchParams.get("highlightPlant")) || null;
+  const locationSetupPrompt = searchParams.get("setLocation") === "1";
+  const rainDay = getRainDay(forecast);
+  const selectedPlant = plants.find((plant) => plant.id === selectedPlantId) ?? null;
 
-  const changeSort = useCallback((sort: DashboardSort) => {
-    setSortBy(sort);
-    writeDashboardSort(sort);
-  }, []);
+  const shelves = useMemo(
+    () => buildPlantShelves(plants, readingsByPlantId, snoozesByPlantId, loadedAt),
+    [plants, readingsByPlantId, snoozesByPlantId, loadedAt],
+  );
 
-  const reloadPlants = useCallback(async (source: "initial" | "manual" | "realtime" = "manual") => {
-    if (source === "initial") setLoading(true);
-    if (source !== "initial") setRefreshing(true);
-
-    try {
-      const [data, snoozeMap] = await Promise.all([fetchPlants(), fetchActiveSnoozedPlants()]);
-      setPlants(data);
-      setSnoozedUntilByPlantId(snoozeMap);
-      setSelectedPlant((prev) => {
-        if (!prev) return null;
-        return data.find((p) => p.id === prev.id) ?? prev;
-      });
-    } catch (err) {
-      console.error(err);
-      notifications.show({ color: "red", title: i18n.t("common.error"), message: getErrorMessage(err) });
-    } finally {
-      if (source === "initial") setLoading(false);
-      if (source !== "initial") setRefreshing(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    // Initial dashboard hydration.
-
-    void reloadPlants("initial");
-  }, [reloadPlants]);
+  const visibleShelves = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    return shelves
+      .map((shelf) => ({
+        ...shelf,
+        plants: shelf.plants.filter(
+          ({ plant }) => plant.id === highlightedPlantId || plant.name.toLowerCase().includes(query),
+        ),
+      }))
+      .filter((shelf) => shelf.plants.length > 0);
+  }, [shelves, search, highlightedPlantId]);
 
   useEffect(() => {
     void recordDashboardVisit()
@@ -87,7 +110,10 @@ export default function Dashboard() {
       .catch((err) => console.error("Dashboard achievement visit failed:", err));
   }, []);
 
-  const locationSetupPrompt = searchParams.get("setLocation") === "1";
+  useEffect(() => {
+    // Rain only matters to plants that stand in it.
+    if (hasOutdoorPlant) ensureForecast();
+  }, [hasOutdoorPlant, ensureForecast]);
 
   const clearLocationSetupParam = useCallback(() => {
     if (searchParams.get("setLocation") !== "1") return;
@@ -98,38 +124,21 @@ export default function Dashboard() {
   }, [searchParams, setSearchParams]);
 
   useEffect(() => {
-    if (!locationSetupPrompt) return;
+    // The weather comes after the plants, so the page scrolls to it only when they are there.
+    if (!locationSetupPrompt || loading) return;
 
     const scrollTimer = window.setTimeout(() => {
       document.getElementById("weather-widget")?.scrollIntoView({
         behavior: "smooth",
-        block: "start",
+        block: "center",
       });
     }, 100);
 
     return () => window.clearTimeout(scrollTimer);
-  }, [locationSetupPrompt]);
-
-  useEffect(() => {
-    const highlightParam = searchParams.get("highlightPlant");
-    if (!highlightParam) return;
-
-    const plantId = Number(highlightParam);
-    if (!Number.isFinite(plantId)) return;
-
-    // Apply deep-link focus state and clear query params.
-
-    setHighlightedPlantId(plantId);
-    setActiveFilter("all");
-    setSearch("");
-    setSearchParams({}, { replace: true });
-  }, [searchParams, setSearchParams]);
+  }, [locationSetupPrompt, loading]);
 
   useEffect(() => {
     if (!highlightedPlantId || loading) return;
-
-    const plantExists = plants.some((plant) => plant.id === highlightedPlantId);
-    if (!plantExists) return;
 
     const scrollTimer = window.setTimeout(() => {
       document.getElementById(`plant-row-${highlightedPlantId}`)?.scrollIntoView({
@@ -138,137 +147,91 @@ export default function Dashboard() {
       });
     }, 100);
 
-    const clearTimer = window.setTimeout(() => setHighlightedPlantId(null), 4000);
+    const clearTimer = window.setTimeout(() => {
+      setSearch("");
+      setSearchParams({}, { replace: true });
+    }, 4000);
 
     return () => {
       window.clearTimeout(scrollTimer);
       window.clearTimeout(clearTimer);
     };
-  }, [highlightedPlantId, loading, plants]);
-
-  useEffect(() => {
-    let debounceTimer: number | undefined;
-    let warned = false;
-    const triggerReload = () => {
-      if (debounceTimer) return;
-      debounceTimer = window.setTimeout(() => {
-        debounceTimer = undefined;
-        void reloadPlants("realtime");
-      }, 800);
-    };
-
-    const channel = supabase
-      .channel("dashboard-measurements")
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "humidity_measurements" }, triggerReload)
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "battery_measurements" }, triggerReload)
-      .subscribe((status) => {
-        if (status === "CHANNEL_ERROR" && !warned) {
-          warned = true;
-          notifications.show({
-            color: "gray",
-            title: i18n.t("dashboard.realtimeUnavailable.title"),
-            message: i18n.t("dashboard.realtimeUnavailable.message"),
-          });
-        }
-      });
-
-    return () => {
-      if (debounceTimer) window.clearTimeout(debounceTimer);
-      void supabase.removeChannel(channel);
-    };
-  }, [reloadPlants]);
-
-  const counts = useMemo(() => ({
-    healthy: plants.filter((p) => p.statuses.includes("HEALTHY")).length,
-    wateringNeeded: plants.filter((p) => p.statuses.includes("WATERING_NEEDED")).length,
-    offline: plants.filter((p) => p.statuses.includes("OFFLINE")).length,
-    rechargeNeeded: plants.filter((p) => p.statuses.includes("RECHARGE_NEEDED")).length,
-    noSensor: plants.filter((p) => p.statuses.includes("NO_SENSOR")).length,
-  }), [plants]);
-
-  const visible = useMemo(() => {
-    const filtered = plants.filter((p) => {
-      const matchesSearch = p.name.toLowerCase().includes(search.toLowerCase());
-      const matchesFilter = activeFilter === "all" || p.statuses.includes(activeFilter);
-      return matchesSearch && matchesFilter;
-    });
-
-    return sortDashboardPlants(filtered, sortBy);
-  }, [plants, search, activeFilter, sortBy]);
-
-  const emptyState = useMemo(() => {
-    if (plants.length === 0) {
-      return {
-        title: t("dashboard.empty.noPlantsTitle"),
-        description: t("dashboard.empty.noPlantsDescription"),
-        actionLabel: t("dashboard.empty.addFirstPlant"),
-        onAction: () => navigate("/plants-center?tab=plants"),
-      };
-    }
-
-    if (visible.length === 0) {
-      return {
-        title: t("dashboard.empty.noMatchTitle"),
-        description: t("dashboard.empty.noMatchDescription"),
-        actionLabel: t("dashboard.empty.resetFilters"),
-        onAction: () => {
-          setSearch("");
-          setActiveFilter("all");
-          changeSort(DEFAULT_DASHBOARD_SORT);
-        },
-      };
-    }
-
-    return undefined;
-  }, [plants.length, visible.length, navigate, changeSort, t]);
-
-  const handleUnsnooze = useCallback(async (plantId: number) => {
-    setSnoozedUntilByPlantId((prev) => {
-      const next = new Map(prev);
-      next.delete(plantId);
-      return next;
-    });
-    try {
-      await unsnoozeNotification(plantId);
-    } catch (err) {
-      console.error(err);
-      notifications.show({ color: "red", title: t("common.error"), message: getErrorMessage(err) });
-      void reloadPlants("manual");
-    }
-  }, [reloadPlants, t]);
+  }, [highlightedPlantId, loading, plants, setSearchParams]);
 
   return (
-    <Stack gap="lg">
-      <WeatherWidget
-        locationSetupPrompt={locationSetupPrompt}
-        onLocationSet={clearLocationSetupParam}
-      />
+    <div className="dashboard">
+      {loading && <LoadingShelves />}
+
+      {loadState === "failed" && (
+        <DashboardMessage
+          title={t("dashboard.loadFailed.title")}
+          description={t("dashboard.loadFailed.description")}
+          actionLabel={t("dashboard.loadFailed.retry")}
+          onAction={() => void refresh()}
+        />
+      )}
+
+      {loadState === "ready" && plants.length === 0 && (
+        <DashboardMessage
+          title={t("dashboard.empty.noPlantsTitle")}
+          description={t("dashboard.empty.noPlantsDescription")}
+          actionLabel={t("dashboard.empty.addFirstPlant")}
+          onAction={() => navigate("/plants-center?tab=plants")}
+        />
+      )}
+
+      {plants.length > 0 && (
+        <div className="dashboard-heading">
+          <ThirstHeading shelves={shelves} rainDay={rainDay} />
+          <div className="dashboard-heading__tools">
+            {hasManyPlants && <PlantFilterSearch value={search} onChange={setSearch} />}
+            <button
+              type="button"
+              className={`filter-icon-btn${refreshing ? " filter-icon-btn--spinning" : ""}`}
+              onClick={() => void refresh()}
+              disabled={refreshing}
+              aria-label={t("dashboard.refreshAria")}
+            >
+              <IconRefresh />
+            </button>
+          </div>
+        </div>
+      )}
+
       <OnboardingChecklist />
-      <PlantFilterBar
-        counts={counts}
-        activeFilter={activeFilter}
-        search={search}
-        sortBy={sortBy}
-        refreshing={refreshing}
-        onToggleFilter={toggleFilter}
-        onSearchChange={setSearch}
-        onSortChange={changeSort}
-        onRefresh={() => void reloadPlants("manual")}
-      />
-      <PlantLeaderboard
-        plants={visible}
-        loading={loading}
-        highlightedPlantId={highlightedPlantId}
-        snoozedUntilByPlantId={snoozedUntilByPlantId}
-        onPlantClick={setSelectedPlant}
-        onUnsnooze={handleUnsnooze}
-        emptyState={emptyState}
-      />
+
+      {visibleShelves.length > 0 && (
+        <PlantShelves
+          shelves={visibleShelves}
+          previousMoistureByPlantId={previousMoistureByPlantId}
+          rainDay={rainDay}
+          compact={hasManyPlants}
+          highlightedPlantId={highlightedPlantId}
+          onOpenPlant={(plant) => setSelectedPlantId(plant.id)}
+          onMarkAsWatered={markAsWatered}
+          onRemindLater={remindLater}
+          onUndo={undoReminderChange}
+        />
+      )}
+
+      {plants.length > 0 && visibleShelves.length === 0 && (
+        <div className="dashboard__no-match">
+          <p>{t("dashboard.empty.noMatch", { query: search.trim() })}</p>
+          <Button variant="light" onClick={() => setSearch("")}>
+            {t("dashboard.empty.clearSearch")}
+          </Button>
+        </div>
+      )}
+
+      {!loading && (hasOutdoorPlant || locationSetupPrompt) && (
+        <WeatherWidget locationSetupPrompt={locationSetupPrompt} onLocationSet={clearLocationSetupParam} />
+      )}
+
       <PlantDetailModal
         plant={selectedPlant}
         opened={selectedPlant !== null}
-        onClose={() => setSelectedPlant(null)}
+        onClose={() => setSelectedPlantId(null)}
       />
-    </Stack>
+    </div>
   );
 }

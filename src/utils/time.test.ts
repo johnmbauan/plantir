@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import {
+  formatDuration,
   relativeTime,
   formatInterval,
   isIntervalPreset,
@@ -29,6 +30,24 @@ const mockT: TFunc = (key, opts) => {
     default: return key;
   }
 };
+
+describe('formatDuration', () => {
+  const MINUTE = 60_000;
+  const HOUR = 60 * MINUTE;
+  const t: TFunc = (key, opts) => `${opts?.count} ${key.replace('time.whole', '').toLowerCase()}`;
+
+  it.each([
+    [0, '1 minutes'],
+    [59 * MINUTE, '59 minutes'],
+    [HOUR, '1 hours'],
+    [23.4 * HOUR, '23 hours'],
+    [23.9 * HOUR, '1 days'],
+    [36 * HOUR, '2 days'],
+    [30 * 24 * HOUR, '30 days'],
+  ])('writes %s ms as %s', (milliseconds, text) => {
+    expect(formatDuration(milliseconds, t)).toBe(text);
+  });
+});
 
 describe('relativeTime', () => {
   beforeEach(() => {

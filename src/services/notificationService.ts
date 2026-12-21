@@ -1,9 +1,10 @@
 import supabase from "@/supabase";
 import { DASHBOARD_PATH, GARDEN_PATH } from "@/constants/routes";
 import { fetchPlantStatusesByIds } from "@/services/plantService";
-import type { PlantStatus } from "@/types";
+import type { PlantSnooze, PlantStatus } from "@/types";
 import { evaluateAndToastUnlocks, recordClientEvent, showUnlockToasts } from "@/services/achievementService";
 import { requireUser } from "@/utils/requireUser";
+import { WATERING_REPORT_MAX_AGE_HOURS } from "@/utils/wateringReport";
 
 export interface NotificationSettings {
   id: number;
@@ -229,10 +230,18 @@ export async function updateWeatherLocation(lat: number, lng: number): Promise<v
   if (error) throw error;
 }
 
-export async function snoozeNotification(plantId: number, hours: 24 | 48): Promise<void> {
+const MS_PER_HOUR = 60 * 60 * 1000;
+
+/** Saves why, since when and until when the watering reminder of a plant is paused. */
+async function saveSnooze(plantId: number, reason: PlantSnooze["reason"], hours: number): Promise<PlantSnooze> {
   const user = await requireUser();
 
-  const snoozedUntil = new Date(Date.now() + hours * 60 * 60 * 1000).toISOString();
+  const now = Date.now();
+  const snooze: PlantSnooze = {
+    reason,
+    snoozedAt: new Date(now).toISOString(),
+    snoozedUntil: new Date(now + hours * MS_PER_HOUR).toISOString(),
+  };
 
   const { error } = await supabase
     .from("plant_notification_snooze")
@@ -240,30 +249,53 @@ export async function snoozeNotification(plantId: number, hours: 24 | 48): Promi
       {
         user_id: user.id,
         plant_id: plantId,
-        snoozed_until: snoozedUntil,
+        reason: snooze.reason,
+        snoozed_at: snooze.snoozedAt,
+        snoozed_until: snooze.snoozedUntil,
       },
       { onConflict: "user_id,plant_id" },
     );
 
   if (error) throw error;
+  return snooze;
 }
 
-export async function fetchActiveSnoozedPlants(): Promise<Map<number, string>> {
+/** Pauses the watering reminder of a plant because the person wants it later. */
+export async function snoozeNotification(plantId: number, hours: 24 | 48): Promise<PlantSnooze> {
+  return saveSnooze(plantId, "later", hours);
+}
+
+/** Pauses the watering reminder of a plant because the person says it has been watered. */
+export async function reportWatering(plantId: number, pauseHours: number): Promise<PlantSnooze> {
+  return saveSnooze(plantId, "watered", pauseHours);
+}
+
+/**
+ * Reads what the person did about their reminders in the last two days, by plant.
+ * No pause lasts longer than that, so this holds all pauses that still run. It also holds waterings
+ * whose pause has ended, because the dashboard compares those with later readings.
+ */
+export async function fetchRecentSnoozes(): Promise<Map<number, PlantSnooze>> {
   const user = await requireUser();
 
   const { data, error } = await supabase
     .from("plant_notification_snooze")
-    .select("plant_id, snoozed_until")
+    .select("plant_id, reason, snoozed_at, snoozed_until")
     .eq("user_id", user.id)
-    .gt("snoozed_until", new Date().toISOString());
+    .gt("snoozed_at", new Date(Date.now() - WATERING_REPORT_MAX_AGE_HOURS * MS_PER_HOUR).toISOString());
 
   if (error) throw error;
 
-  const map = new Map<number, string>();
-  for (const row of data ?? []) {
-    map.set(row.plant_id as number, row.snoozed_until as string);
-  }
-  return map;
+  return new Map(
+    (data ?? []).map((row) => [
+      row.plant_id as number,
+      {
+        reason: row.reason as PlantSnooze["reason"],
+        snoozedAt: row.snoozed_at as string,
+        snoozedUntil: row.snoozed_until as string,
+      },
+    ]),
+  );
 }
 
 export async function unsnoozeNotification(plantId: number): Promise<void> {

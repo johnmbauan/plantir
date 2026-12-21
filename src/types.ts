@@ -1,3 +1,4 @@
+import type { FoliageShape } from "@/constants/foliage";
 import type { PotDepthClass } from "@/constants/potDepth";
 
 /**
@@ -50,6 +51,8 @@ export interface EnrichedPlant {
   created_at: string;
   is_outdoor: boolean;
   potDepthClass: PotDepthClass | null;
+  /** The drawing the person picked, or null when the app picks one from the species. */
+  foliageShape: FoliageShape | null;
   speciesId?: number | null;
   species?: PlantSpeciesSummary | null;
   statuses: PlantStatus[];
@@ -102,6 +105,13 @@ export interface PlantSpecies extends PlantSpeciesSummary {
 export interface MeasurementPoint {
   value: number;
   createdAt: string;
+}
+
+/** Holds a paused watering reminder: why it was paused, when, and until when. */
+export interface PlantSnooze {
+  reason: "later" | "watered";
+  snoozedAt: string;
+  snoozedUntil: string;
 }
 
 export interface PlantHistory {

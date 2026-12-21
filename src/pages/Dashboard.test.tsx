@@ -1,26 +1,31 @@
 import '@/test/mocks/supabase';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import i18n from '@/i18n';
-import { renderWithProviders, screen, waitFor } from '@/test/render';
+import { Route, Routes } from 'react-router-dom';
+import { renderWithProviders, screen, waitFor, within } from '@/test/render';
 import { buildPlant } from '@/test/builders/plant';
 import { buildSession } from '@/test/builders/session';
-import { mockAuthenticatedUser, mockSession, resetSupabaseMocks, supabaseMock } from '@/test/mocks/supabase';
+import { mockAuthenticatedUser, mockSession, resetSupabaseMocks } from '@/test/mocks/supabase';
+import type { useDashboardPlants } from '@/pages/dashboard/useDashboardPlants';
+import type { RainDay } from '@/utils/rainForecast';
 import Dashboard from './Dashboard';
 
-const fetchPlants = vi.fn();
-const fetchActiveSnoozedPlants = vi.fn();
-const unsnoozeNotification = vi.fn();
+type DashboardPlants = ReturnType<typeof useDashboardPlants>;
+
+const dashboardPlants = vi.hoisted(() => ({ current: undefined as unknown }));
+const getRainDay = vi.hoisted(() => vi.fn());
+const ensureForecast = vi.hoisted(() => vi.fn());
 const weatherWidgetMock = vi.hoisted(() => vi.fn());
 
-vi.mock('@/services/plantService', () => ({
-  fetchPlants: (...args: unknown[]) => fetchPlants(...args),
+vi.mock('@/pages/dashboard/useDashboardPlants', () => ({
+  useDashboardPlants: () => dashboardPlants.current,
 }));
 
-vi.mock('@/services/notificationService', () => ({
-  fetchActiveSnoozedPlants: (...args: unknown[]) => fetchActiveSnoozedPlants(...args),
-  unsnoozeNotification: (...args: unknown[]) => unsnoozeNotification(...args),
+vi.mock('@/utils/rainForecast', () => ({ getRainDay }));
+
+vi.mock('@/context/WeatherCityContext', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/context/WeatherCityContext')>()),
+  useWeatherCity: () => ({ forecast: null, ensureForecast }),
 }));
 
 vi.mock('@/services/achievementService', () => ({
@@ -34,11 +39,9 @@ vi.mock('@/components/WeatherWidget', () => ({
     return (
       <div id="weather-widget">
         Weather widget
-        {props.onLocationSet && (
-          <button type="button" onClick={props.onLocationSet}>
-            Confirm location
-          </button>
-        )}
+        <button type="button" onClick={props.onLocationSet}>
+          Confirm location
+        </button>
       </div>
     );
   },
@@ -48,428 +51,231 @@ vi.mock('@/components/OnboardingChecklist', () => ({
   default: () => null,
 }));
 
-vi.mock('@mantine/notifications', () => ({
-  notifications: { show: vi.fn() },
-}));
+const monstera = buildPlant({ id: 1, name: 'Monstera', humidityPercent: 40 });
+const ficus = buildPlant({ id: 2, name: 'Ficus', humidityPercent: 10, statuses: ['WATERING_NEEDED'] });
 
-type PostgresHandler = () => void
-type SubscribeCallback = (status: string) => void
+/** Sets what the page gets from its hook, and returns it so tests can look at the calls. */
+function setupPlants(changes: Partial<DashboardPlants> = {}): DashboardPlants {
+  const plants: DashboardPlants = {
+    plants: [monstera, ficus],
+    readingsByPlantId: new Map(),
+    snoozesByPlantId: new Map(),
+    loadedAt: Date.now(),
+    previousMoistureByPlantId: new Map(),
+    loadState: 'ready',
+    refreshing: false,
+    refresh: vi.fn().mockResolvedValue(undefined),
+    markAsWatered: vi.fn().mockResolvedValue(undefined),
+    remindLater: vi.fn().mockResolvedValue(undefined),
+    undoReminderChange: vi.fn().mockResolvedValue(undefined),
+    ...changes,
+  };
+  dashboardPlants.current = plants;
+  return plants;
+}
 
-let humidityInsertHandler: PostgresHandler | undefined;
-let batteryInsertHandler: PostgresHandler | undefined;
-let subscribeCallback: SubscribeCallback | undefined;
-
-function setupDashboardChannelMock() {
-  humidityInsertHandler = undefined;
-  batteryInsertHandler = undefined;
-  subscribeCallback = undefined;
-
-  vi.mocked(supabaseMock.channel).mockImplementation(() => {
-    const chain = {
-      on: vi.fn((event: string, config: { table?: string }, handler: PostgresHandler) => {
-        if (event === 'postgres_changes' && config.table === 'humidity_measurements') {
-          humidityInsertHandler = handler;
-        }
-        if (event === 'postgres_changes' && config.table === 'battery_measurements') {
-          batteryInsertHandler = handler;
-        }
-        return chain;
-      }),
-      subscribe: vi.fn((cb?: SubscribeCallback) => {
-        subscribeCallback = cb;
-        cb?.('SUBSCRIBED');
-        return 'channel';
-      }),
-    };
-    return chain;
-  });
+function buildManyPlants(count: number) {
+  return Array.from({ length: count }, (_, i) => buildPlant({ id: i + 1, name: `Plant ${i + 1}` }));
 }
 
 describe('Dashboard', () => {
   beforeEach(() => {
     resetSupabaseMocks();
-    setupDashboardChannelMock();
     mockAuthenticatedUser();
     mockSession(buildSession());
     vi.clearAllMocks();
-    weatherWidgetMock.mockClear();
-    localStorage.clear();
-    fetchPlants.mockResolvedValue([
-      buildPlant({ id: 1, name: 'Monstera', humidityPercent: 40 }),
-      buildPlant({ id: 2, name: 'Ficus', humidityPercent: 70, statuses: ['WATERING_NEEDED'] }),
-    ]);
-    fetchActiveSnoozedPlants.mockResolvedValue(new Map());
-    unsnoozeNotification.mockResolvedValue(undefined);
+    getRainDay.mockReturnValue(null satisfies RainDay | null);
+    setupPlants();
   });
 
-  it('renders plants after loading', async () => {
+  it('sums up the day, and puts the plants on their shelves', () => {
     renderWithProviders(<Dashboard />);
 
-    await waitFor(() => {
-      expect(screen.getByText('Monstera')).toBeInTheDocument();
-      expect(screen.getByText('Ficus')).toBeInTheDocument();
-    });
+    expect(screen.getByRole('heading', { level: 1, name: 'Ficus is thirsty today.' })).toBeInTheDocument();
+    expect(within(screen.getByRole('region', { name: 'Today' })).getByText('Ficus')).toBeInTheDocument();
+    expect(within(screen.getByRole('region', { name: 'Fine for now' })).getByText('Monstera')).toBeInTheDocument();
   });
 
-  it('renders species label in leaderboard when available', async () => {
-    fetchPlants.mockResolvedValue([
-      buildPlant({
-        id: 1,
-        name: 'Monstera',
-        species: {
-          id: 7,
-          source: 'openplantbook',
-          sourceSpeciesId: 'monstera_deliciosa',
-          scientificName: 'Monstera deliciosa',
-          displayName: 'Monstera deliciosa',
-          imageUrl: null,
-          minSoilMoisture: 35,
-          maxSoilMoisture: 60,
-          minTemperatureCelsius: 18,
-          maxTemperatureCelsius: 30,
-        },
-      }),
-    ]);
-
-    renderWithProviders(<Dashboard />);
-
-    await waitFor(() => {
-      expect(screen.getByText('Monstera deliciosa')).toBeInTheDocument();
-    });
-  });
-
-  it('shows empty state when no plants exist', async () => {
-    fetchPlants.mockResolvedValue([]);
-
-    renderWithProviders(<Dashboard />);
-
-    await waitFor(() => {
-      expect(screen.getByText('No plants yet')).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: 'Add first plant' })).toBeInTheDocument();
-    });
-  });
-
-  it('filters plants by search query', async () => {
+  it('passes on what the person did about a plant', async () => {
     const user = userEvent.setup();
-
+    const { markAsWatered, remindLater } = setupPlants();
     renderWithProviders(<Dashboard />);
 
-    await waitFor(() => {
-      expect(screen.getByText('Monstera')).toBeInTheDocument();
-    });
+    await user.click(screen.getByRole('button', { name: 'I watered it: Ficus' }));
+    expect(markAsWatered).toHaveBeenCalledWith(ficus);
 
-    await user.type(screen.getByPlaceholderText('Search plants…'), 'Ficus');
-
-    await waitFor(() => {
-      expect(screen.queryByText('Monstera')).not.toBeInTheDocument();
-      expect(screen.getByText('Ficus')).toBeInTheDocument();
-    });
+    await user.click(screen.getByRole('button', { name: 'Remind me tomorrow: Ficus' }));
+    expect(remindLater).toHaveBeenCalledWith(ficus, 24);
   });
 
-  it('shows error notification when loading fails', async () => {
-    const { notifications } = await import('@mantine/notifications');
-    fetchPlants.mockRejectedValue(new Error('Network down'));
-
-    renderWithProviders(<Dashboard />);
-
-    await waitFor(() => {
-      expect(notifications.show).toHaveBeenCalledWith(
-        expect.objectContaining({ title: 'Error', message: 'Network down' }),
-      );
-    });
-  });
-
-  it('filters plants by status badge toggle', async () => {
+  it('undoes a paused reminder', async () => {
     const user = userEvent.setup();
-
+    const { undoReminderChange } = setupPlants({
+      snoozesByPlantId: new Map([[2, {
+        reason: 'later',
+        snoozedAt: new Date().toISOString(),
+        snoozedUntil: new Date(Date.now() + 24 * 3_600_000).toISOString(),
+      }]]),
+    });
     renderWithProviders(<Dashboard />);
 
-    await waitFor(() => {
-      expect(screen.getByText('Monstera')).toBeInTheDocument();
-    });
+    expect(screen.getByRole('heading', { name: 'Nothing else to water today.' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Undo: Ficus' }));
 
-    await user.click(screen.getByText(/1 need watering/));
-
-    await waitFor(() => {
-      expect(screen.queryByText('Monstera')).not.toBeInTheDocument();
-      expect(screen.getByText('Ficus')).toBeInTheDocument();
-    });
-
-    await user.click(screen.getByText(/1 need watering/));
-
-    await waitFor(() => {
-      expect(screen.getByText('Monstera')).toBeInTheDocument();
-    });
+    expect(undoReminderChange).toHaveBeenCalledWith(ficus);
   });
 
-  it('puts plants that need water first', async () => {
+  it('shows placeholders while loading', () => {
+    setupPlants({ plants: [], loadState: 'loading' });
     renderWithProviders(<Dashboard />);
 
-    await screen.findByText('Monstera');
-
-    // Monstera has less moisture, but Ficus is the one that needs water.
-    const rows = screen.getAllByText(/Monstera|Ficus/);
-    expect(rows[0]).toHaveTextContent('Ficus');
+    expect(screen.getByTestId('dashboard-loading')).toBeInTheDocument();
+    expect(screen.queryByText('No plants yet')).not.toBeInTheDocument();
   });
 
-  it('changes the order from the sort menu and opens with it next time', async () => {
+  it('leads to Plants Center when there are no plants', async () => {
     const user = userEvent.setup();
-    const { unmount } = renderWithProviders(<Dashboard />);
-    await screen.findByText('Monstera');
+    setupPlants({ plants: [] });
+    renderWithProviders(
+      <Routes>
+        <Route path="/" element={<Dashboard />} />
+        <Route path="/plants-center" element={<p>Plants Center page</p>} />
+      </Routes>,
+    );
 
-    await user.click(screen.getByRole('button', { name: 'Sort plants' }));
-    await user.click(await screen.findByText('Moisture (lowest first)'));
-    expect(screen.getAllByText(/Monstera|Ficus/)[0]).toHaveTextContent('Monstera');
+    expect(screen.getByRole('heading', { name: 'No plants yet' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Add first plant' }));
 
-    unmount();
-    renderWithProviders(<Dashboard />);
-    await screen.findByText('Monstera');
-    expect(screen.getAllByText(/Monstera|Ficus/)[0]).toHaveTextContent('Monstera');
+    expect(screen.getByText('Plants Center page')).toBeInTheDocument();
   });
 
-  it('loads and subscribes once, even when the language changes', async () => {
-    renderWithProviders(<Dashboard />);
-    await screen.findByText('Monstera');
-
-    await act(async () => { await i18n.changeLanguage('it'); });
-    expect(await screen.findByText(/da annaffiare/)).toBeInTheDocument();
-
-    expect(fetchPlants).toHaveBeenCalledTimes(1);
-    expect(supabaseMock.channel).toHaveBeenCalledTimes(1);
-
-    await act(async () => { await i18n.changeLanguage('en'); });
-  });
-
-  it('counts plants without a sensor apart from offline ones', async () => {
-    fetchPlants.mockResolvedValue([buildPlant({ name: 'Orchid', statuses: ['NO_SENSOR'] })]);
-
+  it('offers to try again when loading failed, and does not claim there are no plants', async () => {
+    const user = userEvent.setup();
+    const { refresh } = setupPlants({ plants: [], loadState: 'failed' });
     renderWithProviders(<Dashboard />);
 
-    expect(await screen.findByText('1 without a sensor')).toBeInTheDocument();
-    expect(screen.getByText('0 offline')).toBeInTheDocument();
+    expect(screen.queryByText('No plants yet')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(refresh).toHaveBeenCalledTimes(1);
   });
 
-  it('scrolls to weather widget when setLocation param is present', async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
-    try {
-      const scrollIntoView = vi.fn();
-      Element.prototype.scrollIntoView = scrollIntoView;
+  it('refreshes on request', async () => {
+    const user = userEvent.setup();
+    const { refresh } = setupPlants();
+    renderWithProviders(<Dashboard />);
 
+    await user.click(screen.getByRole('button', { name: 'Refresh dashboard' }));
+
+    expect(refresh).toHaveBeenCalledTimes(1);
+  });
+
+  describe('search', () => {
+    it('is only there with more than twelve plants', () => {
+      setupPlants({ plants: buildManyPlants(12) });
+      const { unmount } = renderWithProviders(<Dashboard />);
+      expect(screen.queryByRole('button', { name: 'Search plants' })).not.toBeInTheDocument();
+      unmount();
+
+      setupPlants({ plants: buildManyPlants(13) });
+      renderWithProviders(<Dashboard />);
+      expect(screen.getByRole('button', { name: 'Search plants' })).toBeInTheDocument();
+    });
+
+    it('filters the shelves by name, and can be cleared when nothing matches', async () => {
+      const user = userEvent.setup();
+      setupPlants({ plants: buildManyPlants(13) });
+      renderWithProviders(<Dashboard />);
+
+      await user.type(screen.getByPlaceholderText('Search plants…'), 'plant 13');
+      expect(screen.getByText('Plant 13')).toBeInTheDocument();
+      expect(screen.queryByText('Plant 2')).not.toBeInTheDocument();
+
+      await user.type(screen.getByPlaceholderText('Search plants…'), 'x');
+      expect(screen.getByText('No plant matches “plant 13x”.')).toBeInTheDocument();
+
+      const [clearButton] = screen.getAllByRole('button', { name: 'Clear search' }).slice(-1);
+      await user.click(clearButton);
+      expect(screen.getByText('Plant 2')).toBeInTheDocument();
+    });
+  });
+
+  describe('weather', () => {
+    it('stays away when all plants are indoors', () => {
+      renderWithProviders(<Dashboard />);
+
+      expect(screen.queryByText('Weather widget')).not.toBeInTheDocument();
+      expect(ensureForecast).not.toHaveBeenCalled();
+    });
+
+    it('loads for an outdoor plant, and offers to wait for the rain', () => {
+      getRainDay.mockReturnValue('tomorrow' satisfies RainDay);
+      setupPlants({ plants: [{ ...ficus, is_outdoor: true }] });
+      renderWithProviders(<Dashboard />);
+
+      expect(ensureForecast).toHaveBeenCalled();
+      expect(screen.getByText('Weather widget')).toBeInTheDocument();
+      expect(screen.getByText('Rain is due tomorrow, so Ficus may not need you.')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Wait for the rain: Ficus' })).toBeInTheDocument();
+    });
+
+    it('scrolls into view when setLocation param is present', async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      try {
+        const scrollIntoView = vi.fn();
+        Element.prototype.scrollIntoView = scrollIntoView;
+
+        renderWithProviders(<Dashboard />, { route: '/dashboard?setLocation=1' });
+        expect(weatherWidgetMock).toHaveBeenCalledWith(expect.objectContaining({ locationSetupPrompt: true }));
+
+        await vi.advanceTimersByTimeAsync(150);
+        expect(scrollIntoView).toHaveBeenCalled();
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('clears setLocation param after the location is set', async () => {
+      const user = userEvent.setup();
+      setupPlants({ plants: [{ ...ficus, is_outdoor: true }] });
       renderWithProviders(<Dashboard />, { route: '/dashboard?setLocation=1' });
 
+      await user.click(screen.getByRole('button', { name: 'Confirm location' }));
+
       await waitFor(() => {
-        expect(screen.getByText('Monstera')).toBeInTheDocument();
+        expect(weatherWidgetMock).toHaveBeenLastCalledWith(expect.objectContaining({ locationSetupPrompt: false }));
       });
-
-      expect(weatherWidgetMock).toHaveBeenCalledWith(
-        expect.objectContaining({ locationSetupPrompt: true }),
-      );
-
-      await vi.advanceTimersByTimeAsync(150);
-
-      expect(scrollIntoView).toHaveBeenCalled();
-    } finally {
-      vi.useRealTimers();
-    }
-  });
-
-  it('clears setLocation param after weather location is set', async () => {
-    const user = userEvent.setup();
-
-    renderWithProviders(<Dashboard />, { route: '/dashboard?setLocation=1' });
-
-    await waitFor(() => {
-      expect(screen.getByRole('button', { name: 'Confirm location' })).toBeInTheDocument();
-    });
-
-    await user.click(screen.getByRole('button', { name: 'Confirm location' }));
-
-    await waitFor(() => {
-      expect(weatherWidgetMock).toHaveBeenCalledWith(
-        expect.objectContaining({ locationSetupPrompt: false }),
-      );
     });
   });
 
-  it('clears highlightPlant URL param and scrolls to plant', async () => {
+  it('highlights and scrolls to the plant of a notification, for a few seconds', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {
       const scrollIntoView = vi.fn();
       Element.prototype.scrollIntoView = scrollIntoView;
 
       renderWithProviders(<Dashboard />, { route: '/dashboard?highlightPlant=1' });
-
-      await waitFor(() => {
-        expect(screen.getByText('Monstera')).toBeInTheDocument();
-      });
+      const plant = screen.getAllByRole('listitem').find((item) => item.id === 'plant-row-1');
 
       await vi.advanceTimersByTimeAsync(150);
-
       expect(scrollIntoView).toHaveBeenCalled();
+      expect(plant).toHaveClass('shelf-plant--highlighted');
+
+      await vi.advanceTimersByTimeAsync(4000);
+      await waitFor(() => expect(plant).not.toHaveClass('shelf-plant--highlighted'));
     } finally {
       vi.useRealTimers();
     }
   });
 
-  it('shows reset filters empty state when filters hide all plants', async () => {
+  it('opens and closes the details of a plant', async () => {
     const user = userEvent.setup();
-
     renderWithProviders(<Dashboard />);
 
-    await waitFor(() => {
-      expect(screen.getByText('Monstera')).toBeInTheDocument();
-    });
-
-    await user.type(screen.getByPlaceholderText('Search plants…'), 'NoMatch');
-
-    await waitFor(() => {
-      expect(screen.getByText('No plants match your filters')).toBeInTheDocument();
-    });
-
-    await user.click(screen.getByRole('button', { name: 'Reset filters' }));
-
-    await waitFor(() => {
-      expect(screen.getByText('Monstera')).toBeInTheDocument();
-    });
-  });
-
-  it('opens plant detail modal when a plant is clicked', async () => {
-    const user = userEvent.setup();
-
-    renderWithProviders(<Dashboard />);
-
-    await waitFor(() => {
-      expect(screen.getByText('Monstera')).toBeInTheDocument();
-    });
-
-    await user.click(screen.getByText('Monstera'));
-
-    await waitFor(() => {
-      expect(screen.getByRole('dialog')).toBeInTheDocument();
-    });
-  });
-
-  it('shows realtime unavailable warning on channel error', async () => {
-    const { notifications } = await import('@mantine/notifications');
-
-    renderWithProviders(<Dashboard />);
-
-    await waitFor(() => {
-      expect(screen.getByText('Monstera')).toBeInTheDocument();
-    });
-
-    subscribeCallback?.('CHANNEL_ERROR');
-
-    expect(notifications.show).toHaveBeenCalledWith(
-      expect.objectContaining({ title: 'Realtime unavailable' }),
-    );
-  });
-
-  it('reloads plants on manual refresh', async () => {
-    const user = userEvent.setup();
-
-    renderWithProviders(<Dashboard />);
-
-    await waitFor(() => {
-      expect(fetchPlants).toHaveBeenCalledTimes(1);
-    });
-
-    await user.click(screen.getByRole('button', { name: 'Refresh dashboard' }));
-
-    await waitFor(() => {
-      expect(fetchPlants).toHaveBeenCalledTimes(2);
-    });
-  });
-
-  it('loads active snoozes with plants and unsnoozes from the leaderboard', async () => {
-    const user = userEvent.setup();
-    fetchActiveSnoozedPlants.mockResolvedValue(
-      new Map([[1, new Date(Date.now() + 23 * 60 * 60 * 1000).toISOString()]]),
-    );
-
-    renderWithProviders(<Dashboard />);
-
-    await waitFor(() => {
-      expect(screen.getByText(/Snoozed · \d+h left/)).toBeInTheDocument();
-    });
-
-    await user.click(screen.getByLabelText('Remove snooze'));
-
-    expect(unsnoozeNotification).toHaveBeenCalledWith(1);
-    expect(screen.queryByText(/Snoozed · \d+h left/)).not.toBeInTheDocument();
-  });
-
-  it('reloads plants after realtime humidity insert', async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
-    try {
-      renderWithProviders(<Dashboard />);
-
-      await waitFor(() => {
-        expect(fetchPlants).toHaveBeenCalledTimes(1);
-      });
-
-      humidityInsertHandler?.();
-
-      await vi.advanceTimersByTimeAsync(800);
-
-      await waitFor(() => {
-        expect(fetchPlants).toHaveBeenCalledTimes(2);
-      });
-    } finally {
-      vi.useRealTimers();
-    }
-  });
-
-  it('reloads plants after realtime battery insert', async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
-    try {
-      renderWithProviders(<Dashboard />);
-
-      await waitFor(() => {
-        expect(fetchPlants).toHaveBeenCalledTimes(1);
-      });
-
-      batteryInsertHandler?.();
-
-      await vi.advanceTimersByTimeAsync(800);
-
-      await waitFor(() => {
-        expect(fetchPlants).toHaveBeenCalledTimes(2);
-      });
-    } finally {
-      vi.useRealTimers();
-    }
-  });
-
-  it('navigates to plants center from empty plants state', async () => {
-    const user = userEvent.setup();
-    fetchPlants.mockResolvedValue([]);
-
-    renderWithProviders(<Dashboard />);
-
-    await waitFor(() => {
-      expect(screen.getByRole('button', { name: 'Add first plant' })).toBeInTheDocument();
-    });
-
-    await user.click(screen.getByRole('button', { name: 'Add first plant' }));
-  });
-
-  it('closes plant detail modal', async () => {
-    const user = userEvent.setup();
-
-    renderWithProviders(<Dashboard />);
-
-    await waitFor(() => {
-      expect(screen.getByText('Monstera')).toBeInTheDocument();
-    });
-
-    await user.click(screen.getByText('Monstera'));
-    await waitFor(() => {
-      expect(screen.getByRole('dialog')).toBeInTheDocument();
-    });
+    await user.click(screen.getByRole('button', { name: 'Monstera' }));
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
 
     await user.keyboard('{Escape}');
-
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });

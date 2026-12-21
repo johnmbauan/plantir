@@ -158,33 +158,87 @@
       "noPlantsTitle": "No plants yet",
       "noPlantsDescription": "Start by creating your first plant in Plants Center.",
       "addFirstPlant": "Add first plant",
-      "noMatchTitle": "No plants match your filters",
-      "noMatchDescription": "Try clearing search and filters to see all plants.",
-      "resetFilters": "Reset filters"
+      "noMatch": "No plant matches “{{query}}”.",
+      "clearSearch": "Clear search"
     },
     "realtimeUnavailable": {
       "title": "Realtime unavailable",
       "message": "Live updates are temporarily unavailable. You can still use manual refresh."
     },
-    "refreshAria": "Refresh dashboard"
+    "refreshAria": "Refresh dashboard",
+    "loadFailed": {
+      "title": "Your plants couldn't be loaded",
+      "description": "Check your connection, then try again.",
+      "retry": "Try again"
+    },
+    "heading": {
+      "oneThirsty": "{{name}} is thirsty today.",
+      "manyThirsty": "{{number}} plants are thirsty today.",
+      "numbers": {
+        "2": "two",
+        "3": "three",
+        "4": "four",
+        "5": "five",
+        "6": "six",
+        "7": "seven",
+        "8": "eight",
+        "9": "nine"
+      },
+      "nothingElse": "Nothing else to water today.",
+      "nobodyThirsty": "Nobody is thirsty today.",
+      "noReadings": "No plant has a recent reading.",
+      "rainToday_one": "Rain is due today, so {{name}} may not need you.",
+      "rainToday_other": "Rain is due today, so your outdoor plants may not need you.",
+      "rainTomorrow_one": "Rain is due tomorrow, so {{name}} may not need you.",
+      "rainTomorrow_other": "Rain is due tomorrow, so your outdoor plants may not need you.",
+      "withoutReading_one": "{{name}} has no recent reading, so check it yourself.",
+      "withoutReading_other": "{{count}} plants have no recent reading, so check them yourself."
+    },
+    "shelves": {
+      "today": "Today",
+      "thisWeek": "This week",
+      "later": "Later",
+      "fineForNow": "Fine for now",
+      "fineForNowHint": "It's too early to say when they will be thirsty.",
+      "cantTell": "Can't tell"
+    },
+    "plant": {
+      "outdoor": "Outdoor plant",
+      "moisture": "Moisture",
+      "justUnder": "<bold>{{moisture}}%</bold>, just under its {{threshold}}% line",
+      "under": "<bold>{{moisture}}%</bold>, under its {{threshold}}% line",
+      "wellUnder": "<bold>{{moisture}}%</bold>, well under its {{threshold}}% line",
+      "waiting": "You watered it. The next reading is due within {{duration}}.",
+      "waitingAnyMoment": "You watered it. The next reading is due any moment.",
+      "unnoticed": "The sensor hasn't noticed any water. Check that the probe is all the way in.",
+      "paused": "Reminder back in {{duration}}.",
+      "daysLeft_one": "about {{count}} day left",
+      "daysLeft_other": "about {{count}} days left",
+      "lessThanADayLeft": "less than a day left",
+      "moreThanAMonthLeft": "more than a month left",
+      "batteryIsLow": "Battery is at {{percent}}%.",
+      "batteryWasLow": "Battery was at {{percent}}%.",
+      "silent": "Silent for {{duration}}.",
+      "wasDry": "It already needed water.",
+      "neverReported": "No reading yet.",
+      "noSensor": "No sensor yet."
+    },
+    "actions": {
+      "forPlant": "{{action}}: {{name}}",
+      "watered": "I watered it",
+      "remindTomorrow": "Remind me tomorrow",
+      "waitForRain": "Wait for the rain",
+      "undo": "Undo",
+      "addSensor": "Add a sensor",
+      "seeSensor": "See its sensor"
+    }
   },
   "plantFilter": {
-    "healthy": "healthy",
-    "needWatering": "need watering",
-    "offline": "offline",
-    "needRecharge": "need recharge",
-    "noSensor": "without a sensor",
     "searchPlantsPlaceholder": "Search plants…",
     "searchPlantsAria": "Search plants",
     "searchDevicesPlaceholder": "Search by serial or plant…",
     "searchDevicesAria": "Search sensors",
-    "clearSearchAria": "Clear search",
-    "sortAria": "Sort plants",
-    "sortUrgency": "Most urgent first",
-    "sortHumidityLow": "Moisture (lowest first)",
-    "sortHumidityHigh": "Moisture (highest first)",
-    "sortLastSeen": "Last seen (recent first)",
-    "sortName": "Name (A-Z)"
+    "clearSearchAria": "Clear search"
   },
   "plantStatus": {
     "healthy": "Healthy",
@@ -196,15 +250,6 @@
   "humidityBar": {
     "minThreshold": "min {{threshold}}%"
   },
-  "plantLeaderboard": {
-    "noPlantsFound": "No plants found.",
-    "outdoorPlant": "Outdoor plant",
-    "removeSnooze": "Remove snooze",
-    "snoozedWithTime": "Snoozed · {{timeLeft}}",
-    "expiring": "expiring",
-    "hoursLeft": "{{hours}}h left",
-    "minutesLeft": "{{minutes}}m left"
-  },
   "time": {
     "justNow": "just now",
     "minutesAgo": "{{count}}m ago",
@@ -215,7 +260,13 @@
     "minutesAndSeconds": "{{minutes}}min {{seconds}}s",
     "hours": "{{count}}h",
     "hoursAndMinutes": "{{hours}}h {{minutes}}min",
-    "customInterval": "Custom…"
+    "customInterval": "Custom…",
+    "wholeMinutes_one": "{{count}} minute",
+    "wholeMinutes_other": "{{count}} minutes",
+    "wholeHours_one": "{{count}} hour",
+    "wholeHours_other": "{{count}} hours",
+    "wholeDays_one": "{{count}} day",
+    "wholeDays_other": "{{count}} days"
   },
   "onboarding": {
     "title": "Get started with Plantir",
@@ -402,7 +453,18 @@
     "addSubmit": "Add plant",
     "saveSubmit": "Save changes",
     "createdMessage": "Plant created successfully",
-    "updatedMessage": "Plant updated successfully"
+    "updatedMessage": "Plant updated successfully",
+    "drawing": "Drawing",
+    "drawingDescription": "Stands for the plant on your shelves. Automatic goes by the species.",
+    "drawings": {
+      "automatic": "Automatic",
+      "broad": "Broad leaves",
+      "bushy": "Bushy",
+      "tall": "Tall",
+      "trailing": "Trailing",
+      "cactus": "Cactus",
+      "flower": "Flowering"
+    }
   },
   "potDepth": {
     "tooltip": "In taller pots, the surface can dry out sooner than the soil below. Plantir uses pot height to give you more reliable moisture readings and watering alerts.",

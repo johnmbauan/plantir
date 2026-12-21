@@ -6,23 +6,14 @@ import FilterChip from '@/components/shared/FilterChip';
 describe('FilterChip', () => {
   const defaultProps = {
     icon: <span>🌿</span>,
-    count: 5,
     label: 'healthy',
     variant: 'healthy' as const,
-    active: false,
     onClick: vi.fn(),
   };
 
-  it('renders the count and label text', () => {
+  it('renders the label', () => {
     renderWithProviders(<FilterChip {...defaultProps} />);
-    expect(screen.getByText('5 healthy')).toBeInTheDocument();
-  });
-
-  it('renders label without count when count is omitted', () => {
-    renderWithProviders(
-      <FilterChip icon={<span>🌿</span>} label="Healthy" variant="healthy" />,
-    );
-    expect(screen.getByText('Healthy')).toBeInTheDocument();
+    expect(screen.getByText('healthy')).toBeInTheDocument();
   });
 
   it('renders the icon', () => {
@@ -35,27 +26,9 @@ describe('FilterChip', () => {
     expect(screen.getByRole('button')).toHaveClass('filter-chip--watering');
   });
 
-  it('applies the snooze variant class', () => {
-    renderWithProviders(
-      <FilterChip {...defaultProps} label="Snoozed · 23h left" variant="snooze" />,
-    );
-    expect(screen.getByRole('button')).toHaveClass('filter-chip--snooze');
-  });
-
-  it('adds the active modifier class when active=true and the chip is clickable', () => {
-    renderWithProviders(<FilterChip {...defaultProps} active />);
-    expect(screen.getByRole('button')).toHaveClass('filter-chip--active');
-    expect(screen.getByRole('button')).not.toHaveClass('filter-chip--static');
-  });
-
-  it('does not add the active modifier class when active=false', () => {
-    renderWithProviders(<FilterChip {...defaultProps} active={false} />);
-    expect(screen.getByRole('button')).not.toHaveClass('filter-chip--active');
-  });
-
   it('is a plain label, not a button, when onClick is omitted', () => {
     renderWithProviders(
-      <FilterChip icon={<span>🌿</span>} label="Healthy" variant="healthy" active />,
+      <FilterChip icon={<span>🌿</span>} label="Healthy" variant="healthy" />,
     );
 
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
@@ -103,24 +76,6 @@ describe('FilterChip', () => {
   it.each(['calibration', 'edit', 'danger'] as const)('applies the %s variant class', (variant) => {
     renderWithProviders(<FilterChip {...defaultProps} variant={variant} />);
     expect(screen.getByRole('button')).toHaveClass(`filter-chip--${variant}`);
-  });
-
-  it('holds a working button in a static chip', async () => {
-    const user = userEvent.setup();
-    const onRemove = vi.fn();
-    renderWithProviders(
-      <FilterChip
-        icon={<span>🔕</span>}
-        label="Snoozed"
-        variant="snooze"
-        rightSection={<button type="button" aria-label="Remove snooze" onClick={onRemove}>×</button>}
-      />,
-    );
-
-    await user.tab();
-    expect(screen.getByRole('button', { name: 'Remove snooze' })).toHaveFocus();
-    await user.keyboard('{Enter}');
-    expect(onRemove).toHaveBeenCalledOnce();
   });
 
   it('calls onClick when the button is clicked', async () => {

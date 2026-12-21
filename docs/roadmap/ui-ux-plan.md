@@ -1,6 +1,6 @@
 # UI and UX plan
 
-**Status:** In progress. Steps 1 and 2 are done.
+**Status:** In progress. Steps 1 to 3 are done.
 **Scope:** every screen except Admin
 **Based on:** reading the code, and opening the main screens on phone and desktop sizes with made-up data. The password pages, the later setup and calibration steps and the expedition return screen were reviewed in code only.
 
@@ -105,7 +105,7 @@ The colours are calm, matte and close to each other in lightness. Green and terr
 | Palest terracotta | `#FAF2EE` | Page background |
 | Surface | `#FFFCFA` | Cards, fields, dialogs |
 | Water | `#48697D` | Anything about watering, and nothing else |
-| Wet soil / Dry soil | `#503B2A` / `#D5BDAA` | Inside pots and on the moisture chart, from step 3 |
+| Wet soil / Dry soil | `#6D5444` / `#DCC6B4` | Inside pots, and on the moisture chart from step 4 |
 
 These replace the stronger colours that step 2 started with. The mock images in this plan still show the earlier ones.
 
@@ -228,7 +228,7 @@ Each step can ship on its own.
 | --- | --- | --- |
 | 1. Repairs (done) | Everything in "It misleads" and "It shuts people out", except the chart. Needs no new design. | Helps people now, whatever happens to the rest |
 | 2. Foundations (done) | Colours, type, sizes, bottom bar | Everything later builds on it |
-| 3. The shelf | Pot drawing, shelves, "I watered it", days-left estimate | The biggest gain in both use and identity |
+| 3. The shelf (done) | Pot drawing, shelves, "I watered it", days-left estimate | The biggest gain in both use and identity |
 | 4. Plant page and Sensors | New chart, editing in place, end of Plants Center | Finishes the everyday path |
 | 5. Garden | Full-width scene, team picker, profiles, journal | Independent of 3 and 4 |
 | 6. Landing and sign-in | Cut-away page, interactive pot | Reuses the pot drawing |
@@ -238,9 +238,9 @@ Each step can ship on its own.
 
 - **Step 1, still open:** alert emails and Telegram messages still say "humidity". Their text is in `supabase/functions/alert-notifier/i18n.ts`, which is deployed separately.
 - **Step 2, for later steps:** the main menu still lists Dashboard and Plants Center, because their pages are the same as before. Rename the entries in `src/constants/navigation.ts` when step 4 adds the Plants and Sensors pages.
-- **Step 3, colours:** the terracotta of the pot is already in `src/styles/tokens.css`. Add the wet and dry soil colours from the table above.
-- **Step 3, estimate:** add a database function that returns 14 days of readings for all of a user's plants, and calculate days left in the app, where `getEffectiveHumidity` already is.
-- **Step 3, "I watered it":** reuse `plant_notification_snooze` with a new reason column, so existing alerts already respect it.
+- **Step 3, before going live:** it needs three new database migrations, all dated 21 December 2026. Run `supabase db push` before the new front end is published. Without them the dashboard cannot load, and plants cannot be saved. The current front end keeps working with them.
+- **Step 3, what is left out on purpose:** the status filters, the sort menu and the percentage of a healthy battery are gone from the dashboard, because the shelves put plants in order. A plant still shows its battery when you open it. Search appears from 13 plants.
+- **Step 3, for later steps:** the pot drawing is `src/components/PlantShelf/PotDrawing.tsx`. It takes plain values, so the landing page and the calibration view can reuse it.
 - **Step 4, chart:** the date labels shrink with the drawing, to about 10 px on phones. Draw them at a fixed 14 px.
 - **Step 4:** keep `/dashboard` and `/plants-center` as redirects. `/dashboard` is linked from alert emails.
 - **Step 5:** the Garden scene is marked as a single image but contains buttons, so some screen readers skip the creatures. Fix this when the scene is rebuilt.

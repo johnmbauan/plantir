@@ -17,6 +17,7 @@ import {
   fetchPlantHistory,
   fetchLastWateredAt,
   fetchPlantStatusesByIds,
+  fetchRecentHumidityReadings,
   uploadPlantImage,
   deletePlantImage,
 } from './plantService';
@@ -82,6 +83,19 @@ describe('plantService', () => {
       expect(mockRpc).toHaveBeenCalledWith('get_user_plants', {
         p_plant_ids: null,
       });
+    });
+
+    it('returns the picked drawing, and none for an unknown one', async () => {
+      mockAuthenticatedUser();
+      const plant = { imageUrl: null, createdAt: '2026-01-01', devices: [] };
+      mockUserPlants([
+        { ...plant, id: 1, name: 'A', foliage_shape: 'cactus' },
+        { ...plant, id: 2, name: 'B', foliage_shape: 'baobab' },
+        { ...plant, id: 3, name: 'C' },
+      ]);
+
+      const plants = await fetchPlants();
+      expect(plants.map((p) => p.foliageShape)).toEqual(['cactus', null, null]);
     });
 
     it('applies effective humidity from pot_depth_class', async () => {
@@ -464,6 +478,31 @@ describe('plantService', () => {
     });
   });
 
+  describe('fetchRecentHumidityReadings', () => {
+    it('returns the readings by plant', async () => {
+      mockAuthenticatedUser();
+      const readings = [{ value: 41, createdAt: '2026-07-05T10:00:00Z' }];
+      mockRpc.mockResolvedValue({ data: { 7: readings }, error: null });
+
+      await expect(fetchRecentHumidityReadings()).resolves.toEqual(new Map([[7, readings]]));
+      expect(mockRpc).toHaveBeenCalledWith('get_recent_humidity_readings');
+    });
+
+    it('returns an empty map when there is nothing', async () => {
+      mockAuthenticatedUser();
+      mockRpc.mockResolvedValue({ data: null, error: null });
+
+      await expect(fetchRecentHumidityReadings()).resolves.toEqual(new Map());
+    });
+
+    it('throws when the readings cannot be read', async () => {
+      mockAuthenticatedUser();
+      mockRpc.mockResolvedValue({ data: null, error: new Error('Down') });
+
+      await expect(fetchRecentHumidityReadings()).rejects.toThrow('Down');
+    });
+  });
+
   describe('createPlant', () => {
     it('inserts a plant for the authenticated user', async () => {
       mockAuthenticatedUser();
@@ -485,17 +524,18 @@ describe('plantService', () => {
       await expect(createPlant('Patio', null, null, true)).resolves.toBeUndefined();
     });
 
-    it('persists pot_depth_class when provided', async () => {
+    it('persists the pot height and the drawing when provided', async () => {
       mockAuthenticatedUser();
       setupFromMocks({ plants: { data: null, error: null } });
 
-      await createPlant('Tall', null, null, false, 'large');
+      await createPlant('Tall', null, null, false, 'large', 'cactus');
 
       const chain = mockFrom.mock.results[0]?.value as { insert: ReturnType<typeof vi.fn> };
       expect(chain.insert).toHaveBeenCalledWith([
         expect.objectContaining({
           name: 'Tall',
           pot_depth_class: 'large',
+          foliage_shape: 'cactus',
           is_outdoor: false,
           user_id: 'user-1',
         }),
@@ -531,17 +571,18 @@ describe('plantService', () => {
       await expect(updatePlant(1, 'Patio', null, null, true)).resolves.toBeUndefined();
     });
 
-    it('persists pot_depth_class when provided', async () => {
+    it('persists the pot height and the drawing when provided', async () => {
       mockAuthenticatedUser();
       setupFromMocks({ plants: { data: null, error: null } });
 
-      await updatePlant(1, 'Tall', null, null, false, 'deep');
+      await updatePlant(1, 'Tall', null, null, false, 'deep', 'trailing');
 
       const chain = mockFrom.mock.results[0]?.value as { update: ReturnType<typeof vi.fn> };
       expect(chain.update).toHaveBeenCalledWith(
         expect.objectContaining({
           name: 'Tall',
           pot_depth_class: 'deep',
+          foliage_shape: 'trailing',
           is_outdoor: false,
         }),
       );

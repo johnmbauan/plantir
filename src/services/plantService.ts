@@ -7,6 +7,7 @@ import type {
   PlantSpeciesSummary,
   PlantStatus,
 } from "@/types";
+import { isFoliageShape, type FoliageShape } from "@/constants/foliage";
 import type { PotDepthClass } from "@/constants/potDepth";
 import { isPotDepthClass } from "@/constants/potDepth";
 import { evaluateAndToastUnlocks } from "@/services/achievementService";
@@ -60,6 +61,7 @@ interface RawPlant {
   createdAt: string;
   is_outdoor?: boolean;
   pot_depth_class?: string | null;
+  foliage_shape?: string | null;
   species_id?: number | null;
   plant_species?: RawPlantSpeciesSummary | null;
   devices: RawDevice[];
@@ -157,6 +159,7 @@ function enrichPlant(plant: RawPlant): EnrichedPlant {
     : null;
 
   const potDepthClass = resolvePotDepthClass(plant.pot_depth_class);
+  const foliageShape = isFoliageShape(plant.foliage_shape) ? plant.foliage_shape : null;
   const humidityDevice = plant.devices?.find((d) => d.humidity_sensors_config?.length > 0);
 
   if (!humidityDevice) {
@@ -167,6 +170,7 @@ function enrichPlant(plant: RawPlant): EnrichedPlant {
       created_at: plant.createdAt,
       is_outdoor: plant.is_outdoor ?? false,
       potDepthClass,
+      foliageShape,
       speciesId: plant.species_id ?? null,
       species,
       statuses: ["NO_SENSOR"],
@@ -205,6 +209,7 @@ function enrichPlant(plant: RawPlant): EnrichedPlant {
     created_at: plant.createdAt,
     is_outdoor: plant.is_outdoor ?? false,
     potDepthClass,
+    foliageShape,
     speciesId: plant.species_id ?? null,
     species,
     statuses,
@@ -257,6 +262,20 @@ export async function fetchPlantStatusesByIds(plantIds: number[]): Promise<Map<n
   const plants = await fetchUserPlantsRaw(uniqueIds);
 
   return new Map(plants.map((plant) => [plant.id, enrichPlant(plant).statuses]));
+}
+
+/**
+ * Reads the soil moisture of the last 14 days for all plants of the signed-in person, oldest first and
+ * at most one reading an hour. The values are what the sensors measured, without the pot height correction.
+ */
+export async function fetchRecentHumidityReadings(): Promise<Map<number, MeasurementPoint[]>> {
+  await requireUser();
+
+  const { data, error } = await supabase.rpc("get_recent_humidity_readings");
+  if (error) throw error;
+
+  const readingsByPlantId = (data ?? {}) as Record<string, MeasurementPoint[]>;
+  return new Map(Object.entries(readingsByPlantId).map(([plantId, readings]) => [Number(plantId), readings]));
 }
 
 function rangeStartIso(range: HistoryRange): string {
@@ -332,6 +351,7 @@ export async function createPlant(
   speciesId?: number | null,
   isOutdoor = false,
   potDepthClass: PotDepthClass | null = null,
+  foliageShape: FoliageShape | null = null,
 ) {
   const user = await requireUser();
 
@@ -343,6 +363,7 @@ export async function createPlant(
       species_id: speciesId ?? null,
       is_outdoor: isOutdoor,
       pot_depth_class: potDepthClass,
+      foliage_shape: foliageShape,
       user_id: user.id,
     }]);
 
@@ -357,6 +378,7 @@ export async function updatePlant(
   speciesId?: number | null,
   isOutdoor = false,
   potDepthClass: PotDepthClass | null = null,
+  foliageShape: FoliageShape | null = null,
 ) {
   const user = await requireUser();
 
@@ -368,6 +390,7 @@ export async function updatePlant(
       species_id: speciesId ?? null,
       is_outdoor: isOutdoor,
       pot_depth_class: potDepthClass,
+      foliage_shape: foliageShape,
     })
     .eq("id", id)
     .eq("user_id", user.id);

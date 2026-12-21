@@ -158,33 +158,87 @@
         "noPlantsTitle": "Ancora nessuna pianta",
         "noPlantsDescription": "Inizia aggiungendo la tua prima pianta nel Centro piante.",
         "addFirstPlant": "Aggiungi la prima pianta",
-        "noMatchTitle": "Nessuna pianta corrisponde ai filtri",
-        "noMatchDescription": "Prova a reimpostare la ricerca e i filtri per vedere tutte le piante.",
-        "resetFilters": "Reimposta filtri"
+        "noMatch": "Nessuna pianta corrisponde a “{{query}}”.",
+        "clearSearch": "Cancella ricerca"
       },
       "realtimeUnavailable": {
         "title": "Aggiornamenti in tempo reale non disponibili",
         "message": "Gli aggiornamenti in tempo reale sono temporaneamente non disponibili. Puoi comunque aggiornare la pagina manualmente."
       },
-      "refreshAria": "Aggiorna dashboard"
+      "refreshAria": "Aggiorna dashboard",
+      "loadFailed": {
+        "title": "Non è stato possibile caricare le piante",
+        "description": "Controlla la connessione e riprova.",
+        "retry": "Riprova"
+      },
+      "heading": {
+        "oneThirsty": "Oggi {{name}} ha sete.",
+        "manyThirsty": "Oggi {{number}} piante hanno sete.",
+        "numbers": {
+          "2": "due",
+          "3": "tre",
+          "4": "quattro",
+          "5": "cinque",
+          "6": "sei",
+          "7": "sette",
+          "8": "otto",
+          "9": "nove"
+        },
+        "nothingElse": "Per oggi non c'è altro da annaffiare.",
+        "nobodyThirsty": "Oggi nessuna pianta ha sete.",
+        "noReadings": "Nessuna pianta ha una lettura recente.",
+        "rainToday_one": "Oggi è prevista pioggia: {{name}} potrebbe non aver bisogno di te.",
+        "rainToday_other": "Oggi è prevista pioggia: le piante all'aperto potrebbero non aver bisogno di te.",
+        "rainTomorrow_one": "Domani è prevista pioggia: {{name}} potrebbe non aver bisogno di te.",
+        "rainTomorrow_other": "Domani è prevista pioggia: le piante all'aperto potrebbero non aver bisogno di te.",
+        "withoutReading_one": "{{name}} non ha una lettura recente: controllala di persona.",
+        "withoutReading_other": "{{count}} piante non hanno una lettura recente: controllale di persona."
+      },
+      "shelves": {
+        "today": "Oggi",
+        "thisWeek": "Questa settimana",
+        "later": "Più avanti",
+        "fineForNow": "A posto per ora",
+        "fineForNowHint": "È presto per dire quando avranno sete.",
+        "cantTell": "Da controllare"
+      },
+      "plant": {
+        "outdoor": "Pianta da esterno",
+        "moisture": "Umidità",
+        "justUnder": "<bold>{{moisture}}%</bold>, appena sotto la sua soglia ({{threshold}}%)",
+        "under": "<bold>{{moisture}}%</bold>, sotto la sua soglia ({{threshold}}%)",
+        "wellUnder": "<bold>{{moisture}}%</bold>, molto sotto la sua soglia ({{threshold}}%)",
+        "waiting": "L'hai annaffiata. La prossima lettura arriva entro {{duration}}.",
+        "waitingAnyMoment": "L'hai annaffiata. La prossima lettura sta per arrivare.",
+        "unnoticed": "Il sensore non ha rilevato acqua. Controlla che la sonda sia inserita fino in fondo.",
+        "paused": "Il promemoria torna tra {{duration}}.",
+        "daysLeft_one": "ancora circa {{count}} giorno",
+        "daysLeft_other": "ancora circa {{count}} giorni",
+        "lessThanADayLeft": "ancora meno di un giorno",
+        "moreThanAMonthLeft": "ancora più di un mese",
+        "batteryIsLow": "Batteria quasi scarica: {{percent}}%.",
+        "batteryWasLow": "La batteria era quasi scarica: {{percent}}%.",
+        "silent": "Nessun dato da {{duration}}.",
+        "wasDry": "Aveva già bisogno d'acqua.",
+        "neverReported": "Ancora nessuna lettura.",
+        "noSensor": "Ancora senza sensore."
+      },
+      "actions": {
+        "forPlant": "{{action}}: {{name}}",
+        "watered": "L'ho annaffiata",
+        "remindTomorrow": "Ricordamelo domani",
+        "waitForRain": "Aspetto la pioggia",
+        "undo": "Annulla",
+        "addSensor": "Aggiungi un sensore",
+        "seeSensor": "Vai al sensore"
+      }
     },
     "plantFilter": {
-      "healthy": "in salute",
-      "needWatering": "da annaffiare",
-      "offline": "offline",
-      "needRecharge": "da ricaricare",
-      "noSensor": "senza sensore",
       "searchPlantsPlaceholder": "Cerca piante…",
       "searchPlantsAria": "Cerca piante",
       "searchDevicesPlaceholder": "Cerca per numero di serie o pianta…",
       "searchDevicesAria": "Cerca sensori",
-      "clearSearchAria": "Cancella ricerca",
-      "sortAria": "Ordina piante",
-      "sortUrgency": "Dalla più urgente",
-      "sortHumidityLow": "Umidità (dalla più bassa)",
-      "sortHumidityHigh": "Umidità (dalla più alta)",
-      "sortLastSeen": "Ultima lettura (dalla più recente)",
-      "sortName": "Nome (A-Z)"
+      "clearSearchAria": "Cancella ricerca"
     },
     "plantStatus": {
       "healthy": "In salute",
@@ -196,15 +250,6 @@
     "humidityBar": {
       "minThreshold": "min {{threshold}}%"
     },
-    "plantLeaderboard": {
-      "noPlantsFound": "Nessuna pianta trovata.",
-      "outdoorPlant": "Pianta da esterno",
-      "removeSnooze": "Riattiva avvisi",
-      "snoozedWithTime": "Avvisi sospesi · {{timeLeft}}",
-      "expiring": "in scadenza",
-      "hoursLeft": "{{hours}}h rimaste",
-      "minutesLeft": "{{minutes}}m rimasti"
-    },
     "time": {
       "justNow": "adesso",
       "minutesAgo": "{{count}}m fa",
@@ -215,7 +260,13 @@
       "minutesAndSeconds": "{{minutes}}min {{seconds}}s",
       "hours": "{{count}}h",
       "hoursAndMinutes": "{{hours}}h {{minutes}}min",
-      "customInterval": "Personalizzato…"
+      "customInterval": "Personalizzato…",
+      "wholeMinutes_one": "{{count}} minuto",
+      "wholeMinutes_other": "{{count}} minuti",
+      "wholeHours_one": "{{count}} ora",
+      "wholeHours_other": "{{count}} ore",
+      "wholeDays_one": "{{count}} giorno",
+      "wholeDays_other": "{{count}} giorni"
     },
     "onboarding": {
       "title": "Inizia con Plantir",
@@ -402,7 +453,18 @@
       "addSubmit": "Aggiungi pianta",
       "saveSubmit": "Salva modifiche",
       "createdMessage": "Pianta aggiunta correttamente",
-      "updatedMessage": "Pianta aggiornata correttamente"
+      "updatedMessage": "Pianta aggiornata correttamente",
+      "drawing": "Disegno",
+      "drawingDescription": "Rappresenta la pianta sui ripiani. In automatico dipende dalla specie.",
+      "drawings": {
+        "automatic": "Automatico",
+        "broad": "Foglie larghe",
+        "bushy": "Cespuglio",
+        "tall": "Alta",
+        "trailing": "Ricadente",
+        "cactus": "Cactus",
+        "flower": "Fiorita"
+      }
     },
     "potDepth": {
       "tooltip": "Nei vasi più alti, la superficie può asciugarsi prima rispetto al terriccio in profondità. Plantir tiene conto dell'altezza del vaso per offrirti letture dell'umidità e avvisi di annaffiatura più affidabili.",

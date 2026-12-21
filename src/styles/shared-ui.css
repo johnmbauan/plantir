@@ -38,18 +38,6 @@
   cursor: default;
   transform: none;
 }
-.filter-icon-btn--active {
-  border-color: var(--green-700);
-}
-.filter-icon-btn__dot {
-  position: absolute;
-  top: 5px;
-  right: 5px;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--green-700);
-}
 .filter-icon-btn--spinning svg {
   animation: toolbar-spin 0.8s linear infinite;
 }
