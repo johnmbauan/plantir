@@ -21,7 +21,8 @@
       "none": "Nessuno",
       "unknown": "Sconosciuto",
       "discardUnsavedChanges": "Scartare le modifiche non salvate?",
-      "emDash": "—"
+      "emDash": "—",
+      "loading": "Caricamento"
     },
     "errors": {
       "unknown": "Si è verificato un errore sconosciuto"

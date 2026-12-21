@@ -21,7 +21,8 @@
     "none": "None",
     "unknown": "Unknown",
     "discardUnsavedChanges": "Discard unsaved changes?",
-    "emDash": "—"
+    "emDash": "—",
+    "loading": "Loading"
   },
   "errors": {
     "unknown": "An unknown error occurred"

@@ -1,10 +1,11 @@
 import { AppShell, Group, UnstyledButton } from "@mantine/core";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { Outlet, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import BrandLogo from "@/components/BrandLogo";
 import MainNavigation from "@/components/MainNavigation";
 import NotificationBell from "@/components/NotificationBell";
+import PageLoading from "@/components/PageLoading";
 import UserMenu from "@/components/UserMenu";
 import { PLANTS_PATH } from "@/constants/routes";
 import { useAuth } from "@/context/AuthContext";
@@ -51,7 +52,9 @@ export default function Layout() {
 
         <AppShell.Main className="app-main">
           <WeatherCityProvider>
-            <Outlet />
+            <Suspense fallback={<PageLoading isFullScreen={false} />}>
+              <Outlet />
+            </Suspense>
           </WeatherCityProvider>
         </AppShell.Main>
       </AppShell>
