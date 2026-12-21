@@ -658,7 +658,8 @@
       "showers": "Showers",
       "storm": "Storm",
       "unknown": "Unknown"
-    }
+    },
+    "cityLabel": "City"
   },
   "garden": {
     "title": "Your Garden",

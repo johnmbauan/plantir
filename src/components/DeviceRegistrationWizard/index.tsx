@@ -23,7 +23,11 @@ interface Props {
   onClose: () => void;
   plantOptions: PlantOption[];
   onRegistered: () => void;
+  /** Runs after the new sensor is calibrated from the last step. Registering it already ran onRegistered. */
+  onCalibrated?: () => void;
   onFinished?: () => void;
+  /** The plant to choose at the start, such as the plant whose page asked for a sensor. */
+  initialPlantId?: number | null;
   /** Opens the form to enter a serial number by hand, after the wizard closes. */
   onUseSerialNumber?: () => void;
 }
@@ -33,12 +37,16 @@ export default function DeviceRegistrationWizard({
   onClose,
   plantOptions,
   onRegistered,
+  onCalibrated,
   onFinished,
   onUseSerialNumber,
+  initialPlantId = null,
 }: Props) {
   const { t } = useTranslation();
   const [active, setActive] = useState(0);
-  const [plantId, setPlantId] = useState<string | null>(null);
+  // Undefined until the person picks a plant, or clears the field, in the first step.
+  const [pickedPlantId, setPickedPlantId] = useState<string | null | undefined>(undefined);
+  const plantId = pickedPlantId === undefined ? (initialPlantId != null ? String(initialPlantId) : null) : pickedPlantId;
   const [pairing, setPairing] = useState<PairingBundle | null>(null);
   const [pairingLoading, setPairingLoading] = useState(false);
   const [registeredSerial, setRegisteredSerial] = useState<string | null>(null);
@@ -55,7 +63,7 @@ export default function DeviceRegistrationWizard({
 
   const resetState = useCallback(() => {
     setActive(0);
-    setPlantId(null);
+    setPickedPlantId(undefined);
     setPairing(null);
     setPairingLoading(false);
     setRegisteredSerial(null);
@@ -166,7 +174,7 @@ export default function DeviceRegistrationWizard({
           <PrepareStep
             plantOptions={plantOptions}
             plantId={plantId}
-            onPlantChange={setPlantId}
+            onPlantChange={setPickedPlantId}
             onUseSerialNumber={onUseSerialNumber && (() => {
               handleClose();
               onUseSerialNumber();
@@ -249,7 +257,7 @@ export default function DeviceRegistrationWizard({
         }
       }}
       deviceId={calibrationTargetDeviceId}
-      onCalibrated={onRegistered}
+      onCalibrated={onCalibrated}
     />
     </>
   );

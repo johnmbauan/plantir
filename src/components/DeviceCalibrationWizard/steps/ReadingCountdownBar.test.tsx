@@ -9,7 +9,7 @@ describe('ReadingCountdownBar', () => {
   });
 
   it('advances progress as timers elapse', async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
+    vi.useFakeTimers();
     try {
       vi.setSystemTime(new Date('2026-07-06T12:00:00Z'));
       renderWithProviders(<ReadingCountdownBar />);
@@ -29,7 +29,7 @@ describe('ReadingCountdownBar', () => {
   });
 
   it('resets progress when resetKey changes', async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
+    vi.useFakeTimers();
     try {
       vi.setSystemTime(new Date('2026-07-06T12:00:00Z'));
       const { rerender } = renderWithProviders(<ReadingCountdownBar resetKey={0} />);

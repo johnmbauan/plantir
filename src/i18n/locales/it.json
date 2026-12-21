@@ -658,7 +658,8 @@
         "showers": "Rovesci",
         "storm": "Temporale",
         "unknown": "Non disponibile"
-      }
+      },
+      "cityLabel": "Città"
     },
     "garden": {
       "title": "Il tuo giardino",

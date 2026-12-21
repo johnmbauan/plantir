@@ -9,6 +9,7 @@ const pollPairingToken = vi.fn();
 const onClose = vi.fn();
 const onRegistered = vi.fn();
 const onFinished = vi.fn();
+const onCalibrated = vi.fn();
 
 vi.mock('@/services/deviceService', () => ({
   createPairingBundle: (...args: unknown[]) => createPairingBundle(...args),
@@ -16,9 +17,10 @@ vi.mock('@/services/deviceService', () => ({
 }));
 
 vi.mock('@/components/DeviceCalibrationWizard', () => ({
-  default: ({ opened, onClose: onCalibrationClose }: { opened: boolean; onClose: () => void }) =>
+  default: ({ opened, onClose: onCalibrationClose, onCalibrated }: { opened: boolean; onClose: () => void; onCalibrated?: () => void }) =>
     opened ? (
       <div role="dialog" aria-label="Calibration wizard">
+        <button type="button" onClick={onCalibrated}>Finish calibration</button>
         <button type="button" onClick={onCalibrationClose}>Close calibration</button>
       </div>
     ) : null,
@@ -418,6 +420,28 @@ describe('DeviceRegistrationWizard', () => {
     });
   });
 
+  it('starts with the plant it was asked to choose, and lets the person pick another', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    renderWithProviders(
+      <DeviceRegistrationWizard
+        opened
+        onClose={onClose}
+        plantOptions={[{ value: '7', label: 'Monstera' }, { value: '8', label: 'Orchid' }]}
+        onRegistered={onRegistered}
+        initialPlantId={8}
+      />,
+    );
+
+    expect(screen.getByPlaceholderText('You can assign a plant now or later')).toHaveValue('Orchid');
+    await user.click(screen.getByPlaceholderText('You can assign a plant now or later'));
+    await user.click(await screen.findByText('Monstera'));
+    await user.click(within(getDialog()).getByRole('button', { name: 'Next' }));
+
+    await waitFor(() => {
+      expect(createPairingBundle).toHaveBeenCalledWith(7);
+    });
+  });
+
   it('shows poll error message when polling fails', async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     pollPairingToken.mockRejectedValue(new Error('Network error'));
@@ -478,6 +502,7 @@ describe('DeviceRegistrationWizard', () => {
         onClose={onClose}
         plantOptions={[]}
         onRegistered={onRegistered}
+        onCalibrated={onCalibrated}
         onFinished={onFinished}
       />,
     );
@@ -494,6 +519,11 @@ describe('DeviceRegistrationWizard', () => {
     const calibrationDialog = screen.getByRole('dialog', { name: 'Calibration wizard' });
     expect(calibrationDialog).toBeInTheDocument();
     expect(onFinished).not.toHaveBeenCalled();
+
+    // Calibrating tells the page so, without reporting the registration a second time.
+    await user.click(within(calibrationDialog).getByRole('button', { name: 'Finish calibration' }));
+    expect(onCalibrated).toHaveBeenCalledTimes(1);
+    expect(onRegistered).toHaveBeenCalledTimes(1);
 
     await user.click(within(calibrationDialog).getByRole('button', { name: 'Close calibration' }));
 

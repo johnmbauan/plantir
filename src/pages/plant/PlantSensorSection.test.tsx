@@ -44,12 +44,12 @@ describe('PlantSensorSection', () => {
   });
 
   it('offers to set up a sensor for a plant that has none', () => {
-    const plant = buildPlant({ deviceId: null, serialNumber: null });
+    const plant = buildPlant({ id: 8, deviceId: null, serialNumber: null });
 
     renderWithProviders(<PlantSensorSection plant={plant} onCalibrateSensor={vi.fn()} />);
 
     expect(screen.getByText('No sensor yet')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Set up a sensor' })).toHaveAttribute('href', '/sensors?register=1');
+    expect(screen.getByRole('link', { name: 'Set up a sensor' })).toHaveAttribute('href', '/sensors?register=1&plantId=8');
     expect(screen.queryByRole('button', { name: /Calibrate/ })).not.toBeInTheDocument();
   });
 });

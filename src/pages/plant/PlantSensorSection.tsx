@@ -38,7 +38,7 @@ export default function PlantSensorSection({ plant, onCalibrateSensor }: PlantSe
         <>
           <Text fw={600}>{t("plantPage.noSensorTitle")}</Text>
           <Text mt={4}>{t("plantPage.noSensorBody")}</Text>
-          <Button component={Link} to={`${SENSORS_PATH}?register=1`} variant="default" mt="md">
+          <Button component={Link} to={`${SENSORS_PATH}?register=1&plantId=${plant.id}`} variant="default" mt="md">
             {t("plantPage.setUpSensor")}
           </Button>
         </>

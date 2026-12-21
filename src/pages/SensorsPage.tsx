@@ -100,6 +100,17 @@ export default function SensorsPage() {
 
   const reloadData = () => void loadData();
 
+  /** Closes the setup guide, and forgets the plant that a plant's page asked it to choose. */
+  const closeSetupWizard = () => {
+    closeWizard();
+    if (!searchParams.has("plantId")) return;
+    setSearchParams((previous) => {
+      const next = new URLSearchParams(previous);
+      next.delete("plantId");
+      return next;
+    }, { replace: true });
+  };
+
   const handleOpenEdit = (device?: Device) => {
     setEditingDevice(device ?? null);
     open();
@@ -259,14 +270,16 @@ export default function SensorsPage() {
 
       <DeviceRegistrationWizard
         opened={wizardOpened}
-        onClose={closeWizard}
+        onClose={closeSetupWizard}
         plantOptions={registrationPlantOptions}
+        initialPlantId={Number(searchParams.get("plantId")) || null}
         onRegistered={() => {
           returnAfterFirstDeviceRef.current = markOnboardingStepComplete("devices").then(
             (result) => result.newlyCompleted,
           );
           reloadData();
         }}
+        onCalibrated={reloadData}
         onFinished={finishFirstDeviceOnboardingIfNeeded}
         onUseSerialNumber={() => handleOpenEdit()}
       />

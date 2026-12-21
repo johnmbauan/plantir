@@ -4,6 +4,7 @@ import { act } from '@testing-library/react';
 import { renderWithProviders, screen, waitFor } from '@/test/render';
 import { buildDevice, buildHumidityConfig } from '@/test/builders/device';
 import { buildPlant } from '@/test/builders/plant';
+import { useLocation } from 'react-router-dom';
 import SensorsPage from './SensorsPage';
 
 const mockNavigate = vi.fn();
@@ -58,11 +59,19 @@ function lastMockCall<T>(calls: unknown[][]): T {
   return calls[calls.length - 1]?.[0] as T;
 }
 
+/** Shows the query of the current address, so tests can see the parameters the page removes. */
+function CurrentQuery() {
+  return <p>Query: {useLocation().search || 'empty'}</p>;
+}
+
 function lastWizardCallbacks() {
   return lastMockCall<{
     onRegistered: () => void;
+    onCalibrated: () => void;
     onFinished: () => void;
+    onClose: () => void;
     onUseSerialNumber: () => void;
+    initialPlantId: number | null;
   }>(DeviceRegistrationWizardMock.mock.calls);
 }
 
@@ -628,6 +637,31 @@ describe('SensorsPage', () => {
     await waitFor(() => {
       expect(mockNavigate).toHaveBeenCalledWith('/plants');
     });
+  });
+
+  it('returns to the plants after calibrating the first sensor in the setup guide', async () => {
+    renderWithProviders(<SensorsPage />);
+    await screen.findByText('SN-001');
+
+    const { onRegistered, onCalibrated, onFinished } = lastWizardCallbacks();
+    onRegistered();
+    onCalibrated();
+    onFinished();
+
+    await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/plants'));
+    expect(markOnboardingStepComplete).toHaveBeenCalledTimes(1);
+    expect(fetchDevices).toHaveBeenCalledTimes(3);
+  });
+
+  it('starts the setup guide with the plant named in the address, and forgets it on close', async () => {
+    renderWithProviders(<><SensorsPage /><CurrentQuery /></>, { route: '/sensors?register=1&plantId=8' });
+
+    await waitFor(() => {
+      expect(DeviceRegistrationWizardMock).toHaveBeenCalledWith(expect.objectContaining({ opened: true, initialPlantId: 8 }));
+    });
+    await act(async () => lastWizardCallbacks().onClose());
+
+    expect(screen.getByText('Query: empty')).toBeInTheDocument();
   });
 
   it('opens registration wizard from register=1 URL param', async () => {

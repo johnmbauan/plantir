@@ -33,6 +33,7 @@ export function WeatherCitySearch({
       )}
       <Group gap="xs">
         <TextInput
+          aria-label={t("weather.cityLabel")}
           placeholder={t("weather.searchPlaceholder")}
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.currentTarget.value)}
