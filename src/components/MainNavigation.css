@@ -1,0 +1,58 @@
+.main-navigation {
+  display: flex;
+  gap: 28px;
+}
+
+.main-navigation__link {
+  color: var(--ink-quiet);
+  font-size: var(--text-body);
+  text-align: center;
+  text-decoration: none;
+}
+
+.main-navigation__link:hover {
+  color: var(--ink);
+}
+
+.main-navigation__label {
+  display: inline-block;
+  padding-block: 6px 3px;
+  border-bottom: 3px solid transparent;
+}
+
+/* React Router marks the link of the current page. */
+.main-navigation__link[aria-current="page"] {
+  color: var(--terracotta-900);
+  font-weight: 700;
+}
+
+.main-navigation__link[aria-current="page"] .main-navigation__label {
+  border-bottom-color: var(--terracotta-500);
+}
+
+/* Below Mantine's "sm" breakpoint the menu leaves the header and becomes a bar within thumb reach. */
+@media (max-width: 47.99em) {
+  .main-navigation {
+    position: fixed;
+    inset: auto 0 0;
+    gap: 0;
+    padding: 0 max(4px, env(safe-area-inset-right)) env(safe-area-inset-bottom)
+      max(4px, env(safe-area-inset-left));
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+  }
+
+  .main-navigation__link {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--bottom-bar-height);
+    padding-inline: 4px;
+    line-height: 1.2;
+  }
+
+  .main-navigation__link:focus-visible {
+    outline-offset: -4px;
+  }
+}

@@ -19,7 +19,7 @@ describe('HistoryChartCanvas', () => {
     renderWithProviders(
       <HistoryChartCanvas
         plotPoints={points}
-        color="var(--terracotta-500)"
+        color="var(--ink-quiet)"
         unit="%"
         hover={null}
         svgRef={null}

@@ -14,7 +14,7 @@ export default function ConnectStep() {
   const { t } = useTranslation();
   return (
     <Stack gap="sm" mt="md">
-      <Text fw={600}>{t("registrationWizard.connect.title")}</Text>
+      <Text className="card-title">{t("registrationWizard.connect.title")}</Text>
       <List spacing="sm" size="sm" center>
         <List.Item
           icon={

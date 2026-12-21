@@ -80,7 +80,7 @@ function NotificationItem({
               {formatNotificationSummary(notification)}
             </Text>
             {watering?.rain_forecasted && (
-              <Text size="xs" c="var(--slate-700)">
+              <Text size="xs" c="var(--water-800)">
                 {t("notifications.rainExpected")}
               </Text>
             )}
@@ -177,10 +177,11 @@ export default function NotificationBell() {
       <Indicator
         inline
         label={unreadCount > 9 ? "9+" : unreadCount}
-        size={16}
+        size={20}
         offset={10}
         disabled={unreadCount === 0}
-        color="red"
+        color="var(--terracotta-600)"
+        classNames={{ indicator: "notification-count" }}
       >
         <Menu.Target>
           <ActionIcon
@@ -188,7 +189,7 @@ export default function NotificationBell() {
             color="gray"
             size={44}
             aria-label={t("notifications.bellAria")}
-            style={{ color: "var(--green-700)" }}
+            style={{ color: "var(--ink)" }}
           >
             <IconBell size={20} />
           </ActionIcon>
@@ -203,7 +204,7 @@ export default function NotificationBell() {
           {items.length > 0 && (
             <Button
               variant="subtle"
-              size="compact-xs"
+              size="compact-sm"
               loading={markingAll}
               onClick={() => void handleMarkAllRead()}
             >

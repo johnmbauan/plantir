@@ -24,7 +24,7 @@ export default function HistoryChartAxisLabels({ plotPoints, indices }: Props) {
             x={plot.x}
             y={CHART_HEIGHT - 8}
             textAnchor={textAnchor}
-            fontSize="11"
+            fontSize="14"
             fill="var(--mantine-color-dimmed)"
           >
             {formatAxisDate(plot.createdAt, i18n.language)}

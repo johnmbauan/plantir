@@ -14,10 +14,10 @@ export default function PrepareStep({ plantOptions, plantId, onPlantChange }: Pr
   const { t } = useTranslation();
   return (
     <Stack gap="sm" mt="md">
-      <Text fw={600}>{t("registrationWizard.prepare.title")}</Text>
+      <Text className="card-title">{t("registrationWizard.prepare.title")}</Text>
       <Alert
         icon={<IconDeviceDesktop size={16} />}
-        color="blue"
+        color="green"
         variant="light"
       >
         {t("registrationWizard.prepare.pcRecommendation")}

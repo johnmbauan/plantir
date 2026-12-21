@@ -82,7 +82,7 @@ export function FirmwareTab() {
   const header = (
     <Group justify="space-between" align="flex-start" wrap="wrap">
       <Stack gap={4}>
-        <Title order={4} c="var(--green-700)">{t("admin.firmware.title")}</Title>
+        <Title order={4}>{t("admin.firmware.title")}</Title>
         <Text size="sm" c="dimmed">
           {t("admin.firmware.description")}
         </Text>

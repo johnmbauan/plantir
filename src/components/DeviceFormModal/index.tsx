@@ -60,8 +60,8 @@ export default function DeviceFormModal({
           t("deviceForm.createdTitle")
         ) : isEditing ? (
           <Stack gap={2}>
-            <Text fw={600}>{t("deviceForm.editTitle")}</Text>
-            <Text size="sm" c="dimmed" ff="monospace">
+            <Text inherit>{t("deviceForm.editTitle")}</Text>
+            <Text size="sm" ff="text" c="dimmed">
               {editingDevice!.serialNumber}
             </Text>
           </Stack>

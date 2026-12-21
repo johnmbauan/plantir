@@ -112,7 +112,7 @@ export default function ProfilePage() {
 
   return (
     <Box p="md" maw={720} mx="auto" w="100%">
-      <Title order={2} c="var(--green-700)" mb="md">
+      <Title order={2} mb="md">
         {t("profile.title")}
       </Title>
 

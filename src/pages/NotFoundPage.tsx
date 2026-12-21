@@ -14,11 +14,11 @@ export default function NotFoundPage() {
 
   return (
     <Center component="main" mih="100svh" p="md">
-      <Paper shadow="sm" radius="md" p="xl" w="100%" maw={360} style={{ border: "1px solid var(--terracotta-100)" }}>
+      <Paper shadow="sm" radius="md" p="xl" w="100%" maw={360} style={{ border: "1px solid var(--line)" }}>
         <Stack gap="md">
           <BrandLogo />
           <Stack gap={4}>
-            <Title order={1} size="h3" c="var(--green-700)">
+            <Title order={1} size="h2">
               {t("notFound.title")}
             </Title>
             <Text size="sm" c="dimmed">

@@ -18,13 +18,13 @@ export default function CalibrationSection({ calibration, editingDevice, onRecal
       <Group gap="lg">
         <Text size="sm" c="dimmed">
           {t("deviceForm.airDry")}{" "}
-          <Text span ff="monospace" c="var(--mantine-color-text)">
+          <Text span c="var(--mantine-color-text)">
             {calibration.airValue}
           </Text>
         </Text>
         <Text size="sm" c="dimmed">
           {t("deviceForm.waterWet")}{" "}
-          <Text span ff="monospace" c="var(--mantine-color-text)">
+          <Text span c="var(--mantine-color-text)">
             {calibration.waterValue}
           </Text>
         </Text>

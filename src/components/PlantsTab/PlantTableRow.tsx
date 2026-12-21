@@ -13,6 +13,7 @@ import PlantStatusChips from "@/components/shared/PlantStatusChips";
 import FilterChip from "@/components/shared/FilterChip";
 import IconEdit from "@/components/icons/IconEdit";
 import IconTrash from "@/components/icons/IconTrash";
+import { capitalizeFirstLetter } from "@/utils/text";
 import { plantThumbnailUrl, speciesLabel } from "@/utils/plantDisplay";
 
 interface PlantTableRowProps {
@@ -43,7 +44,7 @@ export default function PlantTableRow({
           </Avatar>
           <div>
             <Group gap={6} wrap="nowrap">
-              <Text fw={500} size="sm" lineClamp={1}>
+              <Text className="plant-name" lineClamp={1}>
                 {plant.name}
               </Text>
               {plant.is_outdoor && (
@@ -55,8 +56,8 @@ export default function PlantTableRow({
               )}
             </Group>
             {species && (
-              <Text size="xs" c="dimmed" tt="capitalize" lineClamp={1}>
-                {species}
+              <Text size="xs" c="dimmed" lineClamp={1}>
+                {capitalizeFirstLetter(species)}
               </Text>
             )}
           </div>
@@ -92,7 +93,6 @@ export default function PlantTableRow({
             type="button"
             className="touch-target"
             size="sm"
-            ff="monospace"
             onClick={() => onOpenDevice(plant.deviceId!)}
           >
             {plant.serialNumber}

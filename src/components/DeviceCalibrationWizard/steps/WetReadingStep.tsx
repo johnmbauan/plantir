@@ -30,7 +30,7 @@ export default function WetReadingStep({
   const { t } = useTranslation();
   return (
     <Stack gap="sm" mt="md">
-      <Text fw={600}>{t("calibrationWizard.wet.title")}</Text>
+      <Text className="card-title">{t("calibrationWizard.wet.title")}</Text>
       <Text size="sm">
         {t("calibrationWizard.wet.instructions")}
       </Text>

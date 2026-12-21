@@ -7,8 +7,8 @@ export function batteryMantineColor(percent: number | null): string {
 
 export function batteryCssColor(percent: number | null): string | undefined {
   const color = batteryMantineColor(percent);
-  if (color === "red") return "var(--mantine-color-red-6)";
-  if (color === "orange") return "var(--mantine-color-orange-6)";
+  if (color === "red") return "var(--mantine-color-red-7)";
+  if (color === "orange") return "var(--mantine-color-orange-7)";
   return undefined;
 }
 

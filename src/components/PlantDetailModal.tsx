@@ -65,7 +65,7 @@ function MetricCard({ icon, label, value, color = "green", children }: MetricCar
             </ThemeIcon>
             <Text size="xs" c="dimmed">{label}</Text>
           </Group>
-          <Text size="sm" fw={700}>{value}</Text>
+          <Text className="plant-name">{value}</Text>
         </Group>
         {children}
       </Stack>
@@ -160,7 +160,7 @@ export default function PlantDetailModal({ plant, opened, onClose }: Props) {
     <Modal
       opened={opened}
       onClose={onClose}
-      title={<Text fw={700}>{plant.name}</Text>}
+      title={plant.name}
       size="lg"
       closeButtonProps={{ "aria-label": t("common.close") }}
     >
@@ -204,7 +204,7 @@ export default function PlantDetailModal({ plant, opened, onClose }: Props) {
           </UnstyledButton>
         ) : (
           <Paper withBorder radius="md" py="xl">
-            <Box ta="center" style={{ fontSize: 72 }}>🪴</Box>
+            <Box ta="center" style={{ fontSize: "var(--text-display)" }}>🪴</Box>
           </Paper>
         )}
 
@@ -297,13 +297,13 @@ export default function PlantDetailModal({ plant, opened, onClose }: Props) {
                 <HistoryLineChart
                   title={t("plantDetail.humidityTrend")}
                   points={humidityHistoryPoints}
-                  color="var(--terracotta-500)"
+                  color="var(--water-700)"
                   unit="%"
                 />
                 <HistoryLineChart
                   title={t("plantDetail.batteryTrend")}
                   points={history.battery}
-                  color="var(--mantine-color-green-6)"
+                  color="var(--ink-quiet)"
                   unit="%"
                 />
               </Stack>
@@ -316,7 +316,7 @@ export default function PlantDetailModal({ plant, opened, onClose }: Props) {
       {plant.image_url && imageExpanded && (
         <Portal>
           <Overlay
-            color="#000"
+            color="var(--stone-900)"
             backgroundOpacity={0.85}
             zIndex={400}
             onClick={() => setImageExpanded(false)}

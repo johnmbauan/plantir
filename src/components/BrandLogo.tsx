@@ -27,11 +27,11 @@ export default function BrandLogo({ variant = "header" }: BrandLogoProps) {
         style={{ display: "block", flexShrink: 0 }}
       />
       {variant === "auth" ? (
-        <Title order={2} c="var(--green-700)" style={{ letterSpacing: "-0.3px" }}>
+        <Title order={2} c="var(--green-700)">
           {brand}
         </Title>
       ) : (
-        <Text fw={700} size="lg" c="var(--green-700)" style={{ letterSpacing: "-0.3px" }}>
+        <Text ff="var(--font-heading)" fw={700} size="xl" lh={1} c="var(--green-700)">
           {brand}
         </Text>
       )}

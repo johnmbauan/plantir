@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useLanguage } from "@/context/LanguageContext";
 import FilterChip from "@/components/shared/FilterChip";
 import IconLeaf from "@/components/icons/IconLeaf";
+import { capitalizeFirstLetter } from "@/utils/text";
 import { fetchSpeciesTranslation, type SpeciesCareTranslation } from "@/services/plantSpeciesService";
 
 export interface SpeciesCareFields {
@@ -66,11 +67,11 @@ export function SpeciesCareCard({ species, showImage = false, onClear }: Species
   const showScientificName = scientificName != null && scientificName.toLowerCase() !== primaryName.toLowerCase();
 
   return (
-    <Paper withBorder p="sm" radius="md" style={{ borderColor: "var(--mantine-color-gray-3)" }}>
+    <Paper withBorder p="sm" radius="md" style={{ borderColor: "var(--line)" }}>
       <Stack gap="sm">
         <Group justify="space-between" align="start">
           <Stack gap={2}>
-            <Text size="sm" tt="capitalize" fw={600}>{primaryName}</Text>
+            <Text className="card-title">{capitalizeFirstLetter(primaryName)}</Text>
             {showScientificName && (
               <Text size="xs" c="dimmed">{t("species.scientificName", { name: scientificName })}</Text>
             )}
@@ -123,19 +124,19 @@ export function SpeciesCareCard({ species, showImage = false, onClear }: Species
                 ) : (
                   <Stack gap={6}>
                     {care.soil && (
-                      <Text size="sm">{t("species.soil")} <Text span fw={100}>{care.soil}</Text></Text>
+                      <Text size="sm"><Text span fw={600}>{t("species.soil")}</Text> {care.soil}</Text>
                     )}
                     {care.sunlight && (
-                      <Text size="sm">{t("species.sunlight")} <Text span fw={100}>{care.sunlight}</Text></Text>
+                      <Text size="sm"><Text span fw={600}>{t("species.sunlight")}</Text> {care.sunlight}</Text>
                     )}
                     {care.watering && (
-                      <Text size="sm">{t("species.watering")} <Text span fw={100}>{care.watering}</Text></Text>
+                      <Text size="sm"><Text span fw={600}>{t("species.watering")}</Text> {care.watering}</Text>
                     )}
                     {care.fertilization && (
-                      <Text size="sm">{t("species.fertilization")} <Text span fw={100}>{care.fertilization}</Text></Text>
+                      <Text size="sm"><Text span fw={600}>{t("species.fertilization")}</Text> {care.fertilization}</Text>
                     )}
                     {care.pruning && (
-                      <Text size="sm">{t("species.pruning")} <Text span fw={100}>{care.pruning}</Text></Text>
+                      <Text size="sm"><Text span fw={600}>{t("species.pruning")}</Text> {care.pruning}</Text>
                     )}
                   </Stack>
                 )}

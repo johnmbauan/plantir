@@ -1,6 +1,6 @@
 # UI and UX plan
 
-**Status:** In progress. Step 1 is done.
+**Status:** In progress. Steps 1 and 2 are done.
 **Scope:** every screen except Admin
 **Based on:** reading the code, and opening the main screens on phone and desktop sizes with made-up data. The password pages, the later setup and calibration steps and the expedition return screen were reviewed in code only.
 
@@ -94,17 +94,24 @@ Shelves are a schedule: **Today**, **This week**, **Later** and **Can't tell**. 
 
 ### Colour
 
+The colours are calm, matte and close to each other in lightness. Green and terracotta are the ones the app has always had: green for leaves, terracotta for pots. The page and the lines around cards are the palest terracotta, so that the green stands out. Surfaces are flat: cards have a thin line instead of a shadow, and there are no gradients, pure white or black.
+
 | Name | Hex | Used for |
 | --- | --- | --- |
-| Ink | `#1A2E22` | Text and outlines. Already the outline of all 21 creatures. |
-| Quiet ink | `#3E5347` | Secondary text |
-| Sensor green | `#17463B` | Brand, links, selected items |
-| Glasshouse | `#E6EEE9` | Page background |
-| Water | `#1F6F9F` | Anything about watering, and nothing else |
-| Wet soil / Dry soil | `#4A3226` / `#D8B58F` | Inside pots and on the moisture chart |
-| Variegation | `#E3E27E` | New or just unlocked |
+| Ink | `#37453C` | Text |
+| Quiet ink | `#5B5F58` | Secondary text |
+| Leaf green | `#3D6849` | Brand, links, selected items. `#4A7C59` for bars and `#6FA080` in the logo. |
+| Terracotta | `#D67A5B` | The current page in the menu, and sunshine. `#A34A2E` for text and for what needs attention soon, such as a low battery. `#B3593E` for the main button on the landing page and the count of unread notifications. |
+| Palest terracotta | `#FAF2EE` | Page background |
+| Surface | `#FFFCFA` | Cards, fields, dialogs |
+| Water | `#48697D` | Anything about watering, and nothing else |
+| Wet soil / Dry soil | `#503B2A` / `#D5BDAA` | Inside pots and on the moisture chart, from step 3 |
 
-Terracotta stops being an accent and becomes what it is: the pot. Every text pairing here measures at least 4.6:1.
+These replace the stronger colours that step 2 started with. The mock images in this plan still show the earlier ones.
+
+One more meaning was needed when these were built: a rose red (`#994E5E`) for errors and deleting, kept apart from terracotta. All values are in `src/styles/tokens.css`.
+
+"Needs water" stays blue everywhere, including the moisture bar, so one status never has two colours. The softest text pairing measures 4.5:1, which is the minimum, so `src/theme.test.ts` checks them.
 
 ### Type
 
@@ -121,7 +128,7 @@ One moment matters: when the sensor confirms a watering, the soil darkens and ri
 
 | First instinct | Why it changed |
 | --- | --- |
-| Keep cream and terracotta, and polish them | It is the template look, and it fails contrast in several places. |
+| Replace the green and terracotta with a new palette | Two new palettes were tried in step 2. The original colours are what makes the app recognisable, so they stayed, with their faint text fixed. |
 | Large circular moisture gauges | Any smart-home app could use them. The pot could not belong to anyone else. |
 | Put creatures on every screen | It would turn a care tool into a game. They appear only where there is nothing else to show. |
 | A dark theme | Doubles the work and solves none of the problems above. |
@@ -220,7 +227,7 @@ Each step can ship on its own.
 | Step | What | Why here |
 | --- | --- | --- |
 | 1. Repairs (done) | Everything in "It misleads" and "It shuts people out", except the chart. Needs no new design. | Helps people now, whatever happens to the rest |
-| 2. Foundations | Colours, type, sizes, bottom bar | Everything later builds on it |
+| 2. Foundations (done) | Colours, type, sizes, bottom bar | Everything later builds on it |
 | 3. The shelf | Pot drawing, shelves, "I watered it", days-left estimate | The biggest gain in both use and identity |
 | 4. Plant page and Sensors | New chart, editing in place, end of Plants Center | Finishes the everyday path |
 | 5. Garden | Full-width scene, team picker, profiles, journal | Independent of 3 and 4 |
@@ -230,9 +237,11 @@ Each step can ship on its own.
 ### Technical notes
 
 - **Step 1, still open:** alert emails and Telegram messages still say "humidity". Their text is in `supabase/functions/alert-notifier/i18n.ts`, which is deployed separately.
-- **Step 2:** put the tokens in the Mantine theme in `main.tsx` so default components inherit them. Delete `App.css` and the unused template images. Stop the status chips capitalising every word, which is wrong in Italian ("Da Annaffiare").
+- **Step 2, for later steps:** the main menu still lists Dashboard and Plants Center, because their pages are the same as before. Rename the entries in `src/constants/navigation.ts` when step 4 adds the Plants and Sensors pages.
+- **Step 3, colours:** the terracotta of the pot is already in `src/styles/tokens.css`. Add the wet and dry soil colours from the table above.
 - **Step 3, estimate:** add a database function that returns 14 days of readings for all of a user's plants, and calculate days left in the app, where `getEffectiveHumidity` already is.
 - **Step 3, "I watered it":** reuse `plant_notification_snooze` with a new reason column, so existing alerts already respect it.
+- **Step 4, chart:** the date labels shrink with the drawing, to about 10 px on phones. Draw them at a fixed 14 px.
 - **Step 4:** keep `/dashboard` and `/plants-center` as redirects. `/dashboard` is linked from alert emails.
 - **Step 5:** the Garden scene is marked as a single image but contains buttons, so some screen readers skip the creatures. Fix this when the scene is rebuilt.
 - **Step 6:** load pages separately. The last local build is a single 1.2 MB script (334 KB compressed), so landing visitors download the whole app, Admin included.

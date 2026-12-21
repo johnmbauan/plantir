@@ -3,6 +3,7 @@ import { IconBellOff, IconSun } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import type { EnrichedPlant } from "@/types";
 import { getMoistureBarColor } from "@/constants/plantStatus";
+import { capitalizeFirstLetter } from "@/utils/text";
 import { relativeTime } from "@/utils/time";
 import { plantThumbnailUrl } from "@/utils/plantDisplay";
 import HumidityBar from "@/components/HumidityBar";
@@ -10,9 +11,9 @@ import FilterChip from "@/components/shared/FilterChip";
 import PlantStatusChips from "@/components/shared/PlantStatusChips";
 
 function batteryColor(percent: number): string {
-  if (percent < 15) return "var(--mantine-color-red-9)";
+  if (percent < 15) return "var(--danger-700)";
   if (percent < 30) return "var(--terracotta-700)";
-  return "var(--green-500)";
+  return "var(--ink-quiet)";
 }
 
 function BatteryIcon({ percent, size = 15 }: { percent: number; size?: number }) {
@@ -131,8 +132,10 @@ function PlantLeaderboardRow({
             )}
           </span>
           {plant.species && (
-            <Text size="xs" c="dimmed" tt="capitalize">
-              {plant.species.displayName ?? plant.species.scientificName ?? plant.species.sourceSpeciesId}
+            <Text size="xs" c="dimmed" lh={1.3}>
+              {capitalizeFirstLetter(
+                plant.species.displayName ?? plant.species.scientificName ?? plant.species.sourceSpeciesId,
+              )}
             </Text>
           )}
           {plant.batteryPercent != null && (
@@ -223,7 +226,7 @@ export default function PlantLeaderboard({
   if (plants.length === 0) {
     return (
       <Stack align="center" gap={4} mt="xl">
-        <Text ta="center" c="var(--green-700)" fw={600}>
+        <Text ta="center" className="card-title">
           {emptyState?.title ?? t("plantLeaderboard.noPlantsFound")}
         </Text>
         {emptyState?.description && (

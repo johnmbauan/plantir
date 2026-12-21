@@ -42,7 +42,7 @@ export default function AssignmentSection({
             label={t("deviceForm.serialNumber")}
             value={form.serialNumber}
             readOnly
-            styles={{ input: { opacity: 0.7, cursor: "default" } }}
+            styles={{ input: { background: "var(--stone-50)", color: "var(--ink-quiet)", cursor: "default" } }}
           />
           <Badge variant="light" color="green" w="fit-content" style={{ textTransform: "capitalize" }}>
             {t("deviceForm.humiditySensor")}

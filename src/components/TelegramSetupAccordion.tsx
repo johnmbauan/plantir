@@ -15,7 +15,7 @@ export default function TelegramSetupAccordion() {
           <Alert
             mb="md"
             variant="light"
-            color="blue"
+            color="green"
             icon={<IconBulb size={16} />}
             title={t("telegramSetup.webTipTitle")}
           >

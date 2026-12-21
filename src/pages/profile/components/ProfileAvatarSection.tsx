@@ -87,7 +87,6 @@ export default function ProfileAvatarSection({
                 position: "absolute",
                 top: "10%",
                 right: "8%",
-                boxShadow: "0 1px 6px rgba(74, 43, 28, 0.2)",
               }}
             >
               <IconPencil size={14} />

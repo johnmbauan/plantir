@@ -39,20 +39,18 @@ export function WeatherCitySearch({
           onKeyDown={(e) => {
             if (e.key === "Enter") void handleSearch();
           }}
-          size="xs"
           style={{ flex: 1 }}
-          styles={{ input: { borderColor: "var(--green-100)" } }}
           autoFocus
         />
         <ActionIcon
           variant="filled"
           color="green"
-          size={30}
+          size={36}
           onClick={() => void handleSearch()}
           loading={searching}
           aria-label={t("weather.searchAria")}
         >
-          <IconSearch size={14} />
+          <IconSearch size={16} />
         </ActionIcon>
       </Group>
 
@@ -70,7 +68,7 @@ export function WeatherCitySearch({
               className="weather-search-result"
               onClick={() => onCitySelect(result)}
             >
-              <Text size="xs" fw={600} c="var(--green-900)">
+              <Text size="xs" fw={600} c="var(--ink)">
                 {result.name}
               </Text>
               <Text size="xs" c="dimmed">

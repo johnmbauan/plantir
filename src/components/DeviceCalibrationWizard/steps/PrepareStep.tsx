@@ -6,7 +6,7 @@ export default function PrepareStep() {
   const { t } = useTranslation();
   return (
     <Stack gap="sm" mt="md">
-      <Text fw={600}>{t("calibrationWizard.prepare.title")}</Text>
+      <Text className="card-title">{t("calibrationWizard.prepare.title")}</Text>
       <Text size="sm">
         {t("calibrationWizard.prepare.intro")}
       </Text>

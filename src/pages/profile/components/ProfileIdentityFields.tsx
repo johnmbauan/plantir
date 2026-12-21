@@ -33,6 +33,7 @@ export default function ProfileIdentityFields({
         label={t("profile.email")}
         value={email}
         disabled
+        styles={{ input: { background: "var(--stone-50)", color: "var(--ink-quiet)", opacity: 1 } }}
         description={t("profile.emailDescription")}
       />
     </Stack>

@@ -117,7 +117,7 @@ export default function GardenPage() {
     <Box p="md" maw={960} mx="auto" w="100%">
       <div className="garden-page__chrome">
         <div className="garden-page__header">
-          <Title order={2} c="var(--green-700)">
+          <Title order={2}>
             {t("garden.title")}
           </Title>
           <div className="garden-page__tools">

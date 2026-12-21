@@ -15,8 +15,8 @@ export function WeatherCityHeader({ city, locationSource, editMode, onToggleEdit
   return (
     <Group gap={4} wrap="nowrap" style={{ flexShrink: 0 }}>
       <IconMapPin
-        size={13}
-        color="var(--green-500)"
+        size={16}
+        color="var(--ink-quiet)"
       />
       {locationSource === "none" ? (
         <Text className="weather-city-name">{t("weather.forecastTitle")}</Text>
@@ -28,12 +28,12 @@ export function WeatherCityHeader({ city, locationSource, editMode, onToggleEdit
       {locationSource !== "none" && (
         <ActionIcon
           variant="subtle"
-          size={22}
+          size={28}
           onClick={onToggleEdit}
           aria-label={editMode ? t("weather.cancelCityChangeAria") : t("weather.changeCityAria")}
           styles={{ root: { color: "var(--green-600)" } }}
         >
-          {editMode ? <IconX size={12} /> : <IconPencil size={12} />}
+          {editMode ? <IconX size={16} /> : <IconPencil size={16} />}
         </ActionIcon>
       )}
     </Group>

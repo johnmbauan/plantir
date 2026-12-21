@@ -8,7 +8,7 @@ import type { AdminTab } from "@/admin/constants";
 import classes from "@/admin/AdminPage.module.css";
 
 const cardStyle = {
-  border: "1px solid var(--terracotta-100)",
+  border: "1px solid var(--line)",
   background: "var(--surface)",
   flex: 1,
   minHeight: 0,
@@ -52,7 +52,7 @@ export default function AdminPage() {
           style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}
         >
           <Box px="lg" pt="lg" pb={0}>
-            <Title order={2} c="var(--green-700)" mb="sm" ta="center">
+            <Title order={2} mb="sm" ta="center">
               {t("admin.title")}
             </Title>
             <Tabs.List>

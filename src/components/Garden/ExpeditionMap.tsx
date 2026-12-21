@@ -81,7 +81,7 @@ export default function ExpeditionMap({
         <Stack gap="md">
           <Group justify="space-between" align="flex-start">
             <Stack gap={6} maw={560}>
-              <Text fw={600} c="var(--green-700)">{t("garden.openMap")}</Text>
+              <Text className="card-title">{t("garden.openMap")}</Text>
               <Text size="sm">{t("garden.mapBusy")}</Text>
               <Text size="sm" c="dimmed">{t("garden.mapBusyHint")}</Text>
             </Stack>
@@ -102,7 +102,7 @@ export default function ExpeditionMap({
       <Stack gap="md">
         <Group justify="space-between" align="flex-start">
           <Stack gap={6} maw={560}>
-            <Text fw={600} c="var(--green-700)">{t("garden.openMap")}</Text>
+            <Text className="card-title">{t("garden.openMap")}</Text>
             <Text size="sm" c="dimmed" className="expedition-map__lead">
               {t("garden.noFailureNote")}
             </Text>

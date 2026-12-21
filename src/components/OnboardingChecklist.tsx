@@ -136,10 +136,10 @@ export default function OnboardingChecklist() {
   }
 
   return (
-    <Paper shadow="xs" radius="md" p="lg" style={{ border: "1px solid var(--terracotta-100)" }}>
+    <Paper shadow="xs" radius="md" p="lg" style={{ border: "1px solid var(--line)" }}>
       <Group justify="space-between" mb="md" align="flex-start">
         <Stack gap={2}>
-          <Text fw={600} c="var(--green-700)">
+          <Text className="card-title">
             {t("onboarding.title")}
           </Text>
           <Text size="sm" c="dimmed">

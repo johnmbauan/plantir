@@ -165,7 +165,7 @@ export default function Dashboard() {
         if (status === "CHANNEL_ERROR" && !warned) {
           warned = true;
           notifications.show({
-            color: "yellow",
+            color: "gray",
             title: i18n.t("dashboard.realtimeUnavailable.title"),
             message: i18n.t("dashboard.realtimeUnavailable.message"),
           });

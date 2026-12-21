@@ -32,7 +32,7 @@ export default function DeviceTableRow({
     <Table.Tr className="stacked-table__entry">
       <Table.Td className="stacked-table__title">
         <Group gap="xs">
-          <Text fw={500} ff="monospace" size="sm">
+          <Text fw={500} size="sm">
             {device.serialNumber}
           </Text>
           {!calibrated && (

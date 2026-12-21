@@ -14,7 +14,7 @@ function SectionTitle({ title, description }: { title: string; description: stri
 
   return (
     <Group gap={6} wrap="nowrap">
-      <Text size="sm" fw={600} c="var(--green-700)">{title}</Text>
+      <Text size="sm" fw={600}>{title}</Text>
       <HoverCard width={280} shadow="md" withArrow openDelay={0} closeDelay={100} withinPortal position="top">
         <HoverCard.Target>
           <ActionIcon
@@ -153,9 +153,9 @@ export default function CreatureProfile({
         <Group gap="sm" wrap="nowrap" align="flex-start">
           <GardenSprite element={definition.garden_element} size={40} animated />
           <Stack gap={2}>
-            <Text fw={700} c="var(--green-700)">{name}</Text>
-            <Text size="sm" c="dimmed">{t(`garden.creatures.${creatureKey}.intro`)}</Text>
-            <Text size="sm">{t(`garden.creatures.${creatureKey}.personality`)}</Text>
+            <Text inherit>{name}</Text>
+            <Text size="sm" ff="text" c="dimmed">{t(`garden.creatures.${creatureKey}.intro`)}</Text>
+            <Text size="sm" ff="text">{t(`garden.creatures.${creatureKey}.personality`)}</Text>
           </Stack>
         </Group>
       }

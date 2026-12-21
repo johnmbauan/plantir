@@ -124,8 +124,8 @@ describe('PlantLeaderboard', () => {
     );
 
     const bars = screen.getAllByTestId('humidity-bar');
-    expect(bars[0]).toHaveAttribute('data-bar-color', '#9ca3af');
-    expect(bars[1]).toHaveAttribute('data-bar-color', 'var(--green-400)');
+    expect(bars[0]).toHaveAttribute('data-bar-color', 'var(--stone-500)');
+    expect(bars[1]).toHaveAttribute('data-bar-color', 'var(--green-500)');
   });
 
   it('shows the plant statuses', () => {

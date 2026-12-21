@@ -1,13 +1,11 @@
 .expedition-journal {
-  border: 1px solid var(--terracotta-100);
-  background:
-    linear-gradient(180deg, rgba(250, 242, 238, 0.55) 0%, rgba(255, 255, 255, 0.92) 140px),
-    var(--surface);
+  border: 1px solid var(--line);
+  background: var(--surface);
 }
 
 .expedition-journal__lead {
   max-width: 38rem;
-  color: var(--stone-700);
+  color: var(--ink-quiet);
 }
 
 .expedition-journal__summary {
@@ -22,21 +20,20 @@
   gap: 0.15rem;
   padding: 0.85rem 0.9rem;
   border-radius: var(--mantine-radius-md);
-  border: 1px solid var(--terracotta-100);
+  border: 1px solid var(--line);
   background: var(--terracotta-50);
 }
 
 .expedition-journal__stat-value {
-  font-size: 1.45rem;
+  font-family: var(--font-heading);
+  font-size: var(--text-heading);
   line-height: 1.1;
   font-weight: 650;
-  color: var(--green-700);
 }
 
 .expedition-journal__stat-label {
-  font-size: 0.78rem;
-  letter-spacing: 0.02em;
-  color: var(--stone-600);
+  font-size: var(--text-small);
+  color: var(--ink-quiet);
 }
 
 .expedition-journal__section-title {
@@ -58,7 +55,7 @@
 .expedition-journal__story {
   padding: 1rem 1.05rem 1.05rem;
   border-radius: var(--mantine-radius-md);
-  border: 1px solid var(--green-100);
+  border: 1px solid var(--line);
   background: var(--green-50);
 }
 
@@ -68,16 +65,14 @@
 }
 
 .expedition-journal__story-kicker {
-  font-size: 0.72rem;
+  font-size: var(--text-small);
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--green-600);
+  color: var(--ink-quiet);
 }
 
 .expedition-journal__story-hook {
   font-style: italic;
-  color: var(--stone-600);
+  color: var(--ink-quiet);
 }
 
 .expedition-journal__threads {
@@ -88,8 +83,8 @@
 }
 
 .expedition-journal__threads li {
-  font-size: 0.78rem;
-  color: var(--stone-700);
+  font-size: var(--text-small);
+  color: var(--ink-quiet);
 }
 
 .expedition-journal__keepsake,
@@ -97,7 +92,7 @@
   min-height: 6.5rem;
   padding: 0.9rem;
   border-radius: var(--mantine-radius-md);
-  border: 1px solid var(--stone-100);
+  border: 1px solid var(--line);
   background: var(--stone-50);
 }
 
@@ -107,19 +102,16 @@
   justify-content: flex-end;
   gap: 0.35rem;
   min-height: 5.5rem;
-  background:
-    radial-gradient(circle at 18% 20%, rgba(214, 122, 91, 0.16), transparent 42%),
-    var(--terracotta-50);
-  border-color: var(--terracotta-100);
+  background: var(--terracotta-50);
+  border-color: var(--terracotta-200);
 }
 
 .expedition-journal__trail--started {
-  border-color: color-mix(in srgb, var(--terracotta-500) 28%, var(--stone-100));
-  background: var(--terracotta-50);
+  border-color: var(--terracotta-300);
 }
 
 .expedition-journal__trail--complete {
-  border-color: var(--green-100);
+  border-color: var(--line);
   background: var(--green-50);
 }
 

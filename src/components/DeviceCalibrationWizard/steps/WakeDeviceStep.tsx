@@ -12,7 +12,7 @@ export default function WakeDeviceStep({ calibrationExpired, timedOut, onRetry }
   const { t } = useTranslation();
   return (
     <Stack gap="sm" mt="md">
-      <Text fw={600}>{t("calibrationWizard.wake.title")}</Text>
+      <Text className="card-title">{t("calibrationWizard.wake.title")}</Text>
       <Text size="sm">
         <Trans i18nKey="calibrationWizard.wake.instructions" components={{ bold: <strong /> }} />
       </Text>

@@ -17,7 +17,7 @@ export default function SetupCodeStep({ pairing, loading, onGenerate }: Props) {
   const { t } = useTranslation();
   return (
     <Stack gap="sm" mt="md">
-      <Text fw={600}>{t("registrationWizard.setupCode.title")}</Text>
+      <Text className="card-title">{t("registrationWizard.setupCode.title")}</Text>
       <Text size="sm">
         {t("registrationWizard.setupCode.intro")}
       </Text>

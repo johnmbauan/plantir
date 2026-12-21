@@ -31,7 +31,7 @@
   .stacked-table th {
     display: flex;
     align-items: center;
-    padding-inline: 0;
+    padding: 0;
   }
 
   .stacked-table th button {
@@ -76,6 +76,6 @@
     content: attr(data-label);
     flex: 0 0 110px;
     color: var(--mantine-color-dimmed);
-    font-size: var(--mantine-font-size-xs);
+    font-size: var(--text-small);
   }
 }

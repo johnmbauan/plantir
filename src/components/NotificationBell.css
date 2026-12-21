@@ -1,3 +1,9 @@
+.notification-count {
+  color: var(--surface);
+  font-size: var(--text-small);
+  font-weight: 700;
+}
+
 .notification-item__main {
   height: auto;
   padding-block: 10px;
@@ -12,6 +18,6 @@
 .notification-item__snooze .mantine-Menu-item {
   width: auto;
   color: var(--green-700);
-  font-size: var(--mantine-font-size-xs);
+  font-size: var(--text-small);
   font-weight: 600;
 }

@@ -4,8 +4,9 @@
   gap: 6px;
   padding: 6px 13px 6px 10px;
   border-radius: 99px;
-  border: 1.5px solid;
-  background: none;
+  border: 1.5px solid var(--chip-edge);
+  background: var(--chip-tint);
+  color: var(--chip-text);
   cursor: pointer;
   font-family: inherit;
   user-select: none;
@@ -15,8 +16,7 @@
     background 0.15s ease,
     border-color 0.15s ease,
     color 0.15s ease,
-    transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
-    box-shadow 0.15s ease;
+    transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .filter-chip:not(.filter-chip--static):hover {
@@ -34,131 +34,73 @@
 }
 
 .filter-chip__text {
-  font-size: 12px;
+  font-size: var(--text-small);
   font-weight: 600;
-  letter-spacing: 0.03em;
-  text-transform: capitalize;
 }
 
-/* Healthy — green */
+/*
+ * Each variant sets its own colours:
+ * - tint: the background
+ * - strong: the background on hover, and of chips that only show an icon
+ * - edge: the border
+ * - text: the label and icon
+ * - active: the background of a filter that is switched on
+ */
 .filter-chip--healthy {
-  background: var(--green-50);
-  border-color: var(--green-100);
-  color: var(--green-700);
-}
-.filter-chip--healthy:not(.filter-chip--static):hover {
-  background: var(--green-100);
-  border-color: var(--green-400);
-}
-.filter-chip--healthy.filter-chip--active {
-  background: var(--green-500);
-  border-color: var(--green-500);
-  color: #fff;
-  box-shadow: 0 2px 8px rgba(74, 124, 89, 0.28);
+  --chip-tint: var(--green-50);
+  --chip-strong: var(--green-100);
+  --chip-edge: var(--green-200);
+  --chip-text: var(--green-700);
+  --chip-active: var(--green-700);
 }
 
-/* Need watering — slate */
 .filter-chip--watering {
-  background: var(--slate-50);
-  border-color: var(--slate-100);
-  color: var(--slate-700);
-}
-.filter-chip--watering:not(.filter-chip--static):hover {
-  background: var(--slate-100);
-  border-color: var(--slate-500);
-}
-.filter-chip--watering.filter-chip--active {
-  background: var(--slate-700);
-  border-color: var(--slate-700);
-  color: #fff;
-  box-shadow: 0 2px 8px rgba(93, 138, 160, 0.3);
+  --chip-tint: var(--water-50);
+  --chip-strong: var(--water-100);
+  --chip-edge: var(--water-200);
+  --chip-text: var(--water-800);
+  --chip-active: var(--water-700);
 }
 
-/* Offline — stone */
-.filter-chip--offline {
-  background: var(--stone-50);
-  border-color: var(--stone-100);
-  color: var(--stone-700);
-}
-.filter-chip--offline:not(.filter-chip--static):hover {
-  background: var(--stone-100);
-  border-color: var(--stone-500);
-}
-.filter-chip--offline.filter-chip--active {
-  background: var(--stone-700);
-  border-color: var(--stone-700);
-  color: #fff;
-  box-shadow: 0 2px 8px rgba(138, 126, 116, 0.28);
-}
-
-/* Need recharge — terracotta */
-.filter-chip--recharge {
-  background: var(--terracotta-50);
-  border-color: var(--terracotta-100);
-  color: var(--terracotta-900);
-}
-.filter-chip--recharge:not(.filter-chip--static):hover {
-  background: var(--terracotta-100);
-  border-color: var(--terracotta-500);
-}
-.filter-chip--recharge.filter-chip--active {
-  background: var(--terracotta-700);
-  border-color: var(--terracotta-700);
-  color: #fff;
-  box-shadow: 0 2px 8px rgba(214, 122, 91, 0.32);
-}
-
-/* Snoozed — muted gray */
-.filter-chip--snooze {
-  background: var(--stone-50);
-  border-color: var(--stone-100);
-  color: var(--stone-600);
-}
-.filter-chip--snooze:not(.filter-chip--static):hover {
-  background: var(--stone-100);
-  border-color: var(--stone-400);
-}
-
-/* Calibration recommended — terracotta */
-.filter-chip--calibration {
-  background: var(--terracotta-50);
-  border-color: var(--terracotta-100);
-  color: var(--terracotta-900);
-}
-.filter-chip--calibration:not(.filter-chip--static):hover {
-  background: var(--terracotta-100);
-  border-color: var(--terracotta-500);
-}
-.filter-chip--calibration.filter-chip--active {
-  background: var(--terracotta-700);
-  border-color: var(--terracotta-700);
-  color: #fff;
-  box-shadow: 0 2px 8px rgba(214, 122, 91, 0.32);
-}
-
-/* Edit action — slate */
+.filter-chip--offline,
+.filter-chip--snooze,
 .filter-chip--edit {
-  background: var(--slate-50);
-  border-color: var(--slate-100);
-  color: var(--slate-700);
-}
-.filter-chip--edit:not(.filter-chip--static):hover {
-  background: var(--slate-100);
-  border-color: var(--slate-500);
+  --chip-tint: var(--stone-50);
+  --chip-strong: var(--stone-200);
+  --chip-edge: var(--stone-300);
+  --chip-text: var(--ink-quiet);
+  --chip-active: var(--stone-700);
 }
 
-/* Danger / delete action — rose */
+.filter-chip--recharge,
+.filter-chip--calibration {
+  --chip-tint: var(--terracotta-50);
+  --chip-strong: var(--terracotta-100);
+  --chip-edge: var(--terracotta-300);
+  --chip-text: var(--terracotta-900);
+  --chip-active: var(--terracotta-700);
+}
+
 .filter-chip--danger {
-  background: var(--rose-50);
-  border-color: var(--rose-100);
-  color: var(--rose-900);
-}
-.filter-chip--danger:not(.filter-chip--static):hover {
-  background: var(--rose-100);
-  border-color: var(--rose-500);
+  --chip-tint: var(--danger-50);
+  --chip-strong: var(--danger-100);
+  --chip-edge: var(--danger-200);
+  --chip-text: var(--danger-800);
+  --chip-active: var(--danger-700);
 }
 
-/* Icon-only variant — text is hidden but animates in on hover */
+.filter-chip:not(.filter-chip--static):hover {
+  background: var(--chip-strong);
+}
+
+.filter-chip--active,
+.filter-chip--active:not(.filter-chip--static):hover {
+  background: var(--chip-active);
+  border-color: var(--chip-active);
+  color: var(--surface);
+}
+
+/* Icon-only variant has a hidden label that slides in on hover */
 .filter-chip--icon-only {
   gap: 0;
   justify-content: center;
@@ -169,38 +111,10 @@
   display: none;
 }
 
-/* Icon-only chips default to their hover colour so they stand out */
-.filter-chip--icon-only.filter-chip--healthy {
-  background: var(--green-100);
-  border-color: var(--green-100);
-}
-.filter-chip--icon-only.filter-chip--watering {
-  background: var(--slate-100);
-  border-color: var(--slate-100);
-}
-.filter-chip--icon-only.filter-chip--offline {
-  background: var(--stone-100);
-  border-color: var(--stone-100);
-}
-.filter-chip--icon-only.filter-chip--recharge {
-  background: var(--terracotta-100);
-  border-color: var(--terracotta-100);
-}
-.filter-chip--icon-only.filter-chip--snooze {
-  background: var(--stone-100);
-  border-color: var(--stone-100);
-}
-.filter-chip--icon-only.filter-chip--calibration {
-  background: var(--terracotta-100);
-  border-color: var(--terracotta-100);
-}
-.filter-chip--icon-only.filter-chip--edit {
-  background: var(--slate-100);
-  border-color: var(--slate-100);
-}
-.filter-chip--icon-only.filter-chip--danger {
-  background: var(--rose-100);
-  border-color: var(--rose-100);
+/* Icon-only chips use the stronger background so they stand out. */
+.filter-chip--icon-only {
+  background: var(--chip-strong);
+  border-color: var(--chip-strong);
 }
 
 .filter-chip--icon-only .filter-chip__text {

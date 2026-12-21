@@ -55,7 +55,9 @@
   z-index: 0;
 }
 
+/* The paintings are toned down to sit with the matte colours, which also makes the creatures stand out. */
 .garden-backdrop-image {
+  filter: saturate(0.6) contrast(0.86) brightness(1.07);
   display: block;
   width: 100%;
   height: 100%;

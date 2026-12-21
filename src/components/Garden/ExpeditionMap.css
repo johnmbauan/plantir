@@ -1,8 +1,6 @@
 .expedition-map {
-  border: 1px solid var(--terracotta-100);
-  background:
-    linear-gradient(180deg, rgba(250, 242, 238, 0.4) 0%, rgba(255, 255, 255, 0.96) 120px),
-    var(--surface);
+  border: 1px solid var(--line);
+  background: var(--surface);
 }
 
 .expedition-map__close {
@@ -36,7 +34,8 @@
   align-items: center;
   gap: 0.55rem;
   margin: 0;
-  color: var(--green-700);
+  font-family: var(--font-heading);
+  font-size: var(--text-large);
   font-weight: 650;
 }
 
@@ -44,12 +43,12 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 1.4rem;
-  height: 1.4rem;
+  width: 1.6rem;
+  height: 1.6rem;
   border-radius: 99px;
   background: var(--green-100);
   color: var(--green-700);
-  font-size: 0.75rem;
+  font-size: var(--text-small);
   font-weight: 700;
 }
 
@@ -64,16 +63,16 @@
   width: 100%;
   padding: 0.9rem 1rem;
   border-radius: var(--mantine-radius-md);
-  border: 1.5px solid var(--stone-100);
+  border: 1.5px solid var(--line);
   background: var(--stone-50);
-  color: var(--green-900);
+  color: var(--ink);
   text-align: left;
   font: inherit;
   cursor: pointer;
 }
 
 .expedition-map__trail:hover {
-  border-color: var(--green-100);
+  border-color: var(--line);
   background: var(--green-50);
 }
 
@@ -84,18 +83,18 @@
 }
 
 .expedition-map__trail-name {
+  font-family: var(--font-heading);
   font-weight: 650;
-  color: var(--green-700);
 }
 
 .expedition-map__trail-family {
-  font-size: 0.75rem;
-  color: var(--stone-600);
+  font-size: var(--text-small);
+  color: var(--ink-quiet);
 }
 
 .expedition-map__trail-premise {
-  font-size: 0.88rem;
-  color: var(--stone-700);
+  font-size: var(--text-body);
+  color: var(--ink-quiet);
 }
 
 .expedition-map__durations {
@@ -107,11 +106,11 @@
 .expedition-map__duration {
   padding: 0.45rem 0.85rem;
   border-radius: 99px;
-  border: 1.5px solid var(--green-100);
-  background: #fff;
+  border: 1.5px solid var(--line);
+  background: var(--surface);
   color: var(--green-700);
   font: inherit;
-  font-size: 0.86rem;
+  font-size: var(--text-body);
   font-weight: 600;
   cursor: pointer;
 }
@@ -123,7 +122,7 @@
 .expedition-map__duration--selected {
   background: var(--green-700);
   border-color: var(--green-700);
-  color: var(--warm-white);
+  color: var(--surface);
 }
 
 .expedition-map__picker {
@@ -143,9 +142,9 @@
   min-height: 40px;
   padding: 0 0.9rem;
   border-radius: 99px;
-  border: 1.5px solid var(--green-100);
-  background: #fff;
-  color: var(--green-500);
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-quiet);
 }
 
 .expedition-map__search input {
@@ -155,8 +154,8 @@
   outline: none;
   background: transparent;
   font: inherit;
-  font-size: 0.92rem;
-  color: var(--green-900);
+  font-size: var(--text-body);
+  color: var(--ink);
 }
 
 .expedition-map__search:focus-within {
@@ -165,7 +164,7 @@
 }
 
 .expedition-map__search input::placeholder {
-  color: var(--stone-600);
+  color: var(--ink-quiet);
 }
 
 .expedition-map__filters {
@@ -177,11 +176,11 @@
 .expedition-map__filter {
   padding: 0.35rem 0.75rem;
   border-radius: 99px;
-  border: 1.5px solid var(--stone-100);
+  border: 1.5px solid var(--line);
   background: var(--stone-50);
-  color: var(--stone-700);
+  color: var(--ink-quiet);
   font: inherit;
-  font-size: 0.8rem;
+  font-size: var(--text-small);
   font-weight: 600;
   cursor: pointer;
 }
@@ -206,15 +205,15 @@
   min-height: 10.5rem;
   padding: 0.85rem 0.6rem 0.7rem;
   border-radius: var(--mantine-radius-md);
-  border: 1.5px solid var(--stone-100);
-  background: var(--warm-white);
+  border: 1.5px solid var(--line);
+  background: var(--surface);
   color: inherit;
   font: inherit;
   cursor: pointer;
 }
 
 .expedition-map__creature:hover {
-  border-color: var(--green-100);
+  border-color: var(--line);
 }
 
 .expedition-map__creature--selected {
@@ -224,8 +223,7 @@
 }
 
 .expedition-map__creature--fresh {
-  border-color: var(--terracotta-100);
-  background: var(--terracotta-50);
+  border-color: var(--ink-quiet);
 }
 
 .expedition-map__creature--blocked {
@@ -234,15 +232,15 @@
 }
 
 .expedition-map__creature-name {
-  font-size: 0.9rem;
+  font-family: var(--font-heading);
+  font-size: var(--text-body);
   font-weight: 650;
-  color: var(--green-700);
   text-align: center;
 }
 
 .expedition-map__creature-talent {
-  font-size: 0.72rem;
-  color: var(--stone-600);
+  font-size: var(--text-small);
+  color: var(--ink-quiet);
   text-align: center;
 }
 
@@ -257,9 +255,8 @@
 .expedition-map__mark {
   padding: 0.1rem 0.4rem;
   border-radius: 99px;
-  font-size: 0.66rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
+  font-size: var(--text-small);
+  font-weight: 600;
 }
 
 .expedition-map__mark--helpful {
@@ -279,7 +276,7 @@
   justify-content: space-between;
   gap: 0.75rem;
   padding-top: 0.9rem;
-  border-top: 1px solid var(--terracotta-100);
+  border-top: 1px solid var(--line);
 }
 
 .expedition-map__party {
@@ -296,19 +293,19 @@
   width: 2.1rem;
   height: 2.1rem;
   border-radius: 99px;
-  border: 1.5px dashed var(--green-100);
+  border: 1.5px dashed var(--line);
   background: var(--green-50);
 }
 
 .expedition-map__party-slot--filled {
   border-style: solid;
-  border-color: var(--green-100);
+  border-color: var(--line);
 }
 
 .expedition-map__submit {
   --button-bg: var(--green-700);
-  --button-hover: var(--green-900);
-  --button-color: var(--warm-white);
+  --button-hover: var(--green-800);
+  --button-color: var(--surface);
   --button-bd: 1.5px solid var(--green-700);
 }
 
@@ -316,7 +313,7 @@
   --button-bg: var(--green-100);
   --button-hover: var(--green-100);
   --button-color: var(--green-400);
-  --button-bd: 1.5px solid var(--green-100);
+  --button-bd: 1.5px solid var(--line);
 }
 
 @media (min-width: 40rem) {

@@ -26,7 +26,7 @@ export default function PlantCenter() {
 
   return (
     <Box p="md">
-      <Title order={2} c="var(--green-700)" mb="md" ta="center">
+      <Title order={2} mb="md">
         {t("plantsCenter.title")}
       </Title>
 

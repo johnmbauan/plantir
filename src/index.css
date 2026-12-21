@@ -1,75 +1,29 @@
+@import "@fontsource-variable/aleo/index.css";
+@import "@fontsource-variable/atkinson-hyperlegible-next/index.css";
+@import "@fontsource-variable/atkinson-hyperlegible-next/wght-italic.css";
 @import "@mantine/core/styles.css";
+@import "./styles/tokens.css";
 @import "./styles/shared-ui.css";
 @import "./styles/stacked-table.css";
 @import "./styles/touch-targets.css";
 
 :root {
-  --green-900: #1a2e22;
-  --green-700: #2d5241;
-  --green-600: #3d6849;
-  --green-500: #4a7c59;
-  --green-400: #6fa080;
-  --green-300: #8fb39b;
-  --green-100: #d8e5dc;
-  --green-50:  #eef4f0;
-  --warm-white: #f7f5f0;
-  --surface: #ffffff;
-
-  --terracotta-900: #4a2b1c;
-  --terracotta-700: #a34a2e;
-  --terracotta-500: #d67a5b;
-  --terracotta-100: #f4e1d9;
-  --terracotta-50:  #faf2ee;
-
-  --slate-700: #2e5b72;
-  --slate-500: #5d8aa0;
-  --slate-100: #d6e3ec;
-  --slate-50:  #f0f4f7;
-
-  --stone-700: #4d453d;
-  --stone-600: #6a6057;
-  --stone-500: #8a7e74;
-  --stone-400: #b0a69c;
-  --stone-100: #e5e0d8;
-  --stone-50:  #f5f3f0;
-
-  --rose-900: #6b3030;
-  --rose-500: #c45c5c;
-  --rose-100: #f0d6d6;
-  --rose-50:  #faf1f1;
-
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/*
- * Mantine's own text colours are too faint on our backgrounds. These reach at least 4.5:1.
- * In Mantine's names:
- * - "filled" is a solid button with white text. Text of the same colour name uses it too.
- * - "light-color" is the text on a pale badge, alert or button.
- */
+/* Mantine's own secondary text and field borders are too faint on our backgrounds. */
 :root[data-mantine-color-scheme="light"] {
-  --mantine-color-dimmed: var(--stone-600);
+  --mantine-color-dimmed: var(--ink-quiet);
   --mantine-color-placeholder: var(--stone-600);
-  --mantine-color-error: var(--mantine-color-red-9);
+  --mantine-color-error: var(--danger-700);
+  --mantine-color-default-border: var(--stone-300);
+}
 
-  --mantine-color-red-filled: var(--mantine-color-red-9);
-  --mantine-color-red-filled-hover: #a61e1e;
-  --mantine-color-red-light-color: var(--mantine-color-red-9);
-
-  --mantine-color-green-filled: var(--green-600);
-  --mantine-color-green-filled-hover: var(--green-700);
-  --mantine-color-green-light-color: var(--green-700);
-
-  --mantine-color-gray-filled: var(--stone-600);
-  --mantine-color-gray-filled-hover: var(--stone-700);
-  --mantine-color-gray-light-color: var(--stone-700);
-
-  --mantine-color-orange-text: var(--terracotta-700);
-  --mantine-color-yellow-light-color: var(--terracotta-900);
-  --mantine-color-blue-light-color: var(--slate-700);
+:root[data-mantine-color-scheme="light"] .mantine-Input-wrapper[data-variant="default"]:not([data-error]) {
+  --input-bd: var(--stone-500);
 }
 
 *,
@@ -80,15 +34,26 @@
 
 body {
   margin: 0;
-  background-color: var(--terracotta-50);
-  background-image:
-    radial-gradient(ellipse at 15% 20%, rgba(45, 82, 65, 0.06) 0%, transparent 55%),
-    radial-gradient(ellipse at 85% 75%, rgba(214, 122, 91, 0.07) 0%, transparent 55%),
-    radial-gradient(ellipse at 50% 100%, rgba(74, 43, 28, 0.04) 0%, transparent 50%);
-  background-attachment: fixed;
-  color: var(--green-900);
+  /* Keeps the page clear of a phone's notch when it is held sideways. */
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+  background: var(--page);
+  color: var(--ink);
 }
 
 #root {
   min-height: 100svh;
+}
+
+/* For a plant's name outside a heading. */
+.plant-name {
+  font-family: var(--font-heading);
+  font-weight: 650;
+}
+
+/* The title of a card, a dialog step or a section inside a page. */
+.card-title {
+  font-family: var(--font-heading);
+  font-size: var(--text-large);
+  font-weight: 650;
+  line-height: 1.35;
 }

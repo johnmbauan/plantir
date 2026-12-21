@@ -14,17 +14,10 @@ function GardenSky() {
   return (
     <div className={styles.sky} aria-hidden>
       <svg className={styles.skySvg} viewBox="0 0 400 280" preserveAspectRatio="xMidYMid slice">
-        <defs>
-          <linearGradient id="landingGardenSky" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#e8f2ec" />
-            <stop offset="42%" stopColor="#d0e2d8" />
-            <stop offset="100%" stopColor="#a0c8a8" />
-          </linearGradient>
-        </defs>
-        <rect width="400" height="280" fill="url(#landingGardenSky)" />
-        <circle cx="318" cy="48" r="26" fill="#fff8d0" opacity="0.88" />
-        <path d="M0 168 Q90 128 190 158 T400 148 L400 280 L0 280 Z" fill="#90c098" />
-        <path d="M0 208 Q130 176 230 202 T400 192 L400 280 L0 280 Z" fill="#68a072" />
+        <rect width="400" height="280" fill="var(--green-100)" />
+        <circle cx="318" cy="48" r="20" fill="var(--terracotta-200)" />
+        <path d="M0 168 Q90 128 190 158 T400 148 L400 280 L0 280 Z" fill="var(--green-200)" />
+        <path d="M0 208 Q130 176 230 202 T400 192 L400 280 L0 280 Z" fill="var(--green-300)" />
       </svg>
     </div>
   );

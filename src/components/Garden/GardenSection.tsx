@@ -4,7 +4,7 @@ import GardenScene from "./GardenScene";
 import type { AchievementKey, GardenTier } from "@/constants/achievements";
 import type { AchievementDefinition, EarnedAchievement } from "@/services/achievementService";
 
-const cardStyle = { border: "1px solid var(--terracotta-100)" };
+const cardStyle = { border: "1px solid var(--line)" };
 
 interface Props {
   loading: boolean;

@@ -45,11 +45,7 @@ export default function MissionHelpModal({ opened, mode, onClose, onStartFirst }
     <Modal
       opened={opened}
       onClose={resetAndClose}
-      title={
-        <Text fw={700} c="var(--green-700)">
-          {t("garden.openHelp")}
-        </Text>
-      }
+      title={t("garden.openHelp")}
       size="md"
       centered
       closeOnClickOutside={false}
@@ -60,7 +56,7 @@ export default function MissionHelpModal({ opened, mode, onClose, onStartFirst }
         <Text size="xs" c="dimmed">
           {t("garden.intro.stepCount", { current: step + 1, total: STEP_KEYS.length })}
         </Text>
-        <Text fw={600} c="var(--green-700)">{t(`garden.intro.steps.${key}.title`)}</Text>
+        <Text className="card-title">{t(`garden.intro.steps.${key}.title`)}</Text>
         <Text size="sm">
           {t(`garden.intro.steps.${key}.body`, {
             send: t("garden.openMap"),

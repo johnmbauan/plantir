@@ -15,7 +15,7 @@ export function WeatherDaySlot({ day, index }: WeatherDaySlotProps) {
     <Group gap={6} className={`weather-day-slot${index === 0 ? " weather-day-slot--today" : ""}`} wrap="nowrap">
       <WeatherIcon size={20} color={color} style={{ flexShrink: 0 }} />
       <Stack gap={1}>
-        <Group gap={3} wrap="nowrap">
+        <Group gap={5} className="weather-day-heading">
           <Text className="weather-day-label">{formatDayLabel(day.date, index, t, i18n.language)}</Text>
           <Text className="weather-date-sub">{formatShortDate(day.date, i18n.language)}</Text>
         </Group>

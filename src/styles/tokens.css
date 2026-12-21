@@ -1,0 +1,110 @@
+/*
+ * Holds every colour and text size of the app. The Mantine theme in src/theme.ts reads them from here,
+ * so a value is changed in one place.
+ *
+ * The colours are matte: greyed, close to each other in lightness, and without pure white or black.
+ * Green is the colour of leaves and terracotta the colour of pots. The page and the lines around cards are
+ * the palest terracotta, so that the green stands out. Surfaces are flat, so cards have a line and no shadow.
+ *
+ * Each ramp goes from the palest shade to the darkest:
+ * - 50 and 100 are backgrounds. Text on them uses 700 or 800.
+ * - 500 is the palest shade for bars, icons and field borders. It is too faint for text.
+ * - 600 is readable as text on a surface, but not on the page background.
+ * - 700 is the main shade. It is readable as text on a surface and on the page background.
+ *
+ * The 700 shades are only just dark enough for text, so src/theme.test.ts checks them.
+ */
+:root {
+  /* Text */
+  --ink: #37453c;
+  --ink-quiet: #5b5f58;
+
+  /* Surfaces */
+  --page: #faf2ee;
+  --surface: #fffcfa;
+  --line: #f4e1d9;
+
+  /* Brand, links and selected items */
+  --green-50: #eef4f0;
+  --green-100: #d8e5dc;
+  --green-200: #b5ccbc;
+  --green-300: #8fb39b;
+  --green-400: #6fa080;
+  --green-500: #4a7c59;
+  --green-600: #447251;
+  --green-700: #3d6849;
+  --green-800: #2d5241;
+  --green-900: #1f3d30;
+
+  /* Anything about watering, and nothing else */
+  --water-50: #f0f5f9;
+  --water-100: #dfeaf0;
+  --water-200: #cbdbe5;
+  --water-300: #adc6d6;
+  --water-400: #87a5b8;
+  --water-500: #678a9f;
+  --water-600: #54768b;
+  --water-700: #48697d;
+  --water-800: #395768;
+  --water-900: #294250;
+
+  /*
+   * Used for:
+   * - the current page in the menu
+   * - sunshine
+   * - the landing page's main button
+   * - anything new, such as unread notifications
+   * - anything that needs attention soon, such as a low battery
+   */
+  --terracotta-50: #faf2ee;
+  --terracotta-100: #f4e1d9;
+  --terracotta-200: #eec8b8;
+  --terracotta-300: #e7ae99;
+  --terracotta-400: #df947a;
+  --terracotta-500: #d67a5b;
+  --terracotta-600: #b3593e;
+  --terracotta-700: #a34a2e;
+  --terracotta-800: #753b23;
+  --terracotta-900: #4a2b1c;
+
+  /* Errors and deleting */
+  --danger-50: #fcf2f3;
+  --danger-100: #f5e2e5;
+  --danger-200: #ecd0d4;
+  --danger-300: #e7b2ba;
+  --danger-400: #cf8e99;
+  --danger-500: #bc6f7d;
+  --danger-600: #a75b6b;
+  --danger-700: #994e5e;
+  --danger-800: #813f4d;
+  --danger-900: #652f3a;
+
+  /* Neutral, and plants without a recent reading */
+  --stone-50: #f5f4f3;
+  --stone-100: #eae7e5;
+  --stone-200: #dbd7d4;
+  --stone-300: #c6c1bd;
+  --stone-400: #a6a09c;
+  --stone-500: #8b8480;
+  --stone-600: #77716d;
+  --stone-700: #5b5f58;
+  --stone-800: #495148;
+  --stone-900: #37453c;
+
+  /* The one shadow, for menus and pop-ups that float above the page */
+  --shadow-floating: 0 6px 20px color-mix(in srgb, var(--ink) 12%, transparent);
+
+  /* The only six text sizes: 14, 16, 18, 21, 28 and 40 px */
+  --text-small: 0.875rem;
+  --text-body: 1rem;
+  --text-large: 1.125rem;
+  --text-title: 1.3125rem;
+  --text-heading: 1.75rem;
+  --text-display: 2.5rem;
+
+  /* Aleo is for headings, plant names and large numbers. Atkinson is for everything else. */
+  --font-heading: "Aleo Variable", Georgia, serif;
+  --font-body: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
+
+  --bottom-bar-height: 3.5rem;
+}

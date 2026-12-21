@@ -13,7 +13,7 @@ export default function WaitingStep({ timedOut, error, onKeepWaiting, onRegenera
   const { t } = useTranslation();
   return (
     <Stack gap="sm" mt="md" align="center">
-      <Text fw={600}>{t("registrationWizard.waiting.title")}</Text>
+      <Text className="card-title">{t("registrationWizard.waiting.title")}</Text>
       {!timedOut && !error && (
         <>
           <Loader />

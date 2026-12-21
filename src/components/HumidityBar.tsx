@@ -13,7 +13,7 @@ export default function HumidityBar({ humidityPercent, threshold, barColor, anim
   const { t } = useTranslation();
 
   return (
-    <div style={{ paddingTop: 22, position: "relative", ...style }}>
+    <div style={{ paddingTop: 24, position: "relative", ...style }}>
       <div style={{ background: "var(--green-100)", borderRadius: 99, height: 12, position: "relative", overflow: "visible" }}>
         <div style={{
           width: `${humidityPercent ?? 0}%`,
@@ -29,16 +29,16 @@ export default function HumidityBar({ humidityPercent, threshold, barColor, anim
             left: `${threshold}%`,
             width: 2,
             borderRadius: 1,
-            background: "var(--green-700)",
+            background: "var(--ink-quiet)",
             transform: "translateX(-50%)",
           }}>
             <span style={{
               position: "absolute",
-              top: -18,
+              top: -19,
               transform: "translateX(-50%)",
-              fontSize: 11,
-              fontWeight: 600,
-              color: "var(--green-700)",
+              fontSize: "var(--text-small)",
+              lineHeight: 1,
+              color: "var(--ink-quiet)",
               whiteSpace: "nowrap",
             }}>
               {t("humidityBar.minThreshold", { threshold })}

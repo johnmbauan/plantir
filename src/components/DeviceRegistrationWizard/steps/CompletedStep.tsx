@@ -13,7 +13,7 @@ export default function CompletedStep({ registeredSerial }: Props) {
       <ThemeIcon radius="xl" size="xl" color="green" variant="light">
         <IconCheck size={24} />
       </ThemeIcon>
-      <Text fw={600}>{t("registrationWizard.completed.title")}</Text>
+      <Text className="card-title">{t("registrationWizard.completed.title")}</Text>
       {registeredSerial && (
         <Text size="sm" c="dimmed">
           {t("registrationWizard.completed.serialNumberLabel")} <Code>{registeredSerial}</Code>

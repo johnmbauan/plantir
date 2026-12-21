@@ -1,26 +1,26 @@
 .list {
   gap: var(--mantine-spacing-lg);
-  border-bottom: 1px solid var(--terracotta-100);
+  border-bottom: 1px solid var(--line);
 }
 
 .list::before {
-  border-color: var(--terracotta-100) !important;
+  border-color: var(--line) !important;
 }
 
 .tab {
   font-weight: 500;
-  font-size: 0.95rem;
-  color: var(--green-500);
+  font-size: var(--text-body);
+  color: var(--ink-quiet);
   background-color: transparent;
   border: none;
-  border-bottom: 2px solid transparent;
+  border-bottom: 3px solid transparent;
   padding: 10px 2px;
   margin-bottom: -1px;
 }
 
 .tab:hover {
   background-color: transparent;
-  color: var(--green-700);
+  color: var(--ink);
 }
 
 .tab[data-active] {

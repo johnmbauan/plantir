@@ -1,12 +1,12 @@
 import type { PlantStatus } from "@/types";
 
 /** The one colour that means "this plant needs water", wherever the app says so. */
-export const WATERING_COLOR = "var(--slate-500)";
+export const WATERING_COLOR = "var(--water-700)";
 
-const NO_CURRENT_READING_COLOR = "#9ca3af";
+const NO_CURRENT_READING_COLOR = "var(--stone-500)";
 
 const MOISTURE_BAR_COLOR: Record<PlantStatus, string> = {
-  HEALTHY: "var(--green-400)",
+  HEALTHY: "var(--green-500)",
   WATERING_NEEDED: WATERING_COLOR,
   OFFLINE: NO_CURRENT_READING_COLOR,
   NO_SENSOR: NO_CURRENT_READING_COLOR,

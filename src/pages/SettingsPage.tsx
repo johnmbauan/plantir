@@ -34,10 +34,10 @@ const HOUR_OPTIONS = Array.from({ length: 24 }, (_, i) => ({
 
 const DEFAULT_TIMEZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
-const cardStyle = { border: "1px solid var(--terracotta-100)" };
+const cardStyle = { border: "1px solid var(--line)" };
 
 const footerStyle = {
-  border: "1px solid var(--terracotta-100)",
+  border: "1px solid var(--line)",
   background: "var(--terracotta-50)",
 };
 
@@ -112,14 +112,14 @@ export default function SettingsPage() {
 
   return (
     <Box p="md" maw={720} mx="auto" w="100%">
-      <Title order={2} c="var(--green-700)" mb="md">
+      <Title order={2} mb="md">
         {t("settings.title")}
       </Title>
 
       <Stack gap="md">
         <Paper shadow="xs" radius="md" p="lg" style={cardStyle}>
           <Stack gap="xs">
-            <Text fw={600} c="var(--green-700)">
+            <Text className="card-title">
               {t("settings.language.title")}
             </Text>
             <SegmentedControl
@@ -139,7 +139,7 @@ export default function SettingsPage() {
             <Paper shadow="xs" radius="md" p="lg" style={cardStyle}>
               <Stack gap="lg">
                 <Stack gap="xs">
-                  <Text fw={600} c="var(--green-700)">
+                  <Text className="card-title">
                     {t("settings.notifications.title")}
                   </Text>
                   <Text size="sm" c="dimmed">
@@ -187,7 +187,7 @@ export default function SettingsPage() {
                 />
 
                 <Stack gap="xs">
-                  <Text fw={500} size="sm" c="var(--green-700)">
+                  <Text fw={500} size="sm">
                     {t("settings.notifications.scheduleTitle")}
                   </Text>
                   <Text size="sm" c="dimmed">
@@ -222,7 +222,7 @@ export default function SettingsPage() {
               <Stack gap="lg">
                 <Group justify="space-between" align="flex-start" wrap="nowrap">
                   <Stack gap="xs">
-                    <Text fw={600} c="var(--green-700)">
+                    <Text className="card-title">
                       {t("settings.telegram.title")}
                     </Text>
                     <Text size="sm" c="dimmed">

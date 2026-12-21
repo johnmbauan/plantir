@@ -21,7 +21,7 @@ export default function DryReadingStep({
   const { t } = useTranslation();
   return (
     <Stack gap="sm" mt="md">
-      <Text fw={600}>{t("calibrationWizard.dry.title")}</Text>
+      <Text className="card-title">{t("calibrationWizard.dry.title")}</Text>
       <Text size="sm">
         {t("calibrationWizard.dry.instructions")}
       </Text>

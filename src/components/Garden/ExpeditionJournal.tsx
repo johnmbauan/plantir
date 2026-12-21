@@ -28,7 +28,7 @@ export default function ExpeditionJournal({ expeditions, discoveries, onClose }:
       <Stack gap="lg">
         <Group justify="space-between" align="flex-start">
           <Stack gap={6} maw={560}>
-            <Text fw={600} c="var(--green-700)" component="h2" className="expedition-journal__section-title">
+            <Text component="h2" className="card-title expedition-journal__section-title">
               {t("garden.journal.title")}
             </Text>
             <Text size="sm" className="expedition-journal__lead">
@@ -53,7 +53,7 @@ export default function ExpeditionJournal({ expeditions, discoveries, onClose }:
 
         {!empty && (
           <Stack gap="sm">
-            <Text fw={600} c="var(--green-700)" component="h3" className="expedition-journal__section-title">
+            <Text component="h3" className="card-title expedition-journal__section-title">
               {t("garden.journal.stories")}
             </Text>
             {welcomed.length === 0 ? (
@@ -70,7 +70,7 @@ export default function ExpeditionJournal({ expeditions, discoveries, onClose }:
 
         {!empty && (
           <Stack gap="sm">
-            <Text fw={600} c="var(--green-700)" component="h3" className="expedition-journal__section-title">
+            <Text component="h3" className="card-title expedition-journal__section-title">
               {t("garden.journal.keepsakes")}
             </Text>
             {discoveries.length === 0 ? (
@@ -99,7 +99,7 @@ export default function ExpeditionJournal({ expeditions, discoveries, onClose }:
         )}
 
         <Stack gap="sm">
-          <Text fw={600} c="var(--green-700)" component="h3" className="expedition-journal__section-title">
+          <Text component="h3" className="card-title expedition-journal__section-title">
             {t("garden.journal.destinations")}
           </Text>
           <div className="expedition-journal__trails">
@@ -186,7 +186,7 @@ function StoryCard({
         {latest && (
           <Text className="expedition-journal__story-kicker">{t("garden.journal.latestStory")}</Text>
         )}
-        <Text fw={600} c="var(--green-700)">{t(`garden.destinations.${expedition.destination_id}.name`)}</Text>
+        <Text className="card-title">{t(`garden.destinations.${expedition.destination_id}.name`)}</Text>
         <Text size="xs" c="dimmed">
           {t("garden.journal.withTeam", { names })} · {date}
         </Text>

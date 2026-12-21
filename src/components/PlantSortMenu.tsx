@@ -21,7 +21,7 @@ export default function PlantSortMenu({ value, onChange }: PlantSortMenuProps) {
   ];
 
   return (
-    <Menu shadow="sm" width={220} position="bottom-end">
+    <Menu shadow="md" width={220} position="bottom-end">
       <Menu.Target>
         <button
           type="button"

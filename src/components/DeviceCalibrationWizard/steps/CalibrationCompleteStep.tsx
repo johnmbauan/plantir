@@ -9,7 +9,7 @@ export default function CalibrationCompleteStep() {
       <ThemeIcon radius="xl" size="xl" color="green" variant="light">
         <IconCheck size={24} />
       </ThemeIcon>
-      <Text fw={600}>{t("calibrationWizard.complete.title")}</Text>
+      <Text className="card-title">{t("calibrationWizard.complete.title")}</Text>
       <Text size="sm" c="dimmed" ta="center">
         {t("calibrationWizard.complete.body")}
       </Text>

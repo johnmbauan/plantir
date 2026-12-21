@@ -30,7 +30,7 @@ export function AdminTabLayout({ header, children, footer }: AdminTabLayoutProps
             position: "sticky",
             bottom: 0,
             background: "var(--surface)",
-            borderTop: "1px solid var(--terracotta-100)",
+            borderTop: "1px solid var(--line)",
             zIndex: 2,
           }}
         >

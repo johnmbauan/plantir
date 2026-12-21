@@ -66,7 +66,7 @@ export default function ForgotPasswordPage() {
         radius="md"
         p="xl"
         w={360}
-        style={{ border: "1px solid var(--terracotta-100)" }}
+        style={{ border: "1px solid var(--line)" }}
       >
         <Stack gap="md">
           <Stack gap={4}>

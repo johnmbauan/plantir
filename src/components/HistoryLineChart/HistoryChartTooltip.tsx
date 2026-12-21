@@ -31,7 +31,7 @@ export default function HistoryChartTooltip({ point, unit }: Props) {
         border: "1px solid var(--mantine-color-gray-3)",
         borderRadius: 6,
         padding: "4px 8px",
-        boxShadow: "0 2px 8px rgba(0, 0, 0, 0.08)",
+        boxShadow: "var(--shadow-floating)",
         whiteSpace: "nowrap",
         zIndex: 1,
       }}

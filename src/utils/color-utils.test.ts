@@ -24,8 +24,8 @@ describe('batteryCssColor', () => {
     [null, undefined],
     [80, undefined],
     [30, undefined],
-    [20, 'var(--mantine-color-orange-6)'],
-    [10, 'var(--mantine-color-red-6)'],
+    [20, 'var(--mantine-color-orange-7)'],
+    [10, 'var(--mantine-color-red-7)'],
   ] as const)('returns %s for %s%% battery', (pct: number | null, expected: string | undefined) => {
     expect(batteryCssColor(pct)).toBe(expected);
   });

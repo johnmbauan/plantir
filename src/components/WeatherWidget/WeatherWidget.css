@@ -1,88 +1,67 @@
 .weather-widget {
-  border-color: var(--green-100) !important;
+  border-color: var(--line) !important;
   background: var(--surface);
 }
 
 .weather-city-name {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--green-700);
-  max-width: 160px;
-  white-space: nowrap;
+  max-width: 200px;
   overflow: hidden;
-  text-overflow: ellipsis;
+  font-size: var(--text-body);
+  font-weight: 600;
   line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-
-.weather-city-detecting {
-  color: var(--green-600);
-  font-weight: 400;
-  font-style: italic;
-}
-
 
 /* Day slots */
 .weather-forecast-row {
   min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: thin;
 }
 
 .weather-day-slot {
-  flex: 1 0 auto;
+  flex: 1 1 0;
   justify-content: center;
-  padding: 4px 8px;
+  padding: 6px 8px;
   border-radius: 6px;
 }
 
 .weather-day-slot--today {
   background: var(--green-50);
-  border: 1px solid var(--green-100);
+}
+
+.weather-day-heading {
+  row-gap: 0;
+}
+
+.weather-day-label,
+.weather-date-sub,
+.weather-temp-sep,
+.weather-temp-low {
+  color: var(--ink-quiet);
+  font-size: var(--text-small);
+  line-height: 1.25;
+  white-space: nowrap;
 }
 
 .weather-day-label {
-  font-size: 11px;
+  color: var(--ink);
   font-weight: 700;
-  color: var(--green-900);
-  line-height: 1.2;
-  white-space: nowrap;
-}
-
-.weather-date-sub {
-  font-size: 10px;
-  color: var(--green-600);
-  line-height: 1.2;
-  white-space: nowrap;
 }
 
 .weather-temp-high {
-  font-size: 13px;
+  font-size: var(--text-body);
   font-weight: 700;
-  color: var(--green-900);
-  line-height: 1;
-}
-
-.weather-temp-sep {
-  font-size: 11px;
-  color: var(--green-100);
-  line-height: 1;
-}
-
-.weather-temp-low {
-  font-size: 12px;
-  font-weight: 400;
-  color: var(--green-600);
-  line-height: 1;
+  line-height: 1.25;
 }
 
 /* City search */
 .weather-city-search {
-  border-top: 1px solid var(--green-100);
+  border-top: 1px solid var(--line);
   padding-top: 8px;
 }
 
 .weather-search-results {
-  border: 1px solid var(--green-100);
+  border: 1px solid var(--line);
   border-radius: 8px;
   overflow: hidden;
   background: var(--surface);
@@ -96,7 +75,7 @@
   padding: 7px 12px;
   cursor: pointer;
   transition: background 0.15s;
-  border-bottom: 1px solid var(--green-100);
+  border-bottom: 1px solid var(--line);
 }
 
 .weather-search-result:last-child {
@@ -108,10 +87,6 @@
 }
 
 @media (max-width: 600px) {
-  .weather-city-name {
-    max-width: 100px;
-  }
-
   .weather-widget-row {
     flex-wrap: wrap;
     row-gap: 6px;
@@ -121,31 +96,21 @@
     display: none;
   }
 
-  /* Forecast row spans full width when stacked */
+  /* The three days share the full width, with each date below its day. */
   .weather-forecast-row {
     width: 100%;
     flex: unset !important;
-    gap: 2px;
+    gap: 4px;
   }
 
   .weather-day-slot {
-    gap: 3px;
-    padding: 4px 2px;
+    align-items: flex-start;
+    justify-content: flex-start;
+    padding: 6px 4px;
   }
 
-  .weather-day-label {
-    font-size: 10px;
-  }
-
-  .weather-date-sub {
-    font-size: 9px;
-  }
-
-  .weather-temp-high {
-    font-size: 12px;
-  }
-
-  .weather-temp-low {
-    font-size: 11px;
+  .weather-day-heading {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }
