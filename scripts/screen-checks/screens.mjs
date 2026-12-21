@@ -26,7 +26,7 @@ export const SCREENS = [
   { name: 'sign-in', path: '/login' },
   { name: 'forgotten-password', path: '/forgot-password' },
   { name: 'reset-password', path: '/reset-password' },
-  { name: 'set-password', path: '/set-password', isSignedIn: true },
+  { name: 'set-password', path: '/set-password#type=invite', isSignedIn: true },
   { name: 'missing-page', path: '/no/such/page' },
 
   { name: 'plants', path: '/plants', isSignedIn: true },

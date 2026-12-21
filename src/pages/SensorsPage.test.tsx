@@ -1,3 +1,4 @@
+import '@/test/mocks/supabase';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import { act } from '@testing-library/react';
@@ -5,6 +6,9 @@ import { renderWithProviders, screen, waitFor } from '@/test/render';
 import { buildDevice, buildHumidityConfig } from '@/test/builders/device';
 import { buildPlant } from '@/test/builders/plant';
 import { useLocation } from 'react-router-dom';
+import { buildSession } from '@/test/builders/session';
+import { mockSession, resetSupabaseMocks } from '@/test/mocks/supabase';
+import { useAuth } from '@/context/AuthContext';
 import SensorsPage from './SensorsPage';
 
 const mockNavigate = vi.fn();
@@ -64,6 +68,22 @@ function CurrentQuery() {
   return <p>Query: {useLocation().search || 'empty'}</p>;
 }
 
+/** Shows the page once the person is signed in, as the sign-in guard does in the app. */
+function SensorsPageWhenSignedIn() {
+  const { user } = useAuth();
+  return user ? <SensorsPage /> : null;
+}
+
+/** Saves sensor setup that the signed-in test person left at its third step. */
+function saveUnfinishedSetup(userId: string) {
+  localStorage.setItem('plantir.sensorSetupProgress', JSON.stringify({
+    userId,
+    step: 3,
+    plantId: null,
+    pairing: { tokenId: 'token-1', bundle: 'setup-code', expiresAt: new Date(Date.now() + 600_000).toISOString() },
+  }));
+}
+
 function lastWizardCallbacks() {
   return lastMockCall<{
     onRegistered: () => void;
@@ -98,6 +118,7 @@ function lastCalibrationCallbacks() {
 describe('SensorsPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    resetSupabaseMocks();
     mockNavigate.mockReset();
     markOnboardingStepComplete.mockReset();
     markOnboardingStepComplete.mockResolvedValue({ newlyCompleted: true, dismissed: false });
@@ -662,6 +683,27 @@ describe('SensorsPage', () => {
     await act(async () => lastWizardCallbacks().onClose());
 
     expect(screen.getByText('Query: empty')).toBeInTheDocument();
+  });
+
+  it('reopens sensor setup that the person left unfinished', async () => {
+    mockSession(buildSession());
+    saveUnfinishedSetup('user-1');
+
+    renderWithProviders(<SensorsPageWhenSignedIn />);
+
+    await waitFor(() => {
+      expect(DeviceRegistrationWizardMock).toHaveBeenCalledWith(expect.objectContaining({ opened: true }));
+    });
+  });
+
+  it('does not reopen sensor setup that another account left unfinished', async () => {
+    mockSession(buildSession());
+    saveUnfinishedSetup('someone-else');
+
+    renderWithProviders(<SensorsPageWhenSignedIn />);
+
+    expect(await screen.findByText('SN-001')).toBeInTheDocument();
+    expect(DeviceRegistrationWizardMock).not.toHaveBeenCalledWith(expect.objectContaining({ opened: true }));
   });
 
   it('opens registration wizard from register=1 URL param', async () => {

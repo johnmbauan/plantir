@@ -12,6 +12,8 @@ import ConnectStep from "./steps/ConnectStep";
 import WaitingStep from "./steps/WaitingStep";
 import CompletedStep from "./steps/CompletedStep";
 import DeviceCalibrationWizard from "@/components/DeviceCalibrationWizard";
+import { useAuth } from "@/context/AuthContext";
+import { forgetSetupProgress, readSavedSetupProgress, saveSetupProgress } from "./savedSetupProgress";
 
 const POLL_INTERVAL_MS = 2000;
 const POLL_TIMEOUT_MS = 3 * 60 * 1000;
@@ -43,11 +45,15 @@ export default function DeviceRegistrationWizard({
   initialPlantId = null,
 }: Props) {
   const { t } = useTranslation();
-  const [active, setActive] = useState(0);
+  const { user } = useAuth();
+  const userId = user?.id ?? null;
+  // Continues from where setup was when the page was closed, with the same setup code.
+  const [savedProgress] = useState(() => (userId ? readSavedSetupProgress(userId) : null));
+  const [active, setActive] = useState(savedProgress?.step ?? 0);
   // Undefined until the person picks a plant, or clears the field, in the first step.
-  const [pickedPlantId, setPickedPlantId] = useState<string | null | undefined>(undefined);
+  const [pickedPlantId, setPickedPlantId] = useState<string | null | undefined>(savedProgress ? savedProgress.plantId : undefined);
   const plantId = pickedPlantId === undefined ? (initialPlantId != null ? String(initialPlantId) : null) : pickedPlantId;
-  const [pairing, setPairing] = useState<PairingBundle | null>(null);
+  const [pairing, setPairing] = useState<PairingBundle | null>(savedProgress?.pairing ?? null);
   const [pairingLoading, setPairingLoading] = useState(false);
   const [registeredSerial, setRegisteredSerial] = useState<string | null>(null);
   const [registeredDeviceId, setRegisteredDeviceId] = useState<number | null>(null);
@@ -62,6 +68,7 @@ export default function DeviceRegistrationWizard({
   const finishAfterCalibrationRef = useRef(false);
 
   const resetState = useCallback(() => {
+    forgetSetupProgress();
     setActive(0);
     setPickedPlantId(undefined);
     setPairing(null);
@@ -87,6 +94,10 @@ export default function DeviceRegistrationWizard({
       notifyFinishedIfRegistered();
     }
   };
+
+  useEffect(() => {
+    if (userId && pairing) saveSetupProgress({ userId, step: active, plantId, pairing });
+  }, [userId, active, plantId, pairing]);
 
   const generateBundle = useCallback(async () => {
     setPairingLoading(true);
@@ -132,6 +143,7 @@ export default function DeviceRegistrationWizard({
           window.clearInterval(intervalId);
           setRegisteredSerial(result.serialNumber ?? null);
           setRegisteredDeviceId(result.deviceId ?? null);
+          forgetSetupProgress();
           setActive(4);
           didRegisterRef.current = true;
           onRegistered();
@@ -169,7 +181,7 @@ export default function DeviceRegistrationWizard({
       closeOnClickOutside={false}
       closeButtonProps={{ "aria-label": t("common.close") }}
     >
-      <Stepper active={active} onStepClick={setActive} allowNextStepsSelect={false} size="sm" iconSize={22} wrap={false} styles={{ stepBody: { display: "none" } }}>
+      <Stepper active={active} onStepClick={setActive} allowNextStepsSelect={false} size="sm" iconSize={22} wrap={false} className="setup-stepper">
         <Stepper.Step label={t("registrationWizard.steps.prepare")}>
           <PrepareStep
             plantOptions={plantOptions}

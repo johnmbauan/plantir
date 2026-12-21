@@ -237,3 +237,20 @@
     flex: 1 1 auto;
   }
 }
+
+/*
+ * Shows the name of each step in sensor setup and calibration beside its number. On phones only the
+ * current step keeps its name, so that the row of steps still fits the dialog. On the narrowest
+ * phones no step keeps it: the heading of the step below already names it.
+ */
+@media (max-width: 480px) {
+  .setup-stepper .mantine-Stepper-step:not([data-progress]) .mantine-Stepper-stepBody {
+    display: none;
+  }
+}
+
+@media (max-width: 360px) {
+  .setup-stepper .mantine-Stepper-stepBody {
+    display: none;
+  }
+}

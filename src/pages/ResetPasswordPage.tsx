@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Paper, PasswordInput, Button, Text, Stack, Center, Loader } from "@mantine/core";
-import BrandLogo from "@/components/BrandLogo";
+import SignInHeader from "@/components/SignInHeader";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/context/AuthContext";
 import supabase from "@/supabase";
@@ -92,7 +92,7 @@ export default function ResetPasswordPage() {
       >
         <Stack gap="md">
           <Stack gap={4}>
-            <BrandLogo variant="auth" />
+            <SignInHeader />
             <Text size="sm" c="dimmed">
               {t("auth.resetPassword.subtitle")}
             </Text>

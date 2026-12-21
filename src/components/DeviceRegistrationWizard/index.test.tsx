@@ -1,7 +1,12 @@
+import '@/test/mocks/supabase';
+import type { ComponentProps } from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import { renderWithProviders, screen, within, waitFor } from '@/test/render';
 import { notifications } from '@mantine/notifications';
+import { buildSession } from '@/test/builders/session';
+import { mockSession, resetSupabaseMocks } from '@/test/mocks/supabase';
+import { useAuth } from '@/context/AuthContext';
 import DeviceRegistrationWizard from './index';
 
 const createPairingBundle = vi.fn();
@@ -30,6 +35,12 @@ vi.mock('@mantine/notifications', () => ({
   notifications: { show: vi.fn() },
 }));
 
+/** Shows the wizard once the person is signed in, as the signed-in pages do in the app. */
+function WizardWhenSignedIn(props: ComponentProps<typeof DeviceRegistrationWizard>) {
+  const { user } = useAuth();
+  return user ? <DeviceRegistrationWizard {...props} /> : null;
+}
+
 function getDialog() {
   return screen.getByRole('dialog', { name: 'Set up a sensor' });
 }
@@ -51,6 +62,7 @@ describe('DeviceRegistrationWizard', () => {
   beforeEach(() => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     vi.clearAllMocks();
+    resetSupabaseMocks();
     createPairingBundle.mockResolvedValue({
       tokenId: 'token-1',
       bundle: 'setup-code',
@@ -529,5 +541,81 @@ describe('DeviceRegistrationWizard', () => {
 
     expect(screen.queryByRole('dialog', { name: 'Calibration wizard' })).not.toBeInTheDocument();
     expect(onFinished).toHaveBeenCalledTimes(1);
+  });
+
+  describe('when the page is closed or reloaded during setup', () => {
+    const SAVED_PROGRESS_KEY = 'plantir.sensorSetupProgress';
+
+    function renderSignedInWizard() {
+      return renderWithProviders(
+        <WizardWhenSignedIn
+          opened
+          onClose={onClose}
+          plantOptions={[{ value: '7', label: 'Monstera' }]}
+          onRegistered={onRegistered}
+          initialPlantId={7}
+        />,
+      );
+    }
+
+    function readSavedProgress() {
+      return JSON.parse(localStorage.getItem(SAVED_PROGRESS_KEY) ?? 'null');
+    }
+
+    beforeEach(() => {
+      mockSession(buildSession());
+      localStorage.clear();
+      createPairingBundle.mockResolvedValue({
+        tokenId: 'token-1',
+        bundle: 'setup-code',
+        expiresAt: new Date(Date.now() + 15 * 60_000).toISOString(),
+      });
+    });
+
+    it('continues from the saved step with the same setup code', async () => {
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      const { unmount: closePage } = renderSignedInWizard();
+      await within(await screen.findByRole('dialog', { name: 'Set up a sensor' }))
+        .findByRole('button', { name: 'Next' });
+      await advanceToSetupCode(user);
+      await user.click(within(getDialog()).getByRole('button', { name: 'Next' }));
+      await waitFor(() => expect(readSavedProgress()).toMatchObject({ userId: 'user-1', step: 2, plantId: '7' }));
+      closePage();
+
+      renderSignedInWizard();
+
+      const dialog = await screen.findByRole('dialog', { name: 'Set up a sensor' });
+      expect(within(dialog).getByRole('button', { name: "I've connected the sensor" })).toBeInTheDocument();
+      await user.click(within(dialog).getByRole('button', { name: 'Back' }));
+      expect(within(getDialog()).getByText('setup-code')).toBeInTheDocument();
+      expect(createPairingBundle).toHaveBeenCalledTimes(1);
+    });
+
+    it('forgets the saved progress when the person closes setup', async () => {
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      renderSignedInWizard();
+      await screen.findByRole('dialog', { name: 'Set up a sensor' });
+      await advanceToSetupCode(user);
+      await waitFor(() => expect(readSavedProgress()).toMatchObject({ step: 1 }));
+
+      await user.click(within(getDialog()).getByRole('button', { name: 'Close' }));
+
+      expect(readSavedProgress()).toBeNull();
+      expect(onClose).toHaveBeenCalled();
+    });
+
+    it('forgets the saved progress once the sensor is registered', async () => {
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      pollPairingToken.mockResolvedValue({ used: true, serialNumber: 'SN-NEW', deviceId: 42 });
+      renderSignedInWizard();
+      await screen.findByRole('dialog', { name: 'Set up a sensor' });
+      await advanceToWaiting(user);
+      expect(readSavedProgress()).toMatchObject({ step: 3 });
+
+      await vi.advanceTimersByTimeAsync(2000);
+
+      await waitFor(() => expect(within(getDialog()).getByText('SN-NEW')).toBeInTheDocument());
+      expect(readSavedProgress()).toBeNull();
+    });
   });
 });

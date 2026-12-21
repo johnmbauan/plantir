@@ -40,6 +40,12 @@ describe('LoginPage', () => {
     });
   });
 
+  it('lets a visitor who is not signed in choose the language', async () => {
+    renderWithProviders(<LoginPage />);
+
+    expect(await screen.findByRole('radiogroup', { name: 'Language' })).toBeInTheDocument();
+  });
+
   it('submits credentials and navigates on success', async () => {
     const user = userEvent.setup();
 

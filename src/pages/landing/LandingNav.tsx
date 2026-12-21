@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import BrandLogo from "@/components/BrandLogo";
-import GuestLanguageToggle from "./GuestLanguageToggle";
+import GuestLanguageToggle from "@/components/GuestLanguageToggle";
 import styles from "./LandingPage.module.css";
 
 export default function LandingNav() {

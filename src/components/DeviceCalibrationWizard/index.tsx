@@ -47,7 +47,7 @@ export default function DeviceCalibrationWizard({ opened, onClose, deviceId, onC
         size="sm"
         iconSize={22}
         wrap={false}
-        styles={{ stepBody: { display: "none" } }}
+        className="setup-stepper"
       >
         <Stepper.Step label={t("calibrationWizard.steps.prepare")}>
           <PrepareStep />

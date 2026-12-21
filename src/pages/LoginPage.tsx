@@ -4,7 +4,7 @@ import { Paper, TextInput, PasswordInput, Button, Text, Stack, Center, Anchor } 
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/context/AuthContext";
 import { useNativeValidation } from "@/hooks/useNativeValidation";
-import BrandLogo from "@/components/BrandLogo";
+import SignInHeader from "@/components/SignInHeader";
 import supabase from "@/supabase";
 import { PLANTS_PATH } from "@/constants/routes";
 import { needsPasswordSetup } from "@/pages/password/password-helper";
@@ -66,7 +66,7 @@ export default function LoginPage() {
       >
         <Stack gap="md">
           <Stack gap={4}>
-            <BrandLogo variant="auth" />
+            <SignInHeader />
             <Text size="sm" c="dimmed">
               {t("auth.login.subtitle")}
             </Text>

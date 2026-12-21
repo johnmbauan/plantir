@@ -22,6 +22,8 @@ import { nextSortState } from "@/utils/sort";
 import DeviceFormModal from "@/components/DeviceFormModal";
 import DeviceDeleteModal from "@/components/DeviceDeleteModal";
 import DeviceRegistrationWizard from "@/components/DeviceRegistrationWizard";
+import { readSavedSetupProgress } from "@/components/DeviceRegistrationWizard/savedSetupProgress";
+import { useAuth } from "@/context/AuthContext";
 import DeviceCalibrationWizard from "@/components/DeviceCalibrationWizard";
 import SensorTableRow from "@/pages/sensors/SensorTableRow";
 import {
@@ -49,6 +51,7 @@ interface SensorColumn {
 export default function SensorsPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const [devices, setDevices] = useState<Device[]>([]);
   const [plants, setPlants] = useState<EnrichedPlant[]>([]);
@@ -59,7 +62,10 @@ export default function SensorsPage() {
 
   const [editingDevice, setEditingDevice] = useState<Device | null>(null);
   const [opened, { open, close }] = useDisclosure(false);
-  const [wizardOpened, { open: openWizard, close: closeWizard }] = useDisclosure(false);
+  // Reopens setup that the person left unfinished, for example when joining the sensor's Wi-Fi
+  // cut the phone off the internet and the page reloaded.
+  const [hasUnfinishedSetup] = useState(() => (user ? readSavedSetupProgress(user.id) !== null : false));
+  const [wizardOpened, { open: openWizard, close: closeWizard }] = useDisclosure(hasUnfinishedSetup);
 
   const [deviceToDelete, setDeviceToDelete] = useState<Device | null>(null);
   const [deleteOpened, { open: openDelete, close: closeDelete }] = useDisclosure(false);
