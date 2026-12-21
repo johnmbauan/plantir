@@ -7,7 +7,7 @@ import {
 } from "@/utils/sort";
 import { matchesAnySearchField } from "@/utils/search";
 
-export type DevicesTabSortKey = "serial" | "plant" | "interval";
+export type SensorSortKey = "serial" | "plant" | "interval";
 
 export function isDeviceCalibrated(device: Device): boolean {
   return device.humidityConfig?.calibrated_at != null;
@@ -19,7 +19,7 @@ export function deviceMatchesSearch(device: Device, search: string): boolean {
 
 export function sortDevicesByColumn(
   devices: Device[],
-  sortKey: DevicesTabSortKey,
+  sortKey: SensorSortKey,
   direction: SortDirection,
 ): Device[] {
   return [...devices].sort((a, b) => {

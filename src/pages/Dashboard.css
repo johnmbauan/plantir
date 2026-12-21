@@ -170,9 +170,40 @@
   cursor: pointer;
 }
 
+/* Says what is wrong with the plant's sensor and what to do, set apart from the status labels above it. */
+.plant-sensor-note {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--page);
+  cursor: default;
+}
+
+.plant-sensor-note__text {
+  display: flex;
+  flex: 1 1 240px;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--text-small);
+  line-height: 1.4;
+}
+
+.plant-sensor-note__icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--ink-quiet);
+}
+
 @media (pointer: coarse) {
   .leaderboard-watered,
-  .leaderboard-undo {
+  .leaderboard-undo,
+  .plant-sensor-note__action {
     min-width: 44px;
     min-height: 44px;
   }
@@ -283,7 +314,8 @@
   }
 
   .leaderboard-track-row,
-  .leaderboard-badges-row {
+  .leaderboard-badges-row,
+  .plant-sensor-note {
     grid-column: 1 / -1;
   }
 

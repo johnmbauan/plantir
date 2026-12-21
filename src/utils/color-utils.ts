@@ -12,6 +12,13 @@ export function batteryCssColor(percent: number | null): string | undefined {
   return undefined;
 }
 
+/** Picks the text colour of a battery level: red when it is almost empty, terracotta when it is low, quiet otherwise. */
+export function getBatteryTextColor(percent: number): string {
+  if (percent < 15) return "var(--danger-700)";
+  if (percent < 30) return "var(--terracotta-700)";
+  return "var(--ink-quiet)";
+}
+
 export function humidityMantineColor(percent: number | null): string {
   if (percent === null) return "dimmed";
   if (percent >= 50) return "green";

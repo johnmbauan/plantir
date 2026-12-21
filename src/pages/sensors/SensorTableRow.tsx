@@ -1,32 +1,40 @@
 import { Table, Group, Text, Anchor, Avatar, Tooltip, UnstyledButton } from "@mantine/core";
 import { useTranslation } from "react-i18next";
-import type { Device } from "@/types";
-import { formatInterval } from "@/utils/time";
-import { isDeviceCalibrated } from "@/components/DevicesTab/utils";
+import type { Device, EnrichedPlant } from "@/types";
+import { formatInterval, relativeTime } from "@/utils/time";
+import { getBatteryTextColor } from "@/utils/color-utils";
+import { plantThumbnailUrl } from "@/utils/plantDisplay";
+import { isDeviceCalibrated } from "@/pages/sensors/utils";
 import FilterChip from "@/components/shared/FilterChip";
 import IconEdit from "@/components/icons/IconEdit";
 import IconTrash from "@/components/icons/IconTrash";
 import IconCalibrate from "@/components/icons/IconCalibrate";
+import IconOffline from "@/components/icons/IconOffline";
 
-interface DeviceTableRowProps {
+interface SensorTableRowProps {
   device: Device;
-  plantImageUrl: string | null;
+  /** The plant the sensor is in, which holds its battery and last reading. Null when the sensor has no plant. */
+  plant: EnrichedPlant | null;
   onEdit: (device: Device) => void;
   onDelete: (device: Device) => void;
   onCalibrate: (device: Device) => void;
   onOpenPlant: (plantId: number) => void;
 }
 
-export default function DeviceTableRow({
+/** Shows one sensor in the Sensors table: its plant, battery, last reading and interval, and buttons to manage it. */
+export default function SensorTableRow({
   device,
-  plantImageUrl,
+  plant,
   onEdit,
   onDelete,
   onCalibrate,
   onOpenPlant,
-}: DeviceTableRowProps) {
+}: SensorTableRowProps) {
   const { t } = useTranslation();
   const calibrated = isDeviceCalibrated(device);
+  const isSilent = plant?.statuses.includes("OFFLINE") ?? false;
+  const lastReading = relativeTime(plant?.lastMeasuredAt ?? null, t);
+  const emptyCell = <Text size="sm" c="dimmed">—</Text>;
 
   return (
     <Table.Tr className="stacked-table__entry">
@@ -35,6 +43,9 @@ export default function DeviceTableRow({
           <Text fw={500} size="sm">
             {device.serialNumber}
           </Text>
+          {isSilent && (
+            <FilterChip variant="offline" icon={<IconOffline size={12} />} label={t("plantStatus.offline")} />
+          )}
           {!calibrated && (
             <FilterChip
               variant="calibration"
@@ -48,7 +59,7 @@ export default function DeviceTableRow({
         {device.plantName && device.plantId != null ? (
           <UnstyledButton className="touch-target" onClick={() => onOpenPlant(device.plantId!)}>
             <Group gap="sm" wrap="nowrap">
-              <Avatar src={plantImageUrl} radius="sm" size={36} alt="" aria-hidden>
+              <Avatar src={plant ? plantThumbnailUrl(plant) : null} radius="sm" size={36} alt="" aria-hidden>
                 {device.plantName.charAt(0).toUpperCase()}
               </Avatar>
               <Anchor size="sm" component="span">
@@ -62,14 +73,22 @@ export default function DeviceTableRow({
           </Text>
         )}
       </Table.Td>
-      <Table.Td data-label={t("devicesTab.columns.interval")}>
-        {device.humidityConfig ? (
-          formatInterval(device.humidityConfig.sleepDurationSeconds, t)
-        ) : (
-          <Text size="sm" c="dimmed">
-            —
+      <Table.Td data-label={t("devicesTab.columns.battery")}>
+        {plant?.batteryPercent != null ? (
+          <Text size="sm" style={{ color: getBatteryTextColor(plant.batteryPercent) }}>
+            {plant.batteryPercent}%
           </Text>
-        )}
+        ) : emptyCell}
+      </Table.Td>
+      <Table.Td data-label={t("devicesTab.columns.lastReading")}>
+        {lastReading ? (
+          <Text size="sm" fw={isSilent ? 700 : undefined}>
+            {lastReading}
+          </Text>
+        ) : emptyCell}
+      </Table.Td>
+      <Table.Td data-label={t("devicesTab.columns.interval")}>
+        {device.humidityConfig ? formatInterval(device.humidityConfig.sleepDurationSeconds, t) : emptyCell}
       </Table.Td>
       <Table.Td className="stacked-table__actions">
         <Group gap={4} wrap="nowrap">

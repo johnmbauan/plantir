@@ -5,7 +5,7 @@ import BrandLogo from "@/components/BrandLogo";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/context/AuthContext";
 import supabase from "@/supabase";
-import { DASHBOARD_PATH } from "@/constants/routes";
+import { PLANTS_PATH } from "@/constants/routes";
 import { readGuestLocale } from "@/i18n/guestLocale";
 import { updateLocale } from "@/services/notificationService";
 import {
@@ -39,7 +39,7 @@ export default function SetPasswordPage() {
     }
 
     if (!needsPasswordSetup(authUser)) {
-      navigate(DASHBOARD_PATH, { replace: true });
+      navigate(PLANTS_PATH, { replace: true });
     }
   }, [loading, session, authUser, navigate, t]);
 
@@ -71,7 +71,7 @@ export default function SetPasswordPage() {
       await updateLocale(readGuestLocale()).catch((err) =>
         console.error("Failed to save the language of a new account:", err),
       );
-      navigate(DASHBOARD_PATH, { replace: true });
+      navigate(PLANTS_PATH, { replace: true });
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {

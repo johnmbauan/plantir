@@ -26,12 +26,12 @@ vi.mock('@/services/onboardingService', async (importOriginal) => {
   };
 });
 
-function renderUserMenu(route = '/dashboard') {
+function renderUserMenu(route = '/plants') {
   return renderWithProviders(
     <>
       <UserMenu />
       <Routes>
-        <Route path="/dashboard" element={<div>Dashboard page</div>} />
+        <Route path="/plants" element={<div>Dashboard page</div>} />
         <Route path="/profile" element={<div>Profile page</div>} />
         <Route path="/settings" element={<div>Settings page</div>} />
         <Route path="/login" element={<div>Login page</div>} />

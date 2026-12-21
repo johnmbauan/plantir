@@ -1,4 +1,5 @@
-import { IconCpuOff } from "@tabler/icons-react";
+import { Button } from "@mantine/core";
+import { IconCpuOff, IconPlus } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import type { PlantStatus } from "@/types";
 import FilterChip from "@/components/shared/FilterChip";
@@ -29,6 +30,7 @@ interface PlantFilterBarProps {
   onSearchChange: (value: string) => void;
   onSortChange: (value: DashboardSort) => void;
   onRefresh: () => void;
+  onAddPlant: () => void;
 }
 
 export default function PlantFilterBar({
@@ -41,6 +43,7 @@ export default function PlantFilterBar({
   onSearchChange,
   onSortChange,
   onRefresh,
+  onAddPlant,
 }: PlantFilterBarProps) {
   const { t } = useTranslation();
 
@@ -108,6 +111,9 @@ export default function PlantFilterBar({
         >
           <IconRefresh />
         </button>
+        <Button className="filter-toolbar__add" leftSection={<IconPlus size={16} />} onClick={onAddPlant}>
+          {t("dashboard.addPlant")}
+        </Button>
       </div>
     </>
   );

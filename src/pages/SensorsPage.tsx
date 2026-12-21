@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   Table,
   Button,
   Stack,
   Text,
+  Title,
 } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { IconCpu } from "@tabler/icons-react";
@@ -12,7 +13,7 @@ import { fetchDevices } from "@/services/deviceService";
 import { notifications } from "@mantine/notifications";
 import { fetchPlants } from "@/services/plantService";
 import { useTranslation } from "react-i18next";
-import { DASHBOARD_PATH } from "@/constants/routes";
+import { PLANTS_PATH } from "@/constants/routes";
 import type { Device, EnrichedPlant } from "@/types";
 import { buildPlantAssignmentOptions } from "@/components/DeviceFormModal/plantOptions";
 import { getErrorMessage } from "@/utils/error";
@@ -22,21 +23,30 @@ import DeviceFormModal from "@/components/DeviceFormModal";
 import DeviceDeleteModal from "@/components/DeviceDeleteModal";
 import DeviceRegistrationWizard from "@/components/DeviceRegistrationWizard";
 import DeviceCalibrationWizard from "@/components/DeviceCalibrationWizard";
-import DeviceTableRow from "@/components/DevicesTab/DeviceTableRow";
+import SensorTableRow from "@/pages/sensors/SensorTableRow";
 import {
   deviceMatchesSearch,
   sortDevicesByColumn,
-  type DevicesTabSortKey,
-} from "@/components/DevicesTab/utils";
-import { plantThumbnailUrl } from "@/utils/plantDisplay";
+  type SensorSortKey,
+} from "@/pages/sensors/utils";
 import PlantFilterSearch from "@/components/PlantFilterSearch";
 import { SortableTh } from "@/components/shared/SortableTh";
 import { TableLoadingRows } from "@/components/shared/TableLoadingRows";
 import { markOnboardingStepComplete } from "@/services/onboardingService";
 
-const COLUMN_COUNT = 4;
+const COLUMN_COUNT = 6;
 
-export default function DevicesTab({ reloadKey, onMutated }: { reloadKey: number; onMutated: () => void }) {
+/** Holds a column of the Sensors table. A column without a sort key cannot be sorted. */
+interface SensorColumn {
+  label: string;
+  sortKey?: SensorSortKey;
+}
+
+/**
+ * Shows the Sensors page, where the person sets up, calibrates, edits and deletes their sensors.
+ * What a sensor needs from the person is said on the Plants page, next to its plant.
+ */
+export default function SensorsPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -44,7 +54,7 @@ export default function DevicesTab({ reloadKey, onMutated }: { reloadKey: number
   const [plants, setPlants] = useState<EnrichedPlant[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
-  const [sortKey, setSortKey] = useState<DevicesTabSortKey>("serial");
+  const [sortKey, setSortKey] = useState<SensorSortKey>("serial");
   const [sortDir, setSortDir] = useState<SortDirection>("asc");
 
   const [editingDevice, setEditingDevice] = useState<Device | null>(null);
@@ -62,17 +72,19 @@ export default function DevicesTab({ reloadKey, onMutated }: { reloadKey: number
   function finishFirstDeviceOnboardingIfNeeded() {
     void Promise.resolve(returnAfterFirstDeviceRef.current).then((shouldReturn) => {
       returnAfterFirstDeviceRef.current = false;
-      if (shouldReturn) navigate(DASHBOARD_PATH);
+      if (shouldReturn) navigate(PLANTS_PATH);
     });
   }
 
-  const SORTABLE_COLUMNS: { key: DevicesTabSortKey; label: string }[] = [
-    { key: "serial", label: t("devicesTab.columns.serialNumber") },
-    { key: "plant", label: t("devicesTab.columns.plant") },
-    { key: "interval", label: t("devicesTab.columns.interval") },
+  const COLUMNS: SensorColumn[] = [
+    { sortKey: "serial", label: t("devicesTab.columns.serialNumber") },
+    { sortKey: "plant", label: t("devicesTab.columns.plant") },
+    { label: t("devicesTab.columns.battery") },
+    { label: t("devicesTab.columns.lastReading") },
+    { sortKey: "interval", label: t("devicesTab.columns.interval") },
   ];
 
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     setLoading(true);
     try {
       const [deviceData, plantData] = await Promise.all([fetchDevices(), fetchPlants()]);
@@ -84,7 +96,9 @@ export default function DevicesTab({ reloadKey, onMutated }: { reloadKey: number
     } finally {
       setLoading(false);
     }
-  };
+  }, [t]);
+
+  const reloadData = () => void loadData();
 
   const handleOpenEdit = (device?: Device) => {
     setEditingDevice(device ?? null);
@@ -93,7 +107,7 @@ export default function DevicesTab({ reloadKey, onMutated }: { reloadKey: number
 
   useEffect(() => {
     void loadData();
-  }, [reloadKey]);
+  }, [loadData]);
 
   useEffect(() => {
     const editDeviceId = searchParams.get("deviceId");
@@ -142,25 +156,16 @@ export default function DevicesTab({ reloadKey, onMutated }: { reloadKey: number
   };
 
   const handleSort = (key: string) => {
-    const next = nextSortState(sortKey, sortDir, key as DevicesTabSortKey);
+    const next = nextSortState(sortKey, sortDir, key as SensorSortKey);
     setSortKey(next.sortKey);
     setSortDir(next.sortDir);
   };
 
   const openPlant = (plantId: number) => {
-    setSearchParams(
-      { tab: "plants", plantId: String(plantId) },
-      { replace: true },
-    );
+    navigate(`${PLANTS_PATH}?highlightPlant=${plantId}`);
   };
 
-  const plantImageById = useMemo(() => {
-    const map = new Map<number, string | null>();
-    for (const plant of plants) {
-      map.set(plant.id, plantThumbnailUrl(plant));
-    }
-    return map;
-  }, [plants]);
+  const plantById = useMemo(() => new Map(plants.map((plant) => [plant.id, plant])), [plants]);
 
   const visible = useMemo(() => {
     const filtered = devices.filter((d) => deviceMatchesSearch(d, search));
@@ -169,6 +174,11 @@ export default function DevicesTab({ reloadKey, onMutated }: { reloadKey: number
 
   return (
     <Stack gap="md">
+      <div>
+        <Title order={2}>{t("sensorsPage.title")}</Title>
+        <Text mt={6} maw={640}>{t("sensorsPage.description")}</Text>
+      </div>
+
       <div className="filter-toolbar center-tab-toolbar">
         <PlantFilterSearch
           value={search}
@@ -176,29 +186,28 @@ export default function DevicesTab({ reloadKey, onMutated }: { reloadKey: number
           placeholder={t("plantFilter.searchDevicesPlaceholder")}
           searchLabel={t("plantFilter.searchDevicesAria")}
         />
-        <div className="center-tab-toolbar__actions" data-testid="center-tab-toolbar-actions">
-          <Button variant="default" onClick={() => handleOpenEdit()}>
-            {t("devicesTab.addManually")}
-          </Button>
+        <div className="center-tab-toolbar__actions">
           <Button leftSection={<IconCpu size={16} />} onClick={openWizard}>
             {t("devicesTab.registerNewDevice")}
           </Button>
         </div>
       </div>
 
-      <Table.ScrollContainer minWidth={550} className="stacked-table">
+      <Table.ScrollContainer minWidth={760} className="stacked-table">
         <Table verticalSpacing="sm">
           <Table.Thead>
             <Table.Tr>
-              {SORTABLE_COLUMNS.map((col) => (
+              {COLUMNS.map((column) => column.sortKey ? (
                 <SortableTh
-                  key={col.key}
-                  label={col.label}
-                  columnKey={col.key}
+                  key={column.label}
+                  label={column.label}
+                  columnKey={column.sortKey}
                   activeKey={sortKey}
                   direction={sortDir}
                   onSort={handleSort}
                 />
+              ) : (
+                <Table.Th key={column.label} className="stacked-table__unsortable">{column.label}</Table.Th>
               ))}
               <Table.Th w={100} className="stacked-table__actions">{t("devicesTab.columns.actions")}</Table.Th>
             </Table.Tr>
@@ -233,12 +242,10 @@ export default function DevicesTab({ reloadKey, onMutated }: { reloadKey: number
               </Table.Tr>
             ) : (
               visible.map((device) => (
-                <DeviceTableRow
+                <SensorTableRow
                   key={device.id}
                   device={device}
-                  plantImageUrl={
-                    device.plantId != null ? (plantImageById.get(device.plantId) ?? null) : null
-                  }
+                  plant={device.plantId != null ? (plantById.get(device.plantId) ?? null) : null}
                   onEdit={handleOpenEdit}
                   onDelete={handleDeletePrompt}
                   onCalibrate={handleOpenCalibration}
@@ -258,9 +265,10 @@ export default function DevicesTab({ reloadKey, onMutated }: { reloadKey: number
           returnAfterFirstDeviceRef.current = markOnboardingStepComplete("devices").then(
             (result) => result.newlyCompleted,
           );
-          onMutated();
+          reloadData();
         }}
         onFinished={finishFirstDeviceOnboardingIfNeeded}
+        onUseSerialNumber={() => handleOpenEdit()}
       />
 
       <DeviceFormModal
@@ -274,7 +282,7 @@ export default function DevicesTab({ reloadKey, onMutated }: { reloadKey: number
               (result) => result.newlyCompleted,
             );
           }
-          onMutated();
+          reloadData();
         }}
         onFinished={() => {
           if (!finishDeviceOnboardingAfterCalibrationRef.current) {
@@ -293,7 +301,7 @@ export default function DevicesTab({ reloadKey, onMutated }: { reloadKey: number
         opened={deleteOpened}
         onClose={closeDelete}
         device={deviceToDelete}
-        onDeleted={onMutated}
+        onDeleted={reloadData}
       />
 
       <DeviceCalibrationWizard
@@ -307,7 +315,7 @@ export default function DevicesTab({ reloadKey, onMutated }: { reloadKey: number
           }
         }}
         deviceId={calibratingDevice?.id ?? null}
-        onCalibrated={onMutated}
+        onCalibrated={reloadData}
       />
     </Stack>
   );

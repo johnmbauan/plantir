@@ -28,6 +28,7 @@ const defaultProps = {
   onSearchChange: vi.fn(),
   onSortChange: vi.fn(),
   onRefresh: vi.fn(),
+  onAddPlant: vi.fn(),
 };
 
 describe('PlantFilterBar', () => {
@@ -37,6 +38,16 @@ describe('PlantFilterBar', () => {
     expect(screen.getByText(/3 healthy/)).toBeInTheDocument();
     expect(screen.getByText(/1 need watering/)).toBeInTheDocument();
     expect(screen.getByText(/2 need recharge/)).toBeInTheDocument();
+  });
+
+  it('opens the form to add a plant', async () => {
+    const user = userEvent.setup();
+    const onAddPlant = vi.fn();
+
+    renderWithProviders(<PlantFilterBar {...defaultProps} onAddPlant={onAddPlant} />);
+
+    await user.click(screen.getByRole('button', { name: 'Add plant' }));
+    expect(onAddPlant).toHaveBeenCalledTimes(1);
   });
 
   it('calls onToggleFilter when a status badge is clicked', async () => {
@@ -65,7 +76,7 @@ describe('PlantFilterBar', () => {
 
     renderWithProviders(<PlantFilterBar {...defaultProps} onRefresh={onRefresh} />);
 
-    await user.click(screen.getByRole('button', { name: 'Refresh dashboard' }));
+    await user.click(screen.getByRole('button', { name: 'Refresh plants' }));
     expect(onRefresh).toHaveBeenCalledOnce();
   });
 

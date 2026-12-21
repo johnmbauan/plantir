@@ -3,10 +3,10 @@ import i18n from "@/i18n";
 import { getNavigationPlaces } from "./navigation";
 
 describe("getNavigationPlaces", () => {
-  it("lists the dashboard, Plants Center and Garden in that order", () => {
+  it("lists Plants, Sensors and Garden in that order", () => {
     expect(getNavigationPlaces(false).map((place) => place.path)).toEqual([
-      "/dashboard",
-      "/plants-center",
+      "/plants",
+      "/sensors",
       "/garden",
     ]);
   });

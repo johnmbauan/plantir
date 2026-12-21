@@ -4,7 +4,7 @@ import {
   deviceMatchesSearch,
   isDeviceCalibrated,
   sortDevicesByColumn,
-} from '@/components/DevicesTab/utils';
+} from '@/pages/sensors/utils';
 
 describe('isDeviceCalibrated', () => {
   it('returns true when calibrated_at is set', () => {

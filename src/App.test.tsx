@@ -10,8 +10,8 @@ vi.mock('@/pages/Dashboard', () => ({
   default: () => <div>Dashboard page</div>,
 }));
 
-vi.mock('@/pages/PlantCenter', () => ({
-  default: () => <div>Plant center page</div>,
+vi.mock('@/pages/SensorsPage', () => ({
+  default: () => <div>Sensors page</div>,
 }));
 
 vi.mock('@/pages/SettingsPage', () => ({
@@ -60,14 +60,41 @@ describe('App', () => {
     });
   });
 
-  it('renders dashboard for authenticated users', async () => {
+  it('renders the Plants page for authenticated users', async () => {
     mockSession(buildSession());
 
-    renderApp('/dashboard');
+    renderApp('/plants');
 
     await waitFor(() => {
       expect(screen.getByText('Dashboard page')).toBeInTheDocument();
     });
+  });
+
+  it('renders the Sensors page for authenticated users', async () => {
+    mockSession(buildSession());
+
+    renderApp('/sensors');
+
+    expect(await screen.findByText('Sensors page')).toBeInTheDocument();
+  });
+
+  it('sends the old dashboard address, which alert emails link to, to the Plants page', async () => {
+    mockSession(buildSession());
+
+    renderApp('/dashboard?highlightPlant=3');
+
+    expect(await screen.findByText('Dashboard page')).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/plants');
+    expect(window.location.search).toBe('?highlightPlant=3');
+  });
+
+  it('sends the old sensors tab address to the Sensors page', async () => {
+    mockSession(buildSession());
+
+    renderApp('/plants-center?tab=devices');
+
+    expect(await screen.findByText('Sensors page')).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/sensors');
   });
 
   it('renders the not-found page for an unknown address', async () => {
@@ -78,13 +105,12 @@ describe('App', () => {
     ).toBeInTheDocument();
   });
 
-  it('renders plant center route', async () => {
+  it('sends the old Plants Center address to the Plants page', async () => {
     mockSession(buildSession());
 
     renderApp('/plants-center');
 
-    await waitFor(() => {
-      expect(screen.getByText('Plant center page')).toBeInTheDocument();
-    });
+    expect(await screen.findByText('Dashboard page')).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/plants');
   });
 });

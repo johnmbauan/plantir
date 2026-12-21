@@ -29,6 +29,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import type { EnrichedPlant, HistoryRange, PlantHistory } from "@/types";
 import { getMoistureBarColor } from "@/constants/plantStatus";
+import { SENSORS_PATH } from "@/constants/routes";
 import { batteryMantineColor } from "@/utils/color-utils";
 import { getErrorMessage } from "@/utils/error";
 import { getEffectiveHumidity } from "@/utils/effectiveHumidity";
@@ -44,6 +45,8 @@ interface Props {
   plant: EnrichedPlant | null;
   opened: boolean;
   onClose: () => void;
+  /** Opens the form that edits the plant. The details close first. */
+  onEdit: (plant: EnrichedPlant) => void;
 }
 
 interface MetricCardProps {
@@ -73,7 +76,7 @@ function MetricCard({ icon, label, value, color = "green", children }: MetricCar
   );
 }
 
-export default function PlantDetailModal({ plant, opened, onClose }: Props) {
+export default function PlantDetailModal({ plant, opened, onClose, onEdit }: Props) {
   const { t } = useTranslation();
   const [range, setRange] = useState<HistoryRange>("7d");
   const [history, setHistory] = useState<PlantHistory | null>(null);
@@ -169,12 +172,10 @@ export default function PlantDetailModal({ plant, opened, onClose }: Props) {
           <PlantStatusChips statuses={plant.statuses} expanded />
           <Group gap="xs">
             <Button
-              component={Link}
               size="xs"
               variant="default"
               leftSection={<IconPencil size={14} />}
-              to={`/plants-center?tab=plants&plantId=${plant.id}`}
-              onClick={onClose}
+              onClick={() => onEdit(plant)}
             >
               {t("plantDetail.editPlant")}
             </Button>
@@ -184,7 +185,7 @@ export default function PlantDetailModal({ plant, opened, onClose }: Props) {
                 size="xs"
                 variant="default"
                 leftSection={<IconTool size={14} />}
-                to={`/plants-center?tab=devices&deviceId=${plant.deviceId}`}
+                to={`${SENSORS_PATH}?deviceId=${plant.deviceId}`}
                 onClick={onClose}
               >
                 {t("plantDetail.editDevice")}

@@ -29,17 +29,17 @@
   "notFound": {
     "title": "This page doesn't exist",
     "body": "The address may be mistyped, or the page may have moved.",
-    "goToDashboard": "Go to the dashboard",
-    "goToHome": "Go to the home page"
+    "goToHome": "Go to the home page",
+    "goToPlants": "Go to your plants"
   },
   "nav": {
     "homeAria": "Plantir home",
-    "dashboard": "Dashboard",
-    "plantsCenter": "Plants Center",
     "garden": "Garden",
     "settings": "Settings",
     "admin": "Admin",
-    "mainAria": "Main menu"
+    "mainAria": "Main menu",
+    "plants": "Plants",
+    "sensors": "Sensors"
   },
   "landing": {
     "hero": {
@@ -156,7 +156,7 @@
   "dashboard": {
     "empty": {
       "noPlantsTitle": "No plants yet",
-      "noPlantsDescription": "Start by creating your first plant in Plants Center.",
+      "noPlantsDescription": "Add your first plant to follow the moisture of its soil.",
       "addFirstPlant": "Add first plant",
       "noMatchTitle": "No plants match your filters",
       "noMatchDescription": "Try clearing search and filters to see all plants.",
@@ -166,12 +166,13 @@
       "title": "Realtime unavailable",
       "message": "Live updates are temporarily unavailable. You can still use manual refresh."
     },
-    "refreshAria": "Refresh dashboard",
+    "refreshAria": "Refresh plants",
     "loadFailed": {
       "title": "Your plants couldn't be loaded",
       "description": "Check your connection, then try again.",
       "retry": "Try again"
-    }
+    },
+    "addPlant": "Add plant"
   },
   "plantFilter": {
     "healthy": "healthy",
@@ -374,31 +375,6 @@
       "enlargedAlt": "Profile photo enlarged"
     }
   },
-  "plantsCenter": {
-    "title": "Plants Center",
-    "tabs": {
-      "plants": "Plants",
-      "devices": "Sensors"
-    }
-  },
-  "plantsTab": {
-    "columns": {
-      "name": "Name",
-      "status": "Status",
-      "moisture": "Moisture",
-      "assignedDevice": "Assigned Sensor",
-      "actions": "Actions"
-    },
-    "addPlant": "Add Plant",
-    "emptyTitle": "No plants yet",
-    "emptyDescription": "Add a plant to start tracking its moisture. Give it a name and optionally a photo.",
-    "addFirstPlant": "Add your first plant",
-    "noSearchMatch": "No plants match your search.",
-    "assign": "Assign",
-    "editPlant": "Edit plant",
-    "deletePlant": "Delete plant",
-    "outdoorPlant": "Outdoor plant"
-  },
   "plantForm": {
     "addTitle": "Add plant",
     "editTitle": "Edit plant",
@@ -419,7 +395,8 @@
     "addSubmit": "Add plant",
     "saveSubmit": "Save changes",
     "createdMessage": "Plant created successfully",
-    "updatedMessage": "Plant updated successfully"
+    "updatedMessage": "Plant updated successfully",
+    "deletePlant": "Delete plant"
   },
   "potDepth": {
     "tooltip": "In taller pots, the surface can dry out sooner than the soil below. Plantir uses pot height to give you more reliable moisture readings and watering alerts.",
@@ -498,16 +475,17 @@
   },
   "devicesTab": {
     "columns": {
-      "serialNumber": "Serial Number",
+      "serialNumber": "Sensor",
       "plant": "Plant",
-      "interval": "Interval",
-      "actions": "Actions"
+      "interval": "Reads every",
+      "actions": "Actions",
+      "battery": "Battery",
+      "lastReading": "Last reading"
     },
-    "addManually": "Add manually",
-    "registerNewDevice": "Register new sensor",
+    "registerNewDevice": "Set up a sensor",
     "emptyTitle": "No sensors yet",
-    "emptyDescription": "Register a Plantir sensor with the guided setup wizard, or add a sensor manually if you already have its serial number.",
-    "registerFirstDevice": "Register your first sensor",
+    "emptyDescription": "Set up a Plantir sensor with the guided setup. If you already have its serial number, the guide lets you enter it.",
+    "registerFirstDevice": "Set up your first sensor",
     "noSearchMatch": "No sensors match your search.",
     "unassigned": "Unassigned",
     "calibrationRecommended": "Calibration recommended",
@@ -529,7 +507,7 @@
     "createdTitle": "Sensor created",
     "editTitle": "Edit sensor",
     "addTitle": "Add sensor manually",
-    "manualIntro": "For most setups, use Register new sensor instead. Manual add is for advanced cases when you already have a serial number.",
+    "manualIntro": "Enter the serial number printed on your sensor. Without one, use Set up a sensor for the guided setup.",
     "assignment": "Assignment",
     "serialNumber": "Serial number",
     "serialPlaceholder": "e.g. SN-001",
@@ -562,7 +540,7 @@
     "calibrateNow": "Calibrate now"
   },
   "registrationWizard": {
-    "title": "Register new sensor",
+    "title": "Set up a sensor",
     "steps": {
       "prepare": "Prepare",
       "setupCode": "Setup code",
@@ -574,7 +552,8 @@
       "pcRecommendation": "For the best experience, we recommend completing this setup from a PC or laptop.",
       "intro": "This wizard will guide you through registering a Plantir moisture sensor and linking it to your account.",
       "assignPlant": "Assign to plant (optional)",
-      "assignPlantPlaceholder": "You can assign a plant now or later"
+      "assignPlantPlaceholder": "You can assign a plant now or later",
+      "haveSerialNumber": "I already have a serial number"
     },
     "setupCode": {
       "title": "Setup code",
@@ -812,7 +791,7 @@
       },
       "midnight_mulcher": {
         "name": "Alert Hour Visit",
-        "description": "Open the dashboard near your daily alert hour."
+        "description": "Open your plants near your daily alert hour."
       }
     },
     "travelMarkerAria": "{{name}} is travelling. Open expedition status.",
@@ -1406,5 +1385,26 @@
       "clear": "Clear",
       "overrideVersion": "Override v{{version}}"
     }
+  },
+  "sensorNote": {
+    "silent": "No reading for {{duration}}. Press Restart on the sensor, and check that your Wi-Fi reaches it.",
+    "silentLowBattery": "No reading for {{duration}}. Its battery was at {{battery}}%, so charge it, then press Restart on the sensor.",
+    "neverRead": "No reading yet. Press Restart on the sensor, and check that your Wi-Fi reaches it.",
+    "lowBattery": "The battery is at {{battery}}%. Charge it soon, or the sensor will stop sending readings.",
+    "notCalibrated": "Its readings may be off until you calibrate the sensor. It takes about a minute and a glass of water.",
+    "showMeHow": "Show me how",
+    "calibrate": "Calibrate"
+  },
+  "sensorRestartHelp": {
+    "title": "Wake up the sensor of {{name}}",
+    "chargeStep": "Charge the sensor. Its battery was at {{battery}}% when it went quiet.",
+    "capStep": "Twist the cap slightly counter-clockwise, then pull it up.",
+    "restartStep": "Press the Restart button. The green light flashes three times.",
+    "closeStep": "Put the cap back on. A new reading should show up within a few minutes.",
+    "stillSilent": "Still silent after that? Check that your Wi-Fi reaches the sensor. If you changed your Wi-Fi, set the sensor up again from Sensors."
+  },
+  "sensorsPage": {
+    "title": "Sensors",
+    "description": "Set up, calibrate and edit your sensors. When one needs you, its plant says what to do on the Plants page."
   }
 }

@@ -4,7 +4,8 @@ import AuthGuard from "@/components/AuthGuard";
 import Layout from "@/components/Layout";
 import LandingPage from "@/pages/LandingPage";
 import Dashboard from "@/pages/Dashboard";
-import PlantCenter from "@/pages/PlantCenter";
+import SensorsPage from "@/pages/SensorsPage";
+import OldAddressRedirect from "@/pages/OldAddressRedirect";
 import SettingsPage from "@/pages/SettingsPage";
 import ProfilePage from "@/pages/ProfilePage";
 import GardenPage from "@/pages/GardenPage";
@@ -26,10 +27,12 @@ function App() {
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/set-password" element={<SetPasswordPage />} />
+          <Route path="/dashboard" element={<OldAddressRedirect />} />
+          <Route path="/plants-center" element={<OldAddressRedirect />} />
           <Route element={<AuthGuard />}>
             <Route element={<Layout />}>
-              <Route path="dashboard" element={<Dashboard />} />
-              <Route path="plants-center" element={<PlantCenter />} />
+              <Route path="plants" element={<Dashboard />} />
+              <Route path="sensors" element={<SensorsPage />} />
               <Route path="garden" element={<GardenPage />} />
               <Route path="profile" element={<ProfilePage />} />
               <Route path="settings" element={<SettingsPage />} />

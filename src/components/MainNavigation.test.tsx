@@ -4,7 +4,7 @@ import { Route, Routes } from "react-router-dom";
 import { renderWithProviders, screen, within } from "@/test/render";
 import MainNavigation from "./MainNavigation";
 
-function renderNavigation({ isAdmin = false, route = "/dashboard" } = {}) {
+function renderNavigation({ isAdmin = false, route = "/plants" } = {}) {
   return renderWithProviders(
     <>
       <MainNavigation isAdmin={isAdmin} />
@@ -23,8 +23,8 @@ describe("MainNavigation", () => {
 
     const menu = within(screen.getByRole("navigation", { name: "Main menu" }));
     expect(menu.getAllByRole("link").map((link) => link.textContent)).toEqual([
-      "Dashboard",
-      "Plants Center",
+      "Plants",
+      "Sensors",
       "Garden",
     ]);
   });
@@ -39,10 +39,10 @@ describe("MainNavigation", () => {
   });
 
   it("marks the current page, whatever its search parameters", () => {
-    renderNavigation({ route: "/plants-center?tab=devices" });
+    renderNavigation({ route: "/sensors?deviceId=2" });
 
-    expect(screen.getByRole("link", { name: "Plants Center" })).toHaveAttribute("aria-current", "page");
-    expect(screen.getByRole("link", { name: "Dashboard" })).not.toHaveAttribute("aria-current");
+    expect(screen.getByRole("link", { name: "Sensors" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Plants" })).not.toHaveAttribute("aria-current");
   });
 
   it("opens the page of the link that is clicked", async () => {

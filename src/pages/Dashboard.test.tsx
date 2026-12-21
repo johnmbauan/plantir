@@ -1,12 +1,13 @@
 import '@/test/mocks/supabase';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import userEvent from '@testing-library/user-event';
-import { Route, Routes } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { renderWithProviders, screen, waitFor } from '@/test/render';
 import { buildPlant } from '@/test/builders/plant';
 import { buildSession } from '@/test/builders/session';
 import { mockAuthenticatedUser, mockSession, resetSupabaseMocks } from '@/test/mocks/supabase';
 import type { useDashboardPlants } from '@/pages/dashboard/useDashboardPlants';
+import type { PlantDialog } from '@/pages/dashboard/usePlantDialog';
 import Dashboard from './Dashboard';
 
 type DashboardPlants = ReturnType<typeof useDashboardPlants>;
@@ -43,6 +44,27 @@ vi.mock('@/components/OnboardingChecklist', () => ({
   default: () => null,
 }));
 
+vi.mock('@/pages/dashboard/PlantActionDialogs', () => ({
+  default: (props: { currentDialog: PlantDialog | null; onPlantsChanged: () => void }) => (
+    <div>
+      <p>Open dialog: {describeDialog(props.currentDialog)}</p>
+      <button type="button" onClick={props.onPlantsChanged}>Change plants</button>
+    </div>
+  ),
+}));
+
+/** Describes the open dialog of the page in a few words, so tests can check it. */
+function describeDialog(dialog: PlantDialog | null): string {
+  if (dialog == null) return 'none';
+  if (dialog.kind === 'calibrateSensor') return `calibrateSensor ${dialog.deviceId}`;
+  return `${dialog.kind} ${dialog.plant?.name ?? 'new plant'}`;
+}
+
+/** Shows the query of the current address, so tests can see the parameters the page removes. */
+function CurrentQuery() {
+  return <p>Query: {useLocation().search || 'empty'}</p>;
+}
+
 const monstera = buildPlant({ id: 1, name: 'Monstera', humidityPercent: 40 });
 const ficus = buildPlant({ id: 2, name: 'Ficus', humidityPercent: 70, statuses: ['WATERING_NEEDED'] });
 
@@ -52,6 +74,7 @@ function setupPlants(changes: Partial<DashboardPlants> = {}): DashboardPlants {
     plants: [monstera, ficus],
     readingsByPlantId: new Map(),
     snoozesByPlantId: new Map(),
+    uncalibratedDeviceIds: new Set(),
     loadState: 'ready',
     refreshing: false,
     refresh: vi.fn().mockResolvedValue(undefined),
@@ -190,7 +213,7 @@ describe('Dashboard', () => {
       const scrollIntoView = vi.fn();
       Element.prototype.scrollIntoView = scrollIntoView;
 
-      renderWithProviders(<Dashboard />, { route: '/dashboard?setLocation=1' });
+      renderWithProviders(<Dashboard />, { route: '/plants?setLocation=1' });
 
       await waitFor(() => {
         expect(screen.getByText('Monstera')).toBeInTheDocument();
@@ -211,7 +234,7 @@ describe('Dashboard', () => {
   it('clears setLocation param after weather location is set', async () => {
     const user = userEvent.setup();
 
-    renderWithProviders(<Dashboard />, { route: '/dashboard?setLocation=1' });
+    renderWithProviders(<Dashboard />, { route: '/plants?setLocation=1' });
 
     await waitFor(() => {
       expect(screen.getByRole('button', { name: 'Confirm location' })).toBeInTheDocument();
@@ -232,7 +255,7 @@ describe('Dashboard', () => {
       const scrollIntoView = vi.fn();
       Element.prototype.scrollIntoView = scrollIntoView;
 
-      renderWithProviders(<Dashboard />, { route: '/dashboard?highlightPlant=1' });
+      renderWithProviders(<Dashboard />, { route: '/plants?highlightPlant=1' });
 
       await vi.advanceTimersByTimeAsync(150);
       const row = scrollIntoView.mock.contexts[0] as HTMLElement;
@@ -289,7 +312,7 @@ describe('Dashboard', () => {
     const { refresh } = setupPlants();
     renderWithProviders(<Dashboard />);
 
-    await user.click(screen.getByRole('button', { name: 'Refresh dashboard' }));
+    await user.click(screen.getByRole('button', { name: 'Refresh plants' }));
 
     expect(refresh).toHaveBeenCalledTimes(1);
   });
@@ -334,20 +357,85 @@ describe('Dashboard', () => {
     expect(screen.getByText(/You watered it/)).toBeInTheDocument();
   });
 
-  it('leads to Plants Center when there are no plants', async () => {
+  it('opens the form to add the first plant when there are no plants', async () => {
     const user = userEvent.setup();
     setupPlants({ plants: [] });
-    renderWithProviders(
-      <Routes>
-        <Route path="/" element={<Dashboard />} />
-        <Route path="/plants-center" element={<p>Plants Center page</p>} />
-      </Routes>,
-    );
+    renderWithProviders(<Dashboard />);
 
     expect(screen.getByText('No plants yet')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Add first plant' }));
 
-    expect(screen.getByText('Plants Center page')).toBeInTheDocument();
+    expect(screen.getByText('Open dialog: plantForm new plant')).toBeInTheDocument();
+  });
+
+  it('opens the form to add a plant from the toolbar', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<Dashboard />);
+
+    await user.click(screen.getByRole('button', { name: 'Add plant' }));
+
+    expect(screen.getByText('Open dialog: plantForm new plant')).toBeInTheDocument();
+  });
+
+  it('opens the form to add a plant when getting started links here', async () => {
+    renderWithProviders(<><Dashboard /><CurrentQuery /></>, { route: '/plants?addPlant=1' });
+
+    expect(await screen.findByText('Open dialog: plantForm new plant')).toBeInTheDocument();
+    expect(screen.getByText('Query: empty')).toBeInTheDocument();
+  });
+
+  it('shows only the plants of the status named in the address', async () => {
+    setupPlants({ plants: [monstera, buildPlant({ id: 3, name: 'Limone', deviceId: 8, statuses: ['OFFLINE'] })] });
+    renderWithProviders(<Dashboard />, { route: '/plants?filter=OFFLINE' });
+
+    expect(await screen.findByText('Limone')).toBeInTheDocument();
+    expect(screen.queryByText('Monstera')).not.toBeInTheDocument();
+  });
+
+  it('ignores a filter in the address that is not a status', async () => {
+    renderWithProviders(<Dashboard />, { route: '/plants?filter=SOMETHING' });
+
+    expect(await screen.findByText('Monstera')).toBeInTheDocument();
+    expect(screen.getByText('Ficus')).toBeInTheDocument();
+  });
+
+  it('closes the details and opens the form when the person edits a plant', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<Dashboard />);
+
+    await user.click(screen.getByText('Monstera'));
+    await user.click(await screen.findByRole('button', { name: 'Edit plant' }));
+
+    expect(screen.getByText('Open dialog: plantForm Monstera')).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
+  it('opens the sensor dialogs from the notes in the plant rows', async () => {
+    const user = userEvent.setup();
+    setupPlants({
+      plants: [
+        buildPlant({ id: 3, name: 'Limone', deviceId: 8, statuses: ['OFFLINE'], lastMeasuredAt: null }),
+        buildPlant({ id: 4, name: 'Calathea', deviceId: 9, statuses: ['HEALTHY'] }),
+      ],
+      uncalibratedDeviceIds: new Set([9]),
+    });
+    renderWithProviders(<Dashboard />);
+
+    await user.click(screen.getByRole('button', { name: 'Show me how: Limone' }));
+    expect(screen.getByText('Open dialog: restartSensor Limone')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Calibrate: Calathea' }));
+    expect(screen.getByText('Open dialog: calibrateSensor 9')).toBeInTheDocument();
+  });
+
+  it('loads the plants again after a dialog changed them', async () => {
+    const user = userEvent.setup();
+    const { refresh } = setupPlants();
+    renderWithProviders(<Dashboard />);
+
+    await user.click(screen.getByRole('button', { name: 'Change plants' }));
+
+    expect(refresh).toHaveBeenCalledTimes(1);
   });
 
   it('offers to try again when loading failed, and does not claim there are no plants', async () => {

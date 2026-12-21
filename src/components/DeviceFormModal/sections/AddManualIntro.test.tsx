@@ -6,7 +6,7 @@ describe('AddManualIntro', () => {
   it('renders guidance about manual device add', () => {
     renderWithProviders(<AddManualIntro />);
 
-    expect(screen.getByText(/Register new sensor/i)).toBeInTheDocument();
-    expect(screen.getByText(/Manual add is for advanced cases/i)).toBeInTheDocument();
+    expect(screen.getByText(/Set up a sensor/i)).toBeInTheDocument();
+    expect(screen.getByText(/serial number printed on your sensor/i)).toBeInTheDocument();
   });
 });

@@ -1,6 +1,6 @@
 import { Navigate } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
-import { DASHBOARD_PATH } from "@/constants/routes";
+import { PLANTS_PATH } from "@/constants/routes";
 import { needsPasswordSetup } from "@/pages/password/password-helper";
 import LandingMain from "./landing/LandingMain";
 import styles from "./landing/LandingPage.module.css";
@@ -15,7 +15,7 @@ export default function LandingPage() {
     if (needsPasswordSetup(authUser)) {
       return <Navigate to="/set-password" replace />;
     }
-    return <Navigate to={DASHBOARD_PATH} replace />;
+    return <Navigate to={PLANTS_PATH} replace />;
   }
 
   return (

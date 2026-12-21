@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Divider, Group, Modal, Select, Stack, Switch, Text, TextInput, Tooltip, UnstyledButton } from "@mantine/core";
-import { IconInfoCircle } from "@tabler/icons-react";
+import { Button, Divider, Group, Modal, Select, Stack, Switch, Text, TextInput, Tooltip, UnstyledButton } from "@mantine/core";
+import { IconInfoCircle, IconTrash } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import type { EnrichedPlant, PotDepthClass } from "@/types";
 import {
@@ -19,9 +19,11 @@ interface Props {
   onClose: () => void;
   editingPlant: EnrichedPlant | null;
   onSaved: () => void;
+  /** Asks to delete the plant being edited. Without it, the form has no delete button. */
+  onDelete?: (plant: EnrichedPlant) => void;
 }
 
-export default function PlantFormModal({ opened, onClose, editingPlant, onSaved }: Props) {
+export default function PlantFormModal({ opened, onClose, editingPlant, onSaved, onDelete }: Props) {
   const { t } = useTranslation();
   const [name, setName] = useState("");
   const [isOutdoor, setIsOutdoor] = useState(false);
@@ -275,6 +277,21 @@ export default function PlantFormModal({ opened, onClose, editingPlant, onSaved 
             setImageFile(file);
           }}
         />
+
+        {editingPlant && onDelete && (
+          <Group>
+            <Button
+              variant="subtle"
+              color="red"
+              size="compact-sm"
+              leftSection={<IconTrash size={16} />}
+              onClick={() => onDelete(editingPlant)}
+              disabled={saving}
+            >
+              {t("plantForm.deletePlant")}
+            </Button>
+          </Group>
+        )}
 
         <FormModalFooter
           helperText={!canSave ? t("plantForm.nameRequired") : undefined}

@@ -18,13 +18,13 @@ describe('NotFoundPage', () => {
     expect(screen.getByRole('link', { name: 'Go to the home page' })).toHaveAttribute('href', '/');
   });
 
-  it('sends signed-in people to the dashboard', async () => {
+  it('sends signed-in people to their plants', async () => {
     mockSession(buildSession());
     renderWithProviders(<NotFoundPage />);
 
-    expect(await screen.findByRole('link', { name: 'Go to the dashboard' })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: 'Go to your plants' })).toHaveAttribute(
       'href',
-      '/dashboard',
+      '/plants',
     );
   });
 });

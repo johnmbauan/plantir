@@ -21,8 +21,11 @@ function Leaderboard(props: Partial<ComponentProps<typeof PlantLeaderboard>>) {
       loading={false}
       snoozesByPlantId={new Map()}
       wateringReportsByPlantId={new Map()}
+      uncalibratedDeviceIds={new Set()}
       onMarkAsWatered={vi.fn()}
       onUnsnooze={vi.fn()}
+      onCalibrateSensor={vi.fn()}
+      onShowRestartHelp={vi.fn()}
       {...props}
     />
   );
@@ -341,5 +344,43 @@ describe('PlantLeaderboard', () => {
 
     expect(onUnsnooze).toHaveBeenCalledWith(3);
     expect(onPlantClick).not.toHaveBeenCalled();
+  });
+
+  it('explains a silent sensor in the plant row, without opening the plant', async () => {
+    const user = userEvent.setup();
+    const onShowRestartHelp = vi.fn();
+    const onPlantClick = vi.fn();
+    const plant = buildPlant({ id: 3, name: 'Limone', deviceId: 8, statuses: ['OFFLINE'], lastMeasuredAt: null });
+
+    renderWithProviders(
+      <Leaderboard plants={[plant]} onShowRestartHelp={onShowRestartHelp} onPlantClick={onPlantClick} />,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Show me how: Limone' }));
+
+    expect(onShowRestartHelp).toHaveBeenCalledWith(plant);
+    expect(onPlantClick).not.toHaveBeenCalled();
+  });
+
+  it('offers to calibrate a sensor that was never calibrated', async () => {
+    const user = userEvent.setup();
+    const onCalibrateSensor = vi.fn();
+    const plant = buildPlant({ id: 4, name: 'Calathea', deviceId: 9, statuses: ['HEALTHY'] });
+
+    renderWithProviders(
+      <Leaderboard plants={[plant]} uncalibratedDeviceIds={new Set([9])} onCalibrateSensor={onCalibrateSensor} />,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Calibrate: Calathea' }));
+
+    expect(onCalibrateSensor).toHaveBeenCalledWith(9);
+  });
+
+  it('says nothing about a calibrated sensor that is working', () => {
+    const plant = buildPlant({ id: 5, name: 'Ficus', deviceId: 10, statuses: ['HEALTHY'] });
+
+    renderWithProviders(<Leaderboard plants={[plant]} uncalibratedDeviceIds={new Set([99])} />);
+
+    expect(screen.queryByRole('button', { name: /Calibrate/ })).not.toBeInTheDocument();
   });
 });

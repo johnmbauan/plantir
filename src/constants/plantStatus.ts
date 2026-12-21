@@ -13,6 +13,11 @@ const MOISTURE_BAR_COLOR: Record<PlantStatus, string> = {
   RECHARGE_NEEDED: NO_CURRENT_READING_COLOR,
 };
 
+/** Tells whether a text, such as the filter in an address, names a plant status. */
+export function isPlantStatus(text: string | null): text is PlantStatus {
+  return text != null && Object.keys(MOISTURE_BAR_COLOR).includes(text);
+}
+
 /**
  * Lists the statuses that can colour the moisture bar, the strongest first.
  * An offline plant stays grey even when its last reading was dry, because that reading is old.

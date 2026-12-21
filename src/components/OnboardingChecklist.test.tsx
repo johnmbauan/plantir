@@ -150,7 +150,7 @@ describe('OnboardingChecklist', () => {
     await screen.findByText('Get started with Plantir');
     await user.click(screen.getByText('Set your location'));
 
-    expect(mockNavigate).toHaveBeenCalledWith('/dashboard?setLocation=1');
+    expect(mockNavigate).toHaveBeenCalledWith('/plants?setLocation=1');
   });
 
   it('reloads progress when onboarding changes', async () => {
@@ -180,7 +180,7 @@ describe('OnboardingChecklist', () => {
     await screen.findByText('Get started with Plantir');
     await user.click(screen.getByText('Add your first plant'));
 
-    expect(mockNavigate).toHaveBeenCalledWith('/plants-center?tab=plants');
+    expect(mockNavigate).toHaveBeenCalledWith('/plants?addPlant=1');
   });
 
   it('navigates when Go button is clicked', async () => {
@@ -191,7 +191,7 @@ describe('OnboardingChecklist', () => {
     const goButtons = screen.getAllByRole('button', { name: 'Go' });
     await user.click(goButtons[0]);
 
-    expect(mockNavigate).toHaveBeenCalledWith('/plants-center?tab=plants');
+    expect(mockNavigate).toHaveBeenCalledWith('/plants?addPlant=1');
   });
 
   it('does not render when user is not authenticated', async () => {

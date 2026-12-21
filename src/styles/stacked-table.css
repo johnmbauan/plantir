@@ -6,6 +6,7 @@
  * - Put stacked-table__entry on each row that holds data.
  * - Put stacked-table__title on the cell that names the entry.
  * - Put stacked-table__actions on the cell that holds the buttons.
+ * - Put stacked-table__unsortable on a heading that cannot sort. Phones hide it, because their headings only sort.
  * - Give every other cell a data-label. It replaces the column heading on phones.
  */
 @media (max-width: 640px) {
@@ -38,7 +39,8 @@
     min-height: 44px;
   }
 
-  .stacked-table th.stacked-table__actions {
+  .stacked-table th.stacked-table__actions,
+  .stacked-table th.stacked-table__unsortable {
     display: none;
   }
 

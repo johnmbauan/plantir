@@ -13,10 +13,15 @@ const fetchRecentHumidityReadings = vi.fn();
 const fetchRecentSnoozes = vi.fn();
 const reportWatering = vi.fn();
 const unsnoozeNotification = vi.fn();
+const fetchDevices = vi.fn();
 
 vi.mock('@/services/plantService', () => ({
   fetchPlants: (...args: unknown[]) => fetchPlants(...args),
   fetchRecentHumidityReadings: (...args: unknown[]) => fetchRecentHumidityReadings(...args),
+}));
+
+vi.mock('@/services/deviceService', () => ({
+  fetchDevices: (...args: unknown[]) => fetchDevices(...args),
 }));
 
 vi.mock('@/services/notificationService', () => ({
@@ -77,6 +82,7 @@ describe('useDashboardPlants', () => {
     fetchPlants.mockResolvedValue([plant]);
     fetchRecentHumidityReadings.mockResolvedValue(new Map([[1, [{ value: 40, createdAt: '2026-12-21T10:00:00Z' }]]]));
     fetchRecentSnoozes.mockResolvedValue(new Map());
+    fetchDevices.mockResolvedValue([]);
   });
 
   afterEach(() => {
@@ -112,6 +118,28 @@ describe('useDashboardPlants', () => {
 
       expect(result.current.plants).toEqual([plant]);
       expect(result.current.readingsByPlantId.size).toBe(0);
+      expect(notifications.show).not.toHaveBeenCalled();
+    });
+
+    it('finds the sensors that were never calibrated', async () => {
+      const config = { id: 1, deviceId: 0, minHumidityThreshold: 30, airValue: 3000, waterValue: 1200, sleepDurationSeconds: 14400, calibrationModeStartedAt: null };
+      fetchDevices.mockResolvedValue([
+        { id: 5, serialNumber: 'PLT-005', plantId: 1, plantName: 'Basilico', type: 'humidity', humidityConfig: { ...config, calibrated_at: null } },
+        { id: 6, serialNumber: 'PLT-006', plantId: 2, plantName: 'Limone', type: 'humidity', humidityConfig: { ...config, calibrated_at: '2026-12-01T10:00:00Z' } },
+      ]);
+
+      const { result } = await renderLoadedHook();
+
+      expect([...result.current.uncalibratedDeviceIds]).toEqual([5]);
+    });
+
+    it('shows the plants without calibration notes when the sensors cannot be loaded', async () => {
+      fetchDevices.mockRejectedValue(new Error('Network down'));
+
+      const { result } = await renderLoadedHook();
+
+      expect(result.current.plants).toEqual([plant]);
+      expect(result.current.uncalibratedDeviceIds.size).toBe(0);
       expect(notifications.show).not.toHaveBeenCalled();
     });
 

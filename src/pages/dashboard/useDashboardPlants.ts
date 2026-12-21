@@ -6,7 +6,9 @@ import {
   reportWatering,
   unsnoozeNotification,
 } from "@/services/notificationService";
+import { fetchDevices } from "@/services/deviceService";
 import { fetchPlants, fetchRecentHumidityReadings } from "@/services/plantService";
+import { isDeviceCalibrated } from "@/pages/sensors/utils";
 import supabase from "@/supabase";
 import type { EnrichedPlant, MeasurementPoint, PlantSnooze } from "@/types";
 import { getErrorMessage } from "@/utils/error";
@@ -18,12 +20,15 @@ interface DashboardData {
   snoozesByPlantId: Map<number, PlantSnooze>;
   /** Recent readings, to check reported waterings against. Empty when no watering was reported. */
   readingsByPlantId: Map<number, MeasurementPoint[]>;
+  /** Sensors that were never calibrated, so their plants can say so. Empty when the sensors could not be read. */
+  uncalibratedDeviceIds: Set<number>;
 }
 
 const NO_DATA: DashboardData = {
   plants: [],
   snoozesByPlantId: new Map(),
   readingsByPlantId: new Map(),
+  uncalibratedDeviceIds: new Set(),
 };
 
 /** New readings often arrive together, so the page waits this long and then loads once. */
@@ -44,13 +49,28 @@ async function readReadingsIfPossible(): Promise<Map<number, MeasurementPoint[]>
   }
 }
 
+/** Reads which sensors were never calibrated. The dashboard also works without knowing. */
+async function readUncalibratedDeviceIdsIfPossible(): Promise<Set<number>> {
+  try {
+    const devices = await fetchDevices();
+    return new Set(devices.filter((device) => !isDeviceCalibrated(device)).map((device) => device.id));
+  } catch (error) {
+    console.error("Failed to load sensors:", error);
+    return new Set();
+  }
+}
+
 /** Reads everything the dashboard needs. Returns null, and tells the person, when that fails. */
 async function readDashboardData(): Promise<DashboardData | null> {
   try {
-    const [plants, snoozesByPlantId] = await Promise.all([fetchPlants(), fetchRecentSnoozes()]);
+    const [plants, snoozesByPlantId, uncalibratedDeviceIds] = await Promise.all([
+      fetchPlants(),
+      fetchRecentSnoozes(),
+      readUncalibratedDeviceIdsIfPossible(),
+    ]);
     const hasReportedWatering = [...snoozesByPlantId.values()].some((snooze) => snooze.reason === "watered");
     const readingsByPlantId = hasReportedWatering ? await readReadingsIfPossible() : NO_DATA.readingsByPlantId;
-    return { plants, snoozesByPlantId, readingsByPlantId };
+    return { plants, snoozesByPlantId, readingsByPlantId, uncalibratedDeviceIds };
   } catch (error) {
     showError(error);
     return null;

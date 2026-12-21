@@ -12,7 +12,7 @@ function renderGuard(route = '/') {
     <Routes>
       <Route element={<AuthGuard />}>
         <Route path="/" element={<div>Protected content</div>} />
-        <Route path="/dashboard" element={<div>Protected content</div>} />
+        <Route path="/plants" element={<div>Protected content</div>} />
       </Route>
       <Route path="/login" element={<div>Login page</div>} />
       <Route path="/set-password" element={<div>Set password page</div>} />

@@ -270,17 +270,32 @@ describe('notificationService', () => {
 
   describe('getNotificationHref', () => {
     it('links watering alerts to the highlighted plant', () => {
-      expect(getNotificationHref(wateringNotification)).toBe('/dashboard?highlightPlant=1');
+      expect(getNotificationHref(wateringNotification)).toBe('/plants?highlightPlant=1');
     });
 
-    it('links offline alerts to the devices tab', () => {
+    it('links an offline alert about one plant to that plant, which says what to do', () => {
       const offline: AppNotification = {
         ...wateringNotification,
         id: 'n-2',
         type: 'offline',
         payload: { plants: [{ plantId: 1, plantName: 'Monstera', lastSeenAt: null }] },
       };
-      expect(getNotificationHref(offline)).toBe('/plants-center?tab=devices');
+      expect(getNotificationHref(offline)).toBe('/plants?highlightPlant=1');
+    });
+
+    it('links an offline alert about several plants to the offline plants', () => {
+      const offline: AppNotification = {
+        ...wateringNotification,
+        id: 'n-3',
+        type: 'offline',
+        payload: {
+          plants: [
+            { plantId: 1, plantName: 'Monstera', lastSeenAt: null },
+            { plantId: 2, plantName: 'Limone', lastSeenAt: null },
+          ],
+        },
+      };
+      expect(getNotificationHref(offline)).toBe('/plants?filter=OFFLINE');
     });
 
     it('links garden notices to the garden page', () => {
@@ -317,14 +332,14 @@ describe('notificationService', () => {
       expect(getNotificationHref(achievement)).toBe('/garden');
     });
 
-    it('links onboarding congratulations to the dashboard', () => {
+    it('links onboarding congratulations to the Plants page', () => {
       const onboarding: AppNotification = {
         ...wateringNotification,
         id: 'n-onboarding',
         type: 'onboardingCompleted',
         payload: { kind: 'complete' },
       };
-      expect(getNotificationHref(onboarding)).toBe('/dashboard');
+      expect(getNotificationHref(onboarding)).toBe('/plants');
     });
   });
 

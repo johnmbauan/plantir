@@ -83,7 +83,7 @@ describe('ForgotPasswordPage', () => {
     renderWithProviders(<ForgotPasswordPage />);
 
     await waitFor(() => {
-      expect(navigate).toHaveBeenCalledWith('/dashboard', { replace: true });
+      expect(navigate).toHaveBeenCalledWith('/plants', { replace: true });
     });
   });
 

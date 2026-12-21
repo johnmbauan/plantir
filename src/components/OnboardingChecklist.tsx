@@ -11,7 +11,7 @@ import {
   IconX,
   IconChevronRight,
 } from "@tabler/icons-react";
-import { DASHBOARD_PATH } from "@/constants/routes";
+import { PLANTS_PATH, SENSORS_PATH } from "@/constants/routes";
 import { useAuth } from "@/context/AuthContext";
 import {
   ONBOARDING_CHANGED_EVENT,
@@ -91,21 +91,21 @@ export default function OnboardingChecklist() {
       icon: <IconLeaf size={15} />,
       label: t("onboarding.steps.plants.label"),
       description: t("onboarding.steps.plants.description"),
-      href: "/plants-center?tab=plants",
+      href: `${PLANTS_PATH}?addPlant=1`,
     },
     {
       key: "devices",
       icon: <IconCpu size={15} />,
       label: t("onboarding.steps.devices.label"),
       description: t("onboarding.steps.devices.description"),
-      href: "/plants-center?tab=devices&register=1",
+      href: `${SENSORS_PATH}?register=1`,
     },
     {
       key: "location",
       icon: <IconMapPin size={15} />,
       label: t("onboarding.steps.location.label"),
       description: t("onboarding.steps.location.description"),
-      href: `${DASHBOARD_PATH}?setLocation=1`,
+      href: `${PLANTS_PATH}?setLocation=1`,
     },
     {
       key: "notifications",

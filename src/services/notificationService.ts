@@ -1,5 +1,5 @@
 import supabase from "@/supabase";
-import { DASHBOARD_PATH, GARDEN_PATH } from "@/constants/routes";
+import { PLANTS_PATH, GARDEN_PATH } from "@/constants/routes";
 import { fetchPlantStatusesByIds } from "@/services/plantService";
 import type { PlantSnooze, PlantStatus } from "@/types";
 import { evaluateAndToastUnlocks, recordClientEvent, showUnlockToasts } from "@/services/achievementService";
@@ -410,10 +410,16 @@ export function getNotificationHref(notification: AppNotification): string {
     notification.type === "personal_expedition"
   )
     return GARDEN_PATH;
-  if (notification.type === "onboardingCompleted") return DASHBOARD_PATH;
-  if (notification.type === "offline") return "/plants-center?tab=devices";
-  if (isWateringPayload(notification.payload)) {
-    return `${DASHBOARD_PATH}?highlightPlant=${notification.payload.plantId}`;
+  if (notification.type === "onboardingCompleted") return PLANTS_PATH;
+  if (notification.type === "offline" && isOfflinePayload(notification.payload)) {
+    // The Plants page says what to do about a silent sensor, next to its plant.
+    const [onlyPlant, ...otherPlants] = notification.payload.plants;
+    return onlyPlant && otherPlants.length === 0
+      ? `${PLANTS_PATH}?highlightPlant=${onlyPlant.plantId}`
+      : `${PLANTS_PATH}?filter=OFFLINE`;
   }
-  return DASHBOARD_PATH;
+  if (isWateringPayload(notification.payload)) {
+    return `${PLANTS_PATH}?highlightPlant=${notification.payload.plantId}`;
+  }
+  return PLANTS_PATH;
 }

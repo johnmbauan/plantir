@@ -2,7 +2,7 @@ import { Button, Center, Paper, Stack, Text, Title } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import BrandLogo from "@/components/BrandLogo";
-import { DASHBOARD_PATH } from "@/constants/routes";
+import { PLANTS_PATH } from "@/constants/routes";
 import { useAuth } from "@/context/AuthContext";
 
 /** Shows a way back when the address does not match any page. */
@@ -25,8 +25,8 @@ export default function NotFoundPage() {
               {t("notFound.body")}
             </Text>
           </Stack>
-          <Button component={Link} to={session ? DASHBOARD_PATH : "/"} fullWidth>
-            {session ? t("notFound.goToDashboard") : t("notFound.goToHome")}
+          <Button component={Link} to={session ? PLANTS_PATH : "/"} fullWidth>
+            {session ? t("notFound.goToPlants") : t("notFound.goToHome")}
           </Button>
         </Stack>
       </Paper>

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Stack } from "@mantine/core";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import type { PlantStatus } from "@/types";
 import PlantFilterBar from "@/components/PlantFilterBar";
@@ -8,8 +8,11 @@ import PlantLeaderboard from "@/components/PlantLeaderboard";
 import PlantDetailModal from "@/components/PlantDetailModal";
 import WeatherWidget from "@/components/WeatherWidget";
 import OnboardingChecklist from "@/components/OnboardingChecklist";
+import { isPlantStatus } from "@/constants/plantStatus";
 import { recordDashboardVisit, showUnlockToasts } from "@/services/achievementService";
 import { useDashboardPlants } from "@/pages/dashboard/useDashboardPlants";
+import { usePlantDialog } from "@/pages/dashboard/usePlantDialog";
+import PlantActionDialogs from "@/pages/dashboard/PlantActionDialogs";
 import {
   DEFAULT_DASHBOARD_SORT,
   readDashboardSort,
@@ -24,20 +27,20 @@ type DashboardFilter = PlantStatus | "all";
 
 export default function Dashboard() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const {
     plants,
     readingsByPlantId,
     snoozesByPlantId,
+    uncalibratedDeviceIds,
     loadState,
     refreshing,
     refresh,
     markAsWatered,
     unsnooze,
   } = useDashboardPlants();
+  const { currentDialog, lastDialogByKind, openDialog, closeDialog } = usePlantDialog();
   const [search, setSearch] = useState("");
-  const [activeFilter, setActiveFilter] = useState<DashboardFilter>("all");
   const [sortBy, setSortBy] = useState<DashboardSort>(readDashboardSort);
   const [selectedPlantId, setSelectedPlantId] = useState<number | null>(null);
 
@@ -45,10 +48,26 @@ export default function Dashboard() {
   const selectedPlant = plants.find((plant) => plant.id === selectedPlantId) ?? null;
   // Links in notifications name the plant they are about.
   const highlightedPlantId = Number(searchParams.get("highlightPlant")) || null;
+  // The filter lives in the address, so a notification can link to the plants it is about.
+  const filterInAddress = searchParams.get("filter");
+  const activeFilter: DashboardFilter = isPlantStatus(filterInAddress) ? filterInAddress : "all";
+  const isAddPlantRequested = searchParams.get("addPlant") === "1";
+
+  const setActiveFilter = useCallback((filter: DashboardFilter) => {
+    setSearchParams((params) => {
+      if (filter === "all") params.delete("filter");
+      else params.set("filter", filter);
+      return params;
+    }, { replace: true });
+  }, [setSearchParams]);
 
   function toggleFilter(status: PlantStatus) {
-    setActiveFilter((prev) => (prev === status ? "all" : status));
+    setActiveFilter(activeFilter === status ? "all" : status);
   }
+
+  const openAddPlantForm = useCallback(() => {
+    openDialog({ kind: "plantForm", plant: null });
+  }, [openDialog]);
 
   const changeSort = useCallback((sort: DashboardSort) => {
     setSortBy(sort);
@@ -60,6 +79,16 @@ export default function Dashboard() {
       .then((newly) => showUnlockToasts(newly))
       .catch((err) => console.error("Dashboard achievement visit failed:", err));
   }, []);
+
+  // The getting started list links here to add the first plant.
+  useEffect(() => {
+    if (!isAddPlantRequested) return;
+    openAddPlantForm();
+    setSearchParams((params) => {
+      params.delete("addPlant");
+      return params;
+    }, { replace: true });
+  }, [isAddPlantRequested, openAddPlantForm, setSearchParams]);
 
   const locationSetupPrompt = searchParams.get("setLocation") === "1";
 
@@ -94,9 +123,9 @@ export default function Dashboard() {
       });
     }, 100);
 
+    // Clearing the address also clears the filter.
     const clearTimer = window.setTimeout(() => {
       setSearch("");
-      setActiveFilter("all");
       setSearchParams({}, { replace: true });
     }, 4000);
 
@@ -144,7 +173,7 @@ export default function Dashboard() {
         title: t("dashboard.empty.noPlantsTitle"),
         description: t("dashboard.empty.noPlantsDescription"),
         actionLabel: t("dashboard.empty.addFirstPlant"),
-        onAction: () => navigate("/plants-center?tab=plants"),
+        onAction: openAddPlantForm,
       };
     }
 
@@ -162,7 +191,7 @@ export default function Dashboard() {
     }
 
     return undefined;
-  }, [loadState, refresh, plants.length, visible.length, navigate, changeSort, t]);
+  }, [loadState, refresh, plants.length, visible.length, openAddPlantForm, setActiveFilter, changeSort, t]);
 
   return (
     <Stack gap="lg">
@@ -181,6 +210,7 @@ export default function Dashboard() {
         onSearchChange={setSearch}
         onSortChange={changeSort}
         onRefresh={() => void refresh()}
+        onAddPlant={openAddPlantForm}
       />
       <PlantLeaderboard
         plants={visible}
@@ -188,7 +218,10 @@ export default function Dashboard() {
         highlightedPlantId={highlightedPlantId}
         snoozesByPlantId={snoozesByPlantId}
         wateringReportsByPlantId={wateringReportsByPlantId}
+        uncalibratedDeviceIds={uncalibratedDeviceIds}
         onPlantClick={(plant) => setSelectedPlantId(plant.id)}
+        onCalibrateSensor={(deviceId) => openDialog({ kind: "calibrateSensor", deviceId })}
+        onShowRestartHelp={(plant) => openDialog({ kind: "restartSensor", plant })}
         onMarkAsWatered={markAsWatered}
         onUnsnooze={unsnooze}
         emptyState={emptyState}
@@ -197,6 +230,17 @@ export default function Dashboard() {
         plant={selectedPlant}
         opened={selectedPlant !== null}
         onClose={() => setSelectedPlantId(null)}
+        onEdit={(plant) => {
+          setSelectedPlantId(null);
+          openDialog({ kind: "plantForm", plant });
+        }}
+      />
+      <PlantActionDialogs
+        currentDialog={currentDialog}
+        lastDialogByKind={lastDialogByKind}
+        onOpenDialog={openDialog}
+        onClose={closeDialog}
+        onPlantsChanged={() => void refresh()}
       />
     </Stack>
   );

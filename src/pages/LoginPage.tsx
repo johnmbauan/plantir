@@ -6,7 +6,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useNativeValidation } from "@/hooks/useNativeValidation";
 import BrandLogo from "@/components/BrandLogo";
 import supabase from "@/supabase";
-import { DASHBOARD_PATH } from "@/constants/routes";
+import { PLANTS_PATH } from "@/constants/routes";
 import { needsPasswordSetup } from "@/pages/password/password-helper";
 import { getErrorMessage } from "@/utils/error";
 
@@ -31,7 +31,7 @@ export default function LoginPage() {
       return;
     }
 
-    navigate(DASHBOARD_PATH, { replace: true });
+    navigate(PLANTS_PATH, { replace: true });
   }, [loading, session, authUser, navigate]);
 
   async function handleSubmit(e: React.FormEvent) {
@@ -41,7 +41,7 @@ export default function LoginPage() {
     try {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) throw error;
-      navigate(DASHBOARD_PATH, { replace: true });
+      navigate(PLANTS_PATH, { replace: true });
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {

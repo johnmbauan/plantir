@@ -29,17 +29,17 @@
     "notFound": {
       "title": "Questa pagina non esiste",
       "body": "L'indirizzo potrebbe essere sbagliato, oppure la pagina è stata spostata.",
-      "goToDashboard": "Vai alla dashboard",
-      "goToHome": "Vai alla pagina iniziale"
+      "goToHome": "Vai alla pagina iniziale",
+      "goToPlants": "Vai alle tue piante"
     },
     "nav": {
       "homeAria": "Home di Plantir",
-      "dashboard": "Dashboard",
-      "plantsCenter": "Centro piante",
       "garden": "Giardino",
       "settings": "Impostazioni",
       "admin": "Admin",
-      "mainAria": "Menu principale"
+      "mainAria": "Menu principale",
+      "plants": "Piante",
+      "sensors": "Sensori"
     },
     "landing": {
       "hero": {
@@ -156,7 +156,7 @@
     "dashboard": {
       "empty": {
         "noPlantsTitle": "Ancora nessuna pianta",
-        "noPlantsDescription": "Inizia aggiungendo la tua prima pianta nel Centro piante.",
+        "noPlantsDescription": "Aggiungi la tua prima pianta per seguire l'umidità del suo terreno.",
         "addFirstPlant": "Aggiungi la prima pianta",
         "noMatchTitle": "Nessuna pianta corrisponde ai filtri",
         "noMatchDescription": "Prova a reimpostare la ricerca e i filtri per vedere tutte le piante.",
@@ -166,12 +166,13 @@
         "title": "Aggiornamenti in tempo reale non disponibili",
         "message": "Gli aggiornamenti in tempo reale sono temporaneamente non disponibili. Puoi comunque aggiornare la pagina manualmente."
       },
-      "refreshAria": "Aggiorna dashboard",
+      "refreshAria": "Aggiorna le piante",
       "loadFailed": {
         "title": "Non è stato possibile caricare le piante",
         "description": "Controlla la connessione e riprova.",
         "retry": "Riprova"
-      }
+      },
+      "addPlant": "Aggiungi pianta"
     },
     "plantFilter": {
       "healthy": "in salute",
@@ -374,31 +375,6 @@
         "enlargedAlt": "Foto profilo ingrandita"
       }
     },
-    "plantsCenter": {
-      "title": "Centro piante",
-      "tabs": {
-        "plants": "Piante",
-        "devices": "Sensori"
-      }
-    },
-    "plantsTab": {
-      "columns": {
-        "name": "Nome",
-        "status": "Stato",
-        "moisture": "Umidità",
-        "assignedDevice": "Sensore associato",
-        "actions": "Azioni"
-      },
-      "addPlant": "Aggiungi pianta",
-      "emptyTitle": "Ancora nessuna pianta",
-      "emptyDescription": "Aggiungi una pianta per iniziare a monitorarne l'umidità. Dalle un nome e, se vuoi, una foto.",
-      "addFirstPlant": "Aggiungi la tua prima pianta",
-      "noSearchMatch": "Nessuna pianta corrisponde alla ricerca.",
-      "assign": "Associa",
-      "editPlant": "Modifica pianta",
-      "deletePlant": "Elimina pianta",
-      "outdoorPlant": "Pianta da esterno"
-    },
     "plantForm": {
       "addTitle": "Aggiungi pianta",
       "editTitle": "Modifica pianta",
@@ -419,7 +395,8 @@
       "addSubmit": "Aggiungi pianta",
       "saveSubmit": "Salva modifiche",
       "createdMessage": "Pianta aggiunta correttamente",
-      "updatedMessage": "Pianta aggiornata correttamente"
+      "updatedMessage": "Pianta aggiornata correttamente",
+      "deletePlant": "Elimina pianta"
     },
     "potDepth": {
       "tooltip": "Nei vasi più alti, la superficie può asciugarsi prima rispetto al terriccio in profondità. Plantir tiene conto dell'altezza del vaso per offrirti letture dell'umidità e avvisi di annaffiatura più affidabili.",
@@ -498,16 +475,17 @@
     },
     "devicesTab": {
       "columns": {
-        "serialNumber": "Numero di serie",
+        "serialNumber": "Sensore",
         "plant": "Pianta",
-        "interval": "Intervallo",
-        "actions": "Azioni"
+        "interval": "Legge ogni",
+        "actions": "Azioni",
+        "battery": "Batteria",
+        "lastReading": "Ultima lettura"
       },
-      "addManually": "Aggiungi manualmente",
-      "registerNewDevice": "Registra nuovo sensore",
+      "registerNewDevice": "Configura un sensore",
       "emptyTitle": "Ancora nessun sensore",
-      "emptyDescription": "Registra un sensore Plantir con la procedura guidata, oppure aggiungilo manualmente se conosci già il numero di serie.",
-      "registerFirstDevice": "Registra il tuo primo sensore",
+      "emptyDescription": "Configura un sensore Plantir con la procedura guidata. Se conosci già il numero di serie, la procedura ti permette di inserirlo.",
+      "registerFirstDevice": "Configura il tuo primo sensore",
       "noSearchMatch": "Nessun sensore corrisponde alla ricerca.",
       "unassigned": "Non associato",
       "calibrationRecommended": "Calibrazione consigliata",
@@ -529,7 +507,7 @@
       "createdTitle": "Sensore aggiunto",
       "editTitle": "Modifica sensore",
       "addTitle": "Aggiungi sensore manualmente",
-      "manualIntro": "Nella maggior parte dei casi è consigliabile usare «Registra nuovo sensore». L'aggiunta manuale è pensata per configurazioni avanzate, quando disponi già del numero di serie.",
+      "manualIntro": "Inserisci il numero di serie stampato sul sensore. Se non lo hai, usa «Configura un sensore» per la procedura guidata.",
       "assignment": "Associazione",
       "serialNumber": "Numero di serie",
       "serialPlaceholder": "es. SN-001",
@@ -562,7 +540,7 @@
       "calibrateNow": "Calibra ora"
     },
     "registrationWizard": {
-      "title": "Registra nuovo sensore",
+      "title": "Configura un sensore",
       "steps": {
         "prepare": "Preparazione",
         "setupCode": "Codice di configurazione",
@@ -574,7 +552,8 @@
         "pcRecommendation": "Per comodità, ti consigliamo di completare questa configurazione da un computer.",
         "intro": "Questa procedura guidata ti aiuterà a registrare un sensore di umidità Plantir e ad associarlo al tuo account.",
         "assignPlant": "Associa a una pianta (facoltativo)",
-        "assignPlantPlaceholder": "Puoi associare una pianta ora o in un secondo momento"
+        "assignPlantPlaceholder": "Puoi associare una pianta ora o in un secondo momento",
+        "haveSerialNumber": "Ho già un numero di serie"
       },
       "setupCode": {
         "title": "Codice di configurazione",
@@ -812,7 +791,7 @@
         },
         "midnight_mulcher": {
           "name": "Controllo puntuale",
-          "description": "Apri la dashboard intorno all'orario previsto per gli avvisi giornalieri."
+          "description": "Apri le tue piante intorno all'orario previsto per gli avvisi giornalieri."
         }
       },
       "travelMarkerAria": "{{name}} è in viaggio. Apri lo stato della missione.",
@@ -1407,5 +1386,26 @@
         "clear": "Rimuovi",
         "overrideVersion": "Override v{{version}}"
       }
+    },
+    "sensorNote": {
+      "silent": "Nessuna lettura da {{duration}}. Premi Restart sul sensore e controlla che il Wi-Fi lo raggiunga.",
+      "silentLowBattery": "Nessuna lettura da {{duration}}. La batteria segnava {{battery}}%: ricaricala, poi premi Restart sul sensore.",
+      "neverRead": "Ancora nessuna lettura. Premi Restart sul sensore e controlla che il Wi-Fi lo raggiunga.",
+      "lowBattery": "La batteria segna {{battery}}%. Ricaricala presto, o il sensore smetterà di inviare letture.",
+      "notCalibrated": "Le letture potrebbero essere imprecise finché non calibri il sensore. Basta circa un minuto e un bicchiere d'acqua.",
+      "showMeHow": "Mostrami come",
+      "calibrate": "Calibra"
+    },
+    "sensorRestartHelp": {
+      "title": "Risveglia il sensore di {{name}}",
+      "chargeStep": "Ricarica il sensore. La batteria segnava {{battery}}% quando ha smesso di inviare letture.",
+      "capStep": "Ruota leggermente il coperchio in senso antiorario e sfilalo verso l'alto.",
+      "restartStep": "Premi il pulsante Restart. Il LED verde lampeggia tre volte.",
+      "closeStep": "Richiudi il coperchio. Una nuova lettura dovrebbe arrivare entro pochi minuti.",
+      "stillSilent": "Ancora nessuna lettura? Controlla che il Wi-Fi raggiunga il sensore. Se hai cambiato Wi-Fi, configura di nuovo il sensore da Sensori."
+    },
+    "sensorsPage": {
+      "title": "Sensori",
+      "description": "Configura, calibra e modifica i tuoi sensori. Quando uno ha bisogno di te, la sua pianta ti dice cosa fare nella pagina Piante."
     }
   }

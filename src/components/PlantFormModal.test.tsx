@@ -245,6 +245,28 @@ describe('PlantFormModal', () => {
     expect(updatePlant).toHaveBeenCalledWith(5, 'Monstera', null, 7, false, null);
   });
 
+  it('asks to delete the plant being edited', async () => {
+    const user = userEvent.setup();
+    const onDelete = vi.fn();
+    const plant = buildPlant({ id: 5, name: 'Monstera' });
+
+    renderWithProviders(
+      <PlantFormModal opened editingPlant={plant} onClose={onClose} onSaved={onSaved} onDelete={onDelete} />,
+    );
+
+    await user.click(within(getDialog()).getByRole('button', { name: 'Delete plant' }));
+
+    expect(onDelete).toHaveBeenCalledWith(plant);
+  });
+
+  it('has no delete button while adding a plant', () => {
+    renderWithProviders(
+      <PlantFormModal opened editingPlant={null} onClose={onClose} onSaved={onSaved} onDelete={vi.fn()} />,
+    );
+
+    expect(within(getDialog()).queryByRole('button', { name: 'Delete plant' })).not.toBeInTheDocument();
+  });
+
   it('calls onClose when cancel is clicked', async () => {
     const user = userEvent.setup();
 

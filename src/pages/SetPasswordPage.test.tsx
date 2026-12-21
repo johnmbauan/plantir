@@ -87,7 +87,7 @@ describe('SetPasswordPage', () => {
     renderWithProviders(<SetPasswordPage />);
 
     await waitFor(() => {
-      expect(navigate).toHaveBeenCalledWith('/dashboard', { replace: true });
+      expect(navigate).toHaveBeenCalledWith('/plants', { replace: true });
     });
   });
 
@@ -115,7 +115,7 @@ describe('SetPasswordPage', () => {
       password: 'Secret123',
       data: { needs_password_setup: false },
     });
-    expect(navigate).toHaveBeenCalledWith('/dashboard', { replace: true });
+    expect(navigate).toHaveBeenCalledWith('/plants', { replace: true });
   });
 
   it.each([
@@ -141,7 +141,7 @@ describe('SetPasswordPage', () => {
     await user.click(screen.getByRole('button', { name: 'Set password' }));
 
     await waitFor(() => {
-      expect(navigate).toHaveBeenCalledWith('/dashboard', { replace: true });
+      expect(navigate).toHaveBeenCalledWith('/plants', { replace: true });
     });
     expect(mockUpdateLocale).toHaveBeenCalledWith('it');
   });

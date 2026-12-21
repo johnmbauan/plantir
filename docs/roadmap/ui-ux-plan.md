@@ -1,6 +1,6 @@
 # UI and UX plan
 
-**Status:** In progress. Steps 1 and 2 are done. Step 3 was built and then withdrawn, except for "I watered it".
+**Status:** In progress. Steps 1 and 2 are done. Step 3 was built and then withdrawn, except for "I watered it". In step 4, the Plants and Sensors pages are done, and the plant page is still to do.
 **Scope:** every screen except Admin
 **Based on:** reading the code, and opening the main screens on phone and desktop sizes with made-up data. The password pages, the later setup and calibration steps and the expedition return screen were reviewed in code only.
 
@@ -139,7 +139,7 @@ One moment matters: when the sensor confirms a watering, the soil darkens and ri
 
 ### Navigation
 
-Three places instead of a dashboard, a Plants Center with tabs, and a Garden: **Plants**, **Sensors**, **Garden**. On phones they become a bottom bar, replacing the menu button and drawer. Old addresses redirect, because existing links use them.
+Three places instead of a dashboard, a Plants Center with tabs, and a Garden: **Plants**, **Sensors**, **Garden**. On phones they become a bottom bar, replacing the menu button and drawer. Old addresses redirect, because existing links use them. Done in step 4.
 
 ### Plants (today's dashboard)
 
@@ -149,6 +149,11 @@ Three places instead of a dashboard, a Plants Center with tabs, and a Garden: **
 - Tapping it earns nothing in the Garden. Only a sensor reading does, which keeps the existing rule against rewarding false care.
 - **About 3 days left** is estimated from how fast the soil has dried since the last watering. With under three days of data it is not shown, and the plant goes on a shelf called **Fine for now**.
 - Silent sensors get a likely cause: "Silent since yesterday. Battery was at 8%."
+- **The one place for what needs you.** A sensor that needs the person says so in the row of its plant, with one sentence and one button. Done in step 4:
+  - A silent sensor gives the likely cause, and **Show me how** lists the steps to wake it up.
+  - A low battery asks to charge it soon.
+  - A sensor that was never calibrated offers **Calibrate**.
+- Adding, editing and deleting plants also happen here. Done in step 4.
 
 ### Plant page (replaces the details window)
 
@@ -177,7 +182,7 @@ Sensor    PLT-001, battery 62%, reads every 4 h    [Adjust]
 
 ### Sensors
 
-A list ordered by what needs attention: silent, low battery, not calibrated, then fine. Each row says what to do. "Add manually" moves inside the setup guide as "I already have a serial number". On phones, rows become stacked entries, so nothing sits off-screen.
+A page for managing sensors: setting them up, calibrating, editing and deleting them. Each row shows the sensor's plant, battery, last reading and how often it reads, and marks a silent or uncalibrated sensor. What to do about it is said on the Plants page, next to the plant, so nobody has to visit Sensors to find out that something is wrong. "Add manually" moves inside the setup guide as "I already have a serial number". On phones, rows become stacked entries, so nothing sits off-screen. Done in step 4.
 
 ### Setup and calibration
 
@@ -258,7 +263,7 @@ Each step can ship on its own.
 | 1. Repairs (done) | Everything in "It misleads" and "It shuts people out", except the chart. Needs no new design. | Helps people now, whatever happens to the rest |
 | 2. Foundations (done) | Colours, type, sizes, bottom bar | Everything later builds on it |
 | 3. The shelf (withdrawn) | Pot drawing, shelves, "I watered it", days-left estimate. Only "I watered it" stayed. | The biggest gain in both use and identity |
-| 4. Plant page and Sensors | New chart, editing in place, end of Plants Center | Finishes the everyday path |
+| 4. Plant page and Sensors (half done) | New chart, editing in place, end of Plants Center. Plants, Sensors and the end of Plants Center are done. The plant page, with the chart and editing in place, is still to do. | Finishes the everyday path |
 | 5. Garden | Full-width scene, team picker, profiles, journal | Independent of 3 and 4 |
 | 6. Landing and sign-in | Cut-away page, interactive pot | Reuses the pot drawing |
 | 7. Setup and settings | Phone-first setup, calibration view, Telegram link | Needs testing with a real sensor |
@@ -267,12 +272,12 @@ Each step can ship on its own.
 ### Technical notes
 
 - **Step 1, still open:** alert emails and Telegram messages still say "humidity". Their text is in `supabase/functions/alert-notifier/i18n.ts`, which is deployed separately.
-- **Step 2, for later steps:** the main menu still lists Dashboard and Plants Center, because their pages are the same as before. Rename the entries in `src/constants/navigation.ts` when step 4 adds the Plants and Sensors pages.
 - **Step 3, withdrawn:** the shelves, the pot drawings, the days-left estimate and the drawing picker in the plant form were removed on 21 December 2026. Their code is in commit `6697fb7`, in `src/components/PlantShelf/`, if a later step wants parts of it.
 - **Step 3, what stayed:** "I watered it" pauses the reminder for two reporting intervals and can be undone. When the next reading shows no water, the row says so. It is `src/components/PlantWateringActions.tsx`.
 - **Step 3, database:** its three migrations are live. The app no longer uses `plants.foliage_shape`, and reads `get_recent_humidity_readings` only to check a reported watering. Removing the column needs a new migration.
 - **Step 4, chart:** the date labels shrink with the drawing, to about 10 px on phones. Draw them at a fixed 14 px.
-- **Step 4:** keep `/dashboard` and `/plants-center` as redirects. `/dashboard` is linked from alert emails.
+- **Step 4, old addresses:** `/dashboard` and `/plants-center` redirect to Plants and Sensors, in `src/pages/OldAddressRedirect.tsx`. Keep them: alert emails link to `/dashboard`, in `supabase/functions/alert-notifier/emailTemplate.ts`, which is deployed separately.
+- **Step 4, sensor notes:** the Plants page reads the sensors as well as the plants, to know which sensors were never calibrated. If reading the sensors fails, the plants still show, without calibration notes.
 - **Step 5:** the Garden scene is marked as a single image but contains buttons, so some screen readers skip the creatures. Fix this when the scene is rebuilt.
 - **Step 6:** load pages separately. The last local build is a single 1.2 MB script (334 KB compressed), so landing visitors download the whole app, Admin included.
 - **Step 7:** the Telegram link needs a small server endpoint to receive the bot's start message.
@@ -292,3 +297,4 @@ Each step can ship on its own.
 1. **Plants and Sensors replace Plants Center.** This is the largest change to how people move around.
 2. **Drawn pots on the shelf, photos on the plant page.** Photos can't show moisture, and most look alike when small.
 3. **The Garden is shown on the landing page.** It is the clearest difference from other sensors.
+4. **Plants is the one place for what needs you, and Sensors is for managing them.** Decided on 21 December 2026, after the screens for step 4. With a pure split, people would have to visit Sensors to learn that a sensor is silent, low or not calibrated.

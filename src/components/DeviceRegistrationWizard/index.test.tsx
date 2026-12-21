@@ -29,7 +29,7 @@ vi.mock('@mantine/notifications', () => ({
 }));
 
 function getDialog() {
-  return screen.getByRole('dialog', { name: 'Register new sensor' });
+  return screen.getByRole('dialog', { name: 'Set up a sensor' });
 }
 
 async function advanceToSetupCode(user: ReturnType<typeof userEvent.setup>) {
@@ -75,6 +75,25 @@ describe('DeviceRegistrationWizard', () => {
     expect(within(dialog).getByText(/registering a Plantir moisture sensor/i)).toBeInTheDocument();
     expect(within(dialog).getByRole('button', { name: 'Next' })).toBeInTheDocument();
     expect(within(dialog).getByRole('button', { name: 'Close' })).toBeInTheDocument();
+  });
+
+  it('closes, then opens the form to enter a serial number by hand', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const onUseSerialNumber = vi.fn();
+    renderWithProviders(
+      <DeviceRegistrationWizard
+        opened
+        onClose={onClose}
+        plantOptions={[]}
+        onRegistered={onRegistered}
+        onUseSerialNumber={onUseSerialNumber}
+      />,
+    );
+
+    await user.click(within(getDialog()).getByRole('button', { name: 'I already have a serial number' }));
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(onUseSerialNumber).toHaveBeenCalledTimes(1);
   });
 
   it('calls onClose when cancel is clicked on first step', async () => {

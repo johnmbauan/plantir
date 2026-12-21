@@ -1,0 +1,32 @@
+/* The steps are a real sequence, so each one shows its number in a small round mark. */
+.sensor-restart-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: restart-step;
+}
+
+.sensor-restart-steps li {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  counter-increment: restart-step;
+  line-height: 1.45;
+}
+
+.sensor-restart-steps li::before {
+  content: counter(restart-step);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--green-50);
+  color: var(--green-700);
+  font-weight: 700;
+}

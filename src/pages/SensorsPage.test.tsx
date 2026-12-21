@@ -1,10 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import userEvent from '@testing-library/user-event';
-import { useSearchParams } from 'react-router-dom';
+import { act } from '@testing-library/react';
 import { renderWithProviders, screen, waitFor } from '@/test/render';
 import { buildDevice, buildHumidityConfig } from '@/test/builders/device';
 import { buildPlant } from '@/test/builders/plant';
-import DevicesTab from '@/components/DevicesTab';
+import SensorsPage from './SensorsPage';
 
 const mockNavigate = vi.fn();
 const markOnboardingStepComplete = vi.fn();
@@ -62,7 +62,13 @@ function lastWizardCallbacks() {
   return lastMockCall<{
     onRegistered: () => void;
     onFinished: () => void;
+    onUseSerialNumber: () => void;
   }>(DeviceRegistrationWizardMock.mock.calls);
+}
+
+/** Chooses "I already have a serial number" in the setup wizard, which opens the manual form. */
+async function openManualFormFromWizard() {
+  await act(async () => lastWizardCallbacks().onUseSerialNumber());
 }
 
 function lastFormCallbacks() {
@@ -80,7 +86,7 @@ function lastCalibrationCallbacks() {
   }>(DeviceCalibrationWizardMock.mock.calls);
 }
 
-describe('DevicesTab', () => {
+describe('SensorsPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockNavigate.mockReset();
@@ -91,12 +97,27 @@ describe('DevicesTab', () => {
     vi.mocked(fetchPlants).mockResolvedValue([buildPlant()]);
   });
 
-  it('renders loaded devices without a redundant Devices heading', async () => {
-    renderWithProviders(<DevicesTab reloadKey={0} onMutated={vi.fn()} />);
+  it('shows its title and the loaded sensors', async () => {
+    renderWithProviders(<SensorsPage />);
 
+    expect(screen.getByRole('heading', { name: 'Sensors' })).toBeInTheDocument();
+    expect(screen.getByText(/its plant says what to do on the Plants page/)).toBeInTheDocument();
     expect(await screen.findByText('SN-001')).toBeInTheDocument();
     expect(screen.getByText('Monstera')).toBeInTheDocument();
-    expect(screen.queryByText('Sensors')).not.toBeInTheDocument();
+  });
+
+  it('shows the battery and last reading that the plant of each sensor received', async () => {
+    vi.mocked(fetchDevices).mockResolvedValue([buildDevice({ id: 3, plantId: 7, plantName: 'Limone' })]);
+    vi.mocked(fetchPlants).mockResolvedValue([
+      buildPlant({ id: 7, name: 'Limone', deviceId: 3, statuses: ['OFFLINE'], batteryPercent: 8 }),
+    ]);
+
+    renderWithProviders(<SensorsPage />);
+
+    expect(await screen.findByText('8%')).toBeInTheDocument();
+    expect(screen.getByText('Offline')).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: 'Battery' })).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: 'Last reading' })).toBeInTheDocument();
   });
 
   it('shows a calibration-recommended chip for uncalibrated devices', async () => {
@@ -106,7 +127,7 @@ describe('DevicesTab', () => {
       }),
     ]);
 
-    renderWithProviders(<DevicesTab reloadKey={0} onMutated={vi.fn()} />);
+    renderWithProviders(<SensorsPage />);
     await screen.findByText('SN-001');
 
     expect(screen.getByText('Calibration recommended')).toBeInTheDocument();
@@ -119,7 +140,7 @@ describe('DevicesTab', () => {
       }),
     ]);
 
-    renderWithProviders(<DevicesTab reloadKey={0} onMutated={vi.fn()} />);
+    renderWithProviders(<SensorsPage />);
     await screen.findByText('SN-001');
 
     expect(screen.queryByText('Calibration recommended')).not.toBeInTheDocument();
@@ -132,7 +153,7 @@ describe('DevicesTab', () => {
       }),
     ]);
 
-    renderWithProviders(<DevicesTab reloadKey={0} onMutated={vi.fn()} />);
+    renderWithProviders(<SensorsPage />);
     await screen.findByText('SN-001');
 
     const calibrate = screen.getByRole('button', { name: 'Calibrate sensor' });
@@ -156,10 +177,10 @@ describe('DevicesTab', () => {
 
   it('shows empty state when there are no devices', async () => {
     vi.mocked(fetchDevices).mockResolvedValue([]);
-    renderWithProviders(<DevicesTab reloadKey={0} onMutated={vi.fn()} />);
+    renderWithProviders(<SensorsPage />);
 
     expect(await screen.findByText('No sensors yet')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Register your first sensor' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Set up your first sensor' })).toBeInTheDocument();
   });
 
   it('filters devices by search query', async () => {
@@ -169,7 +190,7 @@ describe('DevicesTab', () => {
       buildDevice({ id: 2, serialNumber: 'SN-002', plantName: 'Fern' }),
     ]);
 
-    renderWithProviders(<DevicesTab reloadKey={0} onMutated={vi.fn()} />);
+    renderWithProviders(<SensorsPage />);
     await screen.findByText('SN-001');
 
     await user.type(screen.getByPlaceholderText('Search by serial or plant…'), 'fern');
@@ -185,7 +206,7 @@ describe('DevicesTab', () => {
       buildDevice({ id: 3, serialNumber: 'SN-A' }),
     ]);
 
-    renderWithProviders(<DevicesTab reloadKey={0} onMutated={vi.fn()} />);
+    renderWithProviders(<SensorsPage />);
     await screen.findByText('SN-A');
 
     const rows = screen.getAllByRole('row');
@@ -194,7 +215,7 @@ describe('DevicesTab', () => {
     expect(rows[3]).toHaveTextContent('SN-Z');
   });
 
-  it('toggles serial sort direction when the Serial Number header is clicked', async () => {
+  it('toggles serial sort direction when the Sensor header is clicked', async () => {
     const user = userEvent.setup();
     vi.mocked(fetchDevices).mockResolvedValue([
       buildDevice({ id: 1, serialNumber: 'SN-M' }),
@@ -202,10 +223,10 @@ describe('DevicesTab', () => {
       buildDevice({ id: 3, serialNumber: 'SN-A' }),
     ]);
 
-    renderWithProviders(<DevicesTab reloadKey={0} onMutated={vi.fn()} />);
+    renderWithProviders(<SensorsPage />);
     await screen.findByText('SN-A');
 
-    await user.click(screen.getByRole('button', { name: 'Sort by Serial Number' }));
+    await user.click(screen.getByRole('button', { name: 'Sort by Sensor' }));
 
     const rows = screen.getAllByRole('row');
     expect(rows[1]).toHaveTextContent('SN-Z');
@@ -213,7 +234,7 @@ describe('DevicesTab', () => {
     expect(rows[3]).toHaveTextContent('SN-A');
   });
 
-  it('sorts by interval when the Interval header is clicked', async () => {
+  it('sorts by interval when the Reads every header is clicked', async () => {
     const user = userEvent.setup();
     vi.mocked(fetchDevices).mockResolvedValue([
       buildDevice({
@@ -233,10 +254,10 @@ describe('DevicesTab', () => {
       }),
     ]);
 
-    renderWithProviders(<DevicesTab reloadKey={0} onMutated={vi.fn()} />);
+    renderWithProviders(<SensorsPage />);
     await screen.findByText('SN-MID');
 
-    await user.click(screen.getByRole('button', { name: 'Sort by Interval' }));
+    await user.click(screen.getByRole('button', { name: 'Sort by Reads every' }));
 
     const rows = screen.getAllByRole('row');
     expect(rows[1]).toHaveTextContent('SN-LOW');
@@ -252,7 +273,7 @@ describe('DevicesTab', () => {
       buildDevice({ id: 3, serialNumber: 'SN-3', plantName: 'Apple' }),
     ]);
 
-    renderWithProviders(<DevicesTab reloadKey={0} onMutated={vi.fn()} />);
+    renderWithProviders(<SensorsPage />);
     await screen.findByText('Mango');
 
     await user.click(screen.getByRole('button', { name: 'Sort by Plant' }));
@@ -264,7 +285,7 @@ describe('DevicesTab', () => {
   });
 
   it('does not render a Type column', async () => {
-    renderWithProviders(<DevicesTab reloadKey={0} onMutated={vi.fn()} />);
+    renderWithProviders(<SensorsPage />);
     await screen.findByText('SN-001');
 
     expect(screen.queryByRole('button', { name: 'Sort by Type' })).not.toBeInTheDocument();
@@ -280,11 +301,11 @@ describe('DevicesTab', () => {
       }),
     ]);
 
-    renderWithProviders(<DevicesTab reloadKey={0} onMutated={vi.fn()} />);
+    renderWithProviders(<SensorsPage />);
     await screen.findByText('SN-001');
 
     expect(screen.getByText('Unassigned')).toBeInTheDocument();
-    expect(screen.getByText('—')).toBeInTheDocument();
+    expect(screen.getAllByText('—')).toHaveLength(3);
     expect(screen.getByText('Calibration recommended')).toBeInTheDocument();
   });
 
@@ -293,7 +314,7 @@ describe('DevicesTab', () => {
     const device = buildDevice({ id: 9 });
     vi.mocked(fetchDevices).mockResolvedValue([device]);
 
-    renderWithProviders(<DevicesTab reloadKey={0} onMutated={vi.fn()} />);
+    renderWithProviders(<SensorsPage />);
     await screen.findByText('SN-001');
 
     await user.click(screen.getByRole('button', { name: 'Calibrate sensor' }));
@@ -320,7 +341,7 @@ describe('DevicesTab', () => {
     const user = userEvent.setup();
     vi.mocked(fetchDevices).mockResolvedValue([buildDevice()]);
 
-    renderWithProviders(<DevicesTab reloadKey={0} onMutated={vi.fn()} />);
+    renderWithProviders(<SensorsPage />);
     await screen.findByText('SN-001');
 
     await user.type(screen.getByPlaceholderText('Search by serial or plant…'), 'nomatch');
@@ -332,7 +353,7 @@ describe('DevicesTab', () => {
     const { notifications } = await import('@mantine/notifications');
     vi.mocked(fetchDevices).mockRejectedValue(new Error('Load failed'));
 
-    renderWithProviders(<DevicesTab reloadKey={0} onMutated={vi.fn()} />);
+    renderWithProviders(<SensorsPage />);
 
     await waitFor(() => {
       expect(notifications.show).toHaveBeenCalledWith(
@@ -345,7 +366,7 @@ describe('DevicesTab', () => {
     const user = userEvent.setup();
     const device = buildDevice();
 
-    renderWithProviders(<DevicesTab reloadKey={0} onMutated={vi.fn()} />);
+    renderWithProviders(<SensorsPage />);
     await screen.findByText('SN-001');
 
     await user.click(screen.getByRole('button', { name: 'Edit sensor' }));
@@ -359,7 +380,7 @@ describe('DevicesTab', () => {
     const user = userEvent.setup();
     const device = buildDevice();
 
-    renderWithProviders(<DevicesTab reloadKey={0} onMutated={vi.fn()} />);
+    renderWithProviders(<SensorsPage />);
     await screen.findByText('SN-001');
 
     await user.click(screen.getByRole('button', { name: 'Delete sensor' }));
@@ -373,7 +394,7 @@ describe('DevicesTab', () => {
     const user = userEvent.setup();
     const device = buildDevice();
 
-    renderWithProviders(<DevicesTab reloadKey={0} onMutated={vi.fn()} />);
+    renderWithProviders(<SensorsPage />);
     await screen.findByText('SN-001');
 
     await user.click(screen.getByRole('button', { name: 'Calibrate sensor' }));
@@ -388,7 +409,7 @@ describe('DevicesTab', () => {
 
     vi.mocked(fetchDevices).mockResolvedValue([device]);
 
-    renderWithProviders(<DevicesTab reloadKey={0} onMutated={vi.fn()} />, {
+    renderWithProviders(<SensorsPage />, {
       route: '/?deviceId=5',
     });
 
@@ -399,31 +420,20 @@ describe('DevicesTab', () => {
     });
   });
 
-  it('renders the toolbar with search and both action buttons', async () => {
-    renderWithProviders(<DevicesTab reloadKey={0} onMutated={vi.fn()} />);
+  it('has a search and one button to set up a sensor', async () => {
+    renderWithProviders(<SensorsPage />);
     await screen.findByText('SN-001');
 
     expect(screen.getByRole('button', { name: 'Search sensors' })).toBeInTheDocument();
-
-    const addManually = screen.getByRole('button', { name: 'Add manually' });
-    const register = screen.getByRole('button', { name: 'Register new sensor' });
-    expect(addManually).toBeInTheDocument();
-    expect(register).toBeInTheDocument();
-
-    const actions = screen.getByTestId('center-tab-toolbar-actions');
-    expect(actions).toContainElement(addManually);
-    expect(actions).toContainElement(register);
-    expect(addManually).toHaveAttribute('data-variant', 'default');
-    expect(register).not.toHaveAttribute('data-variant', 'default');
+    expect(screen.getByRole('button', { name: 'Set up a sensor' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Add manually' })).not.toBeInTheDocument();
   });
 
-  it('opens add device modal from Add manually button', async () => {
-    const user = userEvent.setup();
-
-    renderWithProviders(<DevicesTab reloadKey={0} onMutated={vi.fn()} />);
+  it('opens the form to add a sensor by its serial number from the setup wizard', async () => {
+    renderWithProviders(<SensorsPage />);
     await screen.findByText('SN-001');
 
-    await user.click(screen.getByRole('button', { name: 'Add manually' }));
+    await openManualFormFromWizard();
 
     expect(DeviceFormModalMock).toHaveBeenCalledWith(
       expect.objectContaining({ opened: true, editingDevice: null }),
@@ -431,12 +441,11 @@ describe('DevicesTab', () => {
   });
 
   it('records the devices onboarding step when a device is added manually', async () => {
-    const user = userEvent.setup();
 
-    renderWithProviders(<DevicesTab reloadKey={0} onMutated={vi.fn()} />);
+    renderWithProviders(<SensorsPage />);
     await screen.findByText('SN-001');
 
-    await user.click(screen.getByRole('button', { name: 'Add manually' }));
+    await openManualFormFromWizard();
     lastFormCallbacks().onSaved();
 
     expect(markOnboardingStepComplete).toHaveBeenCalledWith('devices');
@@ -445,7 +454,7 @@ describe('DevicesTab', () => {
   it('does not record the devices onboarding step when an existing device is saved', async () => {
     const user = userEvent.setup();
 
-    renderWithProviders(<DevicesTab reloadKey={0} onMutated={vi.fn()} />);
+    renderWithProviders(<SensorsPage />);
     await screen.findByText('SN-001');
 
     await user.click(screen.getByRole('button', { name: 'Edit sensor' }));
@@ -454,31 +463,29 @@ describe('DevicesTab', () => {
     expect(markOnboardingStepComplete).not.toHaveBeenCalled();
   });
 
-  it('returns to the dashboard after finishing manual device creation during onboarding', async () => {
-    const user = userEvent.setup();
+  it('returns to the plants after finishing manual device creation during onboarding', async () => {
 
-    renderWithProviders(<DevicesTab reloadKey={0} onMutated={vi.fn()} />);
+    renderWithProviders(<SensorsPage />);
     await screen.findByText('SN-001');
 
-    await user.click(screen.getByRole('button', { name: 'Add manually' }));
+    await openManualFormFromWizard();
     const { onSaved, onFinished } = lastFormCallbacks();
     onSaved();
     onFinished();
 
     await waitFor(() => {
       expect(markOnboardingStepComplete).toHaveBeenCalledWith('devices');
-      expect(mockNavigate).toHaveBeenCalledWith('/dashboard');
+      expect(mockNavigate).toHaveBeenCalledWith('/plants');
     });
   });
 
-  it('stays on plants center after manual create when the devices step is already complete', async () => {
-    const user = userEvent.setup();
+  it('stays on Sensors after manual create when the devices step is already complete', async () => {
     markOnboardingStepComplete.mockResolvedValue({ newlyCompleted: false, dismissed: false });
 
-    renderWithProviders(<DevicesTab reloadKey={0} onMutated={vi.fn()} />);
+    renderWithProviders(<SensorsPage />);
     await screen.findByText('SN-001');
 
-    await user.click(screen.getByRole('button', { name: 'Add manually' }));
+    await openManualFormFromWizard();
     const { onSaved, onFinished } = lastFormCallbacks();
     onSaved();
     onFinished();
@@ -489,30 +496,28 @@ describe('DevicesTab', () => {
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 
-  it('returns to the dashboard after the first manual device even if onboarding was dismissed', async () => {
-    const user = userEvent.setup();
+  it('returns to the plants after the first manual device even if onboarding was dismissed', async () => {
     markOnboardingStepComplete.mockResolvedValue({ newlyCompleted: true, dismissed: true });
 
-    renderWithProviders(<DevicesTab reloadKey={0} onMutated={vi.fn()} />);
+    renderWithProviders(<SensorsPage />);
     await screen.findByText('SN-001');
 
-    await user.click(screen.getByRole('button', { name: 'Add manually' }));
+    await openManualFormFromWizard();
     const { onSaved, onFinished } = lastFormCallbacks();
     onSaved();
     onFinished();
 
     await waitFor(() => {
-      expect(mockNavigate).toHaveBeenCalledWith('/dashboard');
+      expect(mockNavigate).toHaveBeenCalledWith('/plants');
     });
   });
 
   it('waits until calibration ends before returning after a first manual device', async () => {
-    const user = userEvent.setup();
 
-    renderWithProviders(<DevicesTab reloadKey={0} onMutated={vi.fn()} />);
+    renderWithProviders(<SensorsPage />);
     await screen.findByText('SN-001');
 
-    await user.click(screen.getByRole('button', { name: 'Add manually' }));
+    await openManualFormFromWizard();
     const { onSaved, onOpenCalibration } = lastFormCallbacks();
     onSaved();
     onOpenCalibration(buildDevice({ id: 99 }));
@@ -527,7 +532,7 @@ describe('DevicesTab', () => {
     lastCalibrationCallbacks().onClose();
 
     await waitFor(() => {
-      expect(mockNavigate).toHaveBeenCalledWith('/dashboard');
+      expect(mockNavigate).toHaveBeenCalledWith('/plants');
     });
   });
 
@@ -535,10 +540,10 @@ describe('DevicesTab', () => {
   it('opens registration wizard from header button', async () => {
     const user = userEvent.setup();
 
-    renderWithProviders(<DevicesTab reloadKey={0} onMutated={vi.fn()} />);
+    renderWithProviders(<SensorsPage />);
     await screen.findByText('SN-001');
 
-    await user.click(screen.getByRole('button', { name: 'Register new sensor' }));
+    await user.click(screen.getByRole('button', { name: 'Set up a sensor' }));
 
     expect(DeviceRegistrationWizardMock).toHaveBeenCalledWith(
       expect.objectContaining({ opened: true }),
@@ -555,7 +560,7 @@ describe('DevicesTab', () => {
       buildPlant({ id: 2, name: 'Ficus', deviceId: null }),
     ]);
 
-    renderWithProviders(<DevicesTab reloadKey={0} onMutated={vi.fn()} />);
+    renderWithProviders(<SensorsPage />);
     await screen.findByText('SN-001');
 
     expect(DeviceRegistrationWizardMock).toHaveBeenCalledWith(
@@ -580,8 +585,8 @@ describe('DevicesTab', () => {
     );
   });
 
-  it('returns to the dashboard after completing the devices onboarding step', async () => {
-    renderWithProviders(<DevicesTab reloadKey={0} onMutated={vi.fn()} />);
+  it('returns to the plants after completing the devices onboarding step', async () => {
+    renderWithProviders(<SensorsPage />);
     await screen.findByText('SN-001');
 
     const { onRegistered, onFinished } = lastWizardCallbacks();
@@ -590,14 +595,14 @@ describe('DevicesTab', () => {
 
     await waitFor(() => {
       expect(markOnboardingStepComplete).toHaveBeenCalledWith('devices');
-      expect(mockNavigate).toHaveBeenCalledWith('/dashboard');
+      expect(mockNavigate).toHaveBeenCalledWith('/plants');
     });
   });
 
-  it('stays on plants center after registering a device when that step is already complete', async () => {
+  it('stays on Sensors after registering a device when that step is already complete', async () => {
     markOnboardingStepComplete.mockResolvedValue({ newlyCompleted: false, dismissed: false });
 
-    renderWithProviders(<DevicesTab reloadKey={0} onMutated={vi.fn()} />);
+    renderWithProviders(<SensorsPage />);
     await screen.findByText('SN-001');
 
     const { onRegistered, onFinished } = lastWizardCallbacks();
@@ -610,10 +615,10 @@ describe('DevicesTab', () => {
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 
-  it('returns to the dashboard after the first device even if onboarding was dismissed', async () => {
+  it('returns to the plants after the first device even if onboarding was dismissed', async () => {
     markOnboardingStepComplete.mockResolvedValue({ newlyCompleted: true, dismissed: true });
 
-    renderWithProviders(<DevicesTab reloadKey={0} onMutated={vi.fn()} />);
+    renderWithProviders(<SensorsPage />);
     await screen.findByText('SN-001');
 
     const { onRegistered, onFinished } = lastWizardCallbacks();
@@ -621,12 +626,12 @@ describe('DevicesTab', () => {
     onFinished();
 
     await waitFor(() => {
-      expect(mockNavigate).toHaveBeenCalledWith('/dashboard');
+      expect(mockNavigate).toHaveBeenCalledWith('/plants');
     });
   });
 
   it('opens registration wizard from register=1 URL param', async () => {
-    renderWithProviders(<DevicesTab reloadKey={0} onMutated={vi.fn()} />, {
+    renderWithProviders(<SensorsPage />, {
       route: '/?register=1',
     });
 
@@ -645,35 +650,35 @@ describe('DevicesTab', () => {
       buildPlant({ id: 1, name: 'Monstera', image_url: 'https://cdn/plant.jpg' }),
     ]);
 
-    renderWithProviders(<DevicesTab reloadKey={0} onMutated={vi.fn()} />);
+    renderWithProviders(<SensorsPage />);
     await screen.findByText('Monstera');
 
     expect(screen.getByAltText('')).toHaveAttribute('src', 'https://cdn/plant.jpg');
   });
 
-  it('switches to plants tab with plantId when the plant name is clicked', async () => {
+  it('shows the plant on the Plants page when its name is clicked', async () => {
     const user = userEvent.setup();
     vi.mocked(fetchDevices).mockResolvedValue([
       buildDevice({ plantId: 7, plantName: 'Fern' }),
     ]);
 
-    function SearchParamsSpy() {
-      const [params] = useSearchParams();
-      return <div data-testid="params">{params.toString()}</div>;
-    }
-
-    renderWithProviders(
-      <>
-        <DevicesTab reloadKey={0} onMutated={vi.fn()} />
-        <SearchParamsSpy />
-      </>,
-    );
+    renderWithProviders(<SensorsPage />);
     await screen.findByText('Fern');
 
     await user.click(screen.getByRole('button', { name: 'Fern' }));
 
-    await waitFor(() => {
-      expect(screen.getByTestId('params').textContent).toBe('tab=plants&plantId=7');
-    });
+    expect(mockNavigate).toHaveBeenCalledWith('/plants?highlightPlant=7');
+  });
+
+  it('loads the sensors again after one is deleted', async () => {
+    renderWithProviders(<SensorsPage />);
+    await screen.findByText('SN-001');
+    expect(fetchDevices).toHaveBeenCalledTimes(1);
+
+    const { onDeleted } = lastMockCall<{ onDeleted: () => void }>(DeviceDeleteModalMock.mock.calls);
+    await act(async () => onDeleted());
+
+    expect(fetchDevices).toHaveBeenCalledTimes(2);
+    expect(await screen.findByText('SN-001')).toBeInTheDocument();
   });
 });

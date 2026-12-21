@@ -39,7 +39,7 @@ describe('DeviceFormModal', () => {
     );
 
     const dialog = getDialog();
-    expect(within(dialog).getByText(/Register new sensor/i)).toBeInTheDocument();
+    expect(within(dialog).getByText(/Set up a sensor/i)).toBeInTheDocument();
     expect(within(dialog).getByText('Assignment')).toBeInTheDocument();
     expect(within(dialog).getByRole('button', { name: 'Add sensor' })).toBeInTheDocument();
     expect(within(dialog).getByRole('button', { name: 'Close' })).toBeInTheDocument();

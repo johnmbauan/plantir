@@ -9,6 +9,7 @@ import PlantDetailModal from './PlantDetailModal';
 const fetchPlantHistory = vi.fn();
 const fetchLastWateredAt = vi.fn();
 const onClose = vi.fn();
+const onEdit = vi.fn();
 
 vi.mock('@/services/plantService', () => ({
   fetchPlantHistory: (...args: unknown[]) => fetchPlantHistory(...args),
@@ -28,6 +29,7 @@ function PlantOpener({ plant }: { plant: EnrichedPlant }) {
         plant={selectedPlant}
         opened={selectedPlant !== null}
         onClose={() => setSelectedPlant(null)}
+        onEdit={onEdit}
       />
     </>
   );
@@ -51,7 +53,7 @@ describe('PlantDetailModal', () => {
 
   it('returns null when plant is not provided', () => {
     renderWithProviders(
-      <PlantDetailModal plant={null} opened onClose={onClose} />,
+      <PlantDetailModal plant={null} opened onClose={onClose} onEdit={onEdit} />,
     );
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -70,6 +72,19 @@ describe('PlantDetailModal', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
+  it('asks to edit the plant, and links its sensor to the Sensors page', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const plant = buildPlant({ id: 4, name: 'Monstera', deviceId: 12 });
+
+    renderWithProviders(
+      <PlantDetailModal plant={plant} opened onClose={onClose} onEdit={onEdit} />,
+    );
+
+    expect(screen.getByRole('link', { name: 'Edit sensor' })).toHaveAttribute('href', '/sensors?deviceId=12');
+    await user.click(screen.getByRole('button', { name: 'Edit plant' }));
+    expect(onEdit).toHaveBeenCalledWith(plant);
+  });
+
   it('renders plant details and status badges', () => {
     const plant = buildPlant({
       name: 'Monstera',
@@ -80,7 +95,7 @@ describe('PlantDetailModal', () => {
     });
 
     renderWithProviders(
-      <PlantDetailModal plant={plant} opened onClose={onClose} />,
+      <PlantDetailModal plant={plant} opened onClose={onClose} onEdit={onEdit} />,
     );
 
     expect(screen.getByText('Monstera')).toBeInTheDocument();
@@ -118,7 +133,7 @@ describe('PlantDetailModal', () => {
     });
 
     renderWithProviders(
-      <PlantDetailModal plant={plant} opened onClose={onClose} />,
+      <PlantDetailModal plant={plant} opened onClose={onClose} onEdit={onEdit} />,
     );
 
     expect(screen.getByText('Scientific name: Monstera deliciosa')).toBeInTheDocument();
@@ -154,7 +169,7 @@ describe('PlantDetailModal', () => {
     });
 
     renderWithProviders(
-      <PlantDetailModal plant={plant} opened onClose={onClose} />,
+      <PlantDetailModal plant={plant} opened onClose={onClose} onEdit={onEdit} />,
     );
 
     expect(screen.queryByText('Scientific name: Ficus lyrata')).not.toBeInTheDocument();
@@ -170,7 +185,7 @@ describe('PlantDetailModal', () => {
     });
 
     renderWithProviders(
-      <PlantDetailModal plant={plant} opened onClose={onClose} />,
+      <PlantDetailModal plant={plant} opened onClose={onClose} onEdit={onEdit} />,
     );
 
     const preview = screen.getByRole('img', { name: 'Monstera' });
@@ -194,7 +209,7 @@ describe('PlantDetailModal', () => {
     const plant = buildPlant({ id: 3, deviceId: 10 });
 
     renderWithProviders(
-      <PlantDetailModal plant={plant} opened onClose={onClose} />,
+      <PlantDetailModal plant={plant} opened onClose={onClose} onEdit={onEdit} />,
     );
 
     expect(screen.getByText('Measurement history')).toBeInTheDocument();
@@ -223,7 +238,7 @@ describe('PlantDetailModal', () => {
     });
 
     renderWithProviders(
-      <PlantDetailModal plant={plant} opened onClose={onClose} />,
+      <PlantDetailModal plant={plant} opened onClose={onClose} onEdit={onEdit} />,
     );
 
     await waitFor(() => {
@@ -239,7 +254,7 @@ describe('PlantDetailModal', () => {
     const plant = buildPlant({ id: 3, deviceId: 10 });
 
     renderWithProviders(
-      <PlantDetailModal plant={plant} opened onClose={onClose} />,
+      <PlantDetailModal plant={plant} opened onClose={onClose} onEdit={onEdit} />,
     );
 
     await waitFor(() => {
@@ -257,7 +272,7 @@ describe('PlantDetailModal', () => {
     const plant = buildPlant({ id: 3, deviceId: 10 });
 
     renderWithProviders(
-      <PlantDetailModal plant={plant} opened onClose={onClose} />,
+      <PlantDetailModal plant={plant} opened onClose={onClose} onEdit={onEdit} />,
     );
 
     await waitFor(() => {
@@ -274,7 +289,7 @@ describe('PlantDetailModal', () => {
     const plant = buildPlant({ id: 3, deviceId: 10 });
 
     renderWithProviders(
-      <PlantDetailModal plant={plant} opened onClose={onClose} />,
+      <PlantDetailModal plant={plant} opened onClose={onClose} onEdit={onEdit} />,
     );
 
     await waitFor(() => {
@@ -293,7 +308,7 @@ describe('PlantDetailModal', () => {
     const plant = buildPlant({ id: 3, deviceId: 10 });
 
     renderWithProviders(
-      <PlantDetailModal plant={plant} opened onClose={onClose} />,
+      <PlantDetailModal plant={plant} opened onClose={onClose} onEdit={onEdit} />,
     );
 
     await waitFor(() => {

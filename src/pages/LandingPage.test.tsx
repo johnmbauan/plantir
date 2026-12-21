@@ -13,7 +13,7 @@ function renderLanding(route = "/") {
   return renderWithProviders(
     <Routes>
       <Route path="/" element={<LandingPage />} />
-      <Route path="/dashboard" element={<div>Dashboard page</div>} />
+      <Route path="/plants" element={<div>Dashboard page</div>} />
       <Route path="/set-password" element={<div>Set password page</div>} />
       <Route path="/login" element={<div>Login page</div>} />
     </Routes>,

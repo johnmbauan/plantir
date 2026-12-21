@@ -24,6 +24,8 @@ interface Props {
   plantOptions: PlantOption[];
   onRegistered: () => void;
   onFinished?: () => void;
+  /** Opens the form to enter a serial number by hand, after the wizard closes. */
+  onUseSerialNumber?: () => void;
 }
 
 export default function DeviceRegistrationWizard({
@@ -32,6 +34,7 @@ export default function DeviceRegistrationWizard({
   plantOptions,
   onRegistered,
   onFinished,
+  onUseSerialNumber,
 }: Props) {
   const { t } = useTranslation();
   const [active, setActive] = useState(0);
@@ -160,7 +163,15 @@ export default function DeviceRegistrationWizard({
     >
       <Stepper active={active} onStepClick={setActive} allowNextStepsSelect={false} size="sm" iconSize={22} styles={{ stepBody: { display: "none" } }}>
         <Stepper.Step label={t("registrationWizard.steps.prepare")}>
-          <PrepareStep plantOptions={plantOptions} plantId={plantId} onPlantChange={setPlantId} />
+          <PrepareStep
+            plantOptions={plantOptions}
+            plantId={plantId}
+            onPlantChange={setPlantId}
+            onUseSerialNumber={onUseSerialNumber && (() => {
+              handleClose();
+              onUseSerialNumber();
+            })}
+          />
         </Stepper.Step>
 
         <Stepper.Step label={t("registrationWizard.steps.setupCode")}>

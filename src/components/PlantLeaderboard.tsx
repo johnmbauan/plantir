@@ -5,18 +5,14 @@ import type { EnrichedPlant, PlantSnooze } from "@/types";
 import { getMoistureBarColor } from "@/constants/plantStatus";
 import { capitalizeFirstLetter } from "@/utils/text";
 import { relativeTime } from "@/utils/time";
+import { getBatteryTextColor } from "@/utils/color-utils";
 import { plantThumbnailUrl } from "@/utils/plantDisplay";
 import type { WateringReport } from "@/utils/wateringReport";
 import HumidityBar from "@/components/HumidityBar";
+import PlantSensorNote from "@/components/PlantSensorNote";
 import PlantWateringActions from "@/components/PlantWateringActions";
 import FilterChip from "@/components/shared/FilterChip";
 import PlantStatusChips from "@/components/shared/PlantStatusChips";
-
-function batteryColor(percent: number): string {
-  if (percent < 15) return "var(--danger-700)";
-  if (percent < 30) return "var(--terracotta-700)";
-  return "var(--ink-quiet)";
-}
 
 function BatteryIcon({ percent, size = 15 }: { percent: number; size?: number }) {
   // Inner fill spans x=2.5 → 11.5 (9px wide) inside the battery body
@@ -74,9 +70,12 @@ interface PlantLeaderboardProps {
   highlightedPlantId?: number | null;
   snoozesByPlantId: Map<number, PlantSnooze>;
   wateringReportsByPlantId: Map<number, WateringReport>;
+  uncalibratedDeviceIds: Set<number>;
   onPlantClick?: (plant: EnrichedPlant) => void;
   onMarkAsWatered: (plant: EnrichedPlant) => Promise<void>;
   onUnsnooze: (plantId: number) => Promise<void>;
+  onCalibrateSensor: (deviceId: number) => void;
+  onShowRestartHelp: (plant: EnrichedPlant) => void;
   emptyState?: {
     title: string;
     description?: string;
@@ -91,18 +90,24 @@ function PlantLeaderboardRow({
   highlighted,
   snooze,
   wateringReport,
+  isSensorCalibrated,
   onClick,
   onMarkAsWatered,
   onUnsnooze,
+  onCalibrateSensor,
+  onShowRestartHelp,
 }: {
   plant: EnrichedPlant;
   index: number;
   highlighted: boolean;
   snooze: PlantSnooze | undefined;
   wateringReport: WateringReport | null;
+  isSensorCalibrated: boolean;
   onClick?: () => void;
   onMarkAsWatered: (plant: EnrichedPlant) => Promise<void>;
   onUnsnooze: (plantId: number) => Promise<void>;
+  onCalibrateSensor: (deviceId: number) => void;
+  onShowRestartHelp: (plant: EnrichedPlant) => void;
 }) {
   const { t } = useTranslation();
   const barColor = getMoistureBarColor(plant.statuses);
@@ -154,7 +159,7 @@ function PlantLeaderboardRow({
           {plant.batteryPercent != null && (
             <span
               className="leaderboard-battery"
-              style={{ color: batteryColor(plant.batteryPercent) }}
+              style={{ color: getBatteryTextColor(plant.batteryPercent) }}
             >
               <BatteryIcon percent={plant.batteryPercent} />
               {plant.batteryPercent}%
@@ -205,6 +210,13 @@ function PlantLeaderboardRow({
             onUndo={onUnsnooze}
           />
         </div>
+
+        <PlantSensorNote
+          plant={plant}
+          isSensorCalibrated={isSensorCalibrated}
+          onCalibrate={onCalibrateSensor}
+          onShowRestartHelp={onShowRestartHelp}
+        />
       </div>
 
       <div className="leaderboard-meta">
@@ -227,9 +239,12 @@ export default function PlantLeaderboard({
   highlightedPlantId = null,
   snoozesByPlantId,
   wateringReportsByPlantId,
+  uncalibratedDeviceIds,
   onPlantClick,
   onMarkAsWatered,
   onUnsnooze,
+  onCalibrateSensor,
+  onShowRestartHelp,
   emptyState,
 }: PlantLeaderboardProps) {
   const { t } = useTranslation();
@@ -274,9 +289,12 @@ export default function PlantLeaderboard({
           highlighted={plant.id === highlightedPlantId}
           snooze={snoozesByPlantId.get(plant.id)}
           wateringReport={wateringReportsByPlantId.get(plant.id) ?? null}
+          isSensorCalibrated={plant.deviceId == null || !uncalibratedDeviceIds.has(plant.deviceId)}
           onClick={onPlantClick ? () => onPlantClick(plant) : undefined}
           onMarkAsWatered={onMarkAsWatered}
           onUnsnooze={onUnsnooze}
+          onCalibrateSensor={onCalibrateSensor}
+          onShowRestartHelp={onShowRestartHelp}
         />
       ))}
     </div>

@@ -6,7 +6,7 @@ import BrandLogo from "@/components/BrandLogo";
 import MainNavigation from "@/components/MainNavigation";
 import NotificationBell from "@/components/NotificationBell";
 import UserMenu from "@/components/UserMenu";
-import { DASHBOARD_PATH } from "@/constants/routes";
+import { PLANTS_PATH } from "@/constants/routes";
 import { useAuth } from "@/context/AuthContext";
 import { ProfileProvider } from "@/context/ProfileContext";
 import { WeatherCityProvider } from "@/context/WeatherCityContext";
@@ -35,7 +35,7 @@ export default function Layout() {
             <UnstyledButton
               component={Link}
               className="touch-target"
-              to={DASHBOARD_PATH}
+              to={PLANTS_PATH}
               aria-label={t("nav.homeAria")}
               style={{ textDecoration: "none", color: "inherit" }}
             >
