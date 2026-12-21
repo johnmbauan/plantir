@@ -1,6 +1,6 @@
 # UI and UX plan
 
-**Status:** In progress. Steps 1 to 3 are done.
+**Status:** In progress. Steps 1 and 2 are done. Step 3 was built and then withdrawn, except for "I watered it".
 **Scope:** every screen except Admin
 **Based on:** reading the code, and opening the main screens on phone and desktop sizes with made-up data. The password pages, the later setup and calibration steps and the expedition return screen were reviewed in code only.
 
@@ -21,6 +21,8 @@ The plan does three things:
 <img src="images/ui-ux-dashboard-mobile.png" alt="Proposed dashboard, mobile" width="300">
 
 These are rough mocks that test the idea. They are not final artwork.
+
+**Update, 21 December 2026:** the shelf was built in step 3 and then withdrawn, because the owner prefers the dashboard as it was. The dashboard is back to its list of plants, with "I watered it" added to each plant that needs water. The parts of this plan that build on the pot drawing need a new decision before they start: the plant page in step 4, the interactive pot in step 6 and the calibration view in step 7.
 
 ## 2. What was wrong before step 1
 
@@ -105,7 +107,7 @@ The colours are calm, matte and close to each other in lightness. Green and terr
 | Palest terracotta | `#FAF2EE` | Page background |
 | Surface | `#FFFCFA` | Cards, fields, dialogs |
 | Water | `#48697D` | Anything about watering, and nothing else |
-| Wet soil / Dry soil | `#6D5444` / `#DCC6B4` | Inside pots, and on the moisture chart from step 4 |
+| Wet soil / Dry soil | `#6D5444` / `#DCC6B4` | Proposed for the moisture chart in step 4. Not in `src/styles/tokens.css`, since step 3 was withdrawn. |
 
 These replace the stronger colours that step 2 started with. The mock images in this plan still show the earlier ones.
 
@@ -220,6 +222,33 @@ Drag the soil level. See the message you would get.
 - Settings save as you change them. Today language saves instantly and everything else needs a button at the bottom.
 - Telegram becomes one button that opens the bot already linked to the account.
 
+### Phones
+
+Every page and dialog must look right on a phone, not just fit on one. Step 1 fixed the worst problems at 390 px. This step goes through the whole app on purpose, and does not wait for the redesigns above.
+
+On a phone, a page or dialog looks right when:
+
+- nothing scrolls sideways, and nothing is cut off or hidden behind the bottom bar
+- this holds at 320, 390 and 430 px wide, in English and in Italian, whose words are longer
+- text uses the six sizes, and every touch target is at least 44 px
+- a long dialog scrolls inside, while its title, close button and main button stay in view
+- the on-screen keyboard does not cover the field being typed in, or the button that saves it
+- menus and pop-ups open fully inside the screen
+
+Pages to check:
+
+- Landing page, sign in, forgotten password, reset password, set password and the missing-page screen
+- Dashboard, Plants Center with both tabs, Garden, profile and settings
+
+Dialogs and pop-ups to check:
+
+- Plant details, add or edit plant, delete plant and profile photo
+- Sensor setup, calibration, edit sensor and delete sensor
+- Creature profile, send an expedition with its team picker, expedition journal, mission help, the expedition return screen and the pop-up for garden items
+- Notifications, the user menu and the sort menu
+
+Admin stays out of scope, as in the rest of this plan. Where a later step rebuilds a screen, such as the team picker in step 5 or sensor setup in step 7, fix only what stops people using it today.
+
 ## 5. Order of work
 
 Each step can ship on its own.
@@ -228,24 +257,26 @@ Each step can ship on its own.
 | --- | --- | --- |
 | 1. Repairs (done) | Everything in "It misleads" and "It shuts people out", except the chart. Needs no new design. | Helps people now, whatever happens to the rest |
 | 2. Foundations (done) | Colours, type, sizes, bottom bar | Everything later builds on it |
-| 3. The shelf (done) | Pot drawing, shelves, "I watered it", days-left estimate | The biggest gain in both use and identity |
+| 3. The shelf (withdrawn) | Pot drawing, shelves, "I watered it", days-left estimate. Only "I watered it" stayed. | The biggest gain in both use and identity |
 | 4. Plant page and Sensors | New chart, editing in place, end of Plants Center | Finishes the everyday path |
 | 5. Garden | Full-width scene, team picker, profiles, journal | Independent of 3 and 4 |
 | 6. Landing and sign-in | Cut-away page, interactive pot | Reuses the pot drawing |
 | 7. Setup and settings | Phone-first setup, calibration view, Telegram link | Needs testing with a real sensor |
+| 8. Phone layout | Every page and dialog checked and fixed on phones, as described in "Phones" | Independent of 4 to 7, so it can start now. Every later step keeps to it. |
 
 ### Technical notes
 
 - **Step 1, still open:** alert emails and Telegram messages still say "humidity". Their text is in `supabase/functions/alert-notifier/i18n.ts`, which is deployed separately.
 - **Step 2, for later steps:** the main menu still lists Dashboard and Plants Center, because their pages are the same as before. Rename the entries in `src/constants/navigation.ts` when step 4 adds the Plants and Sensors pages.
-- **Step 3, before going live:** it needs three new database migrations, all dated 21 December 2026. Run `supabase db push` before the new front end is published. Without them the dashboard cannot load, and plants cannot be saved. The current front end keeps working with them.
-- **Step 3, what is left out on purpose:** the status filters, the sort menu and the percentage of a healthy battery are gone from the dashboard, because the shelves put plants in order. A plant still shows its battery when you open it. Search appears from 13 plants.
-- **Step 3, for later steps:** the pot drawing is `src/components/PlantShelf/PotDrawing.tsx`. It takes plain values, so the landing page and the calibration view can reuse it.
+- **Step 3, withdrawn:** the shelves, the pot drawings, the days-left estimate and the drawing picker in the plant form were removed on 21 December 2026. Their code is in commit `6697fb7`, in `src/components/PlantShelf/`, if a later step wants parts of it.
+- **Step 3, what stayed:** "I watered it" pauses the reminder for two reporting intervals and can be undone. When the next reading shows no water, the row says so. It is `src/components/PlantWateringActions.tsx`.
+- **Step 3, database:** its three migrations are live. The app no longer uses `plants.foliage_shape`, and reads `get_recent_humidity_readings` only to check a reported watering. Removing the column needs a new migration.
 - **Step 4, chart:** the date labels shrink with the drawing, to about 10 px on phones. Draw them at a fixed 14 px.
 - **Step 4:** keep `/dashboard` and `/plants-center` as redirects. `/dashboard` is linked from alert emails.
 - **Step 5:** the Garden scene is marked as a single image but contains buttons, so some screen readers skip the creatures. Fix this when the scene is rebuilt.
 - **Step 6:** load pages separately. The last local build is a single 1.2 MB script (334 KB compressed), so landing visitors download the whole app, Admin included.
 - **Step 7:** the Telegram link needs a small server endpoint to receive the bot's start message.
+- **Step 8:** the screen checks used in steps 1 to 3 measured overflow, touch targets, text sizes and contrast in a browser, with made-up data. They are not in the repository. Add them, so step 8 and every later step can run them before release.
 - **Tests:** every new component, hook and function gets its own test file, and test cases move with any logic that moves.
 
 ## 6. How we will know it worked
@@ -253,6 +284,7 @@ Each step can ship on its own.
 - A person who has never seen the app can say which plant needs water within five seconds.
 - Every action on the Plants page works with a keyboard, and at 390 px in both languages.
 - All text meets 4.5:1 and all touch targets are at least 44 px.
+- Every page and dialog works at 320 px in both languages, without sideways scrolling or hidden buttons.
 - At least half of confirmed waterings start with "I watered it".
 
 ## 7. Decisions made
