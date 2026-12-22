@@ -295,7 +295,7 @@ Each step can ship on its own.
 
 ### Technical notes
 
-- **Step 1, still open:** alert emails and Telegram messages still say "humidity". Their text is in `supabase/functions/alert-notifier/i18n.ts`, which is deployed separately.
+- **Step 1, alert wording:** alert emails and Telegram messages say "Moisture reading", and "Umidità rilevata" in Italian, the same words as the app's own notifications. Their text is in `supabase/functions/alert-notifier/i18n.ts`, which is deployed separately.
 - **Step 3, withdrawn:** the shelves, the pot drawings, the days-left estimate and the drawing picker in the plant form were removed on 21 December 2026. Their code is in commit `6697fb7`, in `src/components/PlantShelf/`, if a later step wants parts of it.
 - **Step 3, what stayed:** "I watered it" pauses the reminder for two reporting intervals and can be undone. When the next reading shows no water, the row says so. It is `src/components/PlantWateringActions.tsx`.
 - **Step 3, database:** its three migrations are live. The app no longer uses `plants.foliage_shape`, and reads `get_recent_humidity_readings` only to check a reported watering. Removing the column needs a new migration.

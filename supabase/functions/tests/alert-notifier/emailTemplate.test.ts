@@ -54,7 +54,7 @@ describe("buildDigestEmail", () => {
         "Here's today's plant status:",
         "",
         "These plants need water",
-        "• Basil — Humidity reading: 18%",
+        "• Basil — Moisture reading: 18%",
         "",
         "Open dashboard: https://plantir.green/dashboard",
         "Manage email alerts in Settings: https://plantir.green/settings",
@@ -64,7 +64,7 @@ describe("buildDigestEmail", () => {
     );
     assertEquals(email.html.includes('lang="en"'), true);
     assertEquals(email.html.includes("Basil"), true);
-    assertEquals(email.html.includes("Humidity reading: 18%"), true);
+    assertEquals(email.html.includes("Moisture reading: 18%"), true);
     assertEquals(email.html.includes("These sensors are offline"), false);
     assertEquals(email.html.includes("https://plantir.green/dashboard"), true);
     assertEquals(email.html.includes("https://plantir.green/settings"), true);
@@ -87,7 +87,7 @@ describe("buildDigestEmail", () => {
     assertEquals(email.subject, "Basil needs water · Monstera is offline");
     assertEquals(
       email.text.includes(
-        "• Basil — Humidity reading: 12% — Rain is expected today — watering may not be needed.",
+        "• Basil — Moisture reading: 12% — Rain is expected today — watering may not be needed.",
       ),
       true,
     );

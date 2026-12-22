@@ -121,7 +121,7 @@ describe("sendWateringAlerts", () => {
           {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ chat_id: "chat-1", text: "⚠️ Warning! Plant Monstera needs water! Humidity reading: 20%" }),
+            body: JSON.stringify({ chat_id: "chat-1", text: "⚠️ Warning! Plant Monstera needs water! Moisture reading: 20%" }),
           },
         ],
       });
@@ -143,7 +143,7 @@ describe("sendWateringAlerts", () => {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               chat_id: "chat-1",
-              text: "⚠️ Attenzione! La pianta Monstera ha bisogno di acqua! Umidità: 20%",
+              text: "⚠️ Attenzione! La pianta Monstera ha bisogno di acqua! Umidità rilevata: 20%",
             }),
           },
         ],
@@ -167,7 +167,7 @@ describe("sendWateringAlerts", () => {
             body: JSON.stringify({
               chat_id: "chat-1",
               photo: "https://img.url/plant.jpg",
-              caption: "⚠️ Warning! Plant Monstera needs water! Humidity reading: 20%",
+              caption: "⚠️ Warning! Plant Monstera needs water! Moisture reading: 20%",
             }),
           },
         ],

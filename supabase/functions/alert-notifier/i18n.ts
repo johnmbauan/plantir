@@ -9,9 +9,9 @@ const BCP47: Record<Locale, string> = { it: "it-IT", en: "en-US" };
 const STRINGS = {
   en: {
     wateringTelegram:
-      "⚠️ Warning! Plant {{plantName}} needs water! Humidity reading: {{humidity}}%",
+      "⚠️ Warning! Plant {{plantName}} needs water! Moisture reading: {{humidity}}%",
     wateringTitle: "{{plantName}} needs water",
-    wateringBody: "Humidity reading: {{humidity}}%",
+    wateringBody: "Moisture reading: {{humidity}}%",
     rainTodayTomorrow: "Rain is expected today and tomorrow — watering may not be needed.",
     rainToday: "Rain is expected today — watering may not be needed.",
     rainTomorrow: "Rain is expected tomorrow — watering may not be needed.",
@@ -34,9 +34,9 @@ const STRINGS = {
   },
   it: {
     wateringTelegram:
-      "⚠️ Attenzione! La pianta {{plantName}} ha bisogno di acqua! Umidità: {{humidity}}%",
+      "⚠️ Attenzione! La pianta {{plantName}} ha bisogno di acqua! Umidità rilevata: {{humidity}}%",
     wateringTitle: "{{plantName}} ha bisogno di acqua",
-    wateringBody: "Umidità: {{humidity}}%",
+    wateringBody: "Umidità rilevata: {{humidity}}%",
     rainTodayTomorrow:
       "È prevista pioggia oggi e domani: l'annaffiatura potrebbe non essere necessaria.",
     rainToday: "È prevista pioggia oggi: l'annaffiatura potrebbe non essere necessaria.",
