@@ -869,34 +869,31 @@
       }
     },
     "journal": {
-      "title": "Expedition journal",
-      "lead": "Outings leave a trace here: the stories they brought back, the keepsakes they found, and the trails you have started to know.",
+      "title": "Journal",
       "empty": "Journeys and discoveries will collect here.",
       "emptyHint": "Send a team out. The first return opens the first page.",
       "destinations": "Trails",
       "stories": "Stories",
       "keepsakes": "Keepsakes",
-      "memories": "Memories",
-      "complete": "Main discoveries found",
-      "openThreads": "Still out there",
       "unvisited": "Not visited yet",
-      "foundOf": "{{found}} of {{total}}",
+      "foundOf": "{{found}} of {{total}} found",
       "withTeam": "With {{names}}",
-      "latestStory": "Latest return"
+      "backToGarden": "Garden",
+      "latestReturn": "{{date}}, the latest return",
+      "readWhole": "Read the whole story",
+      "showLess": "Show less",
+      "found": "Found: {{items}}.",
+      "moreOutThere_one": "One more is still out there on the trails.",
+      "moreOutThere_other": "{{count}} more are still out there on the trails.",
+      "allOutThere": "{{total}} keepsakes are waiting on the trails.",
+      "loadFailed": "The journal did not load. Check your connection and try again.",
+      "tryAgain": "Try again"
     },
     "durations": {
       "instant": "Right now",
       "laterToday": "Later today",
       "tomorrow": "Tomorrow",
       "fewDays": "In a few days"
-    },
-    "families": {
-      "nearby": "Nearby trails",
-      "plantLife": "Plant-life routes",
-      "weather": "Weather routes",
-      "recovery": "Recovery routes",
-      "nocturnal": "Nocturnal routes",
-      "archive": "Archive routes"
     },
     "destinations": {
       "first_outing": {
@@ -946,16 +943,6 @@
       "seed_hollow_seed": "Unknown seed",
       "seed_hollow_root": "Root tracing",
       "seed_hollow_keepsake": "Hollow-wood charm"
-    },
-    "threads": {
-      "first_outing_journal": "The first page of the journal is still blank.",
-      "first_outing_pebble": "A small grey pebble on the right-hand gatepost stays warm, and nobody has picked it up.",
-      "moss_lane_map": "On Moss Lane the green runs in a line, and nobody has drawn it yet.",
-      "moss_lane_dew": "Under the moss, for a few minutes a day, the dew draws a second path. Nobody has been there at the right hour.",
-      "moss_lane_keepsake": "At the end of the lane a flat stone has a green ribbon knotted around it, and someone tied it.",
-      "seed_hollow_seed": "Seeds keep collecting in the hollow just outside the garden, and none of them match a plant in the pots.",
-      "seed_hollow_root": "Under the bank of the hollow, a root runs deeper than the hollow is wide.",
-      "seed_hollow_keepsake": "Where the bank of the hollow turns, a piece of wood has been worn smooth by hands that are not from the garden."
     },
     "bondReasons": {
       "expedition": "The bond grew after an outing.",

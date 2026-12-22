@@ -151,7 +151,22 @@ function buildExpedition(id, destinationId, status, daysSinceReturn) {
     started_at: toIso(now - (daysSinceReturn + 1) * DAY),
     returns_at: toIso(now - daysSinceReturn * DAY),
     status,
-    outcome: null,
+    outcome: status === 'welcomed' ? buildStoryOutcome(destinationId) : null,
+  };
+}
+
+/** Builds what a welcomed expedition brought home: the first chapter and hook of its trail, told by the usual team. */
+function buildStoryOutcome(destinationId) {
+  const [lead, scout, anchor] = EXPEDITION_TEAM;
+  return {
+    chapterKey: `${destinationId}_ch1`,
+    extraChapterKey: null,
+    hookKey: `${destinationId}_hook1`,
+    cast: { lead, scout, anchor },
+    discoveryIds: [],
+    talentMatches: [],
+    observations: [],
+    bondGrants: [],
   };
 }
 
@@ -185,7 +200,7 @@ function readTable(table, scenario, language) {
     case 'achievement_definitions': return ACHIEVEMENT_DEFINITIONS;
     case 'user_achievements': return ACHIEVEMENT_DEFINITIONS.slice(0, isNew ? 0 : 11).map((definition) => ({ unlocked_at: toIso(now - 9 * DAY), achievement_definitions: definition }));
     case 'user_creature_bonds': return isNew ? [] : EXPEDITION_TEAM.map((key, index) => ({ achievement_key: key, bond_points: [110, 24, 8][index], bond_level: [3, 2, 1][index], updated_at: toIso(now) }));
-    case 'user_bond_events': return isNew ? [] : [{ id: 'e1', achievement_key: EXPEDITION_TEAM[0], source: 'care', points: 8, reason_code: 'watering', subject_id: '1', created_at: toIso(now - 2 * DAY) }];
+    case 'user_bond_events': return isNew ? [] : [{ id: 'e1', achievement_key: EXPEDITION_TEAM[0], source: 'care', points: 8, reason_code: 'care_watering', subject_id: '1', created_at: toIso(now - 2 * DAY) }];
     case 'user_expeditions': return isNew ? [] : [
       ...(scenario === 'expeditionReady' ? [buildExpedition('x9', 'seed_hollow', 'ready', 0)] : []),
       buildExpedition('x1', 'moss_lane', 'welcomed', 3),

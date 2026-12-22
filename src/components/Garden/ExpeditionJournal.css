@@ -1,132 +1,163 @@
+/* Lays the stories out beside the keepsakes and trails, one under the other on narrow screens. */
 .expedition-journal {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--mantine-spacing-xl);
+  align-items: start;
+}
+
+@media (min-width: 62em) {
+  .expedition-journal {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 32px;
+  }
+}
+
+.expedition-journal__stories {
+  display: grid;
+  gap: var(--mantine-spacing-lg);
+}
+
+.expedition-journal__empty {
+  padding: var(--mantine-spacing-xl);
   border: 1px solid var(--line);
+  border-radius: var(--mantine-radius-md);
   background: var(--surface);
 }
 
-.expedition-journal__lead {
-  max-width: 38rem;
-  color: var(--ink-quiet);
-}
-
-.expedition-journal__summary {
+.expedition-journal__aside {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.75rem;
+  gap: var(--mantine-spacing-xl);
 }
 
-.expedition-journal__stat {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-  padding: 0.85rem 0.9rem;
-  border-radius: var(--mantine-radius-md);
-  border: 1px solid var(--line);
-  background: var(--terracotta-50);
+.expedition-journal__aside-title {
+  font-size: var(--text-title);
+  margin-bottom: 12px;
 }
 
-.expedition-journal__stat-value {
-  font-family: var(--font-heading);
-  font-size: var(--text-heading);
-  line-height: 1.1;
-  font-weight: 650;
-}
-
-.expedition-journal__stat-label {
-  font-size: var(--text-small);
-  color: var(--ink-quiet);
-}
-
-.expedition-journal__section-title {
+.expedition-journal__keepsakes {
+  list-style: none;
   margin: 0;
-}
-
-.expedition-journal__stories,
-.expedition-journal__keepsakes,
-.expedition-journal__trails {
+  padding: 0;
   display: grid;
-  gap: 0.75rem;
-}
-
-.expedition-journal__keepsakes,
-.expedition-journal__trails {
-  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
-}
-
-.expedition-journal__story {
-  padding: 1rem 1.05rem 1.05rem;
-  border-radius: var(--mantine-radius-md);
-  border: 1px solid var(--line);
-  background: var(--green-50);
-}
-
-.expedition-journal__story--latest {
-  border-color: color-mix(in srgb, var(--green-500) 35%, var(--green-100));
-  box-shadow: inset 3px 0 0 var(--green-500);
-}
-
-.expedition-journal__story-kicker {
-  font-size: var(--text-small);
-  font-weight: 600;
-  color: var(--ink-quiet);
-}
-
-.expedition-journal__story-hook {
-  font-style: italic;
-  color: var(--ink-quiet);
-}
-
-.expedition-journal__threads {
-  display: grid;
-  gap: 0.25rem;
-  margin: 0;
-  padding-left: 1rem;
-}
-
-.expedition-journal__threads li {
-  font-size: var(--text-small);
-  color: var(--ink-quiet);
-}
-
-.expedition-journal__keepsake,
-.expedition-journal__trail {
-  min-height: 6.5rem;
-  padding: 0.9rem;
-  border-radius: var(--mantine-radius-md);
-  border: 1px solid var(--line);
-  background: var(--stone-50);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
 }
 
 .expedition-journal__keepsake {
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
-  gap: 0.35rem;
-  min-height: 5.5rem;
-  background: var(--terracotta-50);
-  border-color: var(--terracotta-200);
+  align-items: center;
+  gap: 4px;
+  padding: 18px 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--mantine-radius-md);
+  background: var(--surface);
+  text-align: center;
 }
 
-.expedition-journal__trail--started {
-  border-color: var(--terracotta-300);
+.expedition-journal__keepsake .keepsake-drawing {
+  margin-bottom: 8px;
 }
 
-.expedition-journal__trail--complete {
-  border-color: var(--line);
-  background: var(--green-50);
-}
-
-.expedition-journal__trail--unvisited {
+.expedition-journal__keepsake--waiting {
+  justify-content: center;
   border-style: dashed;
   background: transparent;
 }
 
-@media (max-width: 36rem) {
-  .expedition-journal__summary {
-    grid-template-columns: 1fr;
+.expedition-journal__trails {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+
+.expedition-journal__trail-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+/* Shows one story as a page of the journal. */
+.journal-story {
+  padding: 32px 40px;
+  border: 1px solid var(--line);
+  border-radius: var(--mantine-radius-md);
+  background: var(--surface);
+}
+
+.journal-story__title {
+  margin-top: 10px;
+  font-size: var(--text-title);
+}
+
+.journal-story--latest .journal-story__title {
+  font-size: var(--text-heading);
+}
+
+.journal-story__team {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.journal-story__sprites {
+  display: inline-flex;
+  line-height: 0;
+}
+
+.journal-story__sprites > * + * {
+  margin-left: -6px;
+}
+
+.journal-story__paragraph {
+  max-width: 40em;
+  margin: 14px 0 0;
+  font-family: var(--font-heading);
+  font-size: var(--text-large);
+  line-height: 1.65;
+  color: var(--ink);
+}
+
+.journal-story__paragraph--opening {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+
+.journal-story__found {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.journal-story__found .keepsake-drawing {
+  flex: none;
+}
+
+.journal-story__toggle {
+  display: inline-block;
+  min-height: 44px;
+  margin-top: 8px;
+  font-weight: 700;
+  color: var(--green-700);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 47.99em) {
+  .journal-story {
+    padding: 22px 18px;
   }
 
-  .expedition-journal__keepsakes,
-  .expedition-journal__trails {
-    grid-template-columns: 1fr;
-  }
 }

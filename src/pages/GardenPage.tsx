@@ -3,8 +3,8 @@ import { Button, Modal, Text, Title } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 import CreatureProfile from "@/components/Garden/CreatureProfile";
-import ExpeditionJournal from "@/components/Garden/ExpeditionJournal";
 import ExpeditionPlanner from "@/components/Garden/ExpeditionPlanner";
 import MissionHelpModal from "@/components/Garden/MissionHelpModal";
 import GardenLatestStory from "@/components/Garden/GardenLatestStory";
@@ -17,6 +17,7 @@ import { expeditionsForCreature, useSanctuaryState } from "@/components/Garden/u
 import { useGardenState } from "@/components/Garden/useGardenState";
 import type { AchievementKey } from "@/constants/achievements";
 import { EXPEDITION_TEAM_SIZE, FIRST_OUTING_ID, type DurationKey } from "@/constants/expeditions";
+import { GARDEN_JOURNAL_PATH } from "@/constants/routes";
 import {
   cancelExpedition,
   departExpedition,
@@ -32,7 +33,7 @@ export default function GardenPage() {
   const { t } = useTranslation();
   const garden = useGardenState();
   const sanctuary = useSanctuaryState();
-  const [panel, setPanel] = useState<"none" | "map" | "journal">("none");
+  const [isPlanning, setIsPlanning] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [selectedKey, setSelectedKey] = useState<AchievementKey | null>(null);
   const [busy, setBusy] = useState(false);
@@ -40,7 +41,6 @@ export default function GardenPage() {
   const [plannedTeam, setPlannedTeam] = useState<AchievementKey[]>([]);
   const isWideScreen = useMediaQuery("(min-width: 62em)");
   const sceneRef = useRef<HTMLDivElement>(null);
-  const isPlanning = panel === "map";
   const isPlanningBesideScene = isPlanning && isWideScreen;
 
   // Brings the scene and the planner beside it into view once the planner has taken its place.
@@ -121,12 +121,12 @@ export default function GardenPage() {
     const earned = garden.earned.some((item) => item.key === key);
     const traveling = sanctuary.travelingKeys.includes(key);
     if (traveling) {
-      setPanel("none");
+      closePlanner();
       return;
     }
     if (!earned) return;
     setSelectedKey(key);
-    setPanel("none");
+    closePlanner();
   }
 
   function togglePlanner() {
@@ -134,17 +134,12 @@ export default function GardenPage() {
       closePlanner();
       return;
     }
-    setPanel("map");
+    setIsPlanning(true);
   }
 
   function closePlanner() {
-    setPanel("none");
+    setIsPlanning(false);
     setPlannedTeam([]);
-  }
-
-  function openJournal() {
-    setPanel("journal");
-    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   return (
@@ -161,7 +156,7 @@ export default function GardenPage() {
             )}
           </div>
           <div className="garden-page__tools">
-            <Button variant="light" onClick={() => setPanel((current) => (current === "journal" ? "none" : "journal"))}>
+            <Button component={Link} to={GARDEN_JOURNAL_PATH} variant="light">
               {t("garden.openJournal")}
             </Button>
             {!activeExpedition && !readyExpedition && (
@@ -200,14 +195,6 @@ export default function GardenPage() {
 
           {readyExpedition && (
             <ReturnSequence expedition={readyExpedition} onWelcome={handleWelcome} busy={busy} />
-          )}
-
-          {panel === "journal" && sanctuary.state && (
-            <ExpeditionJournal
-              expeditions={sanctuary.state.expeditions}
-              discoveries={sanctuary.state.discoveries}
-              onClose={() => setPanel("none")}
-            />
           )}
 
         </div>
@@ -276,7 +263,7 @@ export default function GardenPage() {
       <div className="garden-page__inner garden-page__below">
         {!garden.loading && <GardenNextVisitors allDefinitions={garden.allDefinitions} earned={garden.earned} />}
         {sanctuary.state && (
-          <GardenLatestStory expeditions={sanctuary.state.expeditions} earned={garden.earned} onReadStory={openJournal} />
+          <GardenLatestStory expeditions={sanctuary.state.expeditions} earned={garden.earned} storyPath={GARDEN_JOURNAL_PATH} />
         )}
       </div>
 

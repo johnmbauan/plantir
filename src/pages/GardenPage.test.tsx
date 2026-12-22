@@ -206,7 +206,7 @@ describe("GardenPage", () => {
   it("renders the garden title and expedition actions", () => {
     renderWithProviders(<GardenPage />);
     expect(screen.getByRole("heading", { name: "Your Garden" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Journal" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Journal" })).toHaveAttribute("href", "/garden/journal");
     expect(screen.getByRole("button", { name: "Send an expedition" })).toBeEnabled();
   });
 
@@ -215,23 +215,15 @@ describe("GardenPage", () => {
     expect(screen.getByText("First Pots: Something green is happening. 3 creatures live here.")).toBeInTheDocument();
   });
 
-  it("opens the journal from the latest story", async () => {
-    const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+  it("links the latest story to the journal page", () => {
     sanctuaryState.openExpedition = { ...readyOuting(), status: "welcomed" };
-    const user = userEvent.setup();
     renderWithProviders(<GardenPage />);
-    await user.click(screen.getByRole("button", { name: "Read the story" }));
-    expect(screen.getByText("Expedition journal")).toBeInTheDocument();
-    expect(scrollTo).toHaveBeenCalled();
-    scrollTo.mockRestore();
+    expect(screen.getByRole("link", { name: "Read the story" })).toHaveAttribute("href", "/garden/journal");
   });
 
-  it("opens the journal and map, then sends the first outing", async () => {
+  it("opens the planner, then sends the first outing", async () => {
     const user = userEvent.setup();
     renderWithProviders(<GardenPage />);
-    await user.click(screen.getByRole("button", { name: "Journal" }));
-    expect(screen.getByText("Expedition journal")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Close" }));
     await user.click(screen.getByRole("button", { name: "Send an expedition" }));
     expect(screen.getByText("Every expedition succeeds. Team talents change the story, not the outcome.")).toBeInTheDocument();
     await goToTeamStep(user);

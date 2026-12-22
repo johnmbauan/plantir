@@ -1,20 +1,21 @@
 import { Button, Text, Title } from "@mantine/core";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 import type { EarnedAchievement } from "@/services/achievementService";
 import type { UserExpedition } from "@/services/expeditionService";
 import { expeditionStory, storyParagraphs } from "./expeditionStory";
 import { findLatestReturn } from "./findLatestReturn";
 import { GardenSprite } from "./GardenSprites";
 
-/** Holds the expeditions to look through, the creatures who live in the Garden and how to open the story. */
+/** Holds the expeditions to look through, the creatures who live in the Garden and the address of the page with the whole story. */
 interface Props {
   expeditions: UserExpedition[];
   earned: EarnedAchievement[];
-  onReadStory: () => void;
+  storyPath: string;
 }
 
 /** Shows the team that came home last, where they went, and the first lines of their story. */
-export default function GardenLatestStory({ expeditions, earned, onReadStory }: Props) {
+export default function GardenLatestStory({ expeditions, earned, storyPath }: Props) {
   const { t, i18n } = useTranslation();
   const latest = findLatestReturn(expeditions);
   if (!latest) return null;
@@ -38,7 +39,7 @@ export default function GardenLatestStory({ expeditions, earned, onReadStory }: 
         </Title>
         {opening && <Text className="garden-story__opening">{opening}</Text>}
       </div>
-      <Button variant="default" onClick={onReadStory}>{t("garden.latestStory.read")}</Button>
+      <Button component={Link} to={storyPath} variant="default">{t("garden.latestStory.read")}</Button>
     </section>
   );
 }

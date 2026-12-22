@@ -1,5 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
-import userEvent from "@testing-library/user-event";
+import { describe, expect, it } from "vitest";
 import { renderWithProviders, screen } from "@/test/render";
 import type { EarnedAchievement } from "@/services/achievementService";
 import type { UserExpedition } from "@/services/expeditionService";
@@ -43,24 +42,22 @@ const mossLane = buildExpedition({ id: "e2", destination_id: "moss_lane", return
 const stillOut = buildExpedition({ id: "e3", destination_id: "seed_hollow", returns_at: "2026-12-25T18:00:00Z", status: "active" });
 
 describe("GardenLatestStory", () => {
-  it("shows where the last team went and when, and opens the story", async () => {
-    const onReadStory = vi.fn();
-    renderWithProviders(<GardenLatestStory expeditions={[firstWalk, mossLane]} earned={[sprout]} onReadStory={onReadStory} />);
+  it("shows where the last team went and when, and links to the whole story", () => {
+    renderWithProviders(<GardenLatestStory expeditions={[firstWalk, mossLane]} earned={[sprout]} storyPath="/garden/journal" />);
 
     expect(screen.getByRole("heading", { name: "Back from Moss Lane, 19 December" })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Read the story" }));
-    expect(onReadStory).toHaveBeenCalledOnce();
+    expect(screen.getByRole("link", { name: "Read the story" })).toHaveAttribute("href", "/garden/journal");
   });
 
   it("shows the first lines of the story", () => {
-    renderWithProviders(<GardenLatestStory expeditions={[firstWalk]} earned={[sprout]} onReadStory={vi.fn()} />);
+    renderWithProviders(<GardenLatestStory expeditions={[firstWalk]} earned={[sprout]} storyPath="/garden/journal" />);
 
     expect(screen.getByText(/^The garden gate stood open/)).toBeInTheDocument();
   });
 
   it("shows nothing before the first team comes home", () => {
-    renderWithProviders(<GardenLatestStory expeditions={[stillOut]} earned={[sprout]} onReadStory={vi.fn()} />);
+    renderWithProviders(<GardenLatestStory expeditions={[stillOut]} earned={[sprout]} storyPath="/garden/journal" />);
 
-    expect(screen.queryByRole("button", { name: "Read the story" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Read the story" })).not.toBeInTheDocument();
   });
 });

@@ -5,7 +5,7 @@
 
 .creature-profile__name {
   font-family: var(--font-heading);
-  font-size: 28px;
+  font-size: var(--text-heading);
   font-weight: 600;
 }
 
@@ -44,7 +44,7 @@
 .creature-profile__memory-text {
   margin: 6px 0 0;
   font-family: var(--font-heading);
-  font-size: 21px;
+  font-size: var(--text-title);
   line-height: 1.4;
   color: var(--ink);
 }
@@ -56,7 +56,7 @@
 }
 
 .creature-profile__section-title {
-  font-size: 18px;
+  font-size: var(--text-large);
 }
 
 .creature-profile__bond-head {

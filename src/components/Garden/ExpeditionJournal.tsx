@@ -1,209 +1,117 @@
-import { Button, Group, Paper, Progress, Stack, Text } from "@mantine/core";
+import { Progress, Text, Title } from "@mantine/core";
 import { useTranslation } from "react-i18next";
-import { destinationById, EXPEDITION_DESTINATIONS } from "@/constants/expeditions";
+import { EXPEDITION_DESTINATIONS } from "@/constants/expeditions";
+import type { EarnedAchievement } from "@/services/achievementService";
 import type { UserDiscovery, UserExpedition } from "@/services/expeditionService";
-import { expeditionStory, storyParagraphs } from "./expeditionStory";
+import JournalStory from "./JournalStory";
+import KeepsakeDrawing from "./KeepsakeDrawing";
 import "./ExpeditionJournal.css";
 
+/** Holds the expeditions and keepsakes to show, and who lives in the Garden so each team can be drawn. */
 interface Props {
   expeditions: UserExpedition[];
   discoveries: UserDiscovery[];
-  onClose: () => void;
+  earned: EarnedAchievement[];
 }
 
-export default function ExpeditionJournal({ expeditions, discoveries, onClose }: Props) {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.language.startsWith("it") ? "it-IT" : "en-US";
-  const found = new Set(discoveries.map((item) => item.discovery_id));
+/**
+ * Shows the journal.
+ * - Every story the teams brought home, latest first.
+ * - Beside them, the keepsakes found so far and how many are still out there.
+ * - How much of each trail the teams know.
+ */
+export default function ExpeditionJournal({ expeditions, discoveries, earned }: Props) {
+  const { t } = useTranslation();
   const welcomed = expeditions
     .filter((row) => row.status === "welcomed")
-    .slice()
     .sort((left, right) => Date.parse(right.returns_at) - Date.parse(left.returns_at));
-  const visitedIds = new Set(welcomed.map((row) => row.destination_id));
-  const empty = welcomed.length === 0 && discoveries.length === 0;
-  const trailsStarted = EXPEDITION_DESTINATIONS.filter((destination) => visitedIds.has(destination.id)).length;
+  const visitedTrailIds = new Set(welcomed.map((row) => row.destination_id));
+  const foundIds = new Set(discoveries.map((item) => item.discovery_id));
+  const allKeepsakeIds = EXPEDITION_DESTINATIONS.flatMap((destination) => destination.discoveryIds);
+  const keepsakesLeft = allKeepsakeIds.filter((id) => !foundIds.has(id)).length;
+  const keepsakes = discoveries
+    .slice()
+    .sort((left, right) => Date.parse(right.unlocked_at) - Date.parse(left.unlocked_at));
 
   return (
-    <Paper className="expedition-journal" shadow="xs" radius="md" p="lg">
-      <Stack gap="lg">
-        <Group justify="space-between" align="flex-start">
-          <Stack gap={6} maw={560}>
-            <Text component="h2" className="card-title expedition-journal__section-title">
-              {t("garden.journal.title")}
-            </Text>
-            <Text size="sm" className="expedition-journal__lead">
-              {t("garden.journal.lead")}
-            </Text>
-          </Stack>
-          <Button variant="subtle" size="xs" onClick={onClose}>{t("common.close")}</Button>
-        </Group>
-
-        <div className="expedition-journal__summary" aria-label={t("garden.journal.title")}>
-          <SummaryStat value={welcomed.length} label={t("garden.journal.stories")} />
-          <SummaryStat value={discoveries.length} label={t("garden.journal.keepsakes")} />
-          <SummaryStat value={trailsStarted} label={t("garden.journal.destinations")} />
-        </div>
-
-        {empty && (
-          <Stack gap={4}>
-            <Text size="sm">{t("garden.journal.empty")}</Text>
-            <Text size="sm" c="dimmed">{t("garden.journal.emptyHint")}</Text>
-          </Stack>
+    <div className="expedition-journal">
+      <section className="expedition-journal__stories" aria-label={t("garden.journal.stories")}>
+        {welcomed.length === 0 ? (
+          <div className="expedition-journal__empty">
+            <Text fw={700}>{t("garden.journal.empty")}</Text>
+            <Text c="dimmed" mt={4}>{t("garden.journal.emptyHint")}</Text>
+          </div>
+        ) : (
+          welcomed.map((row, index) => (
+            <JournalStory
+              key={row.id}
+              expedition={row}
+              earned={earned}
+              foundIds={discoveries.filter((item) => item.expedition_id === row.id).map((item) => item.discovery_id)}
+              isLatest={index === 0}
+            />
+          ))
         )}
+      </section>
 
-        {!empty && (
-          <Stack gap="sm">
-            <Text component="h3" className="card-title expedition-journal__section-title">
-              {t("garden.journal.stories")}
-            </Text>
-            {welcomed.length === 0 ? (
-              <Text size="sm" c="dimmed">{t("garden.journal.empty")}</Text>
-            ) : (
-              <div className="expedition-journal__stories">
-                {welcomed.map((row, index) => (
-                  <StoryCard key={row.id} expedition={row} latest={index === 0} locale={locale} />
-                ))}
-              </div>
-            )}
-          </Stack>
-        )}
-
-        {!empty && (
-          <Stack gap="sm">
-            <Text component="h3" className="card-title expedition-journal__section-title">
-              {t("garden.journal.keepsakes")}
-            </Text>
-            {discoveries.length === 0 ? (
-              <Text size="sm" c="dimmed">{t("garden.journal.empty")}</Text>
-            ) : (
-              <div className="expedition-journal__keepsakes">
-                {discoveries
-                  .slice()
-                  .sort((left, right) => Date.parse(right.unlocked_at) - Date.parse(left.unlocked_at))
-                  .map((item) => {
-                    const destination = destinationById(
-                      welcomed.find((row) => row.id === item.expedition_id)?.destination_id ?? "",
-                    );
-                    return (
-                      <div className="expedition-journal__keepsake" key={item.discovery_id}>
-                        <Text size="sm" fw={600}>{t(`garden.discoveries.${item.discovery_id}`)}</Text>
-                        {destination && (
-                          <Text size="xs" c="dimmed">{t(`garden.destinations.${destination.id}.name`)}</Text>
-                        )}
-                      </div>
-                    );
-                  })}
-              </div>
-            )}
-          </Stack>
-        )}
-
-        <Stack gap="sm">
-          <Text component="h3" className="card-title expedition-journal__section-title">
-            {t("garden.journal.destinations")}
-          </Text>
-          <div className="expedition-journal__trails">
-            {EXPEDITION_DESTINATIONS.map((destination) => {
-              const missing = destination.discoveryIds.filter((id) => !found.has(id));
-              const foundCount = destination.discoveryIds.length - missing.length;
-              const total = destination.discoveryIds.length;
-              const complete = total > 0 && foundCount === total;
-              const started = visitedIds.has(destination.id);
-              const state = complete ? "complete" : started ? "started" : "unvisited";
+      <aside className="expedition-journal__aside">
+        <section aria-labelledby="journal-keepsakes-title">
+          <Title order={3} id="journal-keepsakes-title" className="expedition-journal__aside-title">
+            {t("garden.journal.keepsakes")}
+          </Title>
+          <ul className="expedition-journal__keepsakes">
+            {keepsakes.map((item) => {
+              const trail = EXPEDITION_DESTINATIONS.find((destination) => destination.discoveryIds.includes(item.discovery_id));
               return (
-                <div
-                  className={`expedition-journal__trail expedition-journal__trail--${state}`}
-                  key={destination.id}
-                >
-                  <Stack gap={8}>
-                    <Text size="sm" fw={600}>{t(`garden.destinations.${destination.id}.name`)}</Text>
-                    <Progress
-                      value={total === 0 ? 0 : (foundCount / total) * 100}
-                      color={complete ? "var(--green-500)" : started ? "var(--terracotta-500)" : "var(--stone-100)"}
-                      size="sm"
-                      aria-label={t("garden.journal.foundOf", { found: foundCount, total })}
-                    />
-                    <Text size="xs" c="dimmed">
-                      {t("garden.journal.foundOf", { found: foundCount, total })}
-                    </Text>
-                    <Text size="xs">
-                      {t(`garden.destinations.${destination.id}.premise`)}
-                    </Text>
-                    {complete ? (
-                      <Text size="xs" c="dimmed">{t("garden.journal.complete")}</Text>
-                    ) : started ? (
-                      <>
-                        <Text size="xs" c="dimmed">{t("garden.journal.openThreads")}</Text>
-                        <ul className="expedition-journal__threads">
-                          {missing.map((id) => (
-                            <li key={id}>{t(`garden.threads.${id}`)}</li>
-                          ))}
-                        </ul>
-                      </>
-                    ) : (
-                      <Text size="xs" c="dimmed">{t(`garden.families.${destination.family}`)}</Text>
-                    )}
-                    {!started && (
-                      <Text size="xs" c="dimmed">{t("garden.journal.unvisited")}</Text>
-                    )}
-                  </Stack>
-                </div>
+                <li className="expedition-journal__keepsake" key={item.discovery_id}>
+                  <KeepsakeDrawing discoveryId={item.discovery_id} />
+                  <Text size="sm" fw={700}>{t(`garden.discoveries.${item.discovery_id}`)}</Text>
+                  {trail && <Text size="xs" c="dimmed">{t(`garden.destinations.${trail.id}.name`)}</Text>}
+                </li>
               );
             })}
-          </div>
-        </Stack>
-      </Stack>
-    </Paper>
-  );
-}
-
-function SummaryStat({ value, label }: { value: number; label: string }) {
-  return (
-    <div className="expedition-journal__stat">
-      <span className="expedition-journal__stat-value">{value}</span>
-      <span className="expedition-journal__stat-label">{label}</span>
-    </div>
-  );
-}
-
-function StoryCard({
-  expedition,
-  latest,
-  locale,
-}: {
-  expedition: UserExpedition;
-  latest: boolean;
-  locale: string;
-}) {
-  const { t } = useTranslation();
-  const names = expedition.team.map((key) => t(`garden.creatures.${key}.name`)).join(", ");
-  const date = new Date(expedition.returns_at).toLocaleDateString(locale);
-  const story = expeditionStory(expedition, t);
-
-  return (
-    <article className={`expedition-journal__story${latest ? " expedition-journal__story--latest" : ""}`}>
-      <Stack gap={6}>
-        {latest && (
-          <Text className="expedition-journal__story-kicker">{t("garden.journal.latestStory")}</Text>
-        )}
-        <Text className="card-title">{t(`garden.destinations.${expedition.destination_id}.name`)}</Text>
-        <Text size="xs" c="dimmed">
-          {t("garden.journal.withTeam", { names })} · {date}
-        </Text>
-        {story && (
-          <Stack gap="xs">
-            {storyParagraphs(story.story).map((paragraph, index) => (
-              <Text size="sm" key={`story-${index}`}>{paragraph}</Text>
-            ))}
-            {story.extra && storyParagraphs(story.extra).map((paragraph, index) => (
-              <Text size="sm" key={`extra-${index}`}>{paragraph}</Text>
-            ))}
-            {story.hook && (
-              <Text size="sm" className="expedition-journal__story-hook">{story.hook}</Text>
+            {keepsakesLeft > 0 && (
+              <li className="expedition-journal__keepsake expedition-journal__keepsake--waiting">
+                <Text size="sm" c="dimmed">
+                  {keepsakes.length === 0
+                    ? t("garden.journal.allOutThere", { total: keepsakesLeft })
+                    : t("garden.journal.moreOutThere", { count: keepsakesLeft })}
+                </Text>
+              </li>
             )}
-          </Stack>
-        )}
-      </Stack>
-    </article>
+          </ul>
+        </section>
+
+        <section aria-labelledby="journal-trails-title">
+          <Title order={3} id="journal-trails-title" className="expedition-journal__aside-title">
+            {t("garden.journal.destinations")}
+          </Title>
+          <ul className="expedition-journal__trails">
+            {EXPEDITION_DESTINATIONS.map((destination) => {
+              const name = t(`garden.destinations.${destination.id}.name`);
+              const total = destination.discoveryIds.length;
+              const foundCount = destination.discoveryIds.filter((id) => foundIds.has(id)).length;
+              const status = visitedTrailIds.has(destination.id)
+                ? t("garden.journal.foundOf", { found: foundCount, total })
+                : t("garden.journal.unvisited");
+              return (
+                <li key={destination.id}>
+                  <div className="expedition-journal__trail-head">
+                    <Text size="sm" fw={700}>{name}</Text>
+                    <Text size="xs" c="dimmed">{status}</Text>
+                  </div>
+                  <Progress
+                    value={total === 0 ? 0 : (foundCount / total) * 100}
+                    size="sm"
+                    color="var(--green-500)"
+                    aria-label={`${name}: ${status}`}
+                  />
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      </aside>
+    </div>
   );
 }

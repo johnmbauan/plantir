@@ -79,7 +79,8 @@ export const SCREENS = [
       await page.getByRole('button', { name: text('garden.openHelp') }).first().click();
     },
   },
-  { name: 'expedition-journal', path: '/garden', isSignedIn: true, openOnPage: (page, text) => page.getByRole('button', { name: text('garden.openJournal') }).first().click() },
+  { name: 'expedition-journal', path: '/garden/journal', isSignedIn: true },
+  { name: 'expedition-journal-older-story', path: '/garden/journal', isSignedIn: true, openOnPage: (page, text) => page.getByRole('button', { name: text('garden.journal.readWhole') }).first().click() },
   { name: 'expedition-return', path: '/garden', isSignedIn: true, scenario: 'expeditionReady' },
   { name: 'garden-item-left', path: '/garden', isSignedIn: true, openOnPage: (page) => focusGardenElementAtSide(page, 'left') },
   { name: 'garden-item-right', path: '/garden', isSignedIn: true, openOnPage: (page) => focusGardenElementAtSide(page, 'right') },

@@ -1,0 +1,17 @@
+.garden-journal-page {
+  max-width: 1120px;
+  margin-inline: auto;
+}
+
+.garden-journal-page__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  color: var(--green-700);
+  font-weight: 600;
+}
+
+.garden-journal-page__title {
+  margin: 4px 0 24px;
+}

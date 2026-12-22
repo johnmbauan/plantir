@@ -1,6 +1,6 @@
 # UI and UX plan
 
-**Status:** In progress. Steps 1, 2 and 4 are done. Step 3 was built and then withdrawn, except for "I watered it".
+**Status:** In progress. Steps 1, 2, 4, 5 and 8 are done. Step 3 was built and then withdrawn, except for "I watered it".
 **Scope:** every screen except Admin
 **Based on:** reading the code, and opening the main screens on phone and desktop sizes with made-up data. The password pages, the later setup and calibration steps and the expedition return screen were reviewed in code only.
 
@@ -206,6 +206,8 @@ A page for managing sensors: setting them up, calibrating, editing and deleting 
 - Creature profiles lead with a large portrait and their latest memory. Empty sections and the six help icons go.
 - The journal reads as a journal, latest story first, with a drawing for each keepsake.
 
+Done in step 5. The journal became its own page, at `/garden/journal`: the latest story is shown whole, and older ones show their opening lines until you ask for the rest. Keepsakes and trails sit beside the stories on desktop and under them on phones.
+
 ### Creatures elsewhere
 
 They appear in five places only: the empty plant list, a page that doesn't exist, the end of sensor setup, the end of first-time setup, and the "all fine today" dashboard.
@@ -284,7 +286,7 @@ Each step can ship on its own.
 | 2. Foundations (done) | Colours, type, sizes, bottom bar | Everything later builds on it |
 | 3. The shelf (withdrawn) | Pot drawing, shelves, "I watered it", days-left estimate. Only "I watered it" stayed. | The biggest gain in both use and identity |
 | 4. Plant page and Sensors (done) | New chart, editing in place, end of Plants Center | Finishes the everyday path |
-| 5. Garden | Full-width scene, team picker, profiles, journal | Independent of 3 and 4 |
+| 5. Garden (done) | Full-width scene, team picker, profiles, journal | Independent of 3 and 4 |
 | 6. Landing and sign-in | Cut-away page, interactive pot. Pages already load separately. | Reuses the pot drawing |
 | 7. Setup and settings | Phone-first setup, calibration view, Telegram link. Saved setup progress, step names and the language switch on sign-in pages are done. | Needs testing with a real sensor |
 | 8. Phone layout (done) | Every page and dialog checked and fixed on phones, as described in "Phones" | Independent of 4 to 7, so it can start now. Every later step keeps to it. |
@@ -298,12 +300,15 @@ Each step can ship on its own.
 - **Step 4, chart:** the chart is drawn in `src/pages/plant/MoistureChart.tsx`. Its labels and dates are HTML on top of the drawing, so they keep their size on phones. It reads 90 days of readings, in parts of 1,000 rows, because the database returns at most 1,000 rows at a time.
 - **Step 4, old addresses:** `/dashboard` and `/plants-center` redirect to Plants and Sensors, in `src/pages/OldAddressRedirect.tsx`. Keep them: alert emails link to `/dashboard`, in `supabase/functions/alert-notifier/emailTemplate.ts`, which is deployed separately.
 - **Step 4, sensor notes:** the Plants page reads the sensors as well as the plants, to know which sensors were never calibrated. If reading the sensors fails, the plants still show, without calibration notes.
-- **Step 5:** the Garden scene is marked as a single image but contains buttons, so some screen readers skip the creatures. Fix this when the scene is rebuilt.
+- **Step 5, scene:** the scene is now a group of buttons, not a single image, so screen readers reach every creature. It shows only creatures that live in the Garden. The painting follows the time of day: `src/components/Garden/gardenBackdrop.ts` picks it, and `useTimeOfDay.ts` checks the time every minute.
+- **Step 5, sending a team:** `src/components/Garden/ExpeditionPlanner.tsx` has two layouts that share one state: `panel`, beside the scene from 62em, and `steps`, in a full-screen dialog below that. The chosen creatures walk to the stones in `GARDEN_GATE_SLOTS`, in `src/constants/achievements.ts`.
+- **Step 5, journal:** the page is `src/pages/GardenJournalPage.tsx`. Each keepsake has a line drawing in `src/components/Garden/KeepsakeDrawing.tsx`. A new keepsake needs a drawing there, or it shows a sparkle.
+- **Step 5, still open:** at bond level 4 a creature's profile says its own mission is open and can be sent "from the button at the top", but nothing sends a personal mission yet. This was already the case before step 5.
 - **Step 6, pages load separately:** every page except the landing page now loads when it is first opened, in `src/App.tsx`. The main script went from 1.27 MB (334 KB compressed) to 805 KB (247 KB compressed), and Admin is no longer in it. While a page loads, `src/components/PageLoading.tsx` shows a spinner, and the header stays in place.
 - **Step 7, saved setup progress:** once the setup code exists, the setup guide saves its step, plant and code on the device, in `src/components/DeviceRegistrationWizard/savedSetupProgress.ts`. Opening Sensors again continues from there with the same code, until the code expires. Only the account that made the code can continue with it.
 - **Step 7, language switch:** `src/components/SignInHeader.tsx` puts the switch beside the logo on the four sign-in pages. On the page that sets the first password, the language chosen becomes the account's language.
 - **Step 7, still open:** the Telegram link needs a small server endpoint to receive the bot's start message.
-- **Step 8, screen checks:** `npm run check:screens` opens all 36 screens at 320, 390 and 430 px in both languages, about a minute in all. The code is in `scripts/screen-checks/`: `screens.mjs` lists the screens and how to open each, `measurements.mjs` holds the checks, and `madeUpAccount.mjs` answers in place of Supabase. Add a screen there when a step adds one. It measures against the phone's screen, not the browser window, because a phone browser widens its window to fit a page that is too wide. It does not measure contrast: the step 2 contrast checks are not in the repository.
+- **Step 8, screen checks:** `npm run check:screens` opens all 37 screens at 320, 390 and 430 px in both languages, about a minute in all. The code is in `scripts/screen-checks/`: `screens.mjs` lists the screens and how to open each, `measurements.mjs` holds the checks, and `madeUpAccount.mjs` answers in place of Supabase. Add a screen there when a step adds one. It measures against the phone's screen, not the browser window, because a phone browser widens its window to fit a page that is too wide. It does not measure contrast: the step 2 contrast checks are not in the repository.
 - **Tests:** every new component, hook and function gets its own test file, and test cases move with any logic that moves.
 
 ## 6. How we will know it worked

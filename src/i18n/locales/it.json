@@ -869,34 +869,31 @@
         }
       },
       "journal": {
-        "title": "Diario delle missioni",
-        "lead": "Qui restano impresse le tracce di ogni esplorazione: le storie riportate a casa, i tesori raccolti e i sentieri che avete imparato a conoscere.",
+        "title": "Diario",
         "empty": "I racconti di viaggio e le scoperte verranno raccolti qui.",
         "emptyHint": "Fai partire una squadra: al primo rientro si scriverà la prima pagina.",
         "destinations": "Sentieri",
         "stories": "Storie",
         "keepsakes": "Tesori",
-        "memories": "Ricordi",
-        "complete": "Scoperte principali completate",
-        "openThreads": "Misteri ancora aperti",
         "unvisited": "Ancora inesplorato",
-        "foundOf": "{{found}} su {{total}}",
+        "foundOf": "{{found}} su {{total}} trovati",
         "withTeam": "Con {{names}}",
-        "latestStory": "Ultimo rientro"
+        "backToGarden": "Giardino",
+        "latestReturn": "{{date}}, l'ultimo rientro",
+        "readWhole": "Leggi tutta la storia",
+        "showLess": "Mostra meno",
+        "found": "Trovato: {{items}}.",
+        "moreOutThere_one": "Ne manca ancora uno, da qualche parte sui sentieri.",
+        "moreOutThere_other": "Ne mancano ancora {{count}}, da qualche parte sui sentieri.",
+        "allOutThere": "Sui sentieri aspettano {{total}} tesori.",
+        "loadFailed": "Il diario non si è caricato. Controlla la connessione e riprova.",
+        "tryAgain": "Riprova"
       },
       "durations": {
         "instant": "Subito",
         "laterToday": "Più tardi oggi",
         "tomorrow": "Domani",
         "fewDays": "Tra qualche giorno"
-      },
-      "families": {
-        "nearby": "Sentieri vicini",
-        "plantLife": "Tra la vegetazione",
-        "weather": "Sotto il cielo",
-        "recovery": "Sentieri della ripresa",
-        "nocturnal": "Sentieri notturni",
-        "archive": "Sentieri della memoria"
       },
       "destinations": {
         "first_outing": {
@@ -946,16 +943,6 @@
         "seed_hollow_seed": "Seme sconosciuto",
         "seed_hollow_root": "Ricalco di radice",
         "seed_hollow_keepsake": "Ciondolo in legno cavo"
-      },
-      "threads": {
-        "first_outing_journal": "La prima pagina del diario è ancora bianca.",
-        "first_outing_pebble": "Sul pilastro destro del cancello c'è un sassolino grigio sempre tiepido, che nessuno ha ancora raccolto.",
-        "moss_lane_map": "Nel vicolo del muschio il verde traccia una linea perfetta, e nessuno l'ha ancora ricopiata.",
-        "moss_lane_dew": "Sotto il muschio, per pochi minuti al giorno, la rugiada disegna un secondo sentiero. Nessuno è ancora passato di lì all'ora giusta.",
-        "moss_lane_keepsake": "In fondo al vicolo c'è una pietra piatta con un nastro verde annodato intorno da qualcuno.",
-        "seed_hollow_seed": "Nella conca appena fuori dal giardino continuano a raccogliersi semi che non assomigliano a nessuna pianta dei vasi.",
-        "seed_hollow_root": "Sotto la sponda della conca scende una radice più profonda di quanto la conca stessa sia larga.",
-        "seed_hollow_keepsake": "Dove la sponda della conca curva, c'è un pezzo di legno levigato da mani estranee al giardino."
       },
       "bondReasons": {
         "expedition": "Il legame è cresciuto al rientro da un'esplorazione.",

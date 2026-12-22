@@ -17,6 +17,7 @@ const SensorsPage = lazy(() => import("@/pages/SensorsPage"));
 const SettingsPage = lazy(() => import("@/pages/SettingsPage"));
 const ProfilePage = lazy(() => import("@/pages/ProfilePage"));
 const GardenPage = lazy(() => import("@/pages/GardenPage"));
+const GardenJournalPage = lazy(() => import("@/pages/GardenJournalPage"));
 const LoginPage = lazy(() => import("@/pages/LoginPage"));
 const SetPasswordPage = lazy(() => import("@/pages/SetPasswordPage"));
 const ForgotPasswordPage = lazy(() => import("@/pages/ForgotPasswordPage"));
@@ -44,6 +45,7 @@ function App() {
                 <Route path="plants/:plantId/edit" element={<PlantEditPage />} />
                 <Route path="sensors" element={<SensorsPage />} />
                 <Route path="garden" element={<GardenPage />} />
+                <Route path="garden/journal" element={<GardenJournalPage />} />
                 <Route path="profile" element={<ProfilePage />} />
                 <Route path="settings" element={<SettingsPage />} />
                 <Route element={<AdminGuard />}>

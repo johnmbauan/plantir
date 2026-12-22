@@ -1,6 +1,7 @@
 export const PLANTS_PATH = "/plants";
 export const SENSORS_PATH = "/sensors";
 export const GARDEN_PATH = "/garden";
+export const GARDEN_JOURNAL_PATH = "/garden/journal";
 
 /** Builds the address of a plant's own page. */
 export function buildPlantPagePath(plantId: number): string {
