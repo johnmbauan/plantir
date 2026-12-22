@@ -39,7 +39,7 @@ describe("LandingPage", () => {
     await waitFor(() => {
       expect(
         screen.queryByRole("heading", {
-          name: "Care for them, without guessing.",
+          name: "Your plant can't tell you it's thirsty. This can.",
         }),
       ).not.toBeInTheDocument();
       expect(screen.queryByText("Dashboard page")).not.toBeInTheDocument();
@@ -50,42 +50,28 @@ describe("LandingPage", () => {
     renderLanding();
 
     expect(
-      await screen.findByRole("heading", {
-        name: "Care for them, without guessing.",
-      }),
+      await screen.findByRole("heading", { name: "Your plant can't tell you it's thirsty. This can." }),
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        "Stop guessing. A sensor in the soil reads moisture on its own Wi-Fi — no extra hub, no standing next to the plant. You get a nudge when it's time to water, even when you're away.",
+        "Stop guessing when to water. A sensor in the soil measures the moisture on your own Wi-Fi, and tells you, or whoever is home, when it is time.",
       ),
     ).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Three things that change how you care for them." })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Stop guessing when to water" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "No hub. Just your Wi-Fi." })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Indoors, balcony, or garden" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Someone at home can water for you." })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Register, in the pot, done." })).toBeInTheDocument();
-    expect(screen.getByText("Rechargeable. A few charges a year is enough.")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "If you want a sensor, write to us." })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Drag the soil level. See the message you would get." })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Whoever is home can water it." })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Set up in three minutes" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "A garden grows with your plants" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Want one for your plants?" })).toBeInTheDocument();
     const photo = screen.getByRole("img", {
-      name: "Example photo: a Plantir sensor in a houseplant pot",
+      name: "Example photo: a Plantir sensor pushed into the soil of a pothos on a sunny windowsill",
     });
     expect(photo).toHaveAttribute("src", "/landing/sensor.jpg");
-    expect(screen.getByRole("region", { name: "Why Plantir" })).toBeInTheDocument();
-    expect(screen.getByRole("region", { name: "Alerts for the household" })).toBeInTheDocument();
-    expect(screen.getByRole("region", { name: "How to get started" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Register the sensor in the Plantir web app" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Put it in the pot" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Get the nudge" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/login");
-    expect(screen.queryByRole("link", { name: "Write to us" })).not.toBeInTheDocument();
-    const writeLinks = screen.getAllByRole("link", { name: "Want one? Write to us" });
-    expect(writeLinks).toHaveLength(2);
-    expect(writeLinks[0]).toHaveAttribute(
-      "href",
-      "mailto:ciao@plantir.green?subject=I'd%20like%20a%20Plantir",
-    );
-    expect(screen.getAllByRole("link", { name: "ciao@plantir.green" })).toHaveLength(2);
+    const askLinks = screen.getAllByRole("link", { name: "Ask for a sensor" });
+    expect(askLinks).toHaveLength(2);
+    for (const link of askLinks) {
+      expect(link).toHaveAttribute("href", "mailto:ciao@plantir.green?subject=I'd%20like%20a%20Plantir");
+    }
   });
 
   it("redirects signed-in users to the dashboard", async () => {
@@ -114,31 +100,20 @@ describe("LandingPage", () => {
     const user = userEvent.setup();
     renderLanding();
 
-    await screen.findByRole("heading", {
-      name: "Care for them, without guessing.",
-    });
+    await screen.findByRole("heading", { name: "Your plant can't tell you it's thirsty. This can." });
 
     await user.click(screen.getByRole("radio", { name: "Italiano" }));
 
     expect(
-      await screen.findByRole("heading", {
-        name: "Prenditene cura, senza andare a tentativi.",
-      }),
+      await screen.findByRole("heading", { name: "La tua pianta non può dirti che ha sete. Questo sì." }),
     ).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        "Basta tirare a indovinare. Un sensore nel terreno misura l'umidità collegandosi direttamente al Wi-Fi: non serve nessuna centralina e non devi controllare la pianta di persona. Ti avvisa quando è il momento di annaffiare, anche quando sei fuori casa.",
-      ),
-    ).toBeInTheDocument();
-    expect(screen.getAllByRole("link", { name: "Ne vuoi uno? Scrivici" })).toHaveLength(2);
+    expect(screen.getAllByRole("link", { name: "Chiedi un sensore" })).toHaveLength(2);
     expect(localStorage.getItem(GUEST_LOCALE_STORAGE_KEY)).toBe("it");
 
     await user.click(screen.getByRole("radio", { name: "English" }));
 
     expect(
-      await screen.findByRole("heading", {
-        name: "Care for them, without guessing.",
-      }),
+      await screen.findByRole("heading", { name: "Your plant can't tell you it's thirsty. This can." }),
     ).toBeInTheDocument();
     expect(localStorage.getItem(GUEST_LOCALE_STORAGE_KEY)).toBe("en");
   });

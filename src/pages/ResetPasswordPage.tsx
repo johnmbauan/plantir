@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Paper, PasswordInput, Button, Text, Stack, Center, Loader } from "@mantine/core";
+import SignInBackground from "@/components/SignInBackground";
 import SignInHeader from "@/components/SignInHeader";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/context/AuthContext";
@@ -80,7 +81,7 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <Center h="100svh">
+    <SignInBackground>
       <Paper
         component="form"
         onSubmit={handleSubmit}
@@ -127,6 +128,6 @@ export default function ResetPasswordPage() {
           </Button>
         </Stack>
       </Paper>
-    </Center>
+    </SignInBackground>
   );
 }

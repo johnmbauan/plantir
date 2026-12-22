@@ -1,62 +1,67 @@
+import { lazy, Suspense } from "react";
 import { useTranslation } from "react-i18next";
-import BrandLogo from "@/components/BrandLogo";
 import { CONTACT_EMAIL, contactMailto } from "@/constants/contact";
 import LandingContact from "./LandingContact";
 import LandingDevicePhoto from "./LandingDevicePhoto";
-import LandingHighlights from "./LandingHighlights";
-import LandingHousehold from "./LandingHousehold";
+import LandingFamilyChat from "./LandingFamilyChat";
 import LandingNav from "./LandingNav";
+import LandingPotDemo from "./LandingPotDemo";
 import LandingSetup from "./LandingSetup";
 import pageStyles from "./LandingPage.module.css";
-import styles from "./LandingGarden.module.css";
+import styles from "./Landing.module.css";
 
-function GardenSky() {
+/** Loads the Garden section on its own, because the creature drawings would make the first page much larger. */
+const LandingGarden = lazy(() => import("./LandingGarden"));
+
+/** Draws the sensor's probe running down through the soil part of the page. */
+function SoilProbe() {
   return (
-    <div className={styles.sky} aria-hidden>
-      <svg className={styles.skySvg} viewBox="0 0 400 280" preserveAspectRatio="xMidYMid slice">
-        <rect width="400" height="280" fill="var(--green-100)" />
-        <circle cx="318" cy="48" r="20" fill="var(--terracotta-200)" />
-        <path d="M0 168 Q90 128 190 158 T400 148 L400 280 L0 280 Z" fill="var(--green-200)" />
-        <path d="M0 208 Q130 176 230 202 T400 192 L400 280 L0 280 Z" fill="var(--green-300)" />
-      </svg>
+    <div className={styles.probe} aria-hidden>
+      <div className={styles.probeCap} />
+      <div className={styles.probeShaft} />
+      <div className={styles.probeMark} />
+      <svg className={styles.probeTip} viewBox="0 0 18 22"><path d="M0 0h18l-9 22z" /></svg>
     </div>
   );
 }
 
+/**
+ * Shows the landing page as one cut-away: the promise and a photo above the soil line, then, in the soil,
+ * the pot to try, the family chat and the setup, then the Garden and a way to ask for a sensor.
+ */
 export default function LandingMain() {
   const { t } = useTranslation();
   const href = contactMailto(t("landing.contact.subject"));
 
   return (
     <main className={styles.main}>
-      <section className={styles.hero}>
-        <GardenSky />
-        <LandingNav />
-        <div className={styles.copy}>
-          <h1 className={styles.headline}>{t("landing.hero.title")}</h1>
+      <LandingNav />
+      <section className={styles.hero} aria-labelledby="landing-hero-title">
+        <div className={styles.heroCopy}>
+          <h1 id="landing-hero-title" className={styles.headline}>{t("landing.hero.title")}</h1>
           <p className={styles.subtitle}>{t("landing.hero.subtitle")}</p>
           <div className={styles.heroActions}>
-            <a className={pageStyles.cta} href={href}>
-              {t("landing.contact.cta")}
-            </a>
-            <a className={`${styles.mailLink} touch-target`} href={href}>
-              {CONTACT_EMAIL}
-            </a>
+            <a className={pageStyles.cta} href={href}>{t("landing.contact.cta")}</a>
+            <span className={styles.byEmail}>{t("landing.hero.byEmail", { email: CONTACT_EMAIL })}</span>
           </div>
         </div>
-        <div className={styles.stage}>
-          <LandingDevicePhoto />
-        </div>
+        <LandingDevicePhoto />
       </section>
 
-      <LandingHighlights />
-      <LandingHousehold />
-      <LandingSetup />
-      <LandingContact />
+      <div className={styles.soil}>
+        <SoilProbe />
+        <div className={styles.soilInner}>
+          <LandingPotDemo />
+          <LandingFamilyChat />
+          <LandingSetup />
+        </div>
+      </div>
 
-      <footer className={styles.footer}>
-        <BrandLogo />
-      </footer>
+      <Suspense fallback={<div className={styles.gardenPicture} />}>
+        <LandingGarden />
+      </Suspense>
+
+      <LandingContact />
     </main>
   );
 }

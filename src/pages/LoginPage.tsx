@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Paper, TextInput, PasswordInput, Button, Text, Stack, Center, Anchor } from "@mantine/core";
+import { Paper, TextInput, PasswordInput, Button, Text, Stack, Anchor } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/context/AuthContext";
 import { useNativeValidation } from "@/hooks/useNativeValidation";
+import SignInBackground from "@/components/SignInBackground";
 import SignInHeader from "@/components/SignInHeader";
 import supabase from "@/supabase";
 import { PLANTS_PATH } from "@/constants/routes";
@@ -54,7 +55,7 @@ export default function LoginPage() {
   }
 
   return (
-    <Center h="100svh">
+    <SignInBackground>
       <Paper
         component="form"
         onSubmit={handleSubmit}
@@ -106,6 +107,6 @@ export default function LoginPage() {
           </Anchor>
         </Stack>
       </Paper>
-    </Center>
+    </SignInBackground>
   );
 }

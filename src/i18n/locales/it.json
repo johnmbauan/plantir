@@ -45,71 +45,67 @@
     },
     "landing": {
       "hero": {
-        "title": "Prenditene cura, senza andare a tentativi.",
-        "subtitle": "Basta tirare a indovinare. Un sensore nel terreno misura l'umidità collegandosi direttamente al Wi-Fi: non serve nessuna centralina e non devi controllare la pianta di persona. Ti avvisa quando è il momento di annaffiare, anche quando sei fuori casa."
+        "title": "La tua pianta non può dirti che ha sete. Questo sì.",
+        "subtitle": "Smetti di tirare a indovinare quando annaffiare. Un sensore nel terriccio misura l'umidità usando il tuo Wi-Fi e avvisa te, o chi è in casa, quando è il momento.",
+        "byEmail": "via email, a {{email}}"
       },
       "contact": {
-        "cta": "Ne vuoi uno? Scrivici",
+        "cta": "Chiedi un sensore",
         "subject": "Vorrei un Plantir",
-        "aria": "Scrivi a {{email}}",
-        "eyebrow": "Contattaci",
-        "title": "Se vuoi un sensore, scrivici.",
-        "lead": "Niente moduli da compilare, basta un'email. Parlaci delle tue piante."
+        "title": "Ne vuoi uno per le tue piante?",
+        "lead": "Scrivi a {{email}} e raccontaci delle tue piante."
       },
       "photo": {
-        "alt": "Foto di esempio: un sensore Plantir in un vaso",
-        "notify": "Il pothos ha bisogno d'acqua"
-      },
-      "highlights": {
-        "aria": "Perché scegliere Plantir",
-        "eyebrow": "Perché è utile",
-        "title": "Tre aspetti che cambiano il modo in cui te ne prendi cura.",
-        "moisture": {
-          "title": "Basta tirare a indovinare quando annaffiare",
-          "body": "La sonda misura l'umidità nel terreno: annaffi solo quando la pianta ne ha davvero bisogno, non quando la superficie sembra asciutta."
-        },
-        "wifi": {
-          "title": "Niente centralina. Basta il tuo Wi-Fi.",
-          "body": "Ogni sensore si connette in autonomia, per una sola pianta o per un intero davanzale. Continua a funzionare anche quando sei in un'altra stanza o fuori casa."
-        },
-        "weather": {
-          "title": "In casa, sul balcone o in giardino",
-          "body": "Usalo dentro o fuori. Se è prevista pioggia, le piante all'aperto possono aspettare."
-        }
-      },
-      "household": {
-        "aria": "Avvisi per tutta la casa",
-        "eyebrow": "Quando sei via",
-        "title": "Chi è a casa può annaffiare al posto tuo.",
-        "body": "Gli avvisi possono arrivare nel gruppo Telegram di famiglia, la chat che usate già tutti i giorni. Il pothos ha sete? Chi è in casa prende l'annaffiatoio.",
-        "messageFrom": "Plantir",
-        "messageText": "Il pothos ha bisogno d'acqua."
-      },
-      "setup": {
-        "aria": "Come iniziare",
-        "eyebrow": "Dalla scatola al primo avviso",
-        "title": "Registralo, mettilo nel vaso, fatto.",
-        "lead": "Tre semplici passaggi, poi tiene d'occhio il terreno al posto tuo.",
-        "steps": {
-          "register": {
-            "title": "Registra il sensore nella web app Plantir",
-            "body": "Apri Plantir e aggiungi il nuovo sensore. Bastano circa tre minuti."
-          },
-          "pot": {
-            "title": "Mettilo nel vaso",
-            "body": "Inserisci la sonda fino in fondo nel terreno, vicino alla base della pianta."
-          },
-          "alert": {
-            "title": "Ricevi il promemoria",
-            "body": "Quando è il momento di annaffiare, ricevi una notifica nell'app, via email o su Telegram."
-          }
-        },
-        "battery": "Batteria ricaricabile. Bastano poche ricariche all'anno."
+        "alt": "Foto di esempio: un sensore Plantir infilato nel terriccio di un pothos, su un davanzale al sole"
       },
       "language": {
         "label": "Lingua",
         "it": "Italiano",
         "en": "English"
+      },
+      "pot": {
+        "title": "Sposta il livello dell'acqua e guarda il messaggio che riceveresti.",
+        "lead": "Il sensore misura l'umidità in basso, dove ci sono le radici, non nella crosta asciutta in superficie.",
+        "drawing": "Un vaso tagliato a metà per mostrare il terriccio, con il sensore infilato dentro. La parte bagnata del terriccio arriva al {{level}}%.",
+        "moisture": "Umidità del terriccio",
+        "alertNote": "La linea tratteggiata è la soglia di avviso per un pothos: {{level}}%.",
+        "onYourPhone": "Sul tuo telefono",
+        "sender": "Plantir, adesso",
+        "thirstyTitle": "Il pothos ha bisogno d'acqua.",
+        "thirstyBody": "Il terriccio è al {{level}}%. Annaffialo oggi.",
+        "quietTitle": "Niente da fare.",
+        "quietBody": "Il terriccio è al {{level}}%. Plantir scrive solo quando il pothos ha bisogno d'acqua."
+      },
+      "chat": {
+        "title": "Chi è in casa può annaffiarla.",
+        "lead": "I messaggi possono arrivare nel gruppo Telegram di famiglia, la chat che usate già. Nessuno deve installare niente.",
+        "aria": "Una chat di famiglia su Telegram",
+        "group": "Casa Rossi",
+        "alert": "Il pothos ha bisogno d'acqua. Il terriccio è al 18%.",
+        "awayName": "Marta",
+        "away": "Sono via fino a domenica.",
+        "reply": "Ci penso io dopo pranzo."
+      },
+      "setup": {
+        "title": "Pronto in tre minuti",
+        "steps": {
+          "phone": {
+            "title": "Aggiungilo dal telefono.",
+            "body": "L'app ti dà un codice per il Wi-Fi."
+          },
+          "soil": {
+            "title": "Infilalo nel terriccio.",
+            "body": "Fino alla linea bianca, vicino alle radici."
+          },
+          "message": {
+            "title": "Aspetta il primo messaggio.",
+            "body": "Una carica dura qualche mese."
+          }
+        }
+      },
+      "garden": {
+        "title": "Un giardino cresce con le tue piante",
+        "lead": "Prenditene cura e arrivano piccole creature, che poi partono in esplorazione."
       }
     },
     "userMenu": {

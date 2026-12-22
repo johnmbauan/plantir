@@ -3,37 +3,17 @@ import { renderWithProviders, screen } from "@/test/render";
 import LandingSetup from "./LandingSetup";
 
 describe("LandingSetup", () => {
-  it("renders three numbered steps and the battery note", () => {
+  it("shows the three setup steps in order, each with its drawing", () => {
     renderWithProviders(<LandingSetup />);
 
-    expect(screen.getByRole("region", { name: "How to get started" })).toBeInTheDocument();
-    expect(screen.getByText("From box to reminder")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Register, in the pot, done." })).toBeInTheDocument();
-    expect(screen.getByText("Three steps. Then it watches the soil for you.")).toBeInTheDocument();
-
-    expect(screen.getByText("01")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Register the sensor in the Plantir web app" })).toBeInTheDocument();
-    expect(
-      screen.getByText("Open Plantir and add the new sensor. It takes about three minutes."),
-    ).toBeInTheDocument();
-
-    expect(screen.getByText("02")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Put it in the pot" })).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        "Slide the probe in next to the plant, all the way into the soil.",
-      ),
-    ).toBeInTheDocument();
-
-    expect(screen.getByText("03")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Get the nudge" })).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        "When watering would help, you hear about it in the app, by email, or on Telegram.",
-      ),
-    ).toBeInTheDocument();
-
-    expect(screen.getByText("Rechargeable. A few charges a year is enough.")).toBeInTheDocument();
-    expect(screen.getAllByRole("listitem")).toHaveLength(3);
+    expect(screen.getByRole("heading", { name: "Set up in three minutes" })).toBeInTheDocument();
+    expect(screen.getAllByRole("listitem").map((step) => step.textContent)).toEqual([
+      "1. Add it from your phone. The app gives a code for your Wi-Fi.",
+      "2. Push it into the soil. Down to the white line, near the roots.",
+      "3. Wait for the first message. A charge lasts a few months.",
+    ]);
+    for (const step of ["phone", "soil", "message"]) {
+      expect(screen.getByTestId(`landing-setup-drawing-${step}`)).not.toBeEmptyDOMElement();
+    }
   });
 });

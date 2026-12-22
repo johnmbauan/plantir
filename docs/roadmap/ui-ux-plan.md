@@ -1,6 +1,6 @@
 # UI and UX plan
 
-**Status:** In progress. Steps 1, 2, 4, 5 and 8 are done. Step 3 was built and then withdrawn, except for "I watered it".
+**Status:** In progress. Steps 1, 2, 4, 5, 6 and 8 are done. Step 3 was built and then withdrawn, except for "I watered it".
 **Scope:** every screen except Admin
 **Based on:** reading the code, and opening the main screens on phone and desktop sizes with made-up data. The password pages, the later setup and calibration steps and the expedition return screen were reviewed in code only.
 
@@ -229,9 +229,11 @@ Drag the soil level. See the message you would get.
 - Then a real family chat, three setup photos and the Garden at full width.
 - "Without guessing", "Stop guessing" and "Stop guessing when to water" become one promise, made once.
 
+Done in step 6. The three setup photos do not exist yet, so each step shows a drawing of what you do instead. Below the alert level the pot's message asks for water. Above it, the message says Plantir stays quiet.
+
 ### Sign in, profile and settings
 
-- Sign-in pages show the Garden painting for the current time of day, and gain the language switch. The language switch is done, in step 7.
+- Sign-in pages show the Garden painting for the current time of day, and gain the language switch. The painting is done, in step 6, and the language switch in step 7.
 - Profile moves into Settings. It has two fields.
 - Settings save as you change them. Today language saves instantly and everything else needs a button at the bottom.
 - Telegram becomes one button that opens the bot already linked to the account.
@@ -287,7 +289,7 @@ Each step can ship on its own.
 | 3. The shelf (withdrawn) | Pot drawing, shelves, "I watered it", days-left estimate. Only "I watered it" stayed. | The biggest gain in both use and identity |
 | 4. Plant page and Sensors (done) | New chart, editing in place, end of Plants Center | Finishes the everyday path |
 | 5. Garden (done) | Full-width scene, team picker, profiles, journal | Independent of 3 and 4 |
-| 6. Landing and sign-in | Cut-away page, interactive pot. Pages already load separately. | Reuses the pot drawing |
+| 6. Landing and sign-in (done) | Cut-away page, interactive pot, the Garden painting behind sign-in. Pages already load separately. | Reuses the pot drawing |
 | 7. Setup and settings | Phone-first setup, calibration view, Telegram link. Saved setup progress, step names and the language switch on sign-in pages are done. | Needs testing with a real sensor |
 | 8. Phone layout (done) | Every page and dialog checked and fixed on phones, as described in "Phones" | Independent of 4 to 7, so it can start now. Every later step keeps to it. |
 
@@ -305,6 +307,8 @@ Each step can ship on its own.
 - **Step 5, journal:** the page is `src/pages/GardenJournalPage.tsx`. Each keepsake has a line drawing in `src/components/Garden/KeepsakeDrawing.tsx`. A new keepsake needs a drawing there, or it shows a sparkle.
 - **Step 5, still open:** at bond level 4 a creature's profile says its own mission is open and can be sent "from the button at the top", but nothing sends a personal mission yet. This was already the case before step 5.
 - **Step 6, pages load separately:** every page except the landing page now loads when it is first opened, in `src/App.tsx`. The main script went from 1.27 MB (334 KB compressed) to 805 KB (247 KB compressed), and Admin is no longer in it. While a page loads, `src/components/PageLoading.tsx` shows a spinner, and the header stays in place.
+- **Step 6, landing page:** the sections are in `src/pages/landing/`, and their styles in `Landing.module.css`. The Garden section loads on its own, because the creature drawings are 76 KB. The main script stayed at 808 KB. To use real setup photos, replace the drawings in `LandingSetup.tsx`.
+- **Step 6, sign-in pages:** the four sign-in cards sit on `src/components/SignInBackground.tsx`, which shows the Garden painting for the time of day.
 - **Step 7, saved setup progress:** once the setup code exists, the setup guide saves its step, plant and code on the device, in `src/components/DeviceRegistrationWizard/savedSetupProgress.ts`. Opening Sensors again continues from there with the same code, until the code expires. Only the account that made the code can continue with it.
 - **Step 7, language switch:** `src/components/SignInHeader.tsx` puts the switch beside the logo on the four sign-in pages. On the page that sets the first password, the language chosen becomes the account's language.
 - **Step 7, still open:** the Telegram link needs a small server endpoint to receive the bot's start message.

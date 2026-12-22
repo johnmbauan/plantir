@@ -45,71 +45,67 @@
   },
   "landing": {
     "hero": {
-      "title": "Care for them, without guessing.",
-      "subtitle": "Stop guessing. A sensor in the soil reads moisture on its own Wi-Fi — no extra hub, no standing next to the plant. You get a nudge when it's time to water, even when you're away."
+      "title": "Your plant can't tell you it's thirsty. This can.",
+      "subtitle": "Stop guessing when to water. A sensor in the soil measures the moisture on your own Wi-Fi, and tells you, or whoever is home, when it is time.",
+      "byEmail": "by email, to {{email}}"
     },
     "contact": {
-      "cta": "Want one? Write to us",
+      "cta": "Ask for a sensor",
       "subject": "I'd like a Plantir",
-      "aria": "Email {{email}}",
-      "eyebrow": "Get in touch",
-      "title": "If you want a sensor, write to us.",
-      "lead": "No form — just an email. Tell us about your plants."
+      "title": "Want one for your plants?",
+      "lead": "Write to {{email}} and tell us about them."
     },
     "photo": {
-      "alt": "Example photo: a Plantir sensor in a houseplant pot",
-      "notify": "Pothos needs water"
-    },
-    "highlights": {
-      "aria": "Why Plantir",
-      "eyebrow": "Why it helps",
-      "title": "Three things that change how you care for them.",
-      "moisture": {
-        "title": "Stop guessing when to water",
-        "body": "The probe reads the soil, so you water only when the plant actually needs it — not when the surface looks dry."
-      },
-      "wifi": {
-        "title": "No hub. Just your Wi-Fi.",
-        "body": "Each sensor connects on its own. One plant or a whole windowsill. It keeps working when you're not in the room — and when you're not at home."
-      },
-      "weather": {
-        "title": "Indoors, balcony, or garden",
-        "body": "Use it in the house or outside. When rain is coming, outdoor plants can wait."
-      }
-    },
-    "household": {
-      "aria": "Alerts for the household",
-      "eyebrow": "When you're away",
-      "title": "Someone at home can water for you.",
-      "body": "Alerts can land in a household Telegram group — the chat you already use. Pothos is thirsty; whoever is home picks up the watering can.",
-      "messageFrom": "Plantir",
-      "messageText": "Pothos needs water."
-    },
-    "setup": {
-      "aria": "How to get started",
-      "eyebrow": "From box to reminder",
-      "title": "Register, in the pot, done.",
-      "lead": "Three steps. Then it watches the soil for you.",
-      "steps": {
-        "register": {
-          "title": "Register the sensor in the Plantir web app",
-          "body": "Open Plantir and add the new sensor. It takes about three minutes."
-        },
-        "pot": {
-          "title": "Put it in the pot",
-          "body": "Slide the probe in next to the plant, all the way into the soil."
-        },
-        "alert": {
-          "title": "Get the nudge",
-          "body": "When watering would help, you hear about it in the app, by email, or on Telegram."
-        }
-      },
-      "battery": "Rechargeable. A few charges a year is enough."
+      "alt": "Example photo: a Plantir sensor pushed into the soil of a pothos on a sunny windowsill"
     },
     "language": {
       "label": "Language",
       "it": "Italiano",
       "en": "English"
+    },
+    "pot": {
+      "title": "Drag the soil level. See the message you would get.",
+      "lead": "The sensor reads the moisture down where the roots are, not the dry crust on top.",
+      "drawing": "A pot cut open to show the soil, with the sensor pushed in. The wet part of the soil reaches {{level}}%.",
+      "moisture": "Soil moisture",
+      "alertNote": "The dashed line is the alert level for a pothos: {{level}}%.",
+      "onYourPhone": "On your phone",
+      "sender": "Plantir, now",
+      "thirstyTitle": "Pothos needs water.",
+      "thirstyBody": "The soil is at {{level}}%. Water it today.",
+      "quietTitle": "Nothing to do.",
+      "quietBody": "The soil is at {{level}}%. Plantir writes only when the pothos needs water."
+    },
+    "chat": {
+      "title": "Whoever is home can water it.",
+      "lead": "Messages can go to your family's Telegram group, the chat you already use. Nobody has to install anything.",
+      "aria": "A family chat on Telegram",
+      "group": "Casa Rossi",
+      "alert": "Pothos needs water. The soil is at 18%.",
+      "awayName": "Marta",
+      "away": "I'm away until Sunday.",
+      "reply": "I'll do it after lunch."
+    },
+    "setup": {
+      "title": "Set up in three minutes",
+      "steps": {
+        "phone": {
+          "title": "Add it from your phone.",
+          "body": "The app gives a code for your Wi-Fi."
+        },
+        "soil": {
+          "title": "Push it into the soil.",
+          "body": "Down to the white line, near the roots."
+        },
+        "message": {
+          "title": "Wait for the first message.",
+          "body": "A charge lasts a few months."
+        }
+      }
+    },
+    "garden": {
+      "title": "A garden grows with your plants",
+      "lead": "Look after them and small creatures move in, then go exploring."
     }
   },
   "userMenu": {

@@ -1,29 +1,14 @@
 import { describe, it, expect } from "vitest";
 import { renderWithProviders, screen } from "@/test/render";
-import { CONTACT_EMAIL, contactMailto } from "@/constants/contact";
+import { contactMailto } from "@/constants/contact";
 import LandingContact from "./LandingContact";
 
-const MAILTO = contactMailto("I'd like a Plantir");
-
 describe("LandingContact", () => {
-  it("points visitors to the ciao mailbox", () => {
+  it("asks for a sensor by email", () => {
     renderWithProviders(<LandingContact />);
 
-    expect(
-      screen.getByRole("region", { name: "Email ciao@plantir.green" }),
-    ).toBeInTheDocument();
-    expect(screen.getByText("Get in touch")).toBeInTheDocument();
-    expect(
-      screen.getByRole("heading", { name: "If you want a sensor, write to us." }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText("No form — just an email. Tell us about your plants."),
-    ).toBeInTheDocument();
-
-    expect(screen.getByRole("link", { name: "Want one? Write to us" })).toHaveAttribute(
-      "href",
-      MAILTO,
-    );
-    expect(screen.getByRole("link", { name: CONTACT_EMAIL })).toHaveAttribute("href", MAILTO);
+    expect(screen.getByRole("heading", { name: "Want one for your plants?" })).toBeInTheDocument();
+    expect(screen.getByText("Write to ciao@plantir.green and tell us about them.")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Ask for a sensor" })).toHaveAttribute("href", contactMailto("I'd like a Plantir"));
   });
 });

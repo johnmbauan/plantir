@@ -51,7 +51,7 @@ describe('App', () => {
     await waitFor(() => {
       expect(
         screen.getByRole('heading', {
-          name: 'Care for them, without guessing.',
+          name: "Your plant can't tell you it's thirsty. This can.",
         }),
       ).toBeInTheDocument();
       expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login');

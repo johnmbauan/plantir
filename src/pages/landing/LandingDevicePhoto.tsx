@@ -1,13 +1,14 @@
 import { useTranslation } from "react-i18next";
-import styles from "./LandingGarden.module.css";
+import styles from "./Landing.module.css";
 
 const SENSOR_PHOTO = "/landing/sensor.jpg";
 
+/** Shows a photo of the sensor in a pot, standing on the soil line that the page continues below. */
 export default function LandingDevicePhoto() {
   const { t } = useTranslation();
 
   return (
-    <figure className={styles.photoWrap}>
+    <figure className={styles.photoFrame}>
       <img
         className={styles.photo}
         src={SENSOR_PHOTO}
@@ -15,9 +16,6 @@ export default function LandingDevicePhoto() {
         width={1200}
         height={800}
       />
-      <p className={styles.notify} aria-hidden>
-        {t("landing.photo.notify")}
-      </p>
     </figure>
   );
 }
