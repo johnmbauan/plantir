@@ -40,7 +40,7 @@ For FireBeetle 2 ESP32-C5/C6, use **Partition Scheme → Minimal SPIFFS (1.9MB A
 
 ## Step 3: Register the sensor
 
-In the Plantir web app, open **Plants Center → Sensors** and follow the **Register new sensor** wizard.
+In the Plantir web app, open **Sensors** and press **Set up a sensor**.
 
 ## Step 4: Calibrate the sensor
 
@@ -48,7 +48,7 @@ Still in the Plantir web app, follow the **Calibrate sensor** wizard (offered at
 
 ## Step 5: Reporting interval and plant assignment
 
-In the sensor settings (Plants Center), set how often the sensor should wake and measure (commonly between 8 and 24 hours) and assign a plant if you skipped that during registration.
+In the sensor's settings, on the **Sensors** page, set how often the sensor should wake and measure (commonly between 8 and 24 hours) and assign a plant if you skipped that during registration.
 
 When adding or editing the plant, you can optionally set **pot height**. The capacitive probe only senses about **7 cm** of soil. In taller pots, moisture often remains higher toward the bottom, so a dry surface reading can understate how wet the pot still is. Setting pot height lets the app adjust the humidity shown on the dashboard and in watering alerts; the sensor still stores the raw probe reading.
 

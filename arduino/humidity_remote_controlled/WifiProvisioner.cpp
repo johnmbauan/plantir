@@ -123,7 +123,7 @@ bool connectAndProvision(AppConfig& appConfig, String& pairingToken) {
 
   WiFiManagerParameter setupBundleParameter(
     "plantirBundle",
-    "Setup or reconnect code from Plants Center (setup for new devices; reconnect if already registered)",
+    "Setup code from the Plantir app",
     "",
     PLANTIR_BUNDLE_MAX_LEN
   );
@@ -165,7 +165,7 @@ bool connectAndProvision(AppConfig& appConfig, String& pairingToken) {
   } else if (appConfig.serverUrl.isEmpty() || appConfig.apiKey.isEmpty()) {
     Serial.println(
       connectedToWifi
-        ? "Missing Supabase credentials. Paste a setup or reconnect code from Plants Center."
+        ? "Missing Supabase credentials. Paste a setup code from the Plantir app."
         : "Setup portal timed out with no configuration. Sleeping until RESTART."
     );
     return false;
