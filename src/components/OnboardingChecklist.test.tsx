@@ -153,6 +153,16 @@ describe('OnboardingChecklist', () => {
     expect(mockNavigate).toHaveBeenCalledWith('/plants?setLocation=1');
   });
 
+  it('opens Settings in a way that counts as reviewing the notification settings', async () => {
+    const user = userEvent.setup();
+    renderChecklist();
+
+    await screen.findByText('Get started with Plantir');
+    await user.click(screen.getByText('Review notification settings'));
+
+    expect(mockNavigate).toHaveBeenCalledWith('/settings?review=notifications');
+  });
+
   it('reloads progress when onboarding changes', async () => {
     fetchOnboarding
       .mockResolvedValueOnce({ ...EMPTY_ONBOARDING })

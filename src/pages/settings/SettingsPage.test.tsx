@@ -7,6 +7,7 @@ import type { NotificationPreferences } from '@/services/notificationService';
 import SettingsPage from './SettingsPage';
 
 const fetchSettings = vi.fn();
+const markOnboardingStepComplete = vi.fn();
 
 const { mockSetLocale, mockUseAuth } = vi.hoisted(() => ({
   mockSetLocale: vi.fn(),
@@ -15,6 +16,10 @@ const { mockSetLocale, mockUseAuth } = vi.hoisted(() => ({
 
 vi.mock('@/services/notificationService', () => ({
   fetchSettings: (...args: unknown[]) => fetchSettings(...args),
+}));
+
+vi.mock('@/services/onboardingService', () => ({
+  markOnboardingStepComplete: (...args: unknown[]) => markOnboardingStepComplete(...args),
 }));
 
 vi.mock('@/context/AuthContext', async (importOriginal) => {
@@ -51,6 +56,7 @@ describe('SettingsPage', () => {
     vi.clearAllMocks();
     mockUseAuth.mockReturnValue({ session: buildSession(), user: buildSession().user, loading: false });
     mockSetLocale.mockResolvedValue(undefined);
+    markOnboardingStepComplete.mockResolvedValue({ newlyCompleted: true, dismissed: false });
     fetchSettings.mockResolvedValue({
       browser_notifications_enabled: true,
       email_notifications_enabled: false,
@@ -111,6 +117,30 @@ describe('SettingsPage', () => {
       expect(notifications.show).toHaveBeenCalledWith(expect.objectContaining({ title: 'Error', message: 'Load failed' }));
     });
     expect(await screen.findByTestId('notification-choices')).toBeInTheDocument();
+  });
+
+  it('completes the onboarding review step when opened from the checklist', async () => {
+    renderWithProviders(<SettingsPage />, { route: '/settings?review=notifications' });
+
+    await waitFor(() => expect(markOnboardingStepComplete).toHaveBeenCalledWith('notifications'));
+  });
+
+  it('logs when the onboarding review step cannot be recorded', async () => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    markOnboardingStepComplete.mockRejectedValue(new Error('offline'));
+    renderWithProviders(<SettingsPage />, { route: '/settings?review=notifications' });
+
+    await waitFor(() => {
+      expect(errorSpy).toHaveBeenCalledWith('Failed to record onboarding notifications step:', expect.any(Error));
+    });
+    errorSpy.mockRestore();
+  });
+
+  it('leaves the onboarding step alone when opened any other way', async () => {
+    renderWithProviders(<SettingsPage />);
+
+    await screen.findByTestId('notification-choices');
+    expect(markOnboardingStepComplete).not.toHaveBeenCalled();
   });
 
   it('changes the language and confirms it in the new language', async () => {

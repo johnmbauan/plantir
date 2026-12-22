@@ -112,7 +112,8 @@ export default function OnboardingChecklist() {
       icon: <IconBell size={15} />,
       label: t("onboarding.steps.notifications.label"),
       description: t("onboarding.steps.notifications.description"),
-      href: "/settings",
+      // Opening Settings from here counts as reviewing it, since every choice already has a value.
+      href: "/settings?review=notifications",
     },
   ];
 

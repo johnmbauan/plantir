@@ -2,9 +2,11 @@ import { useEffect, useState } from "react";
 import { SegmentedControl, Skeleton, Stack, Text, Title } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { useTranslation } from "react-i18next";
+import { useSearchParams } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { fetchSettings, type NotificationPreferences } from "@/services/notificationService";
+import { markOnboardingStepComplete } from "@/services/onboardingService";
 import { getErrorMessage } from "@/utils/error";
 import NotificationChoices from "./NotificationChoices";
 import ProfileSettings from "./ProfileSettings";
@@ -39,6 +41,15 @@ export default function SettingsPage() {
   const { session } = useAuth();
   const accountEmail = session?.user.email ?? "";
   const [loadedSettings, setLoadedSettings] = useState<LoadedSettings | null>(null);
+  const [searchParams] = useSearchParams();
+  const isReviewingFromChecklist = searchParams.get("review") === "notifications";
+
+  useEffect(() => {
+    if (!isReviewingFromChecklist) return;
+    void markOnboardingStepComplete("notifications").catch((err) => {
+      console.error("Failed to record onboarding notifications step:", err);
+    });
+  }, [isReviewingFromChecklist]);
 
   useEffect(() => {
     let isCancelled = false;
