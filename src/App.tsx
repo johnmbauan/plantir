@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Navigate, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/context/AuthContext";
 import AuthGuard from "@/components/AuthGuard";
 import PageLoading from "@/components/PageLoading";
@@ -14,8 +14,7 @@ const Dashboard = lazy(() => import("@/pages/Dashboard"));
 const PlantPage = lazy(() => import("@/pages/PlantPage"));
 const PlantEditPage = lazy(() => import("@/pages/PlantEditPage"));
 const SensorsPage = lazy(() => import("@/pages/SensorsPage"));
-const SettingsPage = lazy(() => import("@/pages/SettingsPage"));
-const ProfilePage = lazy(() => import("@/pages/ProfilePage"));
+const SettingsPage = lazy(() => import("@/pages/settings/SettingsPage"));
 const GardenPage = lazy(() => import("@/pages/GardenPage"));
 const GardenJournalPage = lazy(() => import("@/pages/GardenJournalPage"));
 const LoginPage = lazy(() => import("@/pages/LoginPage"));
@@ -46,7 +45,7 @@ function App() {
                 <Route path="sensors" element={<SensorsPage />} />
                 <Route path="garden" element={<GardenPage />} />
                 <Route path="garden/journal" element={<GardenJournalPage />} />
-                <Route path="profile" element={<ProfilePage />} />
+                <Route path="profile" element={<Navigate to="/settings" replace />} />
                 <Route path="settings" element={<SettingsPage />} />
                 <Route element={<AdminGuard />}>
                   <Route path="admin" element={<AdminPage />} />

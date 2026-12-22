@@ -1,109 +1,78 @@
 import { useEffect, useState } from "react";
-import {
-  Badge,
-  Box,
-  Button,
-  Group,
-  Paper,
-  SegmentedControl,
-  Select,
-  SimpleGrid,
-  Stack,
-  Switch,
-  Text,
-  Title,
-} from "@mantine/core";
+import { SegmentedControl, Skeleton, Stack, Text, Title } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { useTranslation } from "react-i18next";
-import TelegramSetupAccordion from "@/components/TelegramSetupAccordion";
-import { TelegramChatIdField } from "@/components/TelegramChatIdField";
-import { fetchSettings, upsertSettings } from "@/services/notificationService";
-import { markOnboardingStepComplete } from "@/services/onboardingService";
-import { useLanguage } from "@/context/LanguageContext";
 import { useAuth } from "@/context/AuthContext";
+import { useLanguage } from "@/context/LanguageContext";
+import { fetchSettings, type NotificationPreferences } from "@/services/notificationService";
 import { getErrorMessage } from "@/utils/error";
-
-const TIMEZONE_OPTIONS = (Intl as unknown as { supportedValuesOf: (key: string) => string[] })
-  .supportedValuesOf("timeZone")
-  .map((tz) => ({ value: tz, label: tz }));
-
-const HOUR_OPTIONS = Array.from({ length: 24 }, (_, i) => ({
-  value: String(i),
-  label: `${String(i).padStart(2, "0")}:00`,
-}));
+import NotificationChoices from "./NotificationChoices";
+import ProfileSettings from "./ProfileSettings";
+import SettingsSection from "./SettingsSection";
+import TelegramSettings from "./TelegramSettings";
+import "./SettingsPage.css";
 
 const DEFAULT_TIMEZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
-const cardStyle = { border: "1px solid var(--line)" };
+/** The saved notification settings that the Notifications and Telegram parts start from. */
+interface LoadedSettings {
+  preferences: NotificationPreferences;
+  telegramChatId: string;
+}
 
-const footerStyle = {
-  border: "1px solid var(--line)",
-  background: "var(--terracotta-50)",
+/** The settings a new account starts with, used when it has none saved. */
+const DEFAULT_SETTINGS: LoadedSettings = {
+  preferences: {
+    notificationHour: 6,
+    notificationTimezone: DEFAULT_TIMEZONE,
+    inAppEnabled: true,
+    emailEnabled: false,
+    expeditionEnabled: false,
+  },
+  telegramChatId: "",
 };
 
+/** Shows Settings: who you are, the language, notifications and Telegram, each saved as it changes. */
 export default function SettingsPage() {
   const { t, i18n } = useTranslation();
   const { locale, setLocale } = useLanguage();
   const { session } = useAuth();
   const accountEmail = session?.user.email ?? "";
-
-  const [inAppEnabled, setInAppEnabled] = useState(true);
-  const [emailEnabled, setEmailEnabled] = useState(false);
-  const [expeditionEnabled, setExpeditionEnabled] = useState(false);
-  const [chatId, setChatId] = useState("");
-  const [notificationHour, setNotificationHour] = useState(6);
-  const [notificationTimezone, setNotificationTimezone] = useState(DEFAULT_TIMEZONE);
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
+  const [loadedSettings, setLoadedSettings] = useState<LoadedSettings | null>(null);
 
   useEffect(() => {
+    let isCancelled = false;
     fetchSettings()
-      .then((s) => {
-        if (s) {
-          setInAppEnabled(s.browser_notifications_enabled);
-          setEmailEnabled(s.email_notifications_enabled);
-          setExpeditionEnabled(Boolean(s.expedition_notifications_enabled));
-          setChatId(s.telegram_chat_id);
-          setNotificationHour(s.notification_hour);
-          setNotificationTimezone(s.notification_timezone);
-        }
+      .then((settings) => {
+        if (isCancelled) return;
+        setLoadedSettings(settings ? {
+          preferences: {
+            notificationHour: settings.notification_hour,
+            notificationTimezone: settings.notification_timezone,
+            inAppEnabled: settings.browser_notifications_enabled,
+            emailEnabled: settings.email_notifications_enabled,
+            expeditionEnabled: Boolean(settings.expedition_notifications_enabled),
+          },
+          telegramChatId: settings.telegram_chat_id,
+        } : DEFAULT_SETTINGS);
       })
       .catch((err) => {
+        if (isCancelled) return;
         notifications.show({ color: "red", title: t("common.error"), message: getErrorMessage(err) });
-      })
-      .finally(() => setLoading(false));
-  }, [locale, t]);
-
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setSaving(true);
-    try {
-      await upsertSettings(
-        chatId.trim(),
-        notificationHour,
-        notificationTimezone,
-        inAppEnabled,
-        emailEnabled,
-        expeditionEnabled,
-      );
-      void markOnboardingStepComplete("notifications").catch((err) => {
-        console.error("Failed to record onboarding notifications step:", err);
+        setLoadedSettings(DEFAULT_SETTINGS);
       });
-      notifications.show({ color: "green", title: t("settings.saved.title"), message: t("settings.saved.message") });
-    } catch (err) {
-      notifications.show({ color: "red", title: t("common.error"), message: getErrorMessage(err) });
-    } finally {
-      setSaving(false);
-    }
-  }
+    return () => {
+      isCancelled = true;
+    };
+  }, [t]);
 
-  async function handleLocaleChange(next: string) {
+  async function handleLocaleChange(nextLocale: string) {
     try {
-      await setLocale(next as "it" | "en");
+      await setLocale(nextLocale as "it" | "en");
       notifications.show({
         color: "green",
-        title: i18n.t("settings.language.saved.title", { lng: next }),
-        message: i18n.t("settings.language.saved.message", { lng: next }),
+        title: i18n.t("settings.language.saved.title", { lng: nextLocale }),
+        message: i18n.t("settings.language.saved.message", { lng: nextLocale }),
       });
     } catch (err) {
       notifications.show({ color: "red", title: t("common.error"), message: getErrorMessage(err) });
@@ -111,152 +80,36 @@ export default function SettingsPage() {
   }
 
   return (
-    <Box p="md" maw={720} mx="auto" w="100%">
-      <Title order={2} mb="md">
-        {t("settings.title")}
-      </Title>
+    <div className="settings-page">
+      <Title order={1}>{t("settings.title")}</Title>
+      <Text className="settings-page__intro">{t("settings.intro")}</Text>
 
-      <Stack gap="md">
-        <Paper shadow="xs" radius="md" p="lg" style={cardStyle}>
-          <Stack gap="xs">
-            <Text className="card-title">
-              {t("settings.language.title")}
-            </Text>
-            <SegmentedControl
-              value={locale}
-              onChange={handleLocaleChange}
-              data={[
-                { label: t("settings.language.it"), value: "it" },
-                { label: t("settings.language.en"), value: "en" },
-              ]}
-              w="fit-content"
-            />
-          </Stack>
-        </Paper>
+      <Stack gap={0} mt="lg">
+        <ProfileSettings />
 
-        <form onSubmit={handleSubmit}>
-          <Stack gap="md">
-            <Paper shadow="xs" radius="md" p="lg" style={cardStyle}>
-              <Stack gap="lg">
-                <Stack gap="xs">
-                  <Text className="card-title">
-                    {t("settings.notifications.title")}
-                  </Text>
-                  <Text size="sm" c="dimmed">
-                    {t("settings.notifications.description")}
-                  </Text>
-                </Stack>
+        <SettingsSection title={t("settings.language.title")}>
+          <SegmentedControl
+            value={locale}
+            onChange={(nextLocale) => void handleLocaleChange(nextLocale)}
+            data={[
+              { label: t("settings.language.it"), value: "it" },
+              { label: t("settings.language.en"), value: "en" },
+            ]}
+            w="fit-content"
+          />
+        </SettingsSection>
 
-                <Switch
-                  label={t("settings.notifications.inApp")}
-                  checked={inAppEnabled}
-                  onChange={(e) => setInAppEnabled(e.currentTarget.checked)}
-                  disabled={loading}
-                  styles={{
-                    track: { cursor: loading ? undefined : "pointer" },
-                    label: { cursor: loading ? undefined : "pointer" },
-                  }}
-                />
-
-                <Switch
-                  label={t("settings.notifications.expeditions")}
-                  description={t("settings.notifications.expeditionsDescription")}
-                  checked={expeditionEnabled}
-                  onChange={(e) => setExpeditionEnabled(e.currentTarget.checked)}
-                  disabled={loading}
-                  styles={{
-                    track: { cursor: loading ? undefined : "pointer" },
-                    label: { cursor: loading ? undefined : "pointer" },
-                  }}
-                />
-
-                <Switch
-                  label={t("settings.notifications.email")}
-                  description={
-                    accountEmail
-                      ? t("settings.notifications.emailDescription", { email: accountEmail })
-                      : t("settings.notifications.emailDescriptionMissing")
-                  }
-                  checked={emailEnabled}
-                  onChange={(e) => setEmailEnabled(e.currentTarget.checked)}
-                  disabled={loading}
-                  styles={{
-                    track: { cursor: loading ? undefined : "pointer" },
-                    label: { cursor: loading ? undefined : "pointer" },
-                  }}
-                />
-
-                <Stack gap="xs">
-                  <Text fw={500} size="sm">
-                    {t("settings.notifications.scheduleTitle")}
-                  </Text>
-                  <Text size="sm" c="dimmed">
-                    {t("settings.notifications.scheduleDescription")}
-                  </Text>
-                  <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
-                    <Select
-                      label={t("settings.notifications.notificationTime")}
-                      data={HOUR_OPTIONS}
-                      value={String(notificationHour)}
-                      onChange={(v) => setNotificationHour(Number(v))}
-                      disabled={loading}
-                      allowDeselect={false}
-                      required
-                    />
-                    <Select
-                      label={t("settings.notifications.timezone")}
-                      data={TIMEZONE_OPTIONS}
-                      value={notificationTimezone}
-                      onChange={(v) => setNotificationTimezone(v ?? DEFAULT_TIMEZONE)}
-                      disabled={loading}
-                      searchable
-                      allowDeselect={false}
-                      required
-                    />
-                  </SimpleGrid>
-                </Stack>
-              </Stack>
-            </Paper>
-
-            <Paper shadow="xs" radius="md" p="lg" style={cardStyle}>
-              <Stack gap="lg">
-                <Group justify="space-between" align="flex-start" wrap="nowrap">
-                  <Stack gap="xs">
-                    <Text className="card-title">
-                      {t("settings.telegram.title")}
-                    </Text>
-                    <Text size="sm" c="dimmed">
-                      {t("settings.telegram.description")}
-                    </Text>
-                  </Stack>
-                  <Badge variant="light" color="gray" style={{ flexShrink: 0 }}>
-                    {t("settings.telegram.optionalBadge")}
-                  </Badge>
-                </Group>
-
-                <TelegramSetupAccordion />
-
-                <TelegramChatIdField
-                  value={chatId}
-                  onChange={setChatId}
-                  disabled={loading}
-                />
-              </Stack>
-            </Paper>
-
-            <Paper shadow="xs" radius="md" p="lg" style={footerStyle}>
-              <Group justify="space-between" align="center" wrap="nowrap" gap="md">
-                <Text size="sm" c="dimmed">
-                  {t("settings.footerHint")}
-                </Text>
-                <Button type="submit" loading={saving} disabled={loading} style={{ flexShrink: 0 }}>
-                  {t("settings.save")}
-                </Button>
-              </Group>
-            </Paper>
-          </Stack>
-        </form>
+        {loadedSettings ? (
+          <>
+            <NotificationChoices initialPreferences={loadedSettings.preferences} accountEmail={accountEmail} />
+            <TelegramSettings initialChatId={loadedSettings.telegramChatId} />
+          </>
+        ) : (
+          <SettingsSection title={t("settings.notifications.title")}>
+            <Skeleton height={160} radius="md" data-testid="settings-loading" />
+          </SettingsSection>
+        )}
       </Stack>
-    </Box>
+    </div>
   );
 }

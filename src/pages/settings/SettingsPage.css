@@ -1,0 +1,78 @@
+.settings-page {
+  max-width: 920px;
+  margin-inline: auto;
+  padding: var(--mantine-spacing-md);
+}
+
+.settings-page__intro {
+  margin: 4px 0 0;
+  color: var(--ink-quiet);
+}
+
+/* Each part of Settings: name and purpose beside the controls on wide screens, above them on phones. */
+.settings-section {
+  display: grid;
+  gap: 12px 32px;
+  padding-block: 24px;
+  border-top: 1px solid var(--line);
+}
+
+@media (min-width: 48em) {
+  .settings-section {
+    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+  }
+}
+
+.settings-section__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--text-title);
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.settings-section__description {
+  margin: 4px 0 0;
+  color: var(--ink-quiet);
+  font-size: var(--text-small);
+}
+
+.settings-section__body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.save-status {
+  min-height: 22px;
+  margin-top: 6px;
+}
+
+.settings-nickname {
+  flex: 1;
+  max-width: 20rem;
+}
+
+.settings-schedule {
+  max-width: 30rem;
+}
+
+.settings-manual-toggle {
+  min-height: 44px;
+  color: var(--ink-quiet);
+  font-size: var(--text-small);
+  text-decoration: underline;
+}
+
+.settings-manual-entry {
+  width: 100%;
+}
+
+/* Links that act as buttons keep a 44 px touch target. */
+.settings-link-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-align: left;
+}

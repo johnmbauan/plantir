@@ -168,14 +168,33 @@ export async function fetchSettings(): Promise<NotificationSettings | null> {
   return data;
 }
 
-export async function upsertSettings(
-  telegram_chat_id: string,
-  notification_hour: number,
-  notification_timezone: string,
-  browser_notifications_enabled: boolean,
-  email_notifications_enabled: boolean,
-  expedition_notifications_enabled = false,
-): Promise<void> {
+/** The notification choices Settings saves as soon as they change. The Telegram chat is saved on its own. */
+export interface NotificationPreferences {
+  notificationHour: number;
+  notificationTimezone: string;
+  inAppEnabled: boolean;
+  emailEnabled: boolean;
+  expeditionEnabled: boolean;
+}
+
+/**
+ * Records that the person saved notification settings, which can unlock a Garden creature, and
+ * shows any creature it unlocked. A failure is only logged: the settings are already saved.
+ */
+export async function recordNotificationSettingsSaved(): Promise<void> {
+  try {
+    const newly = await recordClientEvent("notification_settings_saved");
+    showUnlockToasts(newly);
+  } catch (err) {
+    console.error("Failed to record notification_settings_saved achievement event:", err);
+  }
+}
+
+/**
+ * Saves the notification choices. It leaves the Telegram chat alone, so a chat that Telegram
+ * linked while Settings was open is never overwritten.
+ */
+export async function saveNotificationPreferences(preferences: NotificationPreferences): Promise<void> {
   const user = await requireUser();
 
   const { error } = await supabase
@@ -183,25 +202,56 @@ export async function upsertSettings(
     .upsert(
       {
         user_id: user.id,
-        telegram_chat_id,
-        notification_hour,
-        notification_timezone,
-        browser_notifications_enabled,
-        email_notifications_enabled,
-        expedition_notifications_enabled,
+        notification_hour: preferences.notificationHour,
+        notification_timezone: preferences.notificationTimezone,
+        browser_notifications_enabled: preferences.inAppEnabled,
+        email_notifications_enabled: preferences.emailEnabled,
+        expedition_notifications_enabled: preferences.expeditionEnabled,
         updatedAt: new Date().toISOString(),
       },
       { onConflict: "user_id" },
     );
 
   if (error) throw error;
+  await recordNotificationSettingsSaved();
+}
 
-  try {
-    const newly = await recordClientEvent("notification_settings_saved");
-    showUnlockToasts(newly);
-  } catch (err) {
-    console.error("Failed to record notification_settings_saved achievement event:", err);
-  }
+/** Saves the Telegram chat that alerts go to; an empty chat id disconnects Telegram. */
+export async function saveTelegramChatId(chatId: string): Promise<void> {
+  const user = await requireUser();
+
+  const { error } = await supabase
+    .from("notification_settings")
+    .upsert(
+      { user_id: user.id, telegram_chat_id: chatId, updatedAt: new Date().toISOString() },
+      { onConflict: "user_id" },
+    );
+
+  if (error) throw error;
+  if (chatId) await recordNotificationSettingsSaved();
+}
+
+/** Links that open the Plantir bot with a one-time code for this account. */
+export interface TelegramLink {
+  /** Opens a private chat with the bot. */
+  chatUrl: string;
+  /** Lets the person pick a group and adds the bot to it. */
+  groupUrl: string;
+  /** When the code stops working, as an ISO time. */
+  expiresAt: string;
+}
+
+/** Asks the server for a one-time code and the links that open the bot with it. */
+export async function createTelegramLink(): Promise<TelegramLink> {
+  const { data, error } = await supabase.functions.invoke("telegram-connect", { body: { action: "createLink" } });
+  if (error) throw error;
+  return data as TelegramLink;
+}
+
+/** Asks the bot to send a test message to the linked chat. */
+export async function sendTelegramTestMessage(): Promise<void> {
+  const { error } = await supabase.functions.invoke("telegram-connect", { body: { action: "sendTest" } });
+  if (error) throw error;
 }
 
 export async function updateLocale(locale: string): Promise<void> {

@@ -111,7 +111,6 @@
   "userMenu": {
     "accountMenuAria": "Account menu",
     "yourProfileAlt": "Your profile",
-    "profile": "Profile",
     "settings": "Settings",
     "onboarding": "Get started",
     "signOut": "Sign out"
@@ -290,8 +289,8 @@
     "title": "Settings",
     "language": {
       "title": "Language",
-      "it": "IT",
-      "en": "EN",
+      "it": "Italiano",
+      "en": "English",
       "saved": {
         "title": "Language updated",
         "message": "The interface language has been changed to English."
@@ -299,31 +298,56 @@
     },
     "notifications": {
       "title": "Notifications",
-      "description": "Get watering reminders, offline alerts, and garden unlocks in the app, by email, or on Telegram.",
+      "description": "Watering reminders, silent sensors and news from the Garden.",
       "expeditions": "Expedition returns by email or Telegram",
-      "expeditionsDescription": "In-app return notices stay on. This only adds an email or Telegram message when a team comes back.",
-      "inApp": "In-app notifications",
-      "email": "Email notifications",
-      "emailDescription": "A daily digest is sent to {{email}}.",
-      "emailDescriptionMissing": "A daily digest is sent to your account email.",
-      "scheduleTitle": "Schedule",
-      "scheduleDescription": "Daily alerts are sent at the chosen hour in your local timezone.",
-      "notificationTime": "Notification time",
-      "timezone": "Timezone"
+      "expeditionsDescription": "You always see them in the app.",
+      "inApp": "In the app",
+      "email": "By email",
+      "emailDescription": "One summary a day to {{email}}.",
+      "emailDescriptionMissing": "One summary a day to your account email.",
+      "notificationTime": "Send the daily alerts at",
+      "timezone": "Time zone",
+      "inAppDescription": "Under the bell at the top of every page."
     },
     "telegram": {
       "title": "Telegram",
-      "description": "Receive alerts on Telegram in addition to the app.",
-      "optionalBadge": "Optional",
+      "description": "Optional. The same alerts, in a Telegram chat.",
       "chatIdLabel": "Telegram Chat ID",
       "chatIdPlaceholder": "e.g. 123456789",
-      "chatIdDescription": "Leave blank if you only want alerts in the app or by email."
+      "chatIdDescription": "Leave blank if you only want alerts in the app or by email.",
+      "connect": "Connect Telegram",
+      "connectHint": "Telegram opens with the Plantir bot. Press Start there, then come back here. You won't need to look up any number.",
+      "connectGroup": "Send the alerts to a family group instead",
+      "waiting": "Waiting for you to press Start in Telegram…",
+      "openTelegram": "Open Telegram",
+      "expired": "The link expired. Press Connect Telegram again.",
+      "linkFailed": "Telegram couldn't be opened. Try again in a moment.",
+      "connected": "Connected to Telegram",
+      "connectedHint": "Plant alerts arrive in your Telegram chat.",
+      "sendTest": "Send a test message",
+      "testSent": "Sent. Check Telegram.",
+      "testFailed": "The test message didn't arrive. Disconnect and connect Telegram again.",
+      "disconnect": "Disconnect",
+      "manualToggle": "Enter a chat ID instead",
+      "manualSave": "Use this chat"
     },
-    "footerHint": "Changes apply to all your sensors.",
-    "save": "Save",
-    "saved": {
-      "title": "Saved",
-      "message": "Notification settings updated."
+    "intro": "Changes save as you make them, and apply to all your sensors.",
+    "saveStatus": {
+      "saving": "Saving…",
+      "saved": "Saved",
+      "failed": "Couldn't save. Try again."
+    },
+    "you": {
+      "title": "You",
+      "description": "How you appear in Plantir.",
+      "addPhoto": "Add a photo",
+      "changePhoto": "Change photo",
+      "removePhoto": "Remove photo",
+      "photoFailed": "The photo wasn't saved. Try another one.",
+      "nickname": "Nickname",
+      "nicknamePlaceholder": "How should we call you?",
+      "email": "Email",
+      "emailManaged": "Your account administrator manages it."
     }
   },
   "telegramSetup": {
@@ -349,27 +373,10 @@
     "errorGeneric": "Could not verify the Chat ID. Check the number and try again."
   },
   "profile": {
-    "title": "Profile",
-    "subtitle": "Set how you appear in Plantir.",
-    "nickname": "Nickname",
-    "nicknamePlaceholder": "How should we call you?",
-    "nicknameOptional": "Optional",
-    "email": "Email",
-    "emailDescription": "Managed through your account administrator.",
-    "save": "Save",
-    "saved": {
-      "title": "Saved",
-      "message": "Profile updated."
-    },
     "avatar": {
       "fileAria": "Profile photo file",
       "alt": "Profile avatar",
       "viewAria": "View profile photo",
-      "editAria": "Edit profile photo",
-      "upload": "Upload",
-      "uploadPhoto": "Upload photo",
-      "replacePhoto": "Replace photo",
-      "removePhoto": "Remove photo",
       "modalTitle": "Profile photo",
       "enlargedAlt": "Profile photo enlarged"
     }

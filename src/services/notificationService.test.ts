@@ -31,7 +31,10 @@ import {
   getNotificationHref,
   markNotificationRead,
   markAllNotificationsRead,
-  upsertSettings,
+  saveNotificationPreferences,
+  saveTelegramChatId,
+  createTelegramLink,
+  sendTelegramTestMessage,
   updateWeatherLocation,
   snoozeNotification,
   unsnoozeNotification,
@@ -174,13 +177,33 @@ describe('notificationService', () => {
     });
   });
 
-  describe('upsertSettings', () => {
-    it('upserts settings for authenticated user', async () => {
+  describe('saveNotificationPreferences', () => {
+    const preferences = {
+      notificationHour: 9,
+      notificationTimezone: 'Europe/Rome',
+      inAppEnabled: true,
+      emailEnabled: true,
+      expeditionEnabled: false,
+    };
+
+    it('saves the choices without touching the Telegram chat', async () => {
       mockAuthenticatedUser();
       setupFromMocks({ notification_settings: { data: null, error: null } });
-      await expect(
-        upsertSettings('chat-1', 9, 'Europe/Rome', true, false),
-      ).resolves.toBeUndefined();
+
+      await saveNotificationPreferences(preferences);
+
+      const chain = mockFrom.mock.results[0]?.value as { upsert: ReturnType<typeof vi.fn> };
+      expect(chain.upsert).toHaveBeenCalledWith(
+        expect.objectContaining({
+          notification_hour: 9,
+          notification_timezone: 'Europe/Rome',
+          browser_notifications_enabled: true,
+          email_notifications_enabled: true,
+          expedition_notifications_enabled: false,
+        }),
+        { onConflict: 'user_id' },
+      );
+      expect(chain.upsert.mock.calls[0][0]).not.toHaveProperty('telegram_chat_id');
     });
 
     it('records notification_settings_saved and shows unlock toasts after a successful save', async () => {
@@ -196,47 +219,19 @@ describe('notificationService', () => {
       }];
       mockRecordClientEvent.mockResolvedValue(unlocked);
 
-      await upsertSettings('chat-1', 9, 'Europe/Rome', true, true);
+      await saveNotificationPreferences(preferences);
 
-      const chain = mockFrom.mock.results[0]?.value as { upsert: ReturnType<typeof vi.fn> };
-      expect(chain.upsert).toHaveBeenCalledWith(
-        expect.objectContaining({
-          telegram_chat_id: 'chat-1',
-          notification_hour: 9,
-          notification_timezone: 'Europe/Rome',
-          browser_notifications_enabled: true,
-          email_notifications_enabled: true,
-          expedition_notifications_enabled: false,
-        }),
-        { onConflict: 'user_id' },
-      );
       expect(mockRecordClientEvent).toHaveBeenCalledWith('notification_settings_saved');
       expect(mockShowUnlockToasts).toHaveBeenCalledWith(unlocked);
-    });
-
-    it('stores the expedition return preference', async () => {
-      mockAuthenticatedUser();
-      setupFromMocks({ notification_settings: { data: null, error: null } });
-
-      await upsertSettings('chat-1', 9, 'Europe/Rome', true, false, true);
-
-      const chain = mockFrom.mock.results[0]?.value as { upsert: ReturnType<typeof vi.fn> };
-      expect(chain.upsert).toHaveBeenCalledWith(
-        expect.objectContaining({ expedition_notifications_enabled: true }),
-        { onConflict: 'user_id' },
-      );
     });
 
     it('does not record an achievement event when the database upsert fails', async () => {
       mockAuthenticatedUser();
       setupFromMocks({ notification_settings: { data: null, error: new Error('DB error') } });
 
-      await expect(
-        upsertSettings('chat-1', 9, 'Europe/Rome', true, false),
-      ).rejects.toThrow('DB error');
+      await expect(saveNotificationPreferences(preferences)).rejects.toThrow('DB error');
 
       expect(mockRecordClientEvent).not.toHaveBeenCalled();
-      expect(mockShowUnlockToasts).not.toHaveBeenCalled();
     });
 
     it('still resolves when recording the achievement event fails', async () => {
@@ -245,18 +240,79 @@ describe('notificationService', () => {
       mockRecordClientEvent.mockRejectedValue(new Error('Edge function failed'));
       const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
-      await expect(
-        upsertSettings('chat-1', 9, 'Europe/Rome', true, false),
-      ).resolves.toBeUndefined();
+      await expect(saveNotificationPreferences(preferences)).resolves.toBeUndefined();
 
-      expect(mockRecordClientEvent).toHaveBeenCalledWith('notification_settings_saved');
       expect(mockShowUnlockToasts).not.toHaveBeenCalled();
       expect(errorSpy).toHaveBeenCalledWith(
         'Failed to record notification_settings_saved achievement event:',
         expect.any(Error),
       );
-
       errorSpy.mockRestore();
+    });
+  });
+
+  describe('saveTelegramChatId', () => {
+    it('saves the chat and records the achievement event', async () => {
+      mockAuthenticatedUser();
+      setupFromMocks({ notification_settings: { data: null, error: null } });
+      mockRecordClientEvent.mockResolvedValue([]);
+
+      await saveTelegramChatId('-100123');
+
+      const chain = mockFrom.mock.results[0]?.value as { upsert: ReturnType<typeof vi.fn> };
+      expect(chain.upsert).toHaveBeenCalledWith(
+        expect.objectContaining({ telegram_chat_id: '-100123' }),
+        { onConflict: 'user_id' },
+      );
+      expect(mockRecordClientEvent).toHaveBeenCalledWith('notification_settings_saved');
+    });
+
+    it('clears the chat to disconnect, without an achievement event', async () => {
+      mockAuthenticatedUser();
+      setupFromMocks({ notification_settings: { data: null, error: null } });
+
+      await saveTelegramChatId('');
+
+      expect(mockRecordClientEvent).not.toHaveBeenCalled();
+    });
+
+    it('throws when the database refuses', async () => {
+      mockAuthenticatedUser();
+      setupFromMocks({ notification_settings: { data: null, error: new Error('DB error') } });
+
+      await expect(saveTelegramChatId('42')).rejects.toThrow('DB error');
+    });
+  });
+
+  describe('createTelegramLink', () => {
+    it('returns the links the server made', async () => {
+      const link = { chatUrl: 'https://t.me/Bot?start=abc', groupUrl: 'https://t.me/Bot?startgroup=abc', expiresAt: '2026-07-06T12:15:00Z' };
+      mockInvoke.mockResolvedValue({ data: link, error: null });
+
+      await expect(createTelegramLink()).resolves.toEqual(link);
+      expect(mockInvoke).toHaveBeenCalledWith('telegram-connect', { body: { action: 'createLink' } });
+    });
+
+    it('throws when the server fails', async () => {
+      mockInvoke.mockResolvedValue({ data: null, error: new Error('Edge function error') });
+
+      await expect(createTelegramLink()).rejects.toThrow('Edge function error');
+    });
+  });
+
+  describe('sendTelegramTestMessage', () => {
+    it('asks the server to send the test message', async () => {
+      mockInvoke.mockResolvedValue({ data: { sent: true }, error: null });
+
+      await sendTelegramTestMessage();
+
+      expect(mockInvoke).toHaveBeenCalledWith('telegram-connect', { body: { action: 'sendTest' } });
+    });
+
+    it('throws when the message could not be sent', async () => {
+      mockInvoke.mockResolvedValue({ data: null, error: new Error('Edge function error') });
+
+      await expect(sendTelegramTestMessage()).rejects.toThrow('Edge function error');
     });
   });
 

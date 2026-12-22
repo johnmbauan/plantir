@@ -66,7 +66,7 @@ describe('UserMenu', () => {
     renderUserMenu();
 
     await user.hover(await screen.findByRole('button', { name: 'Account menu' }));
-    expect(await screen.findByRole('menuitem', { name: 'Profile' })).toBeInTheDocument();
+    expect(await screen.findByRole('menuitem', { name: 'Settings' })).toBeInTheDocument();
     expect(screen.queryByRole('menuitem', { name: 'Get started' })).not.toBeInTheDocument();
   });
 
@@ -95,7 +95,7 @@ describe('UserMenu', () => {
     renderUserMenu();
 
     await user.hover(await screen.findByRole('button', { name: 'Account menu' }));
-    expect(await screen.findByRole('menuitem', { name: 'Profile' })).toBeInTheDocument();
+    expect(await screen.findByRole('menuitem', { name: 'Settings' })).toBeInTheDocument();
     expect(screen.queryByRole('menuitem', { name: 'Get started' })).not.toBeInTheDocument();
   });
 
@@ -116,14 +116,14 @@ describe('UserMenu', () => {
     expect(await screen.findByText('Dashboard page')).toBeInTheDocument();
   });
 
-  it('navigates to profile from the menu', async () => {
+  it('leaves Profile out, since the profile lives in Settings', async () => {
     const user = userEvent.setup();
     renderUserMenu();
 
     await user.hover(await screen.findByRole('button', { name: 'Account menu' }));
-    await user.click(await screen.findByRole('menuitem', { name: 'Profile' }));
+    await screen.findByRole('menuitem', { name: 'Settings' });
 
-    expect(await screen.findByText('Profile page')).toBeInTheDocument();
+    expect(screen.queryByRole('menuitem', { name: 'Profile' })).not.toBeInTheDocument();
   });
 
   it('navigates to settings from the menu', async () => {

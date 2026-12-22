@@ -22,7 +22,7 @@ vi.mock('@/pages/SensorsPage', () => ({
   default: () => <div>Sensors page</div>,
 }));
 
-vi.mock('@/pages/SettingsPage', () => ({
+vi.mock('@/pages/settings/SettingsPage', () => ({
   default: () => <div>Settings page</div>,
 }));
 
@@ -118,6 +118,15 @@ describe('App', () => {
 
     expect(await screen.findByText('Sensors page')).toBeInTheDocument();
     expect(window.location.pathname).toBe('/sensors');
+  });
+
+  it('sends the old Profile address to Settings, where the profile now lives', async () => {
+    mockSession(buildSession());
+
+    renderApp('/profile');
+
+    expect(await screen.findByText('Settings page')).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/settings');
   });
 
   it('renders the not-found page for an unknown address', async () => {

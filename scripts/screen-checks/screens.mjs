@@ -36,13 +36,19 @@ export const SCREENS = [
   { name: 'plant-edit', path: '/plants/1/edit', isSignedIn: true },
   { name: 'sensors', path: '/sensors', isSignedIn: true },
   { name: 'garden', path: '/garden', isSignedIn: true },
-  { name: 'profile', path: '/profile', isSignedIn: true },
   { name: 'settings', path: '/settings', isSignedIn: true },
+  {
+    // Opens the fallback that takes a Telegram chat id typed by hand.
+    name: 'settings-telegram-chat-id',
+    path: '/settings',
+    isSignedIn: true,
+    openOnPage: (page, text) => page.getByRole('button', { name: text('settings.telegram.manualToggle') }).click(),
+  },
 
   { name: 'add-plant', path: '/plants', isSignedIn: true, openOnPage: (page, text) => page.getByRole('button', { name: text('dashboard.addPlant') }).first().click() },
   { name: 'plant-photo', path: '/plants/1', isSignedIn: true, openOnPage: (page, text) => page.getByRole('button', { name: text('plantDetail.viewFullSizeAria', { name: 'Basilico' }) }).click() },
   { name: 'delete-plant', path: '/plants/1/edit', isSignedIn: true, openOnPage: (page, text) => page.getByRole('button', { name: text('plantPage.deleteNamed', { name: 'Basilico' }) }).click() },
-  { name: 'profile-photo', path: '/profile', isSignedIn: true, openOnPage: (page, text) => page.getByRole('button', { name: text('profile.avatar.viewAria') }).click() },
+  { name: 'profile-photo', path: '/settings', isSignedIn: true, openOnPage: (page, text) => page.getByRole('button', { name: text('profile.avatar.viewAria') }).click() },
   { name: 'sensor-setup', path: '/sensors?register=1', isSignedIn: true },
   {
     name: 'sensor-setup-connect',

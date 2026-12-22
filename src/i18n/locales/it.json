@@ -111,7 +111,6 @@
     "userMenu": {
       "accountMenuAria": "Menu account",
       "yourProfileAlt": "Il tuo profilo",
-      "profile": "Profilo",
       "settings": "Impostazioni",
       "onboarding": "Guida iniziale",
       "signOut": "Esci"
@@ -290,8 +289,8 @@
       "title": "Impostazioni",
       "language": {
         "title": "Lingua",
-        "it": "IT",
-        "en": "EN",
+        "it": "Italiano",
+        "en": "English",
         "saved": {
           "title": "Lingua aggiornata",
           "message": "La lingua dell'interfaccia è stata impostata su italiano."
@@ -299,31 +298,56 @@
       },
       "notifications": {
         "title": "Notifiche",
-        "description": "Ricevi promemoria per l'annaffiatura, avvisi di sensore offline e novità del giardino nell'app, via email o su Telegram.",
-        "expeditions": "Rientro dalle missioni via email o Telegram",
-        "expeditionsDescription": "Gli avvisi nell'app restano sempre attivi. Questa opzione invia anche un'email o un messaggio su Telegram quando la squadra rientra.",
-        "inApp": "Notifiche nell'app",
-        "email": "Notifiche via email",
-        "emailDescription": "Invieremo un riepilogo giornaliero a {{email}}.",
-        "emailDescriptionMissing": "Invieremo un riepilogo giornaliero all'indirizzo email del tuo account.",
-        "scheduleTitle": "Programmazione",
-        "scheduleDescription": "Gli avvisi giornalieri vengono inviati all'orario scelto, in base al tuo fuso orario.",
-        "notificationTime": "Orario di invio",
-        "timezone": "Fuso orario"
+        "description": "Promemoria per l'acqua, sensori silenziosi e novità dal Giardino.",
+        "expeditions": "Rientri dalle spedizioni per email o Telegram",
+        "expeditionsDescription": "Nell'app li vedi sempre.",
+        "inApp": "Nell'app",
+        "email": "Per email",
+        "emailDescription": "Un riepilogo al giorno a {{email}}.",
+        "emailDescriptionMissing": "Un riepilogo al giorno all'email del tuo account.",
+        "notificationTime": "Invia gli avvisi giornalieri alle",
+        "timezone": "Fuso orario",
+        "inAppDescription": "Sotto la campanella in cima a ogni pagina."
       },
       "telegram": {
         "title": "Telegram",
-        "description": "Ricevi gli avvisi anche su Telegram, oltre che nell'app.",
-        "optionalBadge": "Facoltativo",
+        "description": "Facoltativo. Gli stessi avvisi, in una chat di Telegram.",
         "chatIdLabel": "Chat ID di Telegram",
         "chatIdPlaceholder": "es. 123456789",
-        "chatIdDescription": "Lascia vuoto questo campo se preferisci ricevere gli avvisi solo nell'app o via email."
+        "chatIdDescription": "Lascia vuoto questo campo se preferisci ricevere gli avvisi solo nell'app o via email.",
+        "connect": "Collega Telegram",
+        "connectHint": "Telegram si apre con il bot di Plantir. Premi Avvia lì, poi torna qui. Non dovrai cercare nessun numero.",
+        "connectGroup": "Invia invece gli avvisi a un gruppo di famiglia",
+        "waiting": "In attesa che tu prema Avvia su Telegram…",
+        "openTelegram": "Apri Telegram",
+        "expired": "Il collegamento è scaduto. Premi di nuovo Collega Telegram.",
+        "linkFailed": "Non è stato possibile aprire Telegram. Riprova tra poco.",
+        "connected": "Collegato a Telegram",
+        "connectedHint": "Gli avvisi delle piante arrivano nella tua chat di Telegram.",
+        "sendTest": "Invia un messaggio di prova",
+        "testSent": "Inviato. Controlla Telegram.",
+        "testFailed": "Il messaggio di prova non è arrivato. Scollega e ricollega Telegram.",
+        "disconnect": "Scollega",
+        "manualToggle": "Inserisci invece un Chat ID",
+        "manualSave": "Usa questa chat"
       },
-      "footerHint": "Le modifiche vengono applicate a tutti i tuoi sensori.",
-      "save": "Salva",
-      "saved": {
-        "title": "Salvato",
-        "message": "Impostazioni di notifica aggiornate."
+      "intro": "Le modifiche si salvano mentre le fai e valgono per tutti i tuoi sensori.",
+      "saveStatus": {
+        "saving": "Salvataggio…",
+        "saved": "Salvato",
+        "failed": "Non salvato. Riprova."
+      },
+      "you": {
+        "title": "Tu",
+        "description": "Come appari in Plantir.",
+        "addPhoto": "Aggiungi una foto",
+        "changePhoto": "Cambia foto",
+        "removePhoto": "Rimuovi foto",
+        "photoFailed": "La foto non è stata salvata. Provane un'altra.",
+        "nickname": "Soprannome",
+        "nicknamePlaceholder": "Come vuoi che ti chiamiamo?",
+        "email": "Email",
+        "emailManaged": "La gestisce l'amministratore del tuo account."
       }
     },
     "telegramSetup": {
@@ -349,27 +373,10 @@
       "errorGeneric": "Impossibile verificare il Chat ID. Controlla il numero e riprova."
     },
     "profile": {
-      "title": "Profilo",
-      "subtitle": "Scegli come mostrarti su Plantir.",
-      "nickname": "Soprannome",
-      "nicknamePlaceholder": "Come vuoi che ti chiamiamo?",
-      "nicknameOptional": "Facoltativo",
-      "email": "Email",
-      "emailDescription": "Gestita dall'amministratore del tuo account.",
-      "save": "Salva",
-      "saved": {
-        "title": "Salvato",
-        "message": "Profilo aggiornato."
-      },
       "avatar": {
         "fileAria": "File foto profilo",
         "alt": "Avatar del profilo",
         "viewAria": "Visualizza foto profilo",
-        "editAria": "Modifica foto profilo",
-        "upload": "Carica",
-        "uploadPhoto": "Carica foto",
-        "replacePhoto": "Sostituisci foto",
-        "removePhoto": "Rimuovi foto",
         "modalTitle": "Foto profilo",
         "enlargedAlt": "Foto profilo ingrandita"
       }

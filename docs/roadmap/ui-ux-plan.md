@@ -193,10 +193,10 @@ A page for managing sensors: setting them up, calibrating, editing and deleting 
 
 ### Setup and calibration
 
-- Built for a phone first. Joining the sensor's Wi-Fi can cut off the internet, so all instructions and the code stay on one screen that works offline, and progress survives closing the page. Progress already survives: done in step 7.
+- Built for a phone first. Joining the sensor's Wi-Fi can cut off the internet, so all instructions and the code stay on one screen that works offline, and progress survives closing the page. Done in step 7: setup has three steps, fills the screen on phones and keeps its buttons at the bottom.
 - Step names are visible. Done in step 7: on phones only the current step shows its name, so the row still fits.
-- Each step gets a drawing of the real sensor: twist the cap, press Restart, three green flashes.
-- Calibration uses the same cut-away view, with the probe in air, then in a glass up to the white line, moving with the live reading. Today the picture for "your sensor" is a floppy disk.
+- Each step gets a drawing of the real sensor: twist the cap, press Restart, three green flashes. Done in step 7.
+- Calibration shows the probe in air, then in a glass up to the white line, with each reading on a gauge from air to water and how to move the sensor. Done in step 7.
 
 ### Garden
 
@@ -234,9 +234,9 @@ Done in step 6. The three setup photos do not exist yet, so each step shows a dr
 ### Sign in, profile and settings
 
 - Sign-in pages show the Garden painting for the current time of day, and gain the language switch. The painting is done, in step 6, and the language switch in step 7.
-- Profile moves into Settings. It has two fields.
-- Settings save as you change them. Today language saves instantly and everything else needs a button at the bottom.
-- Telegram becomes one button that opens the bot already linked to the account.
+- Profile moves into Settings, as "You": the photo, the nickname and the email. Done in step 7.
+- Settings save as you change them. Done in step 7.
+- Telegram becomes one button that opens the bot already linked to the account. Done in step 7; it works once the two new server functions are deployed, as the technical notes say.
 
 ### Phones
 
@@ -290,7 +290,7 @@ Each step can ship on its own.
 | 4. Plant page and Sensors (done) | New chart, editing in place, end of Plants Center | Finishes the everyday path |
 | 5. Garden (done) | Full-width scene, team picker, profiles, journal | Independent of 3 and 4 |
 | 6. Landing and sign-in (done) | Cut-away page, interactive pot, the Garden painting behind sign-in. Pages already load separately. | Reuses the pot drawing |
-| 7. Setup and settings | Phone-first setup, calibration view, Telegram link. Saved setup progress, step names and the language switch on sign-in pages are done. | Needs testing with a real sensor |
+| 7. Setup and settings (done) | Phone-first setup, calibration view, Profile in Settings, saving as you go, Telegram link | Needs testing with a real sensor |
 | 8. Phone layout (done) | Every page and dialog checked and fixed on phones, as described in "Phones" | Independent of 4 to 7, so it can start now. Every later step keeps to it. |
 
 ### Technical notes
@@ -311,7 +311,15 @@ Each step can ship on its own.
 - **Step 6, sign-in pages:** the four sign-in cards sit on `src/components/SignInBackground.tsx`, which shows the Garden painting for the time of day.
 - **Step 7, saved setup progress:** once the setup code exists, the setup guide saves its step, plant and code on the device, in `src/components/DeviceRegistrationWizard/savedSetupProgress.ts`. Opening Sensors again continues from there with the same code, until the code expires. Only the account that made the code can continue with it.
 - **Step 7, language switch:** `src/components/SignInHeader.tsx` puts the switch beside the logo on the four sign-in pages. On the page that sets the first password, the language chosen becomes the account's language.
-- **Step 7, still open:** the Telegram link needs a small server endpoint to receive the bot's start message.
+- **Step 7, sensor setup:** `src/components/DeviceRegistrationWizard/steps/ConnectStep.tsx` puts every instruction, with its drawing, and the setup code on one screen. Saved progress moved to a new key, `plantir.sensorSetupProgress.v2`, because the steps changed; progress saved by the old four-step setup is ignored.
+- **Step 7, sensor's own page:** the sensor's Wi-Fi page still names the code field "Setup or reconnect code from Plants Center". That text is in the firmware, `arduino/humidity_remote_controlled/WifiProvisioner.cpp`, and changes only when the sensors are flashed again.
+- **Step 7, calibration:** `src/components/DeviceCalibrationWizard/steps/ReadingStep.tsx` shows the dry and the wet step. The gauge runs from the driest reading calibration accepts (3000) to the wettest (600), in `calibrationValidation.ts`. "N seconds ago" and the two-minute countdown use the time this page received each reading, not the server's clock. The countdowns must match `CALIBRATION_INTERVAL_MS` and `CALIBRATION_DURATION_MS` in `CalibrationRunner.cpp`.
+- **Step 7, Settings:** the page is `src/pages/settings/SettingsPage.tsx`, with one file per part. `/profile` now opens Settings. Notification choices save without the Telegram chat, so a chat linked while Settings is open is never overwritten.
+- **Step 7, Telegram link:** "Connect Telegram" asks `supabase/functions/telegram-connect` for a one-time code, valid 15 minutes, and opens the bot with it. When the person presses Start, Telegram sends the code to `supabase/functions/telegram-webhook`, which stores the chat and replies. Settings checks every 3 seconds until the chat appears. Typing a chat id by hand still works, under "Enter a chat ID instead". Before the button works, these must be done once:
+  1. Apply the migration `20261222120000_telegram_link_tokens.sql` with `supabase db push`.
+  2. Deploy the functions with `supabase functions deploy telegram-connect telegram-webhook`.
+  3. Choose a random secret and store it with `supabase secrets set TELEGRAM_WEBHOOK_SECRET=<secret>`.
+  4. Tell Telegram where to send the bot's messages: `curl "https://api.telegram.org/bot<bot token>/setWebhook" -d url=https://<project>.supabase.co/functions/v1/telegram-webhook -d secret_token=<secret>`.
 - **Step 8, screen checks:** `npm run check:screens` opens all 37 screens at 320, 390 and 430 px in both languages, about a minute in all. The code is in `scripts/screen-checks/`: `screens.mjs` lists the screens and how to open each, `measurements.mjs` holds the checks, and `madeUpAccount.mjs` answers in place of Supabase. Add a screen there when a step adds one. It measures against the phone's screen, not the browser window, because a phone browser widens its window to fit a page that is too wide. It does not measure contrast: the step 2 contrast checks are not in the repository.
 - **Tests:** every new component, hook and function gets its own test file, and test cases move with any logic that moves.
 

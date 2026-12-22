@@ -102,7 +102,6 @@ export default function UserMenu() {
       </Menu.Target>
 
       <Menu.Dropdown>
-        <Menu.Item onClick={() => navigate("/profile")}>{t("userMenu.profile")}</Menu.Item>
         <Menu.Item onClick={() => navigate("/settings")}>{t("userMenu.settings")}</Menu.Item>
         {showOnboardingItem && (
           <Menu.Item onClick={() => void handleRestoreOnboarding()}>
