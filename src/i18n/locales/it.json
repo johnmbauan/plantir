@@ -529,38 +529,32 @@
       "title": "Configura un sensore",
       "steps": {
         "prepare": "Preparazione",
-        "setupCode": "Codice di configurazione",
         "connect": "Connessione",
         "waiting": "In attesa"
       },
       "prepare": {
         "title": "Preparazione",
-        "pcRecommendation": "Per comodità, ti consigliamo di completare questa configurazione da un computer.",
         "intro": "Questa procedura guidata ti aiuterà a registrare un sensore di umidità Plantir e ad associarlo al tuo account.",
         "assignPlant": "Associa a una pianta (facoltativo)",
         "assignPlantPlaceholder": "Scegli una pianta",
         "haveSerialNumber": "Ho già un numero di serie"
       },
-      "setupCode": {
-        "title": "Codice di configurazione",
-        "intro": "Copia questo codice: dovrai incollarlo nel portale Wi-Fi del sensore nei passaggi successivi.",
-        "generating": "Generazione del codice in corso…",
-        "copy": "Copia codice",
-        "copied": "Copiato",
-        "expiresAt": "Scade alle {{time}}",
-        "generate": "Genera codice"
-      },
       "connect": {
-        "title": "Connettiti all'hotspot del sensore",
-        "copyCodeFirst": "Assicurati di aver copiato il codice di configurazione del passaggio precedente.",
-        "openCap": "Ruota leggermente il coperchio del sensore in senso antiorario, poi sfilalo verso l'alto.",
-        "pressRestart": "Premi il pulsante <bold>RESTART</bold> sul lato del sensore: il LED verde all'interno lampeggerà tre volte. Il sensore attiverà quindi una rete Wi-Fi chiamata <bold>Plantir-Device-Setup</bold>.",
-        "connectHotspot": "Dal telefono o dal computer, connettiti alla rete Wi-Fi <bold>Plantir-Device-Setup</bold>. Si aprirà automaticamente una pagina di configurazione simile a questa:",
+        "pressRestart": "<bold>2. Premi Restart</bold>, il piccolo pulsante sul lato del sensore.",
         "portalHomeAlt": "Schermata principale del portale Wi-Fi",
-        "configureWifi": "Tocca <bold>Configure WiFi</bold>, seleziona la tua rete Wi-Fi di casa e inserisci la password.",
         "portalConfigureAlt": "Schermata di configurazione della rete nel portale Wi-Fi",
-        "waitPortalClose": "Incolla il codice di configurazione nel campo <bold>Plantir Setup</bold> e tocca <bold>Save</bold>. Attendi che la finestra <bold>Plantir-Device-Setup</bold> si chiuda automaticamente.",
-        "iveConnected": "Ho connesso il sensore"
+        "offlineNote": "Il telefono potrebbe perdere internet mentre è collegato al Wi-Fi del sensore. Tutto quello che ti serve è in questa schermata, e Plantir si ricorda a che punto sei.",
+        "twistCap": "<bold>1. Ruota il tappo un po' verso sinistra</bold>, poi sollevalo.",
+        "waitForFlashes": "<bold>3. Aspetta tre lampeggi verdi.</bold> Nessun lampeggio? Ricaricalo, poi premi di nuovo Restart.",
+        "joinWifi": "<bold>4. Collegati al Wi-Fi chiamato Plantir-Device-Setup.</bold> Si apre una pagina da sola. Se non si apre, vai su 192.168.4.1.",
+        "pasteCode": "<bold>5. In quella pagina, tocca Configure WiFi.</bold> Scegli il Wi-Fi di casa, scrivi la password, incolla questo codice nel campo del codice di configurazione, poi premi Save.",
+        "showPortal": "Guarda com'è quella pagina",
+        "generating": "Sto creando il codice di configurazione…",
+        "generate": "Crea un codice di configurazione",
+        "copy": "Copia il codice",
+        "copied": "Copiato",
+        "worksUntil": "Valido fino alle {{time}}",
+        "pressedSave": "Ho premuto Save"
       },
       "waiting": {
         "title": "In attesa della registrazione",

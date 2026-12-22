@@ -1,8 +1,9 @@
 import type { PairingBundle } from "@/types";
 
-const STORAGE_KEY = "plantir.sensorSetupProgress";
+/** Names the saved progress. The name changed when the setup code and the instructions became one step. */
+const STORAGE_KEY = "plantir.sensorSetupProgress.v2";
 const FIRST_SAVED_STEP = 1;
-const LAST_SAVED_STEP = 3;
+const LAST_SAVED_STEP = 2;
 
 /**
  * Holds how far a person got in sensor setup once the setup code exists, so that closing or
@@ -12,7 +13,7 @@ const LAST_SAVED_STEP = 3;
 export interface SavedSetupProgress {
   /** The account that made the setup code: only that account may continue with it. */
   userId: string;
-  /** The step to return to: the setup code, connecting, or waiting for the sensor. */
+  /** The step to return to: connecting the sensor with the setup code, or waiting for it. */
   step: number;
   plantId: string | null;
   pairing: PairingBundle;

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Modal, Stepper, Button, Group } from "@mantine/core";
+import { useMediaQuery } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
 import { useTranslation } from "react-i18next";
 import { createPairingBundle, pollPairingToken } from "@/services/deviceService";
@@ -7,16 +8,22 @@ import type { PairingBundle } from "@/types";
 import { getErrorMessage } from "@/utils/error";
 import { evaluateAndToastUnlocks } from "@/services/achievementService";
 import PrepareStep from "./steps/PrepareStep";
-import SetupCodeStep from "./steps/SetupCodeStep";
 import ConnectStep from "./steps/ConnectStep";
 import WaitingStep from "./steps/WaitingStep";
 import CompletedStep from "./steps/CompletedStep";
 import DeviceCalibrationWizard from "@/components/DeviceCalibrationWizard";
 import { useAuth } from "@/context/AuthContext";
 import { forgetSetupProgress, readSavedSetupProgress, saveSetupProgress } from "./savedSetupProgress";
+import "./DeviceRegistrationWizard.css";
 
 const POLL_INTERVAL_MS = 2000;
 const POLL_TIMEOUT_MS = 3 * 60 * 1000;
+
+/** The steps of setup, in order: choosing a plant, connecting the sensor with the setup code, and waiting for it. */
+const PREPARE_STEP = 0;
+const CONNECT_STEP = 1;
+const WAITING_STEP = 2;
+const COMPLETED_STEP = 3;
 
 import type { PlantOption } from "@/components/DeviceFormModal/types";
 
@@ -45,6 +52,7 @@ export default function DeviceRegistrationWizard({
   initialPlantId = null,
 }: Props) {
   const { t } = useTranslation();
+  const isPhone = useMediaQuery("(max-width: 47.99em)");
   const { user } = useAuth();
   const userId = user?.id ?? null;
   // Continues from where setup was when the page was closed, with the same setup code.
@@ -116,15 +124,14 @@ export default function DeviceRegistrationWizard({
 
   useEffect(() => {
     if (!opened) return;
-    if (active === 1 && !pairing && !pairingLoading) {
-      // Trigger one bundle generation when setup-code step is first reached.
+    if (active === CONNECT_STEP && !pairing && !pairingLoading) {
+      // Makes one setup code when the connect step is first reached.
       void generateBundle();
     }
   }, [opened, active, pairing, pairingLoading, generateBundle]);
 
   useEffect(() => {
-    if (!opened || active !== 3 || !pairing) return;
-
+    if (!opened || active !== WAITING_STEP || !pairing) return;
 
     pollStartedAtRef.current = Date.now();
     setWaitingTimedOut(false);
@@ -144,7 +151,7 @@ export default function DeviceRegistrationWizard({
           setRegisteredSerial(result.serialNumber ?? null);
           setRegisteredDeviceId(result.deviceId ?? null);
           forgetSetupProgress();
-          setActive(4);
+          setActive(COMPLETED_STEP);
           didRegisterRef.current = true;
           onRegistered();
           void evaluateAndToastUnlocks(t);
@@ -168,8 +175,8 @@ export default function DeviceRegistrationWizard({
     };
   }, [opened, active, pairing, onRegistered, pollGeneration, t]);
 
-  const nextStep = () => setActive((current) => Math.min(current + 1, 4));
-  const prevStep = () => setActive((current) => Math.max(current - 1, 0));
+  const nextStep = () => setActive((current) => Math.min(current + 1, COMPLETED_STEP));
+  const prevStep = () => setActive((current) => Math.max(current - 1, PREPARE_STEP));
 
   return (
     <>
@@ -178,8 +185,10 @@ export default function DeviceRegistrationWizard({
       onClose={handleClose}
       title={t("registrationWizard.title")}
       size="lg"
+      fullScreen={isPhone}
       closeOnClickOutside={false}
       closeButtonProps={{ "aria-label": t("common.close") }}
+      classNames={{ content: "setup-wizard" }}
     >
       <Stepper active={active} onStepClick={setActive} allowNextStepsSelect={false} size="sm" iconSize={22} wrap={false} className="setup-stepper">
         <Stepper.Step label={t("registrationWizard.steps.prepare")}>
@@ -194,12 +203,8 @@ export default function DeviceRegistrationWizard({
           />
         </Stepper.Step>
 
-        <Stepper.Step label={t("registrationWizard.steps.setupCode")}>
-          <SetupCodeStep pairing={pairing} loading={pairingLoading} onGenerate={() => void generateBundle()} />
-        </Stepper.Step>
-
         <Stepper.Step label={t("registrationWizard.steps.connect")}>
-          <ConnectStep />
+          <ConnectStep pairing={pairing} loading={pairingLoading} onGenerate={() => void generateBundle()} />
         </Stepper.Step>
 
         <Stepper.Step label={t("registrationWizard.steps.waiting")}>
@@ -207,7 +212,7 @@ export default function DeviceRegistrationWizard({
             timedOut={waitingTimedOut}
             error={waitingError}
             onKeepWaiting={() => { setWaitingTimedOut(false); setPollGeneration((n) => n + 1); }}
-            onRegenerateCode={() => { setActive(1); setPairing(null); }}
+            onRegenerateCode={() => { setActive(CONNECT_STEP); setPairing(null); }}
           />
         </Stepper.Step>
 
@@ -216,17 +221,17 @@ export default function DeviceRegistrationWizard({
         </Stepper.Completed>
       </Stepper>
 
-      <Group justify="space-between" mt="xl" className="dialog-actions">
-        {active < 4 ? (
+      <Group justify="space-between" mt="xl" className="dialog-actions setup-wizard__actions">
+        {active < COMPLETED_STEP ? (
           <>
-            <Button variant="default" onClick={active === 0 ? handleClose : prevStep}>
-              {active === 0 ? t("common.cancel") : t("common.back")}
+            <Button variant="default" onClick={active === PREPARE_STEP ? handleClose : prevStep}>
+              {active === PREPARE_STEP ? t("common.cancel") : t("common.back")}
             </Button>
             <Button
               onClick={nextStep}
-              disabled={(active === 1 && (!pairing || pairingLoading)) || active === 3}
+              disabled={(active === CONNECT_STEP && (!pairing || pairingLoading)) || active === WAITING_STEP}
             >
-              {active === 2 ? t("registrationWizard.connect.iveConnected") : t("common.next")}
+              {active === CONNECT_STEP ? t("registrationWizard.connect.pressedSave") : t("common.next")}
             </Button>
           </>
         ) : (

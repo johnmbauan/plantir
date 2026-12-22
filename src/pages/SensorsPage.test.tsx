@@ -74,11 +74,11 @@ function SensorsPageWhenSignedIn() {
   return user ? <SensorsPage /> : null;
 }
 
-/** Saves sensor setup that the signed-in test person left at its third step. */
+/** Saves sensor setup that the signed-in test person left while waiting for the sensor. */
 function saveUnfinishedSetup(userId: string) {
-  localStorage.setItem('plantir.sensorSetupProgress', JSON.stringify({
+  localStorage.setItem('plantir.sensorSetupProgress.v2', JSON.stringify({
     userId,
-    step: 3,
+    step: 2,
     plantId: null,
     pairing: { tokenId: 'token-1', bundle: 'setup-code', expiresAt: new Date(Date.now() + 600_000).toISOString() },
   }));

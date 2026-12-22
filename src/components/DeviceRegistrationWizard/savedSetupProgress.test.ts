@@ -30,22 +30,28 @@ describe('savedSetupProgress', () => {
     saveSetupProgress(PROGRESS);
 
     expect(readSavedSetupProgress('user-1', Date.parse('2026-12-22T11:00:00Z'))).toBeNull();
-    expect(localStorage.getItem('plantir.sensorSetupProgress')).toBeNull();
+    expect(localStorage.getItem('plantir.sensorSetupProgress.v2')).toBeNull();
   });
 
   it('does not save the first step, before a setup code exists, or the last one', () => {
     saveSetupProgress({ ...PROGRESS, step: 0 });
     expect(readSavedSetupProgress('user-1', NOW)).toBeNull();
 
-    saveSetupProgress({ ...PROGRESS, step: 4 });
+    saveSetupProgress({ ...PROGRESS, step: 3 });
     expect(readSavedSetupProgress('user-1', NOW)).toBeNull();
   });
 
   it('ignores what it cannot read', () => {
-    localStorage.setItem('plantir.sensorSetupProgress', '{not json');
+    localStorage.setItem('plantir.sensorSetupProgress.v2', '{not json');
     expect(readSavedSetupProgress('user-1', NOW)).toBeNull();
 
-    localStorage.setItem('plantir.sensorSetupProgress', JSON.stringify({ ...PROGRESS, pairing: { tokenId: 'token-1' } }));
+    localStorage.setItem('plantir.sensorSetupProgress.v2', JSON.stringify({ ...PROGRESS, pairing: { tokenId: 'token-1' } }));
+    expect(readSavedSetupProgress('user-1', NOW)).toBeNull();
+  });
+
+  it('ignores progress saved before the setup code and the instructions became one step', () => {
+    localStorage.setItem('plantir.sensorSetupProgress', JSON.stringify(PROGRESS));
+
     expect(readSavedSetupProgress('user-1', NOW)).toBeNull();
   });
 

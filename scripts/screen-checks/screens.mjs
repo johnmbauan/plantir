@@ -45,12 +45,12 @@ export const SCREENS = [
   { name: 'profile-photo', path: '/profile', isSignedIn: true, openOnPage: (page, text) => page.getByRole('button', { name: text('profile.avatar.viewAria') }).click() },
   { name: 'sensor-setup', path: '/sensors?register=1', isSignedIn: true },
   {
-    name: 'sensor-setup-code',
+    name: 'sensor-setup-connect',
     path: '/sensors?register=1',
     isSignedIn: true,
     openOnPage: async (page, text) => {
       await page.getByRole('dialog').getByRole('button', { name: text('common.next') }).click();
-      await page.getByRole('dialog').getByRole('button', { name: text('registrationWizard.setupCode.copy') }).waitFor();
+      await page.getByRole('dialog').getByRole('button', { name: text('registrationWizard.connect.copy') }).waitFor();
     },
   },
   { name: 'calibration', path: '/sensors', isSignedIn: true, openOnPage: (page, text) => page.getByRole('row').nth(1).getByRole('button', { name: text('devicesTab.calibrateSensor') }).click() },

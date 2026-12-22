@@ -45,17 +45,19 @@ function getDialog() {
   return screen.getByRole('dialog', { name: 'Set up a sensor' });
 }
 
-async function advanceToSetupCode(user: ReturnType<typeof userEvent.setup>) {
+/** Goes from choosing a plant to the step with the instructions and the setup code. */
+async function advanceToConnect(user: ReturnType<typeof userEvent.setup>) {
   const dialog = getDialog();
   await user.click(within(dialog).getByRole('button', { name: 'Next' }));
   await waitFor(() => expect(createPairingBundle).toHaveBeenCalled());
 }
 
+/** Goes on to waiting for the sensor, once the setup code exists. */
 async function advanceToWaiting(user: ReturnType<typeof userEvent.setup>) {
-  await advanceToSetupCode(user);
-  const dialog = getDialog();
-  await user.click(within(dialog).getByRole('button', { name: 'Next' }));
-  await user.click(within(dialog).getByRole('button', { name: "I've connected the sensor" }));
+  await advanceToConnect(user);
+  const pressedSave = within(getDialog()).getByRole('button', { name: 'I pressed Save' });
+  await waitFor(() => expect(pressedSave).toBeEnabled());
+  await user.click(pressedSave);
 }
 
 describe('DeviceRegistrationWizard', () => {
@@ -129,7 +131,7 @@ describe('DeviceRegistrationWizard', () => {
     expect(onFinished).not.toHaveBeenCalled();
   });
 
-  it('advances from prepare to setup code step', async () => {
+  it('advances from prepare to the instructions and the setup code', async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
 
     renderWithProviders(
@@ -144,8 +146,10 @@ describe('DeviceRegistrationWizard', () => {
     const dialog = getDialog();
     await user.click(within(dialog).getByRole('button', { name: 'Next' }));
     await waitFor(() => {
-      expect(within(dialog).getByText(/Copy this setup code/i)).toBeInTheDocument();
+      expect(within(dialog).getByText('setup-code')).toBeInTheDocument();
     });
+    expect(within(dialog).getByText(/Twist the cap a little to the left/)).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Copy the code' })).toBeInTheDocument();
   });
 
   it('shows error when createPairingBundle fails', async () => {
@@ -170,7 +174,7 @@ describe('DeviceRegistrationWizard', () => {
     });
   });
 
-  it('disables Next on setup code step while pairing is loading', async () => {
+  it('waits for the setup code before offering to go on', async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     let resolveBundle: (value: unknown) => void;
     createPairingBundle.mockImplementation(
@@ -188,7 +192,7 @@ describe('DeviceRegistrationWizard', () => {
 
     await user.click(within(getDialog()).getByRole('button', { name: 'Next' }));
 
-    expect(within(getDialog()).getByRole('button', { name: 'Next' })).toBeDisabled();
+    expect(within(getDialog()).getByRole('button', { name: 'I pressed Save' })).toBeDisabled();
 
     resolveBundle!({
       tokenId: 'token-1',
@@ -197,7 +201,7 @@ describe('DeviceRegistrationWizard', () => {
     });
 
     await waitFor(() => {
-      expect(within(getDialog()).getByRole('button', { name: 'Next' })).toBeEnabled();
+      expect(within(getDialog()).getByRole('button', { name: 'I pressed Save' })).toBeEnabled();
     });
   });
 
@@ -319,7 +323,7 @@ describe('DeviceRegistrationWizard', () => {
     expect(pollPairingToken).toHaveBeenCalled();
   });
 
-  it('returns to setup code step when regenerating code', async () => {
+  it('returns to the setup code when making a new one', async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
 
     renderWithProviders(
@@ -342,7 +346,7 @@ describe('DeviceRegistrationWizard', () => {
     await user.click(within(getDialog()).getByRole('button', { name: 'Generate a new setup code' }));
 
     await waitFor(() => {
-      expect(within(getDialog()).getByText(/Copy this setup code/i)).toBeInTheDocument();
+      expect(within(getDialog()).getByRole('button', { name: 'Copy the code' })).toBeInTheDocument();
       expect(createPairingBundle).toHaveBeenCalled();
     });
   });
@@ -544,7 +548,7 @@ describe('DeviceRegistrationWizard', () => {
   });
 
   describe('when the page is closed or reloaded during setup', () => {
-    const SAVED_PROGRESS_KEY = 'plantir.sensorSetupProgress';
+    const SAVED_PROGRESS_KEY = 'plantir.sensorSetupProgress.v2';
 
     function renderSignedInWizard() {
       return renderWithProviders(
@@ -577,25 +581,39 @@ describe('DeviceRegistrationWizard', () => {
       const { unmount: closePage } = renderSignedInWizard();
       await within(await screen.findByRole('dialog', { name: 'Set up a sensor' }))
         .findByRole('button', { name: 'Next' });
-      await advanceToSetupCode(user);
-      await user.click(within(getDialog()).getByRole('button', { name: 'Next' }));
-      await waitFor(() => expect(readSavedProgress()).toMatchObject({ userId: 'user-1', step: 2, plantId: '7' }));
+      await advanceToConnect(user);
+      await waitFor(() => expect(readSavedProgress()).toMatchObject({ userId: 'user-1', step: 1, plantId: '7' }));
       closePage();
 
       renderSignedInWizard();
 
       const dialog = await screen.findByRole('dialog', { name: 'Set up a sensor' });
-      expect(within(dialog).getByRole('button', { name: "I've connected the sensor" })).toBeInTheDocument();
+      expect(within(dialog).getByText('setup-code')).toBeInTheDocument();
+      expect(within(dialog).getByRole('button', { name: 'I pressed Save' })).toBeEnabled();
+      expect(createPairingBundle).toHaveBeenCalledTimes(1);
+    });
+
+    it('continues waiting for the sensor after the page reloads', async () => {
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      const { unmount: closePage } = renderSignedInWizard();
+      await screen.findByRole('dialog', { name: 'Set up a sensor' });
+      await advanceToWaiting(user);
+      await waitFor(() => expect(readSavedProgress()).toMatchObject({ step: 2 }));
+      closePage();
+
+      renderSignedInWizard();
+
+      const dialog = await screen.findByRole('dialog', { name: 'Set up a sensor' });
+      expect(within(dialog).getByText('Waiting for registration')).toBeInTheDocument();
       await user.click(within(dialog).getByRole('button', { name: 'Back' }));
       expect(within(getDialog()).getByText('setup-code')).toBeInTheDocument();
-      expect(createPairingBundle).toHaveBeenCalledTimes(1);
     });
 
     it('forgets the saved progress when the person closes setup', async () => {
       const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
       renderSignedInWizard();
       await screen.findByRole('dialog', { name: 'Set up a sensor' });
-      await advanceToSetupCode(user);
+      await advanceToConnect(user);
       await waitFor(() => expect(readSavedProgress()).toMatchObject({ step: 1 }));
 
       await user.click(within(getDialog()).getByRole('button', { name: 'Close' }));
@@ -610,7 +628,7 @@ describe('DeviceRegistrationWizard', () => {
       renderSignedInWizard();
       await screen.findByRole('dialog', { name: 'Set up a sensor' });
       await advanceToWaiting(user);
-      expect(readSavedProgress()).toMatchObject({ step: 3 });
+      expect(readSavedProgress()).toMatchObject({ step: 2 });
 
       await vi.advanceTimersByTimeAsync(2000);
 

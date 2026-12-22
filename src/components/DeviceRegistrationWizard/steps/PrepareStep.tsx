@@ -1,5 +1,4 @@
-import { Stack, Text, Alert, Button } from "@mantine/core";
-import { IconDeviceDesktop } from "@tabler/icons-react";
+import { Stack, Text, Button } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 import type { PlantOption } from "@/components/DeviceFormModal/types";
 import PlantAssignmentSelect from "@/components/DeviceFormModal/PlantAssignmentSelect";
@@ -17,13 +16,6 @@ export default function PrepareStep({ plantOptions, plantId, onPlantChange, onUs
   return (
     <Stack gap="sm" mt="md">
       <Text className="card-title">{t("registrationWizard.prepare.title")}</Text>
-      <Alert
-        icon={<IconDeviceDesktop size={16} />}
-        color="green"
-        variant="light"
-      >
-        {t("registrationWizard.prepare.pcRecommendation")}
-      </Alert>
       <Text size="sm">
         {t("registrationWizard.prepare.intro")}
       </Text>

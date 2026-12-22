@@ -9,14 +9,13 @@ const plantOptions = [
 ];
 
 describe('PrepareStep', () => {
-  it('shows a recommendation to use a PC or laptop', () => {
+  it('says what setup does, without sending the person to a computer, since setup is made for phones', () => {
     renderWithProviders(
       <PrepareStep plantOptions={plantOptions} plantId={null} onPlantChange={vi.fn()} />,
     );
 
-    expect(
-      screen.getByText(/recommend completing this setup from a PC or laptop/i),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/registering a Plantir moisture sensor/i)).toBeInTheDocument();
+    expect(screen.queryByText(/PC or laptop/i)).not.toBeInTheDocument();
   });
 
   it('offers to enter a serial number by hand', async () => {

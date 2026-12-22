@@ -1,30 +1,59 @@
 import { describe, it, expect, vi } from 'vitest';
+import userEvent from '@testing-library/user-event';
 import { renderWithProviders, screen } from '@/test/render';
 import ConnectStep from './ConnectStep';
 
 vi.mock('@/assets/wifi-portal-home.png', () => ({ default: 'wifi-portal-home.png' }));
 vi.mock('@/assets/wifi-portal-configure.png', () => ({ default: 'wifi-portal-configure.png' }));
 
-describe('ConnectStep', () => {
-  it('renders hotspot connection instructions', () => {
-    renderWithProviders(<ConnectStep />);
+const pairing = {
+  tokenId: 'token-1',
+  bundle: 'setup-code-abc',
+  expiresAt: '2026-07-06T14:00:00Z',
+};
 
-    expect(screen.getByText('Connect to sensor hotspot')).toBeInTheDocument();
-    expect(screen.getByText(/Make sure the setup code from the previous step is copied/i)).toBeInTheDocument();
-    expect(
-      screen.getByText(/Slightly twist the cap of the sensor counter-clockwise, then pull it up/i),
-    ).toBeInTheDocument();
-    expect(screen.getByText('RESTART')).toBeInTheDocument();
-    expect(screen.getByText(/the chip inside the Plantir sensor will light a green LED three times in a row/i)).toBeInTheDocument();
-    expect(screen.getAllByText(/Plantir-Device-Setup/i).length).toBeGreaterThan(0);
+describe('ConnectStep', () => {
+  it('shows every instruction and the code on one screen', () => {
+    renderWithProviders(<ConnectStep pairing={pairing} loading={false} onGenerate={vi.fn()} />);
+
+    expect(screen.getByText(/Everything you need is on this screen/)).toBeInTheDocument();
+    expect(screen.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      '1. Twist the cap a little to the left, then lift it off.',
+      '2. Press Restart, the small button on the side of the sensor.',
+      '3. Wait for three green flashes. No flashes? Charge it, then press Restart again.',
+      '4. Join the Wi-Fi called Plantir-Device-Setup. A page opens by itself. If it does not, open 192.168.4.1.',
+    ]);
+    expect(screen.getByText(/On that page, tap Configure WiFi/)).toBeInTheDocument();
+    expect(screen.getByText('setup-code-abc')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Copy the code' })).toBeInTheDocument();
+    expect(screen.getByText(/^Works until /)).toBeInTheDocument();
+  });
+
+  it('shows pictures of the sensor page on request', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<ConnectStep pairing={pairing} loading={false} onGenerate={vi.fn()} />);
+
+    const toggle = screen.getByRole('button', { name: 'See what that page looks like' });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByAltText('WiFi portal home screen')).toBeInTheDocument();
     expect(screen.getByAltText('WiFi portal configure screen')).toBeInTheDocument();
-    expect(
-      screen.getByText((_, element) => {
-        const expected = 'Paste the setup code into the Plantir Setup field and tap Save. Wait for the Plantir-Device-Setup portal to close automatically.';
-        if (element?.textContent !== expected) return false;
-        return !Array.from(element.children).some((child) => child.textContent === expected);
-      }),
-    ).toBeInTheDocument();
+  });
+
+  it('shows that the code is being made', () => {
+    renderWithProviders(<ConnectStep pairing={null} loading onGenerate={vi.fn()} />);
+
+    expect(screen.getByText('Making the setup code…')).toBeInTheDocument();
+  });
+
+  it('offers to make a code when there is none', async () => {
+    const user = userEvent.setup();
+    const onGenerate = vi.fn();
+    renderWithProviders(<ConnectStep pairing={null} loading={false} onGenerate={onGenerate} />);
+
+    await user.click(screen.getByRole('button', { name: 'Make a setup code' }));
+
+    expect(onGenerate).toHaveBeenCalledTimes(1);
   });
 });

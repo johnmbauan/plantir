@@ -529,38 +529,32 @@
     "title": "Set up a sensor",
     "steps": {
       "prepare": "Prepare",
-      "setupCode": "Setup code",
       "connect": "Connect",
       "waiting": "Waiting"
     },
     "prepare": {
       "title": "Prepare",
-      "pcRecommendation": "For the best experience, we recommend completing this setup from a PC or laptop.",
       "intro": "This wizard will guide you through registering a Plantir moisture sensor and linking it to your account.",
       "assignPlant": "Assign to plant (optional)",
       "assignPlantPlaceholder": "Choose a plant",
       "haveSerialNumber": "I already have a serial number"
     },
-    "setupCode": {
-      "title": "Setup code",
-      "intro": "Copy this setup code. You will paste it into the sensor Wi-Fi portal in the next steps.",
-      "generating": "Generating setup code…",
-      "copy": "Copy setup code",
-      "copied": "Copied",
-      "expiresAt": "Expires at {{time}}",
-      "generate": "Generate setup code"
-    },
     "connect": {
-      "title": "Connect to sensor hotspot",
-      "copyCodeFirst": "Make sure the setup code from the previous step is copied.",
-      "openCap": "Slightly twist the cap of the sensor counter-clockwise, then pull it up.",
-      "pressRestart": "Press the <bold>RESTART</bold> button on the side of the sensor. After you press it, the chip inside the Plantir sensor will light a green LED three times in a row. The sensor will then open a Wi-Fi hotspot named <bold>Plantir-Device-Setup</bold>.",
-      "connectHotspot": "On your phone or computer, connect to <bold>Plantir-Device-Setup</bold> hotspot. A portal will open automatically — it should look like this:",
+      "pressRestart": "<bold>2. Press Restart</bold>, the small button on the side of the sensor.",
       "portalHomeAlt": "WiFi portal home screen",
-      "configureWifi": "Tap <bold>Configure WiFi</bold>, then select your home network, enter the password.",
       "portalConfigureAlt": "WiFi portal configure screen",
-      "waitPortalClose": "Paste the setup code into the <bold>Plantir Setup</bold> field and tap <bold>Save</bold>. Wait for the <bold>Plantir-Device-Setup</bold> portal to close automatically.",
-      "iveConnected": "I've connected the sensor"
+      "offlineNote": "Your phone may lose the internet while it is on the sensor's Wi-Fi. Everything you need is on this screen, and Plantir remembers where you are.",
+      "twistCap": "<bold>1. Twist the cap a little to the left</bold>, then lift it off.",
+      "waitForFlashes": "<bold>3. Wait for three green flashes.</bold> No flashes? Charge it, then press Restart again.",
+      "joinWifi": "<bold>4. Join the Wi-Fi called Plantir-Device-Setup.</bold> A page opens by itself. If it does not, open 192.168.4.1.",
+      "pasteCode": "<bold>5. On that page, tap Configure WiFi.</bold> Pick your home Wi-Fi, type its password, paste this code into the setup code field, then press Save.",
+      "showPortal": "See what that page looks like",
+      "generating": "Making the setup code…",
+      "generate": "Make a setup code",
+      "copy": "Copy the code",
+      "copied": "Copied",
+      "worksUntil": "Works until {{time}}",
+      "pressedSave": "I pressed Save"
     },
     "waiting": {
       "title": "Waiting for registration",
