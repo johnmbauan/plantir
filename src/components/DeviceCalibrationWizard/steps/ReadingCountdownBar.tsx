@@ -9,29 +9,28 @@ interface Props {
   resetKey?: number;
 }
 
-/** Remounted via key when resetKey changes so progress always restarts at 0. */
+/** Counts down to the sensor's next reading; remounted through its key so it restarts at zero. */
 function CountdownProgress() {
-  const [progress, setProgress] = useState(0);
+  const { t } = useTranslation();
+  const [elapsedMs, setElapsedMs] = useState(0);
 
   useEffect(() => {
     const startMs = Date.now();
     const id = window.setInterval(() => {
-      const elapsed = (Date.now() - startMs) % CYCLE_MS;
-      setProgress((elapsed / CYCLE_MS) * 100);
+      setElapsedMs((Date.now() - startMs) % CYCLE_MS);
     }, TICK_MS);
     return () => window.clearInterval(id);
   }, []);
 
-  return <Progress value={progress} size="sm" color="green" />;
+  const secondsLeft = Math.max(1, Math.ceil((CYCLE_MS - elapsedMs) / 1000));
+  return (
+    <Stack gap={6}>
+      <Text size="sm" c="dimmed">{t("calibrationWizard.reading.nextReading", { count: secondsLeft })}</Text>
+      <Progress value={(elapsedMs / CYCLE_MS) * 100} size={4} color="green.4" aria-hidden />
+    </Stack>
+  );
 }
 
 export default function ReadingCountdownBar({ resetKey = 0 }: Props) {
-  const { t } = useTranslation();
-
-  return (
-    <Stack gap={4} mt="xs">
-      <CountdownProgress key={resetKey} />
-      <Text size="xs" c="dimmed">{t("calibrationWizard.countdownHint")}</Text>
-    </Stack>
-  );
+  return <CountdownProgress key={resetKey} />;
 }

@@ -60,6 +60,23 @@ describe('answerBackendRequest', () => {
     expect(Date.parse(readings[0].createdAt)).toBeLessThan(Date.parse(readings.at(-1).createdAt));
   });
 
+  it('sends calibration readings one after another, each newer than the last one the app saw', () => {
+    const askNewerThan = (since) =>
+      ask(`/rest/v1/calibration_readings?createdAt=gt.${encodeURIComponent(since)}&order=createdAt.desc&limit=1`, { wantsOneRow: true }).body;
+
+    const wakeReading = askNewerThan('2026-12-22T10:00:00.000Z');
+    const dryReading = askNewerThan(wakeReading.createdAt);
+    const wetReading = askNewerThan(dryReading.createdAt);
+
+    expect([wakeReading.rawValue, dryReading.rawValue, wetReading.rawValue]).toEqual([2100, 2650, 1450]);
+    expect(askNewerThan(wetReading.createdAt)).toBeNull();
+    expect(ask('/rest/v1/calibration_readings').body).toHaveLength(1);
+  });
+
+  it('keeps the made-up sensor listening for calibration', () => {
+    expect(ask('/rest/v1/humidity_sensors_config', { wantsOneRow: true }).body.calibrationModeStartedAt).toEqual(expect.any(String));
+  });
+
   it('does not know other addresses', () => {
     expect(ask('/storage/v1/object/photo.jpg').status).toBe(404);
   });

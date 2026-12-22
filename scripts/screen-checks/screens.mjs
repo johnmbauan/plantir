@@ -54,6 +54,17 @@ export const SCREENS = [
     },
   },
   { name: 'calibration', path: '/sensors', isSignedIn: true, openOnPage: (page, text) => page.getByRole('row').nth(1).getByRole('button', { name: text('devicesTab.calibrateSensor') }).click() },
+  {
+    // Starts calibration and waits for the made-up sensor's third reading, which lands short of the water.
+    name: 'calibration-reading',
+    path: '/sensors',
+    isSignedIn: true,
+    openOnPage: async (page, text) => {
+      await page.getByRole('row').nth(1).getByRole('button', { name: text('devicesTab.calibrateSensor') }).click();
+      await page.getByRole('dialog').getByRole('button', { name: text('calibrationWizard.startCalibration') }).click();
+      await page.getByRole('dialog').getByText(text('calibrationWizard.wet.tooDry')).waitFor({ timeout: 20000 });
+    },
+  },
   { name: 'edit-sensor', path: '/sensors?deviceId=10', isSignedIn: true },
   { name: 'delete-sensor', path: '/sensors', isSignedIn: true, openOnPage: (page, text) => page.getByRole('row').nth(1).getByRole('button', { name: text('devicesTab.deleteDevice') }).click() },
 

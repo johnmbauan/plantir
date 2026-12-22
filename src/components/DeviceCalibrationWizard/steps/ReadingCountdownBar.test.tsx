@@ -1,52 +1,52 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import { act } from '@testing-library/react';
 import { renderWithProviders, screen } from '@/test/render';
 import ReadingCountdownBar from './ReadingCountdownBar';
 
+async function waitMilliseconds(milliseconds: number) {
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(milliseconds);
+  });
+}
+
 describe('ReadingCountdownBar', () => {
-  it('renders countdown progress and helper text', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('starts with ten seconds until the next reading', () => {
     renderWithProviders(<ReadingCountdownBar />);
-    expect(screen.getByText('The sensor sends a reading every 10 seconds')).toBeInTheDocument();
+    expect(screen.getByText('Next reading in 10 seconds')).toBeInTheDocument();
   });
 
-  it('advances progress as timers elapse', async () => {
+  it('counts down as time passes', async () => {
     vi.useFakeTimers();
-    try {
-      vi.setSystemTime(new Date('2026-07-06T12:00:00Z'));
-      renderWithProviders(<ReadingCountdownBar />);
+    renderWithProviders(<ReadingCountdownBar />);
 
-      const progress = screen.getByRole('progressbar');
-      const initial = Number(progress.getAttribute('aria-valuenow'));
-      vi.setSystemTime(new Date('2026-07-06T12:00:05Z'));
-      await vi.advanceTimersByTimeAsync(50);
-      const mid = Number(progress.getAttribute('aria-valuenow'));
+    await waitMilliseconds(4000);
+    expect(screen.getByText('Next reading in 6 seconds')).toBeInTheDocument();
 
-      expect(mid).toBeGreaterThan(initial);
-      expect(mid).toBeGreaterThanOrEqual(49);
-      expect(mid).toBeLessThanOrEqual(51);
-    } finally {
-      vi.useRealTimers();
-    }
+    await waitMilliseconds(5000);
+    expect(screen.getByText('Next reading in 1 second')).toBeInTheDocument();
   });
 
-  it('resets progress when resetKey changes', async () => {
+  it('starts again when the next cycle begins', async () => {
     vi.useFakeTimers();
-    try {
-      vi.setSystemTime(new Date('2026-07-06T12:00:00Z'));
-      const { rerender } = renderWithProviders(<ReadingCountdownBar resetKey={0} />);
+    renderWithProviders(<ReadingCountdownBar />);
 
-      vi.setSystemTime(new Date('2026-07-06T12:00:05Z'));
-      await vi.advanceTimersByTimeAsync(50);
-      const mid = Number(screen.getByRole('progressbar').getAttribute('aria-valuenow'));
-      expect(mid).toBeGreaterThanOrEqual(49);
+    await waitMilliseconds(10_050);
 
-      rerender(<ReadingCountdownBar resetKey={1} />);
-      vi.setSystemTime(new Date('2026-07-06T12:00:00Z'));
-      await vi.advanceTimersByTimeAsync(50);
-      const reset = Number(screen.getByRole('progressbar').getAttribute('aria-valuenow'));
+    expect(screen.getByText('Next reading in 10 seconds')).toBeInTheDocument();
+  });
 
-      expect(reset).toBeLessThan(10);
-    } finally {
-      vi.useRealTimers();
-    }
+  it('restarts the countdown when resetKey changes', async () => {
+    vi.useFakeTimers();
+    const { rerender } = renderWithProviders(<ReadingCountdownBar resetKey={0} />);
+    await waitMilliseconds(5000);
+    expect(screen.getByText('Next reading in 5 seconds')).toBeInTheDocument();
+
+    rerender(<ReadingCountdownBar resetKey={1} />);
+
+    expect(screen.getByText('Next reading in 10 seconds')).toBeInTheDocument();
   });
 });

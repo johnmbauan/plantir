@@ -50,6 +50,15 @@ const validWetReading = {
   createdAt: '2026-07-06T12:01:10Z',
 };
 
+/** Makes every media query match, as on a phone screen, and returns a function that undoes it. */
+function pretendPhoneScreen(): () => void {
+  const wideMatchMedia = window.matchMedia;
+  window.matchMedia = ((query: string) => ({ ...wideMatchMedia(query), matches: true })) as typeof window.matchMedia;
+  return () => {
+    window.matchMedia = wideMatchMedia;
+  };
+}
+
 function getDialog() {
   return screen.getByRole('dialog');
 }
@@ -73,8 +82,8 @@ async function reachDryReadingStep(user: ReturnType<typeof userEvent.setup>) {
   vi.mocked(deviceService.getLatestCalibrationReading).mockResolvedValue(connectivityReading);
   await vi.advanceTimersByTimeAsync(2000);
   await waitFor(() => {
-    expect(within(getDialog()).getByText(/black sensor tip/i)).toBeInTheDocument();
-    expect(within(getDialog()).getByText(/Waiting for a reading/i)).toBeInTheDocument();
+    expect(within(getDialog()).getByText(/Hold the black tip in open air/)).toBeInTheDocument();
+    expect(within(getDialog()).getByText('Waiting for the first reading…')).toBeInTheDocument();
   });
 }
 
@@ -92,6 +101,17 @@ describe('DeviceCalibrationWizard', () => {
   afterEach(() => {
     vi.useRealTimers();
     vi.restoreAllMocks();
+  });
+
+  it('fills the screen on a phone', () => {
+    const restoreMatchMedia = pretendPhoneScreen();
+    try {
+      renderWithProviders(<DeviceCalibrationWizard opened onClose={onClose} deviceId={1} />);
+
+      expect(getDialog()).toHaveAttribute('data-full-screen', 'true');
+    } finally {
+      restoreMatchMedia();
+    }
   });
 
   it('renders prepare step when opened', () => {
@@ -131,10 +151,10 @@ describe('DeviceCalibrationWizard', () => {
 
     expectWakeInstructions(dialog);
     expect(within(dialog).queryByRole('button', { name: 'Start calibration' })).not.toBeInTheDocument();
-    expect(within(dialog).getByRole('button', { name: 'Back' })).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Restart calibration' })).toBeInTheDocument();
   });
 
-  it('returns to prepare when Back is clicked on wake step', async () => {
+  it('returns to prepare when Restart calibration is clicked on wake step', async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
 
     renderWithProviders(
@@ -142,7 +162,7 @@ describe('DeviceCalibrationWizard', () => {
     );
 
     await startCalibration(user);
-    await user.click(within(getDialog()).getByRole('button', { name: 'Back' }));
+    await user.click(within(getDialog()).getByRole('button', { name: 'Restart calibration' }));
 
     expect(within(getDialog()).getByText('Before you start')).toBeInTheDocument();
     expect(within(getDialog()).getByRole('button', { name: 'Start calibration' })).toBeInTheDocument();
@@ -249,9 +269,11 @@ describe('DeviceCalibrationWizard', () => {
     await vi.advanceTimersByTimeAsync(2000);
 
     await waitFor(() => {
-      expect(within(getDialog()).getByText(/in open air, away from any soil or water, then hold still/i)).toBeInTheDocument();
+      expect(within(getDialog()).getByText(/The tip reads as damp/)).toBeInTheDocument();
     });
     expect(within(getDialog()).queryByText('512')).not.toBeInTheDocument();
+    expect(within(getDialog()).getByText('Last reading, just now')).toBeInTheDocument();
+    expect(within(getDialog()).getByText('The sensor listens for 2 minutes. 1:58 left.')).toBeInTheDocument();
   });
 
   it('completes full calibration flow automatically', async () => {
@@ -266,19 +288,19 @@ describe('DeviceCalibrationWizard', () => {
     vi.mocked(deviceService.getLatestCalibrationReading).mockResolvedValue(invalidDryReading);
     await vi.advanceTimersByTimeAsync(2000);
     await waitFor(() => {
-      expect(within(getDialog()).getByText(/in open air, away from any soil or water, then hold still/i)).toBeInTheDocument();
+      expect(within(getDialog()).getByText(/The tip reads as damp/)).toBeInTheDocument();
     });
 
     vi.mocked(deviceService.getLatestCalibrationReading).mockResolvedValue(validDryReading);
     await vi.advanceTimersByTimeAsync(2000);
     await waitFor(() => {
-      expect(within(getDialog()).getByText(/Gently lower/)).toBeInTheDocument();
+      expect(within(getDialog()).getByText(/Lower the black tip into the glass/)).toBeInTheDocument();
     });
 
     vi.mocked(deviceService.getLatestCalibrationReading).mockResolvedValue(invalidWetReading);
     await vi.advanceTimersByTimeAsync(2000);
     await waitFor(() => {
-      expect(within(getDialog()).getByText(/submerged in water down to the white horizontal line/i)).toBeInTheDocument();
+      expect(within(getDialog()).getByText(/Too deep. Raise it/)).toBeInTheDocument();
     });
 
     vi.mocked(deviceService.getLatestCalibrationReading).mockResolvedValue(validWetReading);
@@ -306,7 +328,7 @@ describe('DeviceCalibrationWizard', () => {
     vi.mocked(deviceService.getLatestCalibrationReading).mockResolvedValue(validDryReading);
     await vi.advanceTimersByTimeAsync(2000);
     await waitFor(() => {
-      expect(within(getDialog()).getByText(/Gently lower/)).toBeInTheDocument();
+      expect(within(getDialog()).getByText(/Lower the black tip into the glass/)).toBeInTheDocument();
     });
 
     vi.mocked(deviceService.getLatestCalibrationReading).mockResolvedValue(validWetReading);
@@ -317,7 +339,7 @@ describe('DeviceCalibrationWizard', () => {
         expect.objectContaining({ title: 'Error saving calibration', message: 'Save failed' }),
       );
     });
-    expect(within(getDialog()).getByText(/Gently lower/)).toBeInTheDocument();
+    expect(within(getDialog()).getByText(/Lower the black tip into the glass/)).toBeInTheDocument();
   });
 
   it('retries dry reading after timeout', async () => {
@@ -331,17 +353,17 @@ describe('DeviceCalibrationWizard', () => {
     vi.mocked(deviceService.getLatestCalibrationReading).mockResolvedValue(connectivityReading);
     await vi.advanceTimersByTimeAsync(2000);
     await waitFor(() => {
-      expect(within(getDialog()).getByText(/Waiting for a reading/i)).toBeInTheDocument();
+      expect(within(getDialog()).getByText('Waiting for the first reading…')).toBeInTheDocument();
     });
 
     vi.mocked(deviceService.getLatestCalibrationReading).mockResolvedValue(null);
     await vi.advanceTimersByTimeAsync(3 * 60 * 1000 + 2000);
 
     await waitFor(() => {
-      expect(within(getDialog()).getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+      expect(within(getDialog()).getByText(/No reading received/)).toBeInTheDocument();
     });
 
-    await user.click(within(getDialog()).getByRole('button', { name: 'Try again' }));
+    await user.click(within(getDialog()).getByRole('button', { name: 'Restart calibration' }));
 
     expect(within(getDialog()).getByText('Before you start')).toBeInTheDocument();
     expect(within(getDialog()).getByRole('button', { name: 'Start calibration' })).toBeEnabled();
@@ -351,7 +373,7 @@ describe('DeviceCalibrationWizard', () => {
     await reachDryReadingStep(user);
     vi.mocked(deviceService.getLatestCalibrationReading).mockResolvedValue(validDryReading);
     await vi.advanceTimersByTimeAsync(2000);
-    await waitFor(() => expect(within(getDialog()).getByText(/Gently lower/)).toBeInTheDocument());
+    await waitFor(() => expect(within(getDialog()).getByText(/Lower the black tip into the glass/)).toBeInTheDocument());
   }
 
   it('retries wet reading after timeout', async () => {

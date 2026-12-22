@@ -104,6 +104,26 @@ const SENSOR_ROWS = PLANTS_WITH_SENSORS.map((plant) => ({
   }],
 }));
 
+/**
+ * The calibration readings the made-up sensor sends, one after another: the first shows it woke up,
+ * the second is in open air and the third is only partly in water. They are dated far ahead so
+ * each is newer than any "since" time the app asks from.
+ */
+const CALIBRATION_READINGS = [
+  { id: 1, deviceId: 10, rawValue: 2100, createdAt: '2099-01-01T00:00:01.000Z' },
+  { id: 2, deviceId: 10, rawValue: 2650, createdAt: '2099-01-01T00:00:02.000Z' },
+  { id: 3, deviceId: 10, rawValue: 1450, createdAt: '2099-01-01T00:00:03.000Z' },
+];
+
+/**
+ * Finds the next calibration reading after the request's "createdAt=gt." filter, so each poll
+ * gets the reading that follows the one the app last saw, as a real sensor would send them.
+ */
+function findNextCalibrationReading(url) {
+  const since = (new URL(url).searchParams.get('createdAt') ?? '').replace(/^gt\./, '');
+  return CALIBRATION_READINGS.filter((reading) => reading.createdAt > since).slice(0, 1);
+}
+
 /** Builds 90 days of readings every four hours, drying out and watered whenever it gets low. */
 function buildMoistureHistory() {
   const readings = [];
@@ -180,6 +200,7 @@ function readTable(table, scenario, language) {
   const isNew = scenario === 'new';
   switch (table) {
     case 'plants': return [{ devices: [{ id: 10 }] }];
+    case 'humidity_sensors_config': return [{ id: 1, calibrationModeStartedAt: toIso(now) }];
     case 'humidity_measurements': return buildMoistureHistory();
     case 'battery_measurements': return Array.from({ length: 42 }, (_, index) => ({ batteryPercent: 70 - Math.round(index * 0.2), createdAt: toIso(now - (42 - index) * 4 * HOUR) }));
     case 'profiles': return [{ nickname: 'Demo', avatar_url: '/landing/sensor.jpg' }];
@@ -230,6 +251,10 @@ export function answerBackendRequest({ scenario, language, method, url, wantsOne
   if (path === '/rest/v1/rpc/get_recent_humidity_readings') return { status: 200, body: scenario === 'new' ? {} : buildRecentReadingsByPlant() };
   if (path.startsWith('/rest/v1/')) {
     if (method !== 'GET' && method !== 'HEAD') return { status: 201, body: [] };
+    if (path === '/rest/v1/calibration_readings') {
+      const [nextReading] = findNextCalibrationReading(url);
+      return { status: 200, body: wantsOneRow ? (nextReading ?? null) : (nextReading ? [nextReading] : []) };
+    }
     const rows = readTable(path.split('/').pop(), scenario, language);
     return { status: 200, body: wantsOneRow ? (rows[0] ?? null) : rows };
   }

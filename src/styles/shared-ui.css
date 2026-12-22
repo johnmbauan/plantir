@@ -254,3 +254,15 @@
     display: none;
   }
 }
+
+/* Keeps a setup wizard's buttons in reach at the bottom of the screen while the steps above scroll. */
+.setup-wizard .setup-wizard__actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin-inline: calc(-1 * var(--mantine-spacing-md));
+  margin-bottom: calc(-1 * var(--mantine-spacing-md));
+  padding: 12px var(--mantine-spacing-md);
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}

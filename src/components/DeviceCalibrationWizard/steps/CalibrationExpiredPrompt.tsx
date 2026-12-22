@@ -1,20 +1,8 @@
-import { Stack, Text, Button } from "@mantine/core";
+import { Text } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 
-interface Props {
-  onRetry: () => void;
-}
-
-export default function CalibrationExpiredPrompt({ onRetry }: Props) {
+/** Says that the sensor stopped listening for calibration readings, so the person can restart from the button below. */
+export default function CalibrationExpiredPrompt() {
   const { t } = useTranslation();
-  return (
-    <Stack gap="xs" mt="xs">
-      <Text size="sm" c="orange" fw={500}>
-        {t("calibrationWizard.expired.message")}
-      </Text>
-      <Button variant="default" size="sm" onClick={onRetry}>
-        {t("calibrationWizard.expired.restart")}
-      </Button>
-    </Stack>
-  );
+  return <Text c="var(--terracotta-800)" fw={500}>{t("calibrationWizard.expired.message")}</Text>;
 }

@@ -16,6 +16,13 @@ import { STEP, isPollingStep } from "../calibrationSteps";
 const POLL_INTERVAL_MS = 2000;
 const READING_TIMEOUT_MS = 3 * 60 * 1000;
 
+/** A reading the step did not accept, with the moment this page received it. */
+export interface ReceivedCalibrationReading {
+  rawValue: number;
+  /** Milliseconds since 1970 on this device's clock, so "seconds ago" does not depend on the server's clock. */
+  receivedAt: number;
+}
+
 interface Options {
   opened: boolean;
   deviceId: number | null;
@@ -34,9 +41,11 @@ export function useCalibrationWizard({ opened, deviceId, onClose, onCalibrated }
 
   // --- Polling status surfaced to step UIs ---
   const [timedOut, setTimedOut] = useState(false);
-  const [readingRejected, setReadingRejected] = useState(false);
   const [calibrationExpired, setCalibrationExpired] = useState(false);
   const [countdownKey, setCountdownKey] = useState(0);
+  const [lastReading, setLastReading] = useState<ReceivedCalibrationReading | null>(null);
+  // When the first reading arrived: the sensor listens for two minutes from then.
+  const [listeningStartedAt, setListeningStartedAt] = useState<number | null>(null);
 
   // ISO timestamp: only accept readings newer than this. Updating this state
   // remounts the poll effect (resets timeout / rejected flags).
@@ -75,8 +84,9 @@ export function useCalibrationWizard({ opened, deviceId, onClose, onCalibrated }
     setTimedOut(false);
     setSaving(false);
     setCountdownKey(0);
-    setReadingRejected(false);
     setCalibrationExpired(false);
+    setLastReading(null);
+    setListeningStartedAt(null);
     pollingSinceRef.current = null;
     readingArrivedAtRef.current = null;
   }, []);
@@ -94,9 +104,10 @@ export function useCalibrationWizard({ opened, deviceId, onClose, onCalibrated }
   /** Return to the prepare step so the user can start calibration again. */
   const restartCalibration = useCallback(() => {
     setTimedOut(false);
-    setReadingRejected(false);
     setCalibrationExpired(false);
     setDryValue(null);
+    setLastReading(null);
+    setListeningStartedAt(null);
     setStep(STEP.PREPARE);
     setCalibrationStarted(false);
     setPollingSince(null);
@@ -104,13 +115,13 @@ export function useCalibrationWizard({ opened, deviceId, onClose, onCalibrated }
   }, []);
 
   /**
-   * Out-of-range reading: show a placement hint and skip this reading on the
-   * next poll. Only update the ref — calling setPollingSince would remount the
-   * poll effect and clear readingRejected via its reset timer.
+   * Keeps an out-of-range reading so the step can show where it landed and how to move the
+   * sensor, then skips it on the next poll. Only the ref changes: calling setPollingSince would
+   * restart the poll effect and its timeout.
    */
   const rejectReading = useCallback((reading: CalibrationReading) => {
     pollingSinceRef.current = reading.createdAt;
-    setReadingRejected(true);
+    setLastReading({ rawValue: reading.rawValue, receivedAt: Date.now() });
     setCountdownKey((k) => k + 1);
   }, []);
 
@@ -145,7 +156,6 @@ export function useCalibrationWizard({ opened, deviceId, onClose, onCalibrated }
     readingArrivedAtRef.current = Date.now();
     const resetTimer = window.setTimeout(() => {
       setTimedOut(false);
-      setReadingRejected(false);
     }, 0);
 
     const intervalId = window.setInterval(async () => {
@@ -186,6 +196,7 @@ export function useCalibrationWizard({ opened, deviceId, onClose, onCalibrated }
 
       // First reading after start = device is awake → move to dry reading.
       if (currentStep === STEP.WAKE_DEVICE) {
+        setListeningStartedAt(Date.now());
         beginPollingFrom(reading.createdAt);
         setStep(STEP.DRY_READING);
         return;
@@ -194,8 +205,8 @@ export function useCalibrationWizard({ opened, deviceId, onClose, onCalibrated }
       if (currentStep === STEP.DRY_READING) {
         if (isValidDryReading(reading.rawValue)) {
           setDryValue(reading.rawValue);
+          setLastReading(null);
           beginPollingFrom(reading.createdAt);
-          setReadingRejected(false);
           setStep(STEP.WET_READING);
         } else {
           rejectReading(reading);
@@ -244,21 +255,19 @@ export function useCalibrationWizard({ opened, deviceId, onClose, onCalibrated }
     }
   }, [step, deviceId, calibrationStarting, beginPollingFrom, t]);
 
-  const prevStep = () => setStep((s) => Math.max(s - 1, STEP.PREPARE));
-
   return {
     step,
     calibrationStarting,
     timedOut,
-    readingRejected,
     calibrationExpired,
     countdownKey,
+    lastReading,
+    listeningStartedAt,
     saving,
     isCompleted: step >= STEP.COMPLETE,
     isAutoAdvanceStep: isPollingStep(step),
     handleClose,
     handleNext,
-    prevStep,
     restartCalibration,
   };
 }

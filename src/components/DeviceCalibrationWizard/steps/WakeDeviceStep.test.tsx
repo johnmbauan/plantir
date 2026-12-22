@@ -1,5 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
-import userEvent from '@testing-library/user-event';
+import { describe, it, expect } from 'vitest';
 import { renderWithProviders, screen } from '@/test/render';
 import WakeDeviceStep from './WakeDeviceStep';
 
@@ -8,18 +7,15 @@ const WAKE_INSTRUCTION =
 
 describe('WakeDeviceStep', () => {
   it('shows waiting state while waiting for the device', () => {
-    renderWithProviders(<WakeDeviceStep calibrationExpired={false} timedOut={false} onRetry={vi.fn()} />);
+    renderWithProviders(<WakeDeviceStep calibrationExpired={false} timedOut={false} />);
 
     expect(screen.getByText('Wake the sensor')).toBeInTheDocument();
     expect(screen.getByText('Restart').parentElement?.textContent).toBe(WAKE_INSTRUCTION);
     expect(screen.getByText('Waiting for the sensor to connect…')).toBeInTheDocument();
   });
 
-  it('shows retry action when timed out', async () => {
-    const user = userEvent.setup();
-    const onRetry = vi.fn();
-
-    renderWithProviders(<WakeDeviceStep calibrationExpired={false} timedOut onRetry={onRetry} />);
+  it('explains a sensor that never woke up', () => {
+    renderWithProviders(<WakeDeviceStep calibrationExpired={false} timedOut />);
 
     expect(screen.getByText('Restart').parentElement?.textContent).toBe(WAKE_INSTRUCTION);
     expect(
@@ -27,24 +23,14 @@ describe('WakeDeviceStep', () => {
         'No reading received. Make sure you pressed the restart button and the sensor connected to Wi-Fi.',
       ),
     ).toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: 'Try again' }));
-
-    expect(onRetry).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText('Waiting for the sensor to connect…')).not.toBeInTheDocument();
   });
 
-  it('shows expired prompt when calibration window ended', async () => {
-    const user = userEvent.setup();
-    const onRetry = vi.fn();
-
-    renderWithProviders(<WakeDeviceStep calibrationExpired timedOut={false} onRetry={onRetry} />);
+  it('shows expired prompt when calibration window ended', () => {
+    renderWithProviders(<WakeDeviceStep calibrationExpired timedOut={false} />);
 
     expect(
       screen.getByText("The sensor's calibration window has ended after 2 minutes. Restart calibration to try again."),
     ).toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: 'Restart calibration' }));
-
-    expect(onRetry).toHaveBeenCalledTimes(1);
   });
 });

@@ -1,0 +1,92 @@
+/* Keeps the drawing as wide as the step, but short enough to leave the reading in view on a phone. */
+.calibration-drawing {
+  display: block;
+  width: 100%;
+  max-height: 250px;
+  border-radius: 12px;
+  background: var(--water-50);
+}
+
+.calibration-drawing text {
+  font-family: inherit;
+}
+
+.last-reading {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--terracotta-100);
+  border-radius: 12px;
+}
+
+.last-reading__hint {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 0;
+  color: var(--terracotta-800);
+}
+
+.last-reading__hint-icon {
+  flex: none;
+  margin-top: 2px;
+}
+
+.last-reading__countdown {
+  padding-top: 10px;
+  border-top: 1px solid var(--terracotta-100);
+}
+
+/* The bar from "In air" to "In water": the marker may stick out above and below, so only the track clips. */
+.reading-gauge {
+  position: relative;
+  height: 12px;
+  margin-inline: 11px;
+}
+
+.reading-gauge__track {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--stone-100);
+}
+
+.reading-gauge__zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--green-200);
+}
+
+.reading-gauge__marker {
+  position: absolute;
+  top: -5px;
+  width: 22px;
+  height: 22px;
+  border: 3px solid var(--surface);
+  border-radius: 50%;
+  background: var(--ink);
+  transform: translateX(-50%);
+  transition: left 400ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reading-gauge__marker {
+    transition: none;
+  }
+}
+
+.reading-gauge__ends {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  color: var(--ink-quiet);
+  font-size: var(--text-small);
+}
+
+.reading-gauge__ends [data-target="true"] {
+  color: var(--green-800);
+  font-weight: 700;
+}

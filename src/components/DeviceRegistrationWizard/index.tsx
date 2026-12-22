@@ -14,7 +14,6 @@ import CompletedStep from "./steps/CompletedStep";
 import DeviceCalibrationWizard from "@/components/DeviceCalibrationWizard";
 import { useAuth } from "@/context/AuthContext";
 import { forgetSetupProgress, readSavedSetupProgress, saveSetupProgress } from "./savedSetupProgress";
-import "./DeviceRegistrationWizard.css";
 
 const POLL_INTERVAL_MS = 2000;
 const POLL_TIMEOUT_MS = 3 * 60 * 1000;

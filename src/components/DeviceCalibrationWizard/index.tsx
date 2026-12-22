@@ -1,10 +1,10 @@
 import { Modal, Stepper, Button, Group } from "@mantine/core";
+import { useMediaQuery } from "@mantine/hooks";
 import { useTranslation } from "react-i18next";
 import { useCalibrationWizard } from "./hooks/useCalibrationWizard";
 import PrepareStep from "./steps/PrepareStep";
 import WakeDeviceStep from "./steps/WakeDeviceStep";
-import DryReadingStep from "./steps/DryReadingStep";
-import WetReadingStep from "./steps/WetReadingStep";
+import ReadingStep from "./steps/ReadingStep";
 import CalibrationCompleteStep from "./steps/CalibrationCompleteStep";
 
 interface Props {
@@ -16,21 +16,23 @@ interface Props {
 
 export default function DeviceCalibrationWizard({ opened, onClose, deviceId, onCalibrated }: Props) {
   const { t } = useTranslation();
+  const isPhone = useMediaQuery("(max-width: 47.99em)");
   const {
     step,
     calibrationStarting,
     timedOut,
-    readingRejected,
     calibrationExpired,
     countdownKey,
+    lastReading,
+    listeningStartedAt,
     saving,
     isCompleted,
     isAutoAdvanceStep,
     handleClose,
     handleNext,
-    prevStep,
     restartCalibration,
   } = useCalibrationWizard({ opened, deviceId, onClose, onCalibrated });
+  const readingStepProps = { lastReading, listeningStartedAt, calibrationExpired, timedOut, countdownKey, saving };
 
   return (
     <Modal
@@ -38,6 +40,8 @@ export default function DeviceCalibrationWizard({ opened, onClose, deviceId, onC
       onClose={handleClose}
       title={t("calibrationWizard.title")}
       size="lg"
+      fullScreen={isPhone}
+      classNames={{ content: "setup-wizard" }}
       closeOnClickOutside={false}
       closeButtonProps={{ "aria-label": t("calibrationWizard.closeAria") }}
     >
@@ -54,32 +58,15 @@ export default function DeviceCalibrationWizard({ opened, onClose, deviceId, onC
         </Stepper.Step>
 
         <Stepper.Step label={t("calibrationWizard.steps.wakeDevice")}>
-          <WakeDeviceStep
-            calibrationExpired={calibrationExpired}
-            timedOut={timedOut}
-            onRetry={restartCalibration}
-          />
+          <WakeDeviceStep calibrationExpired={calibrationExpired} timedOut={timedOut} />
         </Stepper.Step>
 
         <Stepper.Step label={t("calibrationWizard.steps.dryReading")}>
-          <DryReadingStep
-            calibrationExpired={calibrationExpired}
-            timedOut={timedOut}
-            readingRejected={readingRejected}
-            countdownKey={countdownKey}
-            onRetry={restartCalibration}
-          />
+          <ReadingStep target="dry" {...readingStepProps} />
         </Stepper.Step>
 
         <Stepper.Step label={t("calibrationWizard.steps.wetReading")}>
-          <WetReadingStep
-            calibrationExpired={calibrationExpired}
-            timedOut={timedOut}
-            readingRejected={readingRejected}
-            countdownKey={countdownKey}
-            saving={saving}
-            onRetry={restartCalibration}
-          />
+          <ReadingStep target="wet" {...readingStepProps} />
         </Stepper.Step>
 
         <Stepper.Completed>
@@ -87,13 +74,19 @@ export default function DeviceCalibrationWizard({ opened, onClose, deviceId, onC
         </Stepper.Completed>
       </Stepper>
 
-      <Group justify="space-between" mt="xl" className="dialog-actions">
+      <Group justify="space-between" mt="xl" className="dialog-actions setup-wizard__actions">
         {isCompleted ? (
           <Button fullWidth onClick={handleClose}>
             {t("common.done")}
           </Button>
         ) : isAutoAdvanceStep ? (
-          <Button variant="default" onClick={prevStep}>{t("common.back")}</Button>
+          <Button
+            fullWidth
+            variant={timedOut || calibrationExpired ? "filled" : "default"}
+            onClick={restartCalibration}
+          >
+            {t("calibrationWizard.restart")}
+          </Button>
         ) : (
           <>
             <Button variant="default" onClick={handleClose}>

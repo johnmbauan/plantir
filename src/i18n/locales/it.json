@@ -596,37 +596,49 @@
         "title": "Riattiva il sensore",
         "instructions": "Ruota leggermente il coperchio in senso antiorario e sfilalo verso l'alto. Premi il pulsante <bold>Restart</bold> sul sensore Plantir per riattivarlo: il LED verde all'interno lampeggerà tre volte. Infine, richiudi il coperchio.",
         "timeout": "Nessuna lettura ricevuta. Assicurati di aver premuto il pulsante Restart e che il sensore sia connesso al Wi-Fi.",
-        "tryAgain": "Riprova",
         "waiting": "In attesa di connessione dal sensore…"
       },
       "dry": {
         "title": "Lettura a secco",
-        "instructions": "Tieni l'asta nera del sensore sollevata in aria, lontano da terra o acqua. Mantieni il sensore fermo mentre acquisiamo una lettura stabile.",
+        "instructions": "Tieni l'asta nera all'aria aperta, lontano da terra, acqua e dalla tua mano. Tienila ferma lì.",
         "timeout": "Nessuna lettura ricevuta. Assicurati di aver premuto il pulsante Restart e che il sensore sia connesso al Wi-Fi.",
-        "rejected": "Assicurati che l'asta nera del sensore sia ben asciutta e lontana da terra o acqua, poi tienila ferma.",
-        "waiting": "Acquisizione della lettura in corso…"
+        "drawingAlt": "Disegno: il sensore tenuto sollevato, con l'asta nera all'aria aperta",
+        "drawingLabel": "Asta nera\nall'aria aperta",
+        "tooWet": "L'asta risulta umida. Asciugala, poi tienila all'aria aperta, lontano dalla tua mano.",
+        "tooDry": "Questa lettura è più secca dell'aria aperta. Tieni ferma l'asta e aspetta la prossima lettura."
       },
       "wet": {
         "title": "Lettura in acqua",
-        "instructions": "Immergi delicatamente il sensore nel bicchiere d'acqua fino alla linea bianca orizzontale sull'asta. Tienilo fermo a questa profondità mentre acquisiamo una lettura stabile.",
-        "guideAlt": "Sensore immerso nell'acqua fino alla linea bianca orizzontale",
+        "instructions": "Immergi l'asta nera nel bicchiere finché la linea bianca è appena sotto l'acqua. Tienila ferma lì.",
         "timeout": "Nessuna lettura ricevuta. Assicurati che il sensore sia immerso correttamente e che sia ancora connesso.",
-        "restart": "Riavvia calibrazione",
         "saving": "Salvataggio calibrazione in corso…",
-        "rejected": "Assicurati di immergere la punta del sensore nell'acqua esattamente fino alla linea bianca orizzontale, senza bagnare la parte superiore.",
-        "waiting": "Acquisizione della lettura in corso…"
+        "drawingAlt": "Disegno: l'asta nera del sensore in un bicchiere d'acqua, con la linea bianca appena sotto la superficie",
+        "drawingLabel": "Linea bianca\nappena sotto\nla superficie",
+        "tooDry": "È immersa solo in parte. Abbassala ancora un po'.",
+        "tooWet": "Troppo in profondità. Sollevala finché la linea bianca è appena sotto la superficie."
       },
       "expired": {
-        "message": "Il tempo massimo per la calibrazione (2 minuti) è scaduto. Riavvia la procedura per riprovare.",
-        "restart": "Riavvia calibrazione"
+        "message": "Il tempo massimo per la calibrazione (2 minuti) è scaduto. Riavvia la procedura per riprovare."
       },
-      "countdownHint": "Il sensore invia una lettura ogni 10 secondi",
       "complete": {
         "title": "Sensore calibrato!",
         "body": "Rimetti il sensore nel vaso. Effettuerà la prima lettura tra circa 2 minuti.",
         "placement": "Inserisci la sonda fino in fondo nel terreno, vicino alla base della pianta."
       },
-      "saveErrorTitle": "Errore durante il salvataggio della calibrazione"
+      "saveErrorTitle": "Errore durante il salvataggio della calibrazione",
+      "restart": "Riavvia calibrazione",
+      "reading": {
+        "waiting": "In attesa della prima lettura…",
+        "justNow": "Ultima lettura, adesso",
+        "secondsAgo_one": "Ultima lettura, {{count}} secondo fa",
+        "secondsAgo_other": "Ultima lettura, {{count}} secondi fa",
+        "inAir": "In aria",
+        "inWater": "In acqua",
+        "gaugeLabel": "Ultima lettura: al {{percent}}% del percorso dall'aria all'acqua",
+        "nextReading_one": "Prossima lettura tra {{count}} secondo",
+        "nextReading_other": "Prossima lettura tra {{count}} secondi",
+        "timeLeft": "Il sensore ascolta per 2 minuti. Mancano {{time}}."
+      }
     },
     "weather": {
       "forecastTitle": "Previsioni meteo",
