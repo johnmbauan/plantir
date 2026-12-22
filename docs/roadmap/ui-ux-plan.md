@@ -236,7 +236,7 @@ Done in step 6. The three setup photos do not exist yet, so each step shows a dr
 - Sign-in pages show the Garden painting for the current time of day, and gain the language switch. The painting is done, in step 6, and the language switch in step 7.
 - Profile moves into Settings, as "You": the photo, the nickname and the email. Done in step 7.
 - Settings save as you change them. Done in step 7.
-- Telegram becomes one button that opens the bot already linked to the account. Done in step 7; it works once the two new server functions are deployed, as the technical notes say.
+- Telegram becomes one button that opens the bot already linked to the account. Done in step 7, and set up on the live project on 22 December 2026.
 
 ### Phones
 
@@ -315,11 +315,13 @@ Each step can ship on its own.
 - **Step 7, sensor's own page:** the sensor's Wi-Fi page still names the code field "Setup or reconnect code from Plants Center". That text is in the firmware, `arduino/humidity_remote_controlled/WifiProvisioner.cpp`, and changes only when the sensors are flashed again.
 - **Step 7, calibration:** `src/components/DeviceCalibrationWizard/steps/ReadingStep.tsx` shows the dry and the wet step. The gauge runs from the driest reading calibration accepts (3000) to the wettest (600), in `calibrationValidation.ts`. "N seconds ago" and the two-minute countdown use the time this page received each reading, not the server's clock. The countdowns must match `CALIBRATION_INTERVAL_MS` and `CALIBRATION_DURATION_MS` in `CalibrationRunner.cpp`.
 - **Step 7, Settings:** the page is `src/pages/settings/SettingsPage.tsx`, with one file per part. `/profile` now opens Settings. Notification choices save without the Telegram chat, so a chat linked while Settings is open is never overwritten.
-- **Step 7, Telegram link:** "Connect Telegram" asks `supabase/functions/telegram-connect` for a one-time code, valid 15 minutes, and opens the bot with it. When the person presses Start, Telegram sends the code to `supabase/functions/telegram-webhook`, which stores the chat and replies. Settings checks every 3 seconds until the chat appears. Typing a chat id by hand still works, under "Enter a chat ID instead". Before the button works, these must be done once:
+- **Step 7, Telegram link:** "Connect Telegram" asks `supabase/functions/telegram-connect` for a one-time code, valid 15 minutes, and opens the bot with it. When the person presses Start, Telegram sends the code to `supabase/functions/telegram-webhook`, which stores the chat and replies. Settings checks every 3 seconds until the chat appears. Typing a chat id by hand still works, under "Enter a chat ID instead". The button needed four things done once on the live project, and all four were done on 22 December 2026:
   1. Apply the migration `20261222120000_telegram_link_tokens.sql` with `supabase db push`.
   2. Deploy the functions with `supabase functions deploy telegram-connect telegram-webhook`.
   3. Choose a random secret and store it with `supabase secrets set TELEGRAM_WEBHOOK_SECRET=<secret>`.
-  4. Tell Telegram where to send the bot's messages: `curl "https://api.telegram.org/bot<bot token>/setWebhook" -d url=https://<project>.supabase.co/functions/v1/telegram-webhook -d secret_token=<secret>`.
+  4. Tell Telegram where to send the bot's messages: `curl "https://api.telegram.org/bot<bot token>/setWebhook" -d url=https://<project>.supabase.co/functions/v1/telegram-webhook -d secret_token=<secret> -d allowed_updates='["message"]'`.
+
+  Redo steps 3 and 4 together if the secret or the bot token ever changes: the webhook refuses every message whose secret does not match. The bot now receives its messages through this webhook, so Telegram's `getUpdates` no longer works for it.
 - **Step 8, screen checks:** `npm run check:screens` opens all 37 screens at 320, 390 and 430 px in both languages, about a minute in all. The code is in `scripts/screen-checks/`: `screens.mjs` lists the screens and how to open each, `measurements.mjs` holds the checks, and `madeUpAccount.mjs` answers in place of Supabase. Add a screen there when a step adds one. It measures against the phone's screen, not the browser window, because a phone browser widens its window to fit a page that is too wide. It does not measure contrast: the step 2 contrast checks are not in the repository.
 - **Tests:** every new component, hook and function gets its own test file, and test cases move with any logic that moves.
 
