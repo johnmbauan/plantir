@@ -1,6 +1,6 @@
 # UI and UX plan
 
-**Status:** In progress. Steps 1, 2, 4, 5, 6 and 8 are done. Step 3 was built and then withdrawn, except for "I watered it".
+**Status:** Done. Steps 1, 2 and 4 to 8 are done. Step 3 was built and then withdrawn, except for "I watered it".
 **Scope:** every screen except Admin
 **Based on:** reading the code, and opening the main screens on phone and desktop sizes with made-up data. The password pages, the later setup and calibration steps and the expedition return screen were reviewed in code only.
 
