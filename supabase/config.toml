@@ -401,6 +401,19 @@ verify_jwt = true
 import_map = "./functions/telegram-chat-lookup/deno.json"
 entrypoint = "./functions/telegram-chat-lookup/index.ts"
 
+[functions.telegram-connect]
+enabled = true
+verify_jwt = true
+import_map = "./functions/telegram-connect/deno.json"
+entrypoint = "./functions/telegram-connect/index.ts"
+
+# Telegram calls this one, without a Supabase token: it checks Telegram's secret header instead.
+[functions.telegram-webhook]
+enabled = true
+verify_jwt = false
+import_map = "./functions/telegram-webhook/deno.json"
+entrypoint = "./functions/telegram-webhook/index.ts"
+
 [functions.alert-notifier]
 enabled = true
 verify_jwt = false
