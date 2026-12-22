@@ -1,14 +1,11 @@
-import { Paper, Skeleton, Stack, Text } from "@mantine/core";
-import { useTranslation } from "react-i18next";
+import { Skeleton } from "@mantine/core";
 import GardenScene from "./GardenScene";
 import type { AchievementKey, GardenTier } from "@/constants/achievements";
-import type { AchievementDefinition, EarnedAchievement } from "@/services/achievementService";
+import type { EarnedAchievement } from "@/services/achievementService";
 
-const cardStyle = { border: "1px solid var(--line)" };
-
+/** Holds the Garden scene's creatures and state, and what happens when someone picks a creature. */
 interface Props {
   loading: boolean;
-  allDefinitions: AchievementDefinition[];
   earned: EarnedAchievement[];
   tier: GardenTier;
   newlyUnlockedKeys?: string[];
@@ -16,47 +13,27 @@ interface Props {
   onSelectCreature?: (key: AchievementKey) => void;
 }
 
+/** Shows the Garden scene across the full width of the page, or a placeholder while it loads. */
 export default function GardenSection({
   loading,
-  allDefinitions,
   earned,
   tier,
   newlyUnlockedKeys = [],
   travelingKeys = [],
   onSelectCreature,
 }: Props) {
-  const { t } = useTranslation();
+  if (loading) {
+    return <Skeleton data-testid="garden-loading-skeleton" className="garden-scene--full-width" radius={0} />;
+  }
 
   return (
-    <Paper id="garden" shadow="xs" radius="md" p="lg" style={cardStyle}>
-      <Stack gap="md">
-        <Stack gap={2}>
-          {loading ? (
-            <Skeleton height={16} width="60%" />
-          ) : (
-            <Text size="sm" c="dimmed">
-              {t("garden.tierCaption", { name: t(tier.nameKey), tagline: t(tier.taglineKey) })}
-            </Text>
-          )}
-        </Stack>
-
-        {loading ? (
-          <Skeleton data-testid="garden-loading-skeleton" height={360} radius="md" />
-        ) : (
-          <GardenScene
-            visualStage={tier.visualStage}
-            allDefinitions={allDefinitions}
-            earned={earned}
-            newlyUnlockedKeys={newlyUnlockedKeys}
-            travelingKeys={travelingKeys}
-            onSelectCreature={onSelectCreature}
-          />
-        )}
-
-        <Text size="xs" c="dimmed">
-          {t("garden.footer")}
-        </Text>
-      </Stack>
-    </Paper>
+    <GardenScene
+      visualStage={tier.visualStage}
+      earned={earned}
+      newlyUnlockedKeys={newlyUnlockedKeys}
+      travelingKeys={travelingKeys}
+      onSelectCreature={onSelectCreature}
+      isFullWidth
+    />
   );
 }

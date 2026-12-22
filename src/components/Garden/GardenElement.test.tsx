@@ -5,7 +5,7 @@ import { MantineProvider } from '@mantine/core';
 import type { AchievementDefinition } from '@/services/achievementService';
 
 vi.mock('./GardenSprites', () => ({
-  GardenSprite: () => <div data-testid="garden-sprite" />,
+  GardenSprite: ({ size }: { size: number }) => <div data-testid="garden-sprite" data-size={size} />,
   MysterySprite: () => <div data-testid="mystery-sprite" />,
 }));
 
@@ -42,6 +42,7 @@ function renderElement(props: {
   earned?: boolean;
   animateIn?: boolean;
   traveling?: boolean;
+  sizeScale?: number;
   onSelect?: (key: string) => void;
 } = {}) {
   return render(
@@ -51,6 +52,7 @@ function renderElement(props: {
         earned={props.earned ?? true}
         animateIn={props.animateIn}
         traveling={props.traveling}
+        sizeScale={props.sizeScale}
         onSelect={props.onSelect}
       />
     </MantineProvider>,
@@ -58,6 +60,15 @@ function renderElement(props: {
 }
 
 describe('GardenElement', () => {
+  it('draws the creature at its layout size, larger when asked', () => {
+    const { unmount } = renderElement();
+    expect(screen.getByTestId('garden-sprite')).toHaveAttribute('data-size', '54');
+    unmount();
+
+    renderElement({ sizeScale: 1.5 });
+    expect(screen.getByTestId('garden-sprite')).toHaveAttribute('data-size', '81');
+  });
+
   beforeEach(() => {
     vi.clearAllMocks();
   });

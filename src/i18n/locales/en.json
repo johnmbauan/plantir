@@ -22,7 +22,8 @@
     "unknown": "Unknown",
     "discardUnsavedChanges": "Discard unsaved changes?",
     "emDash": "—",
-    "loading": "Loading"
+    "loading": "Loading",
+    "and": "and"
   },
   "errors": {
     "unknown": "An unknown error occurred"
@@ -666,8 +667,7 @@
   },
   "garden": {
     "title": "Your Garden",
-    "tierCaption": "{{name}} — {{tagline}}",
-    "footer": "Keep caring for your plants to grow your garden.",
+    "tierCaption": "{{name}}: {{tagline}}",
     "sceneAria": "Your growing garden",
     "notYetUnlocked": "Not yet unlocked",
     "mysteryName": "???",
@@ -1247,6 +1247,17 @@
           "2": "It still prefers to arrive when the garden is quiet."
         }
       }
+    },
+    "residents_zero": "Nobody lives here yet. Look after your plants and the first creature moves in.",
+    "residents_one": "One creature lives here.",
+    "residents_other": "{{count}} creatures live here.",
+    "nextVisitors": {
+      "title": "Who might visit next",
+      "lead": "Each one moves in when something happens with your plants."
+    },
+    "latestStory": {
+      "title": "Back from {{trail}}, {{date}}",
+      "read": "Read the story"
     }
   },
   "sortable": {

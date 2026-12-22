@@ -7,19 +7,23 @@ import { achievementCopy } from "@/utils/achievementDisplay";
 import { GardenSprite, MysterySprite } from "./GardenSprites";
 import GardenInspectPopover from "./GardenInspectPopover";
 
+/** Holds one creature's place in the scene, its state, how much larger to draw it, and what picking it does. */
 interface Props {
   definition: AchievementDefinition;
   earned: boolean;
   animateIn?: boolean;
   traveling?: boolean;
+  sizeScale?: number;
   onSelect?: (key: AchievementKey) => void;
 }
 
-export default function GardenElement({ definition, earned, animateIn, traveling, onSelect }: Props) {
+/** Draws one creature at its place in the Garden, with its name and story when pointed at. */
+export default function GardenElement({ definition, earned, animateIn, traveling, sizeScale = 1, onSelect }: Props) {
   const { t } = useTranslation();
   const copy = achievementCopy(definition.key, definition);
   const [hovered, setHovered] = useState(false);
   const layout = GARDEN_LAYOUT[definition.garden_element];
+  const size = Math.round(layout.size * sizeScale);
   const isHiddenLocked = !earned && definition.is_hidden;
 
   const classNames = [
@@ -70,8 +74,8 @@ export default function GardenElement({ definition, earned, animateIn, traveling
           {traveling
             ? <span className="garden-travel-marker" aria-hidden />
             : isHiddenLocked
-              ? <MysterySprite size={layout.size} />
-              : <GardenSprite element={definition.garden_element} size={layout.size} animated={earned} />}
+              ? <MysterySprite size={size} />
+              : <GardenSprite element={definition.garden_element} size={size} animated={earned} />}
         </button>
       </Popover.Target>
       <Popover.Dropdown>

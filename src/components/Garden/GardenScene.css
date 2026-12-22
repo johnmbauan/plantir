@@ -12,6 +12,13 @@
     inset 0 1px rgba(255, 255, 255, 0.35);
 }
 
+/* Fills the page width without a frame, as the Garden page shows it. */
+.garden-scene--full-width {
+  height: clamp(300px, 43vw, 600px);
+  border: none;
+  border-radius: 0;
+}
+
 .garden-scene--soil {
   border-color: rgba(103, 119, 91, 0.4);
 }

@@ -1,12 +1,14 @@
 import { useMemo, useState } from "react";
-import { Box, Button, Text, Title } from "@mantine/core";
+import { Button, Text, Title } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { useTranslation } from "react-i18next";
 import CreatureProfile from "@/components/Garden/CreatureProfile";
 import ExpeditionJournal from "@/components/Garden/ExpeditionJournal";
 import ExpeditionMap from "@/components/Garden/ExpeditionMap";
 import MissionHelpModal from "@/components/Garden/MissionHelpModal";
+import GardenLatestStory from "@/components/Garden/GardenLatestStory";
 import GardenMissionBar from "@/components/Garden/GardenMissionBar";
+import GardenNextVisitors from "@/components/Garden/GardenNextVisitors";
 import GardenSection from "@/components/Garden/GardenSection";
 import ReturnSequence from "@/components/Garden/ReturnSequence";
 import "@/components/Garden/GardenMissionBar.css";
@@ -21,7 +23,9 @@ import {
   welcomeExpedition,
 } from "@/services/expeditionService";
 import { getErrorMessage } from "@/utils/error";
+import "./GardenPage.css";
 
+/** Shows the Garden: the scene across the page, the next creatures that could visit, and the latest story. */
 export default function GardenPage() {
   const { t } = useTranslation();
   const garden = useGardenState();
@@ -113,13 +117,24 @@ export default function GardenPage() {
     setPanel("none");
   }
 
+  function openJournal() {
+    setPanel("journal");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
   return (
-    <Box p="md" maw={960} mx="auto" w="100%">
-      <div className="garden-page__chrome">
+    <div className="garden-page">
+      <div className="garden-page__inner">
         <div className="garden-page__header">
-          <Title order={2}>
-            {t("garden.title")}
-          </Title>
+          <div>
+            <Title order={2}>{t("garden.title")}</Title>
+            {!garden.loading && (
+              <Text c="dimmed" mt={4}>
+                {t("garden.tierCaption", { name: t(garden.tier.nameKey), tagline: t(garden.tier.taglineKey) })}{" "}
+                {t("garden.residents", { count: garden.earned.length })}
+              </Text>
+            )}
+          </div>
           <div className="garden-page__tools">
             <Button variant="light" onClick={() => setPanel((current) => (current === "journal" ? "none" : "journal"))}>
               {t("garden.openJournal")}
@@ -127,7 +142,7 @@ export default function GardenPage() {
             {!activeExpedition && !readyExpedition && (
               <>
                 {!canSendTeam && (
-                  <Text size="xs" c="dimmed" maw={220}>
+                  <Text size="sm" c="dimmed" maw={260}>
                     {t("garden.mapLocked")}
                   </Text>
                 )}
@@ -144,17 +159,61 @@ export default function GardenPage() {
           </div>
         </div>
 
-        {activeExpedition && (
-          <GardenMissionBar
-            expedition={activeExpedition}
-            earned={garden.earned}
-            cancelOpen={cancelOpen}
-            busy={busy}
-            onAskCancel={() => setCancelOpen(true)}
-            onConfirmCancel={() => void handleCancel()}
-            onKeepGoing={() => setCancelOpen(false)}
-            onOpenHelp={() => setHelpOpen(true)}
-          />
+        <div className="garden-page__notices">
+          {activeExpedition && (
+            <GardenMissionBar
+              expedition={activeExpedition}
+              earned={garden.earned}
+              cancelOpen={cancelOpen}
+              busy={busy}
+              onAskCancel={() => setCancelOpen(true)}
+              onConfirmCancel={() => void handleCancel()}
+              onKeepGoing={() => setCancelOpen(false)}
+              onOpenHelp={() => setHelpOpen(true)}
+            />
+          )}
+
+          {readyExpedition && (
+            <ReturnSequence expedition={readyExpedition} onWelcome={handleWelcome} busy={busy} />
+          )}
+
+          {panel === "journal" && sanctuary.state && (
+            <ExpeditionJournal
+              expeditions={sanctuary.state.expeditions}
+              discoveries={sanctuary.state.discoveries}
+              onClose={() => setPanel("none")}
+            />
+          )}
+
+          {panel === "map" && (
+            <ExpeditionMap
+              earned={garden.earned}
+              expeditions={sanctuary.state?.expeditions ?? []}
+              openExpedition={sanctuary.openExpedition}
+              busy={busy}
+              onDepart={handleDepart}
+              onClose={() => setPanel("none")}
+              onOpenHelp={() => setHelpOpen(true)}
+            />
+          )}
+        </div>
+      </div>
+
+      <div className="garden-page__scene">
+        <GardenSection
+          loading={garden.loading}
+          earned={garden.earned}
+          tier={garden.tier}
+          newlyUnlockedKeys={garden.newlyUnlockedKeys}
+          travelingKeys={sanctuary.travelingKeys}
+          onSelectCreature={handleSelect}
+        />
+      </div>
+
+      <div className="garden-page__inner garden-page__below">
+        {!garden.loading && <GardenNextVisitors allDefinitions={garden.allDefinitions} earned={garden.earned} />}
+        {sanctuary.state && (
+          <GardenLatestStory expeditions={sanctuary.state.expeditions} earned={garden.earned} onReadStory={openJournal} />
         )}
       </div>
 
@@ -166,46 +225,6 @@ export default function GardenPage() {
           else setHelpOpen(false);
         }}
         onStartFirst={showIntro && canSendTeam ? () => handleIntro(true) : undefined}
-      />
-
-      {readyExpedition && (
-        <Box mb="md">
-          <ReturnSequence expedition={readyExpedition} onWelcome={handleWelcome} busy={busy} />
-        </Box>
-      )}
-
-      {panel === "journal" && sanctuary.state && (
-        <Box mb="md">
-          <ExpeditionJournal
-            expeditions={sanctuary.state.expeditions}
-            discoveries={sanctuary.state.discoveries}
-            onClose={() => setPanel("none")}
-          />
-        </Box>
-      )}
-
-      {panel === "map" && (
-        <Box mb="md">
-          <ExpeditionMap
-            earned={garden.earned}
-            expeditions={sanctuary.state?.expeditions ?? []}
-            openExpedition={sanctuary.openExpedition}
-            busy={busy}
-            onDepart={handleDepart}
-            onClose={() => setPanel("none")}
-            onOpenHelp={() => setHelpOpen(true)}
-          />
-        </Box>
-      )}
-
-      <GardenSection
-        loading={garden.loading}
-        allDefinitions={garden.allDefinitions}
-        earned={garden.earned}
-        tier={garden.tier}
-        newlyUnlockedKeys={garden.newlyUnlockedKeys}
-        travelingKeys={sanctuary.travelingKeys}
-        onSelectCreature={handleSelect}
       />
 
       {selectedKey && selectedDefinition && selectedEarned && sanctuary.state && (
@@ -220,7 +239,6 @@ export default function GardenPage() {
           onClose={() => setSelectedKey(null)}
         />
       )}
-
-    </Box>
+    </div>
   );
 }

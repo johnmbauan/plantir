@@ -22,7 +22,8 @@
       "unknown": "Sconosciuto",
       "discardUnsavedChanges": "Scartare le modifiche non salvate?",
       "emDash": "—",
-      "loading": "Caricamento"
+      "loading": "Caricamento",
+      "and": "e"
     },
     "errors": {
       "unknown": "Si è verificato un errore sconosciuto"
@@ -667,7 +668,6 @@
     "garden": {
       "title": "Il tuo giardino",
       "tierCaption": "{{name}}: {{tagline}}",
-      "footer": "Continua a prenderti cura delle tue piante per far crescere il giardino.",
       "sceneAria": "Il tuo giardino che cresce",
       "notYetUnlocked": "Non ancora sbloccato",
       "mysteryName": "???",
@@ -1247,6 +1247,17 @@
             "2": "Preferisce ancora farsi vivo quando tutto il giardino riposa in silenzio."
           }
         }
+      },
+      "residents_zero": "Qui non vive ancora nessuno. Prenditi cura delle piante e arriverà la prima creatura.",
+      "residents_one": "Qui vive una creatura.",
+      "residents_other": "Qui vivono {{count}} creature.",
+      "nextVisitors": {
+        "title": "Chi potrebbe arrivare",
+        "lead": "Ognuna arriva quando succede qualcosa con le tue piante."
+      },
+      "latestStory": {
+        "title": "Di ritorno da {{trail}}, {{date}}",
+        "read": "Leggi la storia"
       }
     },
     "sortable": {

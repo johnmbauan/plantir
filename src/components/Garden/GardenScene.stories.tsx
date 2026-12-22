@@ -76,7 +76,6 @@ function GardenStory({
     <GardenScene
       visualStage={visualStage}
       timeOfDay={timeOfDay}
-      allDefinitions={definitions}
       earned={earned}
       newlyUnlockedKeys={highlightLatest && latestKey ? [latestKey] : []}
     />

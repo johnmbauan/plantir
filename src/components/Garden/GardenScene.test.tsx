@@ -10,14 +10,17 @@ vi.mock('./GardenElement', () => ({
     earned,
     animateIn,
     traveling,
+    sizeScale,
   }: {
     definition: AchievementDefinition;
     earned: boolean;
     animateIn: boolean;
     traveling?: boolean;
+    sizeScale?: number;
   }) => (
     <div
       data-testid={`garden-element-${definition.key}`}
+      data-size-scale={String(sizeScale)}
       data-earned={String(earned)}
       data-animate-in={String(animateIn)}
       data-traveling={String(Boolean(traveling))}
@@ -50,92 +53,92 @@ const earnedSprout: EarnedAchievement = {
   unlocked_at: '2026-07-01T00:00:00Z',
 };
 
+const earnedSensor: EarnedAchievement = {
+  ...sensorDef,
+  unlocked_at: '2026-07-02T00:00:00Z',
+};
+
 function renderScene(
   props: Partial<{
-    allDefinitions: AchievementDefinition[];
     earned: EarnedAchievement[];
     newlyUnlockedKeys: string[];
     travelingKeys: AchievementKey[];
+    isFullWidth: boolean;
   }> = {},
 ) {
   return render(
     <MantineProvider>
       <GardenScene
         visualStage="garden"
-        allDefinitions={props.allDefinitions ?? [sproutDef, sensorDef]}
-        earned={props.earned ?? [earnedSprout]}
+        earned={props.earned ?? [earnedSprout, earnedSensor]}
         newlyUnlockedKeys={props.newlyUnlockedKeys ?? []}
         travelingKeys={props.travelingKeys}
+        isFullWidth={props.isFullWidth}
       />
     </MantineProvider>,
   );
 }
 
 describe('GardenScene', () => {
-  describe('renders all definitions', () => {
-    it('renders an element for every definition', () => {
-      renderScene();
+  it('shows every creature who lives in the Garden', () => {
+    renderScene();
 
-      expect(screen.getByTestId('garden-element-hello_my_name_is')).toBeInTheDocument();
-      expect(screen.getByTestId('garden-element-stalking_fern_legally')).toBeInTheDocument();
-    });
-
-    it('renders nothing when no definitions are provided', () => {
-      renderScene({ allDefinitions: [], earned: [] });
-
-      expect(screen.queryByTestId(/garden-element-/)).not.toBeInTheDocument();
-    });
+    expect(screen.getByTestId('garden-element-hello_my_name_is')).toHaveAttribute('data-earned', 'true');
+    expect(screen.getByTestId('garden-element-stalking_fern_legally')).toHaveAttribute('data-earned', 'true');
   });
 
-  describe('earned vs locked', () => {
-    it('marks earned definitions as earned=true', () => {
-      renderScene({ allDefinitions: [sproutDef], earned: [earnedSprout] });
+  it('leaves out creatures that have not moved in yet', () => {
+    renderScene({ earned: [earnedSprout] });
 
-      expect(screen.getByTestId('garden-element-hello_my_name_is')).toHaveAttribute('data-earned', 'true');
-    });
-
-    it('marks definitions not in the earned list as earned=false', () => {
-      renderScene({ allDefinitions: [sensorDef], earned: [] });
-
-      expect(screen.getByTestId('garden-element-stalking_fern_legally')).toHaveAttribute('data-earned', 'false');
-    });
-
-    it('renders a mix of earned and locked elements', () => {
-      renderScene({ allDefinitions: [sproutDef, sensorDef], earned: [earnedSprout] });
-
-      expect(screen.getByTestId('garden-element-hello_my_name_is')).toHaveAttribute('data-earned', 'true');
-      expect(screen.getByTestId('garden-element-stalking_fern_legally')).toHaveAttribute('data-earned', 'false');
-    });
+    expect(screen.getByTestId('garden-element-hello_my_name_is')).toBeInTheDocument();
+    expect(screen.queryByTestId('garden-element-stalking_fern_legally')).not.toBeInTheDocument();
   });
 
-  describe('newly unlocked animation', () => {
-    it('sets animateIn=true only for newly unlocked keys', () => {
-      renderScene({
-        allDefinitions: [sproutDef, sensorDef],
-        earned: [earnedSprout, { ...sensorDef, unlocked_at: '2026-07-02T00:00:00Z' }],
-        newlyUnlockedKeys: ['hello_my_name_is'],
-      });
+  it('shows no creatures when none has moved in', () => {
+    renderScene({ earned: [] });
 
-      expect(screen.getByTestId('garden-element-hello_my_name_is')).toHaveAttribute('data-animate-in', 'true');
-      expect(screen.getByTestId('garden-element-stalking_fern_legally')).toHaveAttribute('data-animate-in', 'false');
-    });
+    expect(screen.queryByTestId(/garden-element-/)).not.toBeInTheDocument();
   });
 
-  describe('visual stage', () => {
-    it('applies the correct CSS class for each stage', () => {
-      render(
-        <MantineProvider>
-          <GardenScene
-            visualStage="forest"
-            allDefinitions={[]}
-            earned={[]}
-            newlyUnlockedKeys={[]}
-          />
-        </MantineProvider>,
-      );
+  it('plays the arrival only for creatures that just moved in', () => {
+    renderScene({ newlyUnlockedKeys: ['hello_my_name_is'] });
 
-      expect(screen.getByRole('img', { name: 'Your growing garden' })).toHaveClass('garden-scene--forest');
-    });
+    expect(screen.getByTestId('garden-element-hello_my_name_is')).toHaveAttribute('data-animate-in', 'true');
+    expect(screen.getByTestId('garden-element-stalking_fern_legally')).toHaveAttribute('data-animate-in', 'false');
+  });
+
+  it('applies the class for the visual stage', () => {
+    render(
+      <MantineProvider>
+        <GardenScene visualStage="forest" earned={[]} newlyUnlockedKeys={[]} />
+      </MantineProvider>,
+    );
+
+    expect(screen.getByRole('group', { name: 'Your growing garden' })).toHaveClass('garden-scene--forest');
+  });
+
+  it('fills the page width only when asked to', () => {
+    const { unmount } = renderScene();
+    expect(screen.getByRole('group', { name: 'Your growing garden' })).not.toHaveClass('garden-scene--full-width');
+    unmount();
+
+    renderScene({ isFullWidth: true });
+    expect(screen.getByRole('group', { name: 'Your growing garden' })).toHaveClass('garden-scene--full-width');
+  });
+
+  it('draws creatures larger only when the scene fills a wide screen', () => {
+    const narrowMatchMedia = window.matchMedia;
+    window.matchMedia = ((query: string) => ({ ...narrowMatchMedia(query), matches: true })) as typeof window.matchMedia;
+    try {
+      const { unmount } = renderScene({ isFullWidth: true });
+      expect(screen.getByTestId('garden-element-hello_my_name_is')).toHaveAttribute('data-size-scale', '1.35');
+      unmount();
+
+      renderScene({ isFullWidth: false });
+      expect(screen.getByTestId('garden-element-hello_my_name_is')).toHaveAttribute('data-size-scale', '1');
+    } finally {
+      window.matchMedia = narrowMatchMedia;
+    }
   });
 
   it('marks travelling creatures', () => {

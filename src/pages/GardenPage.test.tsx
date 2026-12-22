@@ -188,6 +188,22 @@ describe("GardenPage", () => {
     expect(screen.getByRole("button", { name: "Send an expedition" })).toBeEnabled();
   });
 
+  it("says what stage the Garden is at and how many creatures live there", () => {
+    renderWithProviders(<GardenPage />);
+    expect(screen.getByText("First Pots: Something green is happening. 3 creatures live here.")).toBeInTheDocument();
+  });
+
+  it("opens the journal from the latest story", async () => {
+    const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    sanctuaryState.openExpedition = { ...readyOuting(), status: "welcomed" };
+    const user = userEvent.setup();
+    renderWithProviders(<GardenPage />);
+    await user.click(screen.getByRole("button", { name: "Read the story" }));
+    expect(screen.getByText("Expedition journal")).toBeInTheDocument();
+    expect(scrollTo).toHaveBeenCalled();
+    scrollTo.mockRestore();
+  });
+
   it("opens the journal and map, then sends the first outing", async () => {
     const user = userEvent.setup();
     renderWithProviders(<GardenPage />);
