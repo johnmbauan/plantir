@@ -299,6 +299,7 @@ export default function GardenPage() {
           events={sanctuary.state.events.filter((row) => row.achievement_key === selectedKey)}
           discoveries={sanctuary.state.discoveries}
           history={expeditionsForCreature(sanctuary.state.expeditions, selectedKey)}
+          visualStage={garden.tier.visualStage}
           onClose={() => setSelectedKey(null)}
         />
       )}

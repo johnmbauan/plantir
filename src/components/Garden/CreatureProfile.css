@@ -1,0 +1,107 @@
+.creature-profile {
+  display: grid;
+  gap: var(--mantine-spacing-lg);
+}
+
+.creature-profile__name {
+  font-family: var(--font-heading);
+  font-size: 28px;
+  font-weight: 600;
+}
+
+/* Shows the creature large, standing in its own Garden. */
+.creature-profile__portrait {
+  position: relative;
+  height: 240px;
+  border-radius: var(--mantine-radius-md);
+  overflow: hidden;
+}
+
+.creature-profile__painting {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(0.6) contrast(0.86) brightness(1.07);
+}
+
+.creature-profile__sprite {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  line-height: 0;
+  filter: drop-shadow(0 4px 8px rgba(26, 46, 34, 0.2));
+}
+
+.creature-profile__memory {
+  padding: var(--mantine-spacing-md);
+  border-radius: var(--mantine-radius-md);
+  background: var(--green-50);
+  color: var(--green-800);
+}
+
+.creature-profile__memory-text {
+  margin: 6px 0 0;
+  font-family: var(--font-heading);
+  font-size: 21px;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.creature-profile__earlier {
+  margin: 4px 0 0;
+  padding-left: 20px;
+  color: var(--ink);
+}
+
+.creature-profile__section-title {
+  font-size: 18px;
+}
+
+.creature-profile__bond-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.creature-profile__talents {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.creature-profile__talents li {
+  padding: 8px 14px;
+  border-radius: 20px;
+  border: 1px solid var(--stone-200);
+  background: var(--stone-50);
+}
+
+.creature-profile__outings {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+
+.creature-profile__outings li {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+
+.creature-profile__outing-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.creature-profile__moved-in {
+  padding-top: var(--mantine-spacing-md);
+  border-top: 1px solid var(--line);
+}
