@@ -9,6 +9,7 @@ vi.mock('./GardenScene', () => ({
   default: ({
     earned,
     travelingKeys,
+    gatheringKeys,
     visualStage,
     isFullWidth,
   }: {
@@ -16,6 +17,7 @@ vi.mock('./GardenScene', () => ({
     newlyUnlockedKeys: string[];
     visualStage: string;
     travelingKeys?: string[];
+    gatheringKeys?: string[];
     isFullWidth?: boolean;
   }) => (
     <div
@@ -24,6 +26,7 @@ vi.mock('./GardenScene', () => ({
       data-stage={visualStage}
       data-full-width={String(Boolean(isFullWidth))}
       data-traveling={(travelingKeys ?? []).join(',')}
+      data-gathering={(gatheringKeys ?? []).join(',')}
     />
   ),
 }));
@@ -65,6 +68,11 @@ describe('GardenSection', () => {
   it('passes the creatures who live in the Garden to the scene', () => {
     renderSection({ earned: [earnedSprout] });
     expect(screen.getByTestId('garden-scene')).toHaveAttribute('data-earned', '1');
+  });
+
+  it('passes the creatures waiting on the path to the scene', () => {
+    renderSection({ gatheringKeys: ['hello_my_name_is'] });
+    expect(screen.getByTestId('garden-scene')).toHaveAttribute('data-gathering', 'hello_my_name_is');
   });
 
   it('passes travelling creatures to the scene', () => {

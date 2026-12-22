@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Popover } from "@mantine/core";
 import { useTranslation } from "react-i18next";
-import { GARDEN_LAYOUT, type AchievementKey } from "@/constants/achievements";
+import { GARDEN_LAYOUT, type AchievementKey, type GardenPoint } from "@/constants/achievements";
 import type { AchievementDefinition } from "@/services/achievementService";
 import { achievementCopy } from "@/utils/achievementDisplay";
 import { GardenSprite, MysterySprite } from "./GardenSprites";
@@ -14,16 +14,26 @@ interface Props {
   animateIn?: boolean;
   traveling?: boolean;
   sizeScale?: number;
+  gatePosition?: GardenPoint;
   onSelect?: (key: AchievementKey) => void;
 }
 
 /** Draws one creature at its place in the Garden, with its name and story when pointed at. */
-export default function GardenElement({ definition, earned, animateIn, traveling, sizeScale = 1, onSelect }: Props) {
+export default function GardenElement({
+  definition,
+  earned,
+  animateIn,
+  traveling,
+  sizeScale = 1,
+  gatePosition,
+  onSelect,
+}: Props) {
   const { t } = useTranslation();
   const copy = achievementCopy(definition.key, definition);
   const [hovered, setHovered] = useState(false);
   const layout = GARDEN_LAYOUT[definition.garden_element];
   const size = Math.round(layout.size * sizeScale);
+  const position = gatePosition ?? layout;
   const isHiddenLocked = !earned && definition.is_hidden;
 
   const classNames = [
@@ -31,6 +41,7 @@ export default function GardenElement({ definition, earned, animateIn, traveling
     !earned && "garden-element--locked",
     animateIn && "garden-element--grow",
     traveling && "garden-element--traveling",
+    gatePosition && "garden-element--gathering",
   ]
     .filter(Boolean)
     .join(" ");
@@ -63,7 +74,7 @@ export default function GardenElement({ definition, earned, animateIn, traveling
         <button
           type="button"
           className={classNames}
-          style={{ left: `${layout.x}%`, top: `${layout.y}%` }}
+          style={{ left: `${position.x}%`, top: `${position.y}%` }}
           aria-label={ariaLabel}
           onClick={handleClick}
           onMouseEnter={() => setHovered(true)}

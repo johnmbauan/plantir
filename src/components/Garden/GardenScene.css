@@ -249,7 +249,8 @@
   cursor: pointer;
   border-radius: 12px;
   line-height: 0;
-  transition: transform 0.18s ease, filter 0.18s ease;
+  /* Lets a chosen creature walk to the path instead of jumping there. */
+  transition: transform 0.18s ease, filter 0.18s ease, left 0.9s ease-in-out, top 0.9s ease-in-out;
   z-index: 2;
   filter: drop-shadow(0 2px 3px rgba(26, 46, 34, 0.18))
     drop-shadow(0 4px 8px rgba(26, 46, 34, 0.12));
@@ -650,9 +651,18 @@
   }
 }
 
+/* Lifts a creature waiting on the path above the others, so the team stays in view. */
+.garden-element--gathering {
+  z-index: 3;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .garden-sprite--animated *,
   .garden-element--grow {
     animation: none !important;
+  }
+
+  .garden-element {
+    transition: none;
   }
 }

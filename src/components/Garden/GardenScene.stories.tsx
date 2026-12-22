@@ -8,7 +8,8 @@ import type {
   AchievementDefinition,
   EarnedAchievement,
 } from "@/services/achievementService";
-import GardenScene, { type TimeOfDay } from "./GardenScene";
+import GardenScene from "./GardenScene";
+import type { TimeOfDay } from "./gardenBackdrop";
 
 const definitionSeeds: Array<[
   AchievementKey,

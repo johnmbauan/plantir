@@ -115,6 +115,19 @@ export interface GardenLayoutSlot {
   size: number;
 }
 
+/** Holds a place in the scene, as percentages of its width and height. */
+export interface GardenPoint {
+  x: number;
+  y: number;
+}
+
+/** Places on the garden path where a team waits before it leaves, in the order the creatures were chosen. */
+export const GARDEN_GATE_SLOTS: GardenPoint[] = [
+  { x: 50, y: 86 },
+  { x: 59, y: 79 },
+  { x: 68, y: 72 },
+];
+
 /**
  * Positions are % of the scene container. Clusters match the creature sanctuary:
  * - Sky (top): creatures that can genuinely fly or hover

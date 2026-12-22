@@ -65,7 +65,9 @@ export const SCREENS = [
     isSignedIn: true,
     openOnPage: async (page, text) => {
       await page.getByRole('button', { name: text('garden.openMap') }).first().click();
-      await page.locator('.expedition-map__trail').first().click();
+      await page.getByRole('button', { name: text('common.next') }).click();
+      await page.getByRole('button', { name: text('common.next') }).click();
+      await page.locator('.expedition-planner__creature').first().click();
     },
   },
   {

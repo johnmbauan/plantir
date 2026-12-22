@@ -100,8 +100,15 @@ vi.mock("@/components/Garden/useSanctuaryState", () => ({
 }));
 
 vi.mock("@/components/Garden/GardenSection", () => ({
-  default: ({ onSelectCreature }: { onSelectCreature?: (key: string) => void }) => (
+  default: ({
+    onSelectCreature,
+    gatheringKeys = [],
+  }: {
+    onSelectCreature?: (key: string) => void;
+    gatheringKeys?: string[];
+  }) => (
     <>
+      <span data-testid="scene-gathering">{gatheringKeys.join(",")}</span>
       <button type="button" onClick={() => onSelectCreature?.("hello_my_name_is")}>
         Open creature
       </button>
@@ -165,6 +172,21 @@ async function pickTeam(user: ReturnType<typeof userEvent.setup>) {
   }
 }
 
+/** Walks the phone steps of sending an expedition, up to the team. */
+async function goToTeamStep(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(screen.getByRole("button", { name: "Next" }));
+  await user.click(screen.getByRole("button", { name: "Next" }));
+}
+
+/** Makes the page believe it is on a wide screen, and gives back a way to undo it. */
+function pretendWideScreen(): () => void {
+  const narrowMatchMedia = window.matchMedia;
+  window.matchMedia = ((query: string) => ({ ...narrowMatchMedia(query), matches: true })) as typeof window.matchMedia;
+  return () => {
+    window.matchMedia = narrowMatchMedia;
+  };
+}
+
 describe("GardenPage", () => {
   beforeEach(() => {
     refresh.mockReset().mockResolvedValue(undefined);
@@ -212,11 +234,49 @@ describe("GardenPage", () => {
     await user.click(screen.getByRole("button", { name: "Close" }));
     await user.click(screen.getByRole("button", { name: "Send an expedition" }));
     expect(screen.getByText("Every expedition succeeds. Team talents change the story, not the outcome.")).toBeInTheDocument();
+    await goToTeamStep(user);
     await pickTeam(user);
-    await user.click(screen.getByRole("button", { name: "Send them out" }));
+    await user.click(screen.getByRole("button", { name: "Send the team" }));
     await waitFor(() => {
       expect(departExpedition).toHaveBeenCalledWith("first_outing", "instant", rosterKeys);
     });
+    expect(screen.queryByText("Step 3 of 3: the team")).not.toBeInTheDocument();
+  });
+
+  it("opens the planner beside the scene on a wide screen, with the team waiting on the path", async () => {
+    const restoreMatchMedia = pretendWideScreen();
+    try {
+      const user = userEvent.setup();
+      renderWithProviders(<GardenPage />);
+      await user.click(screen.getByRole("button", { name: "Send an expedition" }));
+      expect(screen.queryByText(/Step 1 of 3/)).not.toBeInTheDocument();
+      await pickTeam(user);
+
+      expect(screen.getByTestId("scene-gathering")).toHaveTextContent(rosterKeys.join(","));
+      expect(screen.getByText("Brin, Morel and Liana are ready at the gate.")).toBeInTheDocument();
+      await user.click(screen.getByRole("button", { name: "Send Brin, Morel and Liana" }));
+      await waitFor(() => {
+        expect(departExpedition).toHaveBeenCalledWith("first_outing", "instant", rosterKeys);
+      });
+      expect(screen.getByTestId("scene-gathering")).toBeEmptyDOMElement();
+    } finally {
+      restoreMatchMedia();
+    }
+  });
+
+  it("sends the team home from the path when the planner closes", async () => {
+    const restoreMatchMedia = pretendWideScreen();
+    try {
+      const user = userEvent.setup();
+      renderWithProviders(<GardenPage />);
+      await user.click(screen.getByRole("button", { name: "Send an expedition" }));
+      await user.click(screen.getByRole("button", { name: /Brin/ }));
+      expect(screen.getByText("Brin is ready at the gate.")).toBeInTheDocument();
+      await user.click(screen.getByRole("button", { name: "Send an expedition" }));
+      expect(screen.getByTestId("scene-gathering")).toBeEmptyDOMElement();
+    } finally {
+      restoreMatchMedia();
+    }
   });
 
   it("shows a depart error", async () => {
@@ -224,8 +284,9 @@ describe("GardenPage", () => {
     const user = userEvent.setup();
     renderWithProviders(<GardenPage />);
     await user.click(screen.getByRole("button", { name: "Send an expedition" }));
+    await goToTeamStep(user);
     await pickTeam(user);
-    await user.click(screen.getByRole("button", { name: "Send them out" }));
+    await user.click(screen.getByRole("button", { name: "Send the team" }));
     await waitFor(() => {
       expect(notificationsShow).toHaveBeenCalledWith(expect.objectContaining({ message: "busy" }));
     });

@@ -1,10 +1,11 @@
-import { useMemo, useState } from "react";
-import { Button, Text, Title } from "@mantine/core";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Button, Modal, Text, Title } from "@mantine/core";
+import { useMediaQuery } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
 import { useTranslation } from "react-i18next";
 import CreatureProfile from "@/components/Garden/CreatureProfile";
 import ExpeditionJournal from "@/components/Garden/ExpeditionJournal";
-import ExpeditionMap from "@/components/Garden/ExpeditionMap";
+import ExpeditionPlanner from "@/components/Garden/ExpeditionPlanner";
 import MissionHelpModal from "@/components/Garden/MissionHelpModal";
 import GardenLatestStory from "@/components/Garden/GardenLatestStory";
 import GardenMissionBar from "@/components/Garden/GardenMissionBar";
@@ -23,6 +24,7 @@ import {
   welcomeExpedition,
 } from "@/services/expeditionService";
 import { getErrorMessage } from "@/utils/error";
+import { joinNamesAsList } from "@/utils/text";
 import "./GardenPage.css";
 
 /** Shows the Garden: the scene across the page, the next creatures that could visit, and the latest story. */
@@ -35,6 +37,16 @@ export default function GardenPage() {
   const [selectedKey, setSelectedKey] = useState<AchievementKey | null>(null);
   const [busy, setBusy] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
+  const [plannedTeam, setPlannedTeam] = useState<AchievementKey[]>([]);
+  const isWideScreen = useMediaQuery("(min-width: 62em)");
+  const sceneRef = useRef<HTMLDivElement>(null);
+  const isPlanning = panel === "map";
+  const isPlanningBesideScene = isPlanning && isWideScreen;
+
+  // Brings the scene and the planner beside it into view once the planner has taken its place.
+  useEffect(() => {
+    if (isPlanningBesideScene) sceneRef.current?.scrollIntoView?.({ behavior: "smooth", block: "start" });
+  }, [isPlanningBesideScene]);
 
   const canSendTeam = garden.earned.length >= EXPEDITION_TEAM_SIZE;
   const showIntro = Boolean(
@@ -60,7 +72,7 @@ export default function GardenPage() {
     try {
       await departExpedition(destinationId, duration, team);
       await sanctuary.refresh();
-      setPanel("none");
+      closePlanner();
     } catch (err) {
       notifications.show({ color: "red", title: t("common.error"), message: getErrorMessage(err) });
     } finally {
@@ -117,6 +129,19 @@ export default function GardenPage() {
     setPanel("none");
   }
 
+  function togglePlanner() {
+    if (isPlanning) {
+      closePlanner();
+      return;
+    }
+    setPanel("map");
+  }
+
+  function closePlanner() {
+    setPanel("none");
+    setPlannedTeam([]);
+  }
+
   function openJournal() {
     setPanel("journal");
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -149,7 +174,7 @@ export default function GardenPage() {
                 <Button
                   className="garden-page__send"
                   variant="filled"
-                  onClick={() => setPanel((current) => (current === "map" ? "none" : "map"))}
+                  onClick={togglePlanner}
                   disabled={!canSendTeam}
                 >
                   {t("garden.openMap")}
@@ -185,30 +210,68 @@ export default function GardenPage() {
             />
           )}
 
-          {panel === "map" && (
-            <ExpeditionMap
-              earned={garden.earned}
-              expeditions={sanctuary.state?.expeditions ?? []}
-              openExpedition={sanctuary.openExpedition}
-              busy={busy}
-              onDepart={handleDepart}
-              onClose={() => setPanel("none")}
-              onOpenHelp={() => setHelpOpen(true)}
-            />
-          )}
         </div>
       </div>
 
-      <div className="garden-page__scene">
-        <GardenSection
-          loading={garden.loading}
-          earned={garden.earned}
-          tier={garden.tier}
-          newlyUnlockedKeys={garden.newlyUnlockedKeys}
-          travelingKeys={sanctuary.travelingKeys}
-          onSelectCreature={handleSelect}
-        />
+      <div
+        ref={sceneRef}
+        className={`garden-page__scene${isPlanningBesideScene ? " garden-page__scene--planning" : ""}`}
+      >
+        <div className="garden-page__scene-picture">
+          <GardenSection
+            loading={garden.loading}
+            earned={garden.earned}
+            tier={garden.tier}
+            newlyUnlockedKeys={garden.newlyUnlockedKeys}
+            travelingKeys={sanctuary.travelingKeys}
+            gatheringKeys={isPlanningBesideScene ? plannedTeam : []}
+            onSelectCreature={handleSelect}
+          />
+          {isPlanningBesideScene && plannedTeam.length > 0 && (
+            <p className="garden-page__gate-note" aria-live="polite">
+              {t("garden.planner.gathered", {
+                count: plannedTeam.length,
+                names: joinNamesAsList(plannedTeam.map((key) => t(`garden.creatures.${key}.name`)), t("common.and")),
+              })}
+            </p>
+          )}
+        </div>
+        {isPlanningBesideScene && (
+          <ExpeditionPlanner
+            layout="panel"
+            earned={garden.earned}
+            visualStage={garden.tier.visualStage}
+            team={plannedTeam}
+            onTeamChange={setPlannedTeam}
+            busy={busy}
+            onDepart={handleDepart}
+            onClose={closePlanner}
+            onOpenHelp={() => setHelpOpen(true)}
+          />
+        )}
       </div>
+
+      <Modal
+        opened={isPlanning && !isWideScreen}
+        onClose={closePlanner}
+        fullScreen
+        withCloseButton={false}
+        padding={0}
+        transitionProps={{ duration: 0 }}
+        aria-labelledby="expedition-planner-title"
+      >
+        <ExpeditionPlanner
+          layout="steps"
+          earned={garden.earned}
+          visualStage={garden.tier.visualStage}
+          team={plannedTeam}
+          onTeamChange={setPlannedTeam}
+          busy={busy}
+          onDepart={handleDepart}
+          onClose={closePlanner}
+          onOpenHelp={() => setHelpOpen(true)}
+        />
+      </Modal>
 
       <div className="garden-page__inner garden-page__below">
         {!garden.loading && <GardenNextVisitors allDefinitions={garden.allDefinitions} earned={garden.earned} />}

@@ -804,23 +804,8 @@
       "returnsTomorrow": "Tornano domani alle {{time}}",
       "missionTeam": "Squadra in missione",
       "noFailureNote": "Ogni missione va a buon fine. I talenti della squadra cambiano il racconto, non l'esito.",
-      "mapBusy": "C'è già una squadra in missione.",
-      "mapBusyHint": "Attendi il loro rientro prima di far partire un'altra squadra.",
-      "selectTeam": "Scegli tre compagni",
-      "recommendedTalents": "Talenti utili qui",
-      "durationLabel": "Quando devono tornare?",
       "depart": "Falli partire",
       "mapLocked": "Le missioni si sbloccano quando nel giardino vivono almeno tre creature.",
-      "stepTrail": "Scegli un sentiero",
-      "teamPicked": "{{count}} su 3",
-      "searchCreatures": "Nome o talento",
-      "searchCreaturesAria": "Cerca un compagno",
-      "filterAll": "Tutti",
-      "filterHelpful": "Utili qui",
-      "filterNew": "Mai stati qui",
-      "newToTrail": "Prima volta",
-      "helpfulMark": "Utile",
-      "noCreatureMatch": "Nessun compagno corrisponde alla ricerca.",
       "teamIncomplete_one": "Manca ancora un compagno.",
       "teamIncomplete_other": "Mancano ancora {{count}} compagni.",
       "bondLevels": {
@@ -1258,6 +1243,23 @@
       "latestStory": {
         "title": "Di ritorno da {{trail}}, {{date}}",
         "read": "Leggi la storia"
+      },
+      "planner": {
+        "trail": "Sentiero",
+        "return": "Ritorno",
+        "team": "Squadra: {{count}} su 3 scelte",
+        "helpsHere_one": "{{talents}} aiuta su questo sentiero.",
+        "helpsHere_other": "{{talents}} aiutano su questo sentiero.",
+        "step": "Passo {{current}} di {{total}}: {{name}}",
+        "steps": {
+          "trail": "il sentiero",
+          "return": "il ritorno",
+          "team": "la squadra"
+        },
+        "send": "Manda {{names}}",
+        "sendTheTeam": "Manda la squadra",
+        "gathered_one": "{{names}} aspetta al cancello.",
+        "gathered_other": "{{names}} aspettano al cancello."
       }
     },
     "sortable": {

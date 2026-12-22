@@ -30,6 +30,38 @@
 .garden-page__scene {
   margin-inline: calc(-1 * var(--app-shell-padding, var(--mantine-spacing-md)));
   margin-block: var(--mantine-spacing-lg) var(--mantine-spacing-xl);
+  scroll-margin-top: 56px;
+}
+
+.garden-page__scene-picture {
+  position: relative;
+  min-width: 0;
+}
+
+/* Puts the planner beside the scene, both filling the window below the header. */
+.garden-page__scene--planning {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 440px;
+  height: calc(100dvh - 56px);
+  min-height: 640px;
+}
+
+.garden-page__scene--planning .garden-scene {
+  height: 100%;
+}
+
+.garden-page__gate-note {
+  position: absolute;
+  left: var(--mantine-spacing-lg);
+  bottom: var(--mantine-spacing-lg);
+  max-width: calc(100% - 2 * var(--mantine-spacing-lg));
+  margin: 0;
+  padding: 10px 16px;
+  border-radius: var(--mantine-radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 700;
+  z-index: 4;
 }
 
 .garden-page__below {
