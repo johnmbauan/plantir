@@ -4,7 +4,6 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
 import tseslint from 'typescript-eslint';
 import testingLibrary from 'eslint-plugin-testing-library';
-import vitest from 'eslint-plugin-vitest';
 import { defineConfig, globalIgnores } from 'eslint/config';
 
 export default defineConfig([
@@ -43,7 +42,6 @@ export default defineConfig([
     files: ['**/*.{test,spec}.{js,jsx,ts,tsx}', 'src/test/**/*.{js,jsx,ts,tsx}'],
     plugins: {
       'testing-library': testingLibrary,
-      vitest,
     },
     rules: {
       ...testingLibrary.configs['flat/react'].rules,
