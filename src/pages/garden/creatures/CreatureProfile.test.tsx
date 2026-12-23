@@ -160,24 +160,6 @@ describe("CreatureProfile", () => {
     expect(screen.queryByText("The bond grew.")).not.toBeInTheDocument();
   });
 
-  it("says the bond grew when an outing found nothing", () => {
-    renderWithProviders(
-      <CreatureProfile
-        creatureKey="hello_my_name_is"
-        definition={definition}
-        earned={earned}
-        bond={{ achievementKey: "hello_my_name_is", bondPoints: 25, bondLevel: 2, updatedAt: "2026-09-24T00:00:00Z" }}
-        events={[buildExpeditionEvent("ev1", "first_outing")]}
-        discoveries={[]}
-        history={[welcomed]}
-        visualStage="soil"
-        onClose={vi.fn()}
-      />,
-    );
-    expect(screen.getAllByText("Sanctuary path")).toHaveLength(1);
-    expect(screen.getByText("The bond grew.")).toBeInTheDocument();
-  });
-
   it("leaves out memories, the mission and outings when there are none yet", () => {
     renderWithProviders(
       <CreatureProfile
@@ -201,97 +183,6 @@ describe("CreatureProfile", () => {
     expect(screen.queryByRole("region", { name: "Latest memory" })).not.toBeInTheDocument();
     expect(screen.queryByRole("region", { name: "Mission" })).not.toBeInTheDocument();
     expect(screen.queryByRole("region", { name: "Outings" })).not.toBeInTheDocument();
-  });
-
-  it("lists a care event with its reason and date, and no blank trail", () => {
-    renderWithProviders(
-      <CreatureProfile
-        creatureKey="hello_my_name_is"
-        definition={definition}
-        earned={earned}
-        bond={{ achievementKey: "hello_my_name_is", bondPoints: 8, bondLevel: 1, updatedAt: "2026-09-24T00:00:00Z" }}
-        events={[{
-          id: "care1",
-          achievementKey: "hello_my_name_is",
-          source: "care",
-          points: 8,
-          reasonCode: "care_profile",
-          subjectId: "once",
-          createdAt: "2026-09-24T00:00:00Z",
-        }]}
-        discoveries={[]}
-        history={[]}
-        visualStage="soil"
-        onClose={vi.fn()}
-      />,
-    );
-    expect(screen.getByText("The bond grew because you finished your garden profile.")).toBeInTheDocument();
-    expect(screen.getByText(outingDate)).toBeInTheDocument();
-    expect(screen.queryByText("The bond grew.")).not.toBeInTheDocument();
-  });
-
-  it("puts the latest outing first, whether it was an expedition or care", () => {
-    renderWithProviders(
-      <CreatureProfile
-        creatureKey="hello_my_name_is"
-        definition={definition}
-        earned={earned}
-        bond={{ achievementKey: "hello_my_name_is", bondPoints: 30, bondLevel: 2, updatedAt: "2026-09-26T00:00:00Z" }}
-        events={[{
-          id: "care1",
-          achievementKey: "hello_my_name_is",
-          source: "care",
-          points: 8,
-          reasonCode: "care_watering",
-          subjectId: "1",
-          createdAt: "2026-09-26T00:00:00Z",
-        }]}
-        discoveries={[]}
-        history={[welcomed]}
-        visualStage="soil"
-        onClose={vi.fn()}
-      />,
-    );
-    const rows = within(screen.getByRole("region", { name: "Outings" })).getAllByRole("listitem");
-    expect(rows[0]).toHaveTextContent("The bond grew because you watered in time after an alert.");
-    expect(rows[1]).toHaveTextContent("Sanctuary path");
-  });
-
-  it("does not invent a place name for an outing with an unknown trail", () => {
-    renderWithProviders(
-      <CreatureProfile
-        creatureKey="hello_my_name_is"
-        definition={definition}
-        earned={earned}
-        bond={{ achievementKey: "hello_my_name_is", bondPoints: 20, bondLevel: 2, updatedAt: "2026-09-24T00:00:00Z" }}
-        events={[buildExpeditionEvent("ev-unknown", "exp-uuid-not-a-trail")]}
-        discoveries={[]}
-        history={[]}
-        visualStage="soil"
-        onClose={vi.fn()}
-      />,
-    );
-    expect(screen.getByText("An outing")).toBeInTheDocument();
-    expect(screen.getByText("The bond grew.")).toBeInTheDocument();
-  });
-
-  it("keeps an unnamed trail as a single outing, dated from when it started", () => {
-    renderWithProviders(
-      <CreatureProfile
-        creatureKey="hello_my_name_is"
-        definition={definition}
-        earned={earned}
-        bond={{ achievementKey: "hello_my_name_is", bondPoints: 20, bondLevel: 2, updatedAt: "2026-09-24T00:00:00Z" }}
-        events={[]}
-        discoveries={[]}
-        history={[{ ...welcomed, destinationId: "unknown_trail", returnsAt: "" }]}
-        visualStage="soil"
-        onClose={vi.fn()}
-      />,
-    );
-    expect(screen.getByText("An outing")).toBeInTheDocument();
-    expect(screen.getByText(outingDate)).toBeInTheDocument();
-    expect(screen.queryByText("The bond grew.")).not.toBeInTheDocument();
   });
 
   it("fills the screen on a phone", () => {

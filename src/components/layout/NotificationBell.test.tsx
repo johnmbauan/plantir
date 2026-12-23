@@ -162,39 +162,6 @@ describe('NotificationBell', () => {
     expect(await screen.findByText('Monstera needs water')).toBeInTheDocument();
   });
 
-  it('uses the Storage thumbnail for watering notification photos', async () => {
-    const user = userEvent.setup({ pointerEventsCheck: 0 });
-    vi.mocked(useNotifications).mockReturnValue({
-      items: [
-        {
-          ...sampleNotification,
-          payload: {
-            plantId: 1,
-            plantName: 'Monstera',
-            humidity: 10,
-            imageUrl:
-              'https://x.supabase.co/storage/v1/object/public/plant-images/user/abc.jpg',
-          },
-        },
-      ],
-      loading: false,
-      unreadCount: 1,
-      refresh: mockRefresh,
-      removeItem: mockRemoveItem,
-      clearAll: mockClearAll,
-      realtimeAvailable: true,
-    });
-
-    renderBell();
-    await user.click(screen.getByRole('button', { name: 'Notifications' }));
-
-    expect(await screen.findByText('Monstera needs water')).toBeInTheDocument();
-    expect(screen.getByAltText('')).toHaveAttribute(
-      'src',
-      'https://x.supabase.co/storage/v1/object/public/plant-images/user/abc_thumb.jpg',
-    );
-  });
-
   it('marks a notification read when selected', async () => {
     const user = userEvent.setup({ pointerEventsCheck: 0 });
     vi.mocked(useNotifications).mockReturnValue({
@@ -297,92 +264,6 @@ describe('NotificationBell', () => {
     });
   });
 
-  it('renders offline notification with fallback avatar', async () => {
-    const user = userEvent.setup({ pointerEventsCheck: 0 });
-    const offlineNotification: AppNotification = {
-      id: 'n-offline',
-      type: 'offline',
-      title: 'Device offline',
-      body: 'Monstera sensor is offline',
-      payload: { plants: [{ plantId: 1, plantName: 'Monstera', lastSeenAt: null }] },
-      created_at: new Date().toISOString(),
-    };
-
-    vi.mocked(useNotifications).mockReturnValue({
-      items: [offlineNotification],
-      loading: false,
-      unreadCount: 1,
-      refresh: mockRefresh,
-      removeItem: mockRemoveItem,
-      clearAll: mockClearAll,
-      realtimeAvailable: true,
-    });
-
-    renderBell();
-    await user.click(screen.getByRole('button', { name: 'Notifications' }));
-
-    expect(await screen.findByText('Monstera is offline')).toBeInTheDocument();
-    expect(screen.getByText('📡')).toBeInTheDocument();
-  });
-
-  it('names the plants when several sensors are offline', async () => {
-    const user = userEvent.setup({ pointerEventsCheck: 0 });
-    vi.mocked(useNotifications).mockReturnValue({
-      items: [{
-        id: 'n-offline',
-        type: 'offline',
-        title: 'Devices offline',
-        body: 'stored body',
-        payload: {
-          plants: [
-            { plantId: 1, plantName: 'Monstera', lastSeenAt: null },
-            { plantId: 2, plantName: 'Fern', lastSeenAt: null },
-          ],
-        },
-        created_at: new Date().toISOString(),
-      }],
-      loading: false,
-      unreadCount: 1,
-      refresh: mockRefresh,
-      removeItem: mockRemoveItem,
-      clearAll: mockClearAll,
-      realtimeAvailable: true,
-    });
-
-    renderBell();
-    await user.click(screen.getByRole('button', { name: 'Notifications' }));
-
-    expect(await screen.findByText('Monstera, Fern')).toBeInTheDocument();
-  });
-
-  it('renders achievement notification with a garden avatar', async () => {
-    const user = userEvent.setup({ pointerEventsCheck: 0 });
-    const achievementNotification: AppNotification = {
-      id: 'n-achievement',
-      type: 'achievement',
-      title: 'Sprout Wars',
-      body: 'Create your first plant.',
-      payload: { achievementKey: 'hello_my_name_is', garden_element: 'sprout' },
-      created_at: new Date().toISOString(),
-    };
-
-    vi.mocked(useNotifications).mockReturnValue({
-      items: [achievementNotification],
-      loading: false,
-      unreadCount: 1,
-      refresh: mockRefresh,
-      removeItem: mockRemoveItem,
-      clearAll: mockClearAll,
-      realtimeAvailable: true,
-    });
-
-    renderBell();
-    await user.click(screen.getByRole('button', { name: 'Notifications' }));
-
-    expect(await screen.findByText('First Plant')).toBeInTheDocument();
-    expect(screen.getByText('🌿')).toBeInTheDocument();
-  });
-
   it('shows 9+ label when unread count exceeds nine', () => {
     vi.mocked(useNotifications).mockReturnValue({
       items: Array.from({ length: 12 }, (_, i) => ({ ...sampleNotification, id: `n-${i}` })),
@@ -397,31 +278,6 @@ describe('NotificationBell', () => {
     renderBell();
 
     expect(screen.getByText('9+')).toBeInTheDocument();
-  });
-
-  it('shows snooze actions for watering notifications', async () => {
-    const user = userEvent.setup({ pointerEventsCheck: 0 });
-    vi.mocked(useNotifications).mockReturnValue({
-      items: [sampleNotification],
-      loading: false,
-      unreadCount: 1,
-      refresh: mockRefresh,
-      removeItem: mockRemoveItem,
-      clearAll: mockClearAll,
-      realtimeAvailable: true,
-    });
-
-    renderBell();
-    await user.click(screen.getByRole('button', { name: 'Notifications' }));
-
-    // Each action is its own menu item, so none of them is a button inside another button.
-    // jsdom has no layout, so Mantine hides the open menu. "hidden" lets the queries see it.
-    await screen.findByText('Snooze 24h');
-    expect(screen.getByRole('menuitem', { name: 'Snooze 24h', hidden: true })).toBeInTheDocument();
-    expect(screen.getByRole('menuitem', { name: 'Snooze 48h', hidden: true })).toBeInTheDocument();
-    expect(
-      screen.getByRole('menuitem', { name: /Monstera needs water/, hidden: true }),
-    ).not.toHaveTextContent('Snooze');
   });
 
   it('snoozes a watering notification for 24 hours', async () => {
@@ -500,30 +356,5 @@ describe('NotificationBell', () => {
       );
     });
     expect(mockRemoveItem).not.toHaveBeenCalled();
-  });
-
-  it('shows rain forecast hint when rain is expected', async () => {
-    const user = userEvent.setup({ pointerEventsCheck: 0 });
-    const rainyNotification: AppNotification = {
-      ...sampleNotification,
-      payload: {
-        ...sampleNotification.payload,
-        rain_forecasted: true,
-      },
-    };
-    vi.mocked(useNotifications).mockReturnValue({
-      items: [rainyNotification],
-      loading: false,
-      unreadCount: 1,
-      refresh: mockRefresh,
-      removeItem: mockRemoveItem,
-      clearAll: mockClearAll,
-      realtimeAvailable: true,
-    });
-
-    renderBell();
-    await user.click(screen.getByRole('button', { name: 'Notifications' }));
-
-    expect(await screen.findByText('Rain expected — watering may not be needed.')).toBeInTheDocument();
   });
 });

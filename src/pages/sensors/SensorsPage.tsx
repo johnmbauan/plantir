@@ -1,53 +1,24 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import {
-  Table,
-  Button,
-  Stack,
-  Text,
-  Title,
-} from "@mantine/core";
-import { useDisclosure } from "@mantine/hooks";
+import { Button, Stack, Text, Title } from "@mantine/core";
 import { IconCpu } from "@tabler/icons-react";
-import { fetchDevices } from "@/services/deviceService";
-import { fetchPlants } from "@/services/plantService";
 import { useTranslation } from "react-i18next";
-import { PLANTS_PATH, buildPlantPagePath } from "@/constants/routes";
-import type { Device, PlantOverview } from "@/types";
+import { buildPlantPagePath } from "@/constants/routes";
+import type { Device } from "@/types";
 import { buildPlantAssignmentOptions } from "@/components/sensors/PlantAssignmentSelect/plantOptions";
-import type { SortDirection } from "@/utils/sort";
-import { nextSortState } from "@/utils/sort";
+import DeviceCalibrationWizard from "@/components/sensors/DeviceCalibrationWizard";
+import SearchFilterInput from "@/components/ui/SearchFilterInput";
+import { useAuth } from "@/context/AuthContext";
+import { useConsumeSearchParam, useRemoveSearchParam } from "@/hooks/useConsumeSearchParam";
 import DeviceFormModal from "./DeviceFormModal";
 import DeviceDeleteModal from "./DeviceDeleteModal";
 import DeviceRegistrationWizard from "./DeviceRegistrationWizard";
 import { readSavedSetupProgress } from "./DeviceRegistrationWizard/savedSetupProgress";
-import { useAuth } from "@/context/AuthContext";
-import DeviceCalibrationWizard from "@/components/sensors/DeviceCalibrationWizard";
-import SensorTableRow from "@/pages/sensors/SensorTableRow";
-import {
-  deviceMatchesSearch,
-  sortDevicesByColumn,
-  type SensorSortKey,
-} from "@/pages/sensors/utils";
-import SearchFilterInput from "@/components/ui/SearchFilterInput";
-import { SortableTh } from "@/components/ui/SortableTh";
-import { TableLoadingRows } from "@/components/ui/TableLoadingRows";
-import { markOnboardingStepComplete } from "@/services/onboardingService";
-import { useAsyncData } from "@/hooks/useAsyncData";
-import { useConsumeSearchParam, useRemoveSearchParam } from "@/hooks/useConsumeSearchParam";
-import { showErrorToast } from "@/utils/toasts";
-
-const COLUMN_COUNT = 6;
-
-/** Stay the same between renders while the page loads, so the memos that read them do not run again. */
-const NO_DEVICES: Device[] = [];
-const NO_PLANTS: PlantOverview[] = [];
-
-/** Holds a column of the Sensors table. A column without a sort key cannot be sorted. */
-interface SensorColumn {
-  label: string;
-  sortKey?: SensorSortKey;
-}
+import SensorsTable from "./SensorsTable";
+import { deviceMatchesSearch } from "./utils";
+import { useSensorsData } from "./useSensorsData";
+import { useSensorDialog, type SensorDialog } from "./useSensorDialog";
+import { useFirstSensorOnboarding } from "./useFirstSensorOnboarding";
 
 /**
  * Shows the Sensors page, where the person sets up, calibrates, edits and deletes their sensors.
@@ -60,64 +31,24 @@ export default function SensorsPage() {
   const [searchParams] = useSearchParams();
   const removeSearchParam = useRemoveSearchParam();
   const [search, setSearch] = useState("");
-  const [sortKey, setSortKey] = useState<SensorSortKey>("serial");
-  const [sortDir, setSortDir] = useState<SortDirection>("asc");
-
-  const [editingDevice, setEditingDevice] = useState<Device | null>(null);
-  const [opened, { open, close }] = useDisclosure(false);
+  const { devices, plants, isLoading, reload } = useSensorsData();
+  const onboarding = useFirstSensorOnboarding();
   // Reopens setup that the person left unfinished, for example when joining the sensor's Wi-Fi
   // cut the phone off the internet and the page reloaded.
-  const [hasUnfinishedSetup] = useState(() => (user ? readSavedSetupProgress(user.id) !== null : false));
-  const [wizardOpened, { open: openWizard, close: closeWizard }] = useDisclosure(hasUnfinishedSetup);
+  const [initialDialog] = useState<SensorDialog | null>(() =>
+    user && readSavedSetupProgress(user.id) !== null ? { kind: "setUpSensor" } : null,
+  );
+  const { currentDialog, lastDialogByKind, openDialog, closeDialog } = useSensorDialog(initialDialog);
+  const editingDevice = lastDialogByKind.editSensor?.device ?? null;
 
-  const [deviceToDelete, setDeviceToDelete] = useState<Device | null>(null);
-  const [deleteOpened, { open: openDelete, close: closeDelete }] = useDisclosure(false);
-
-  const [calibratingDevice, setCalibratingDevice] = useState<Device | null>(null);
-  const [calibrationOpened, { open: openCalibration, close: closeCalibration }] = useDisclosure(false);
-  const returnAfterFirstDeviceRef = useRef<Promise<boolean> | boolean>(false);
-  const finishDeviceOnboardingAfterCalibrationRef = useRef(false);
-
-  function finishFirstDeviceOnboardingIfNeeded() {
-    void Promise.resolve(returnAfterFirstDeviceRef.current).then((shouldReturn) => {
-      returnAfterFirstDeviceRef.current = false;
-      if (shouldReturn) navigate(PLANTS_PATH);
-    });
-  }
-
-  const COLUMNS: SensorColumn[] = [
-    { sortKey: "serial", label: t("devicesTab.columns.serialNumber") },
-    { sortKey: "plant", label: t("devicesTab.columns.plant") },
-    { label: t("devicesTab.columns.battery") },
-    { label: t("devicesTab.columns.lastReading") },
-    { sortKey: "interval", label: t("devicesTab.columns.interval") },
-  ];
-
-  const loadSensorsAndPlants = useCallback(async () => {
-    try {
-      const [devices, plants] = await Promise.all([fetchDevices(), fetchPlants()]);
-      return { devices, plants };
-    } catch (err) {
-      console.error(err);
-      showErrorToast(err);
-      throw err;
-    }
-  }, []);
-  const sensorsAndPlants = useAsyncData(loadSensorsAndPlants, { keepsDataWhileLoading: true });
-  const devices = sensorsAndPlants.data?.devices ?? NO_DEVICES;
-  const plants = sensorsAndPlants.data?.plants ?? NO_PLANTS;
-  const loading = sensorsAndPlants.isLoading;
-  const reloadData = () => void sensorsAndPlants.reload();
+  const openSetupWizard = () => openDialog({ kind: "setUpSensor" });
+  const openDeviceForm = (device: Device | null = null) => openDialog({ kind: "editSensor", device });
+  const openCalibration = (device: Device) => openDialog({ kind: "calibrateSensor", device });
 
   /** Closes the setup guide, and forgets the plant that a plant's page asked it to choose. */
   const closeSetupWizard = () => {
-    closeWizard();
+    closeDialog();
     if (searchParams.has("plantId")) removeSearchParam("plantId");
-  };
-
-  const handleOpenEdit = (device?: Device) => {
-    setEditingDevice(device ?? null);
-    open();
   };
 
   // A link to a sensor opens its form once the sensors have loaded.
@@ -126,56 +57,26 @@ export default function SensorsPage() {
     (deviceId) => {
       const device = devices.find((candidate) => candidate.id === Number(deviceId));
       if (!device) return false;
-      handleOpenEdit(device);
+      openDeviceForm(device);
     },
-    { isReady: !loading && devices.length > 0 },
+    { isReady: !isLoading && devices.length > 0 },
   );
 
   // A link to add a sensor opens the setup guide once the page has loaded.
   useConsumeSearchParam(
     "register",
     (value) => {
-      if (value === "1") openWizard();
+      if (value === "1") openSetupWizard();
     },
-    { isReady: !loading },
+    { isReady: !isLoading },
   );
 
-  const registrationPlantOptions = useMemo(
-    () => buildPlantAssignmentOptions(plants),
-    [plants],
-  );
-
+  const registrationPlantOptions = useMemo(() => buildPlantAssignmentOptions(plants), [plants]);
   const deviceFormPlantOptions = useMemo(
     () => buildPlantAssignmentOptions(plants, editingDevice?.id ?? null),
     [plants, editingDevice?.id],
   );
-
-  const handleDeletePrompt = (device: Device) => {
-    setDeviceToDelete(device);
-    openDelete();
-  };
-
-  const handleOpenCalibration = (device: Device) => {
-    setCalibratingDevice(device);
-    openCalibration();
-  };
-
-  const handleSort = (key: string) => {
-    const next = nextSortState(sortKey, sortDir, key as SensorSortKey);
-    setSortKey(next.sortKey);
-    setSortDir(next.sortDir);
-  };
-
-  const openPlant = (plantId: number) => {
-    navigate(buildPlantPagePath(plantId));
-  };
-
-  const plantById = useMemo(() => new Map(plants.map((plant) => [plant.id, plant])), [plants]);
-
-  const visible = useMemo(() => {
-    const filtered = devices.filter((d) => deviceMatchesSearch(d, search));
-    return sortDevicesByColumn(filtered, sortKey, sortDir);
-  }, [devices, search, sortKey, sortDir]);
+  const searchedDevices = useMemo(() => devices.filter((device) => deviceMatchesSearch(device, search)), [devices, search]);
 
   return (
     <Stack gap="md">
@@ -192,137 +93,69 @@ export default function SensorsPage() {
           searchLabel={t("plantFilter.searchDevicesAria")}
         />
         <div className="center-tab-toolbar__actions">
-          <Button leftSection={<IconCpu size={16} />} onClick={openWizard}>
+          <Button leftSection={<IconCpu size={16} />} onClick={openSetupWizard}>
             {t("devicesTab.registerNewDevice")}
           </Button>
         </div>
       </div>
 
-      <Table.ScrollContainer minWidth={760} className="stacked-table">
-        <Table verticalSpacing="sm">
-          <Table.Thead>
-            <Table.Tr>
-              {COLUMNS.map((column) => column.sortKey ? (
-                <SortableTh
-                  key={column.label}
-                  label={column.label}
-                  columnKey={column.sortKey}
-                  activeKey={sortKey}
-                  direction={sortDir}
-                  onSort={handleSort}
-                />
-              ) : (
-                <Table.Th key={column.label} className="stacked-table__unsortable">{column.label}</Table.Th>
-              ))}
-              <Table.Th w={100} className="stacked-table__actions">{t("devicesTab.columns.actions")}</Table.Th>
-            </Table.Tr>
-          </Table.Thead>
-          <Table.Tbody>
-            {loading ? (
-              <TableLoadingRows rowCount={4} columnCount={COLUMN_COUNT} />
-            ) : visible.length === 0 ? (
-              <Table.Tr>
-                <Table.Td colSpan={COLUMN_COUNT}>
-                  <Stack align="center" gap="xs" py="xl">
-                    {devices.length === 0 ? (
-                      <>
-                        <Text fw={500}>{t("devicesTab.emptyTitle")}</Text>
-                        <Text size="sm" c="dimmed" ta="center" maw={360}>
-                          {t("devicesTab.emptyDescription")}
-                        </Text>
-                        <Button
-                          size="sm"
-                          mt="xs"
-                          leftSection={<IconCpu size={14} />}
-                          onClick={openWizard}
-                        >
-                          {t("devicesTab.registerFirstDevice")}
-                        </Button>
-                      </>
-                    ) : (
-                      <Text size="sm" c="dimmed">{t("devicesTab.noSearchMatch")}</Text>
-                    )}
-                  </Stack>
-                </Table.Td>
-              </Table.Tr>
-            ) : (
-              visible.map((device) => (
-                <SensorTableRow
-                  key={device.id}
-                  device={device}
-                  plant={device.plantId != null ? (plantById.get(device.plantId) ?? null) : null}
-                  onEdit={handleOpenEdit}
-                  onDelete={handleDeletePrompt}
-                  onCalibrate={handleOpenCalibration}
-                  onOpenPlant={openPlant}
-                />
-              ))
-            )}
-          </Table.Tbody>
-        </Table>
-      </Table.ScrollContainer>
+      <SensorsTable
+        devices={searchedDevices}
+        hasNoSensors={devices.length === 0}
+        isLoading={isLoading}
+        plants={plants}
+        onEdit={openDeviceForm}
+        onDelete={(device) => openDialog({ kind: "deleteSensor", device })}
+        onCalibrate={openCalibration}
+        onOpenPlant={(plantId) => navigate(buildPlantPagePath(plantId))}
+        onSetUpSensor={openSetupWizard}
+      />
 
       <DeviceRegistrationWizard
-        opened={wizardOpened}
+        opened={currentDialog?.kind === "setUpSensor"}
         onClose={closeSetupWizard}
         plantOptions={registrationPlantOptions}
         initialPlantId={Number(searchParams.get("plantId")) || null}
         onRegistered={() => {
-          returnAfterFirstDeviceRef.current = markOnboardingStepComplete("devices").then(
-            (result) => result.newlyCompleted,
-          );
-          reloadData();
+          onboarding.recordSensorAdded();
+          reload();
         }}
-        onCalibrated={reloadData}
-        onFinished={finishFirstDeviceOnboardingIfNeeded}
-        onUseSerialNumber={() => handleOpenEdit()}
+        onCalibrated={reload}
+        onFinished={onboarding.returnToPlantsIfFirstSensor}
+        onUseSerialNumber={() => openDeviceForm()}
       />
 
       <DeviceFormModal
-        opened={opened}
-        onClose={close}
+        opened={currentDialog?.kind === "editSensor"}
+        onClose={closeDialog}
         editingDevice={editingDevice}
         plantOptions={deviceFormPlantOptions}
         onSaved={() => {
-          if (editingDevice == null) {
-            returnAfterFirstDeviceRef.current = markOnboardingStepComplete("devices").then(
-              (result) => result.newlyCompleted,
-            );
-          }
-          reloadData();
+          if (editingDevice == null) onboarding.recordSensorAdded();
+          reload();
         }}
-        onFinished={() => {
-          if (!finishDeviceOnboardingAfterCalibrationRef.current) {
-            finishFirstDeviceOnboardingIfNeeded();
-          }
-        }}
+        onFinished={onboarding.finishUnlessCalibrating}
         onOpenCalibration={(device) => {
-          if (editingDevice == null) {
-            finishDeviceOnboardingAfterCalibrationRef.current = true;
-          }
-          handleOpenCalibration(device);
+          if (editingDevice == null) onboarding.waitForCalibration();
+          openCalibration(device);
         }}
       />
 
       <DeviceDeleteModal
-        opened={deleteOpened}
-        onClose={closeDelete}
-        device={deviceToDelete}
-        onDeleted={reloadData}
+        opened={currentDialog?.kind === "deleteSensor"}
+        onClose={closeDialog}
+        device={lastDialogByKind.deleteSensor?.device ?? null}
+        onDeleted={reload}
       />
 
       <DeviceCalibrationWizard
-        opened={calibrationOpened}
+        opened={currentDialog?.kind === "calibrateSensor"}
         onClose={() => {
-          closeCalibration();
-          setCalibratingDevice(null);
-          if (finishDeviceOnboardingAfterCalibrationRef.current) {
-            finishDeviceOnboardingAfterCalibrationRef.current = false;
-            finishFirstDeviceOnboardingIfNeeded();
-          }
+          closeDialog();
+          onboarding.finishAfterCalibration();
         }}
-        deviceId={calibratingDevice?.id ?? null}
-        onCalibrated={reloadData}
+        deviceId={currentDialog?.kind === "calibrateSensor" ? currentDialog.device.id : null}
+        onCalibrated={reload}
       />
     </Stack>
   );

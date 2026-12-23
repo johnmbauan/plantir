@@ -1,47 +1,12 @@
-import { Skeleton, Stack, Text, Button, Tooltip } from "@mantine/core";
-import { IconBellOff } from "@tabler/icons-react";
+import { Skeleton, Stack, Text, Button } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 import type { PlantOverview, PlantSnooze } from "@/types";
-import { getMoistureBarColor } from "@/constants/plantStatus";
-import { capitalizeFirstLetter } from "@/utils/text";
-import { formatTimeAgo, MS_PER_HOUR, MS_PER_MINUTE } from "@/utils/time";
-import { getBatteryTextColor } from "@/utils/readingColors";
-import { getPlantThumbnailUrl } from "@/utils/plantDisplay";
 import type { WateringReport } from "@/utils/wateringReport";
-import HumidityBar from "@/components/plants/HumidityBar";
-import PlantSensorNote from "@/components/plants/PlantSensorNote";
-import PlantWateringActions from "@/components/plants/PlantWateringActions";
-import FilterChip from "@/components/ui/FilterChip";
-import PlantStatusChips from "@/components/plants/PlantStatusChips";
-import OutdoorPlantIcon from "@/components/plants/OutdoorPlantIcon";
-import IconBattery from "@/components/ui/icons/IconBattery";
-import type { Translate } from "@/i18n/translate";
+import PlantListRow from "./PlantListRow";
 import "./PlantList.css";
 
-function snoozeTimeLeft(isoString: string, t: Translate): string {
-  const diffMs = new Date(isoString).getTime() - Date.now();
-  if (diffMs <= 0) return t("plantLeaderboard.expiring");
-  const hrs = Math.floor(diffMs / MS_PER_HOUR);
-  const mins = Math.floor((diffMs % MS_PER_HOUR) / MS_PER_MINUTE);
-  if (hrs >= 1) return t("plantLeaderboard.hoursLeft", { hours: hrs });
-  return t("plantLeaderboard.minutesLeft", { minutes: mins });
-}
-
-/** Tells whether the person asked to be reminded later, and that time has not come yet. */
-function isRemindedLater(snooze: PlantSnooze | undefined): snooze is PlantSnooze {
-  return snooze?.reason === "later" && new Date(snooze.snoozedUntil).getTime() > Date.now();
-}
-
-/** True when the last reading is older than one reporting interval (or the plant is offline). */
-function isReadingStale(plant: PlantOverview): boolean {
-  if (plant.statuses.includes("OFFLINE")) return true;
-  if (!plant.lastMeasuredAt) return true;
-  if (plant.sleepDurationSeconds == null) return false;
-  const ageMs = Date.now() - new Date(plant.lastMeasuredAt).getTime();
-  return ageMs > plant.sleepDurationSeconds * 1000;
-}
-
-interface PlantLeaderboardProps {
+/** Holds the plants to list, what is known about their reminders and sensors, and the row actions. */
+interface PlantListProps {
   plants: PlantOverview[];
   loading: boolean;
   highlightedPlantId?: number | null;
@@ -61,151 +26,7 @@ interface PlantLeaderboardProps {
   };
 }
 
-function PlantLeaderboardRow({
-  plant,
-  index,
-  highlighted,
-  snooze,
-  wateringReport,
-  isSensorCalibrated,
-  onClick,
-  onMarkAsWatered,
-  onUnsnooze,
-  onCalibrateSensor,
-  onShowRestartHelp,
-}: {
-  plant: PlantOverview;
-  index: number;
-  highlighted: boolean;
-  snooze: PlantSnooze | undefined;
-  wateringReport: WateringReport | null;
-  isSensorCalibrated: boolean;
-  onClick?: () => void;
-  onMarkAsWatered: (plant: PlantOverview) => Promise<void>;
-  onUnsnooze: (plantId: number) => Promise<void>;
-  onCalibrateSensor: (deviceId: number) => void;
-  onShowRestartHelp: (plant: PlantOverview) => void;
-}) {
-  const { t } = useTranslation();
-  const barColor = getMoistureBarColor(plant.statuses);
-  const timeAgo = formatTimeAgo(plant.lastMeasuredAt, t);
-  const readingStale = isReadingStale(plant);
-  const thumbUrl = getPlantThumbnailUrl(plant);
-
-  return (
-    <div
-      id={`plant-row-${plant.id}`}
-      className={`leaderboard-row${highlighted ? " leaderboard-row--highlighted" : ""}`}
-      style={{ animationDelay: `${index * 70}ms`, cursor: onClick ? "pointer" : undefined }}
-      onClick={onClick}
-    >
-      <div className="leaderboard-info">
-        <div className="leaderboard-avatar">
-          {thumbUrl ? (
-            <img src={thumbUrl} alt={plant.name} />
-          ) : (
-            "🪴"
-          )}
-        </div>
-        <div className="leaderboard-name-group">
-          <span className="leaderboard-name-row">
-            {onClick ? (
-              // The click bubbles up to the row, which opens the plant. This button is here so the
-              // keyboard and screen readers can open it too.
-              <button type="button" className="leaderboard-name leaderboard-name--button">
-                {plant.name}
-              </button>
-            ) : (
-              <span className="leaderboard-name">{plant.name}</span>
-            )}
-            {plant.isOutdoor && (
-              <OutdoorPlantIcon size={14} className="leaderboard-outdoor" />
-            )}
-          </span>
-          {plant.species && (
-            <Text size="xs" c="dimmed" lh={1.3}>
-              {capitalizeFirstLetter(
-                plant.species.displayName ?? plant.species.scientificName ?? plant.species.sourceSpeciesId,
-              )}
-            </Text>
-          )}
-          {plant.batteryPercent != null && (
-            <span
-              className="leaderboard-battery"
-              style={{ color: getBatteryTextColor(plant.batteryPercent) }}
-            >
-              <IconBattery size={15} percent={plant.batteryPercent} />
-              {plant.batteryPercent}%
-            </span>
-          )}
-        </div>
-      </div>
-
-      <div className="leaderboard-track-wrapper">
-        <div className="leaderboard-track-row">
-          <HumidityBar
-            humidityPercent={plant.humidityPercent}
-            threshold={plant.minHumidityThreshold}
-            barColor={barColor}
-            animationDelay={`${index * 70}ms`}
-            style={{ flex: 1 }}
-          />
-        </div>
-
-        <div className="leaderboard-badges-row">
-          <PlantStatusChips statuses={plant.statuses} />
-          {isRemindedLater(snooze) && (
-            <FilterChip
-              variant="snooze"
-              icon={<IconBellOff size={12} />}
-              label={t("plantLeaderboard.snoozedWithTime", { timeLeft: snoozeTimeLeft(snooze.snoozedUntil, t) })}
-              rightSection={
-                <Tooltip label={t("plantLeaderboard.removeSnooze")} withArrow position="top">
-                  <button
-                    type="button"
-                    className="leaderboard-unsnooze touch-target"
-                    aria-label={t("plantLeaderboard.removeSnooze")}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      void onUnsnooze(plant.id);
-                    }}
-                  >
-                    ×
-                  </button>
-                </Tooltip>
-              }
-            />
-          )}
-          <PlantWateringActions
-            plant={plant}
-            wateringReport={wateringReport}
-            onMarkAsWatered={onMarkAsWatered}
-            onUndo={onUnsnooze}
-          />
-        </div>
-
-        <PlantSensorNote
-          plant={plant}
-          isSensorCalibrated={isSensorCalibrated}
-          onCalibrate={onCalibrateSensor}
-          onShowRestartHelp={onShowRestartHelp}
-        />
-      </div>
-
-      <div className="leaderboard-meta">
-        <span className="leaderboard-pct">
-          {plant.humidityPercent != null ? `${plant.humidityPercent}%` : t("common.emDash")}
-        </span>
-        {timeAgo && (
-          <span className={`leaderboard-time${readingStale ? " leaderboard-time--stale" : ""}`}>
-            {timeAgo}
-          </span>
-        )}
-      </div>
-    </div>
-  );
-}
-
+/** Lists the plants, or shows loading rows or an empty state when there are none to list. */
 export default function PlantList({
   plants,
   loading,
@@ -219,7 +40,7 @@ export default function PlantList({
   onCalibrateSensor,
   onShowRestartHelp,
   emptyState,
-}: PlantLeaderboardProps) {
+}: PlantListProps) {
   const { t } = useTranslation();
 
   if (loading) {
@@ -255,15 +76,15 @@ export default function PlantList({
   return (
     <div className="leaderboard">
       {plants.map((plant, index) => (
-        <PlantLeaderboardRow
+        <PlantListRow
           key={plant.id}
           plant={plant}
           index={index}
-          highlighted={plant.id === highlightedPlantId}
+          isHighlighted={plant.id === highlightedPlantId}
           snooze={snoozesByPlantId.get(plant.id)}
           wateringReport={wateringReportsByPlantId.get(plant.id) ?? null}
           isSensorCalibrated={plant.deviceId == null || !uncalibratedDeviceIds.has(plant.deviceId)}
-          onClick={onPlantClick ? () => onPlantClick(plant) : undefined}
+          onOpen={onPlantClick ? () => onPlantClick(plant) : undefined}
           onMarkAsWatered={onMarkAsWatered}
           onUnsnooze={onUnsnooze}
           onCalibrateSensor={onCalibrateSensor}

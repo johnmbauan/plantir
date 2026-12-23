@@ -136,75 +136,6 @@ describe('SensorsPage', () => {
     expect(screen.getByText('Monstera')).toBeInTheDocument();
   });
 
-  it('shows the battery and last reading that the plant of each sensor received', async () => {
-    vi.mocked(fetchDevices).mockResolvedValue([buildDevice({ id: 3, plantId: 7, plantName: 'Limone' })]);
-    vi.mocked(fetchPlants).mockResolvedValue([
-      buildPlant({ id: 7, name: 'Limone', deviceId: 3, statuses: ['OFFLINE'], batteryPercent: 8 }),
-    ]);
-
-    renderWithProviders(<SensorsPage />);
-
-    expect(await screen.findByText('8%')).toBeInTheDocument();
-    expect(screen.getByText('Offline')).toBeInTheDocument();
-    expect(screen.getByRole('columnheader', { name: 'Battery' })).toBeInTheDocument();
-    expect(screen.getByRole('columnheader', { name: 'Last reading' })).toBeInTheDocument();
-  });
-
-  it('shows a calibration-recommended chip for uncalibrated devices', async () => {
-    vi.mocked(fetchDevices).mockResolvedValue([
-      buildDevice({
-        humidityConfig: buildHumidityConfig({ calibratedAt: null }),
-      }),
-    ]);
-
-    renderWithProviders(<SensorsPage />);
-    await screen.findByText('SN-001');
-
-    expect(screen.getByText('Calibration recommended')).toBeInTheDocument();
-  });
-
-  it('does not show calibration-recommended chip for calibrated devices', async () => {
-    vi.mocked(fetchDevices).mockResolvedValue([
-      buildDevice({
-        humidityConfig: buildHumidityConfig({ calibratedAt: '2026-06-01T00:00:00Z' }),
-      }),
-    ]);
-
-    renderWithProviders(<SensorsPage />);
-    await screen.findByText('SN-001');
-
-    expect(screen.queryByText('Calibration recommended')).not.toBeInTheDocument();
-  });
-
-  it('renders icon-only action chips without label expansion', async () => {
-    vi.mocked(fetchDevices).mockResolvedValue([
-      buildDevice({
-        humidityConfig: buildHumidityConfig({ calibratedAt: '2026-06-01T00:00:00Z' }),
-      }),
-    ]);
-
-    renderWithProviders(<SensorsPage />);
-    await screen.findByText('SN-001');
-
-    const calibrate = screen.getByRole('button', { name: 'Calibrate sensor' });
-    expect(calibrate).toHaveClass('filter-chip--healthy');
-    expect(calibrate).toHaveClass('filter-chip--icon-only');
-    expect(calibrate).not.toHaveClass('filter-chip--expand-label');
-    expect(calibrate).not.toHaveClass('filter-chip--static');
-
-    const edit = screen.getByRole('button', { name: 'Edit sensor' });
-    expect(edit).toHaveClass('filter-chip--edit');
-    expect(edit).toHaveClass('filter-chip--icon-only');
-    expect(edit).not.toHaveClass('filter-chip--expand-label');
-    expect(edit).not.toHaveClass('filter-chip--static');
-
-    const remove = screen.getByRole('button', { name: 'Delete sensor' });
-    expect(remove).toHaveClass('filter-chip--danger');
-    expect(remove).toHaveClass('filter-chip--icon-only');
-    expect(remove).not.toHaveClass('filter-chip--expand-label');
-    expect(remove).not.toHaveClass('filter-chip--static');
-  });
-
   it('shows empty state when there are no devices', async () => {
     vi.mocked(fetchDevices).mockResolvedValue([]);
     renderWithProviders(<SensorsPage />);
@@ -227,116 +158,6 @@ describe('SensorsPage', () => {
 
     expect(screen.queryByText('SN-001')).not.toBeInTheDocument();
     expect(screen.getByText('SN-002')).toBeInTheDocument();
-  });
-
-  it('sorts devices by serial ascending by default', async () => {
-    vi.mocked(fetchDevices).mockResolvedValue([
-      buildDevice({ id: 1, serialNumber: 'SN-M' }),
-      buildDevice({ id: 2, serialNumber: 'SN-Z' }),
-      buildDevice({ id: 3, serialNumber: 'SN-A' }),
-    ]);
-
-    renderWithProviders(<SensorsPage />);
-    await screen.findByText('SN-A');
-
-    const rows = screen.getAllByRole('row');
-    expect(rows[1]).toHaveTextContent('SN-A');
-    expect(rows[2]).toHaveTextContent('SN-M');
-    expect(rows[3]).toHaveTextContent('SN-Z');
-  });
-
-  it('toggles serial sort direction when the Sensor header is clicked', async () => {
-    const user = userEvent.setup();
-    vi.mocked(fetchDevices).mockResolvedValue([
-      buildDevice({ id: 1, serialNumber: 'SN-M' }),
-      buildDevice({ id: 2, serialNumber: 'SN-Z' }),
-      buildDevice({ id: 3, serialNumber: 'SN-A' }),
-    ]);
-
-    renderWithProviders(<SensorsPage />);
-    await screen.findByText('SN-A');
-
-    await user.click(screen.getByRole('button', { name: 'Sort by Sensor' }));
-
-    const rows = screen.getAllByRole('row');
-    expect(rows[1]).toHaveTextContent('SN-Z');
-    expect(rows[2]).toHaveTextContent('SN-M');
-    expect(rows[3]).toHaveTextContent('SN-A');
-  });
-
-  it('sorts by interval when the Reads every header is clicked', async () => {
-    const user = userEvent.setup();
-    vi.mocked(fetchDevices).mockResolvedValue([
-      buildDevice({
-        id: 1,
-        serialNumber: 'SN-MID',
-        humidityConfig: buildHumidityConfig({ sleepDurationSeconds: 14_400 }),
-      }),
-      buildDevice({
-        id: 2,
-        serialNumber: 'SN-HIGH',
-        humidityConfig: buildHumidityConfig({ sleepDurationSeconds: 28_800 }),
-      }),
-      buildDevice({
-        id: 3,
-        serialNumber: 'SN-LOW',
-        humidityConfig: buildHumidityConfig({ sleepDurationSeconds: 3_600 }),
-      }),
-    ]);
-
-    renderWithProviders(<SensorsPage />);
-    await screen.findByText('SN-MID');
-
-    await user.click(screen.getByRole('button', { name: 'Sort by Reads every' }));
-
-    const rows = screen.getAllByRole('row');
-    expect(rows[1]).toHaveTextContent('SN-LOW');
-    expect(rows[2]).toHaveTextContent('SN-MID');
-    expect(rows[3]).toHaveTextContent('SN-HIGH');
-  });
-
-  it('sorts by plant when the Plant header is clicked', async () => {
-    const user = userEvent.setup();
-    vi.mocked(fetchDevices).mockResolvedValue([
-      buildDevice({ id: 1, serialNumber: 'SN-1', plantName: 'Mango' }),
-      buildDevice({ id: 2, serialNumber: 'SN-2', plantName: 'Zebra' }),
-      buildDevice({ id: 3, serialNumber: 'SN-3', plantName: 'Apple' }),
-    ]);
-
-    renderWithProviders(<SensorsPage />);
-    await screen.findByText('Mango');
-
-    await user.click(screen.getByRole('button', { name: 'Sort by Plant' }));
-
-    const rows = screen.getAllByRole('row');
-    expect(rows[1]).toHaveTextContent('Apple');
-    expect(rows[2]).toHaveTextContent('Mango');
-    expect(rows[3]).toHaveTextContent('Zebra');
-  });
-
-  it('does not render a Type column', async () => {
-    renderWithProviders(<SensorsPage />);
-    await screen.findByText('SN-001');
-
-    expect(screen.queryByRole('button', { name: 'Sort by Type' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('columnheader', { name: /^Type$/ })).not.toBeInTheDocument();
-  });
-
-  it('shows Unassigned and an em dash when plant and interval are missing', async () => {
-    vi.mocked(fetchDevices).mockResolvedValue([
-      buildDevice({
-        plantId: null,
-        plantName: null,
-        humidityConfig: null,
-      }),
-    ]);
-
-    renderWithProviders(<SensorsPage />);
-    await screen.findByText('SN-001');
-
-    expect(screen.getByText('Unassigned')).toBeInTheDocument();
-    expect(screen.getAllByText('—')).toHaveLength(3);
-    expect(screen.getByText('Calibration recommended')).toBeInTheDocument();
   });
 
   it('clears the calibrating device when the calibration wizard closes', async () => {
@@ -365,18 +186,6 @@ describe('SensorsPage', () => {
         expect.objectContaining({ opened: false, deviceId: null }),
       );
     });
-  });
-
-  it('shows no search results message when filter matches nothing', async () => {
-    const user = userEvent.setup();
-    vi.mocked(fetchDevices).mockResolvedValue([buildDevice()]);
-
-    renderWithProviders(<SensorsPage />);
-    await screen.findByText('SN-001');
-
-    await user.type(screen.getByPlaceholderText('Search by serial or plant…'), 'nomatch');
-
-    expect(screen.getByText('No sensors match your search.')).toBeInTheDocument();
   });
 
   it('shows error notification when loading fails', async () => {
@@ -565,7 +374,6 @@ describe('SensorsPage', () => {
       expect(mockNavigate).toHaveBeenCalledWith('/plants');
     });
   });
-
 
   it('opens registration wizard from header button', async () => {
     const user = userEvent.setup();

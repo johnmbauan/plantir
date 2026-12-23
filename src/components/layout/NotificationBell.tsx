@@ -1,17 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-  ActionIcon,
-  Avatar,
-  Box,
-  Button,
-  Group,
-  Indicator,
-  Menu,
-  ScrollArea,
-  Stack,
-  Text,
-} from "@mantine/core";
+import { ActionIcon, Box, Button, Group, Indicator, Menu, ScrollArea, Text } from "@mantine/core";
 import { IconBell } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { useNotifications } from "./useNotifications";
@@ -22,88 +11,12 @@ import {
   type AppNotification,
 } from "@/services/notificationService";
 import { snoozeNotification } from "@/services/plantSnoozeService";
-import { getThumbnailOrOriginalUrl, PLANT_IMAGES_BUCKET } from "@/utils/imageVariants";
-import { formatTimeAgo } from "@/utils/time";
-import { formatNotificationCopy, formatNotificationSummary, getNotificationHref } from "@/utils/notificationDisplay";
-import { WATERING_COLOR } from "@/constants/plantStatus";
-import "./NotificationBell.css";
+import { getNotificationHref } from "@/utils/notificationDisplay";
 import { showErrorToast, showSuccessToast } from "@/utils/toasts";
+import NotificationItem, { type SnoozeHours } from "./NotificationItem";
+import "./NotificationBell.css";
 
-function notificationAvatar(notification: AppNotification): { color: string; label: string } {
-  if (notification.type === "watering") return { color: WATERING_COLOR, label: "💧" };
-  if (notification.type === "offline") return { color: "red", label: "📡" };
-  if (notification.type === "onboardingCompleted") return { color: "green", label: "🎉" };
-  return { color: "green", label: "🌿" };
-}
-
-function NotificationItem({
-  notification,
-  onSelect,
-  onSnooze,
-  snoozing,
-}: {
-  notification: AppNotification;
-  onSelect: (notification: AppNotification) => void;
-  onSnooze: (notification: AppNotification, hours: 24 | 48) => void;
-  snoozing: boolean;
-}) {
-  const { t } = useTranslation();
-  const watering = isWateringPayload(notification.payload) ? notification.payload : null;
-  const { title } = formatNotificationCopy(notification);
-  const imageUrl = getThumbnailOrOriginalUrl(watering?.imageUrl ?? null, PLANT_IMAGES_BUCKET);
-  const fallback = notificationAvatar(notification);
-
-  return (
-    <div className="notification-item">
-      <Menu.Item onClick={() => onSelect(notification)} className="notification-item__main">
-        <Group align="flex-start" wrap="nowrap" gap="sm">
-          {imageUrl ? (
-            <Avatar src={imageUrl} radius="sm" size={36} alt="" />
-          ) : (
-            <Avatar radius="sm" size={36} color={fallback.color}>
-              {fallback.label}
-            </Avatar>
-          )}
-          <Stack gap={2} style={{ flex: 1, minWidth: 0 }}>
-            <Text size="sm" fw={600} lineClamp={1}>
-              {title}
-            </Text>
-            <Text size="xs" c="dimmed" lineClamp={3}>
-              {formatNotificationSummary(notification)}
-            </Text>
-            {watering?.rain_forecasted && (
-              <Text size="xs" c="var(--water-800)">
-                {t("notifications.rainExpected")}
-              </Text>
-            )}
-            <Text size="xs" c="dimmed">
-              {formatTimeAgo(notification.created_at, t) ?? ""}
-            </Text>
-          </Stack>
-        </Group>
-      </Menu.Item>
-      {watering && (
-        <Group gap={4} className="notification-item__snooze">
-          <Menu.Item
-            closeMenuOnClick={false}
-            disabled={snoozing}
-            onClick={() => onSnooze(notification, 24)}
-          >
-            {t("notifications.snooze24h")}
-          </Menu.Item>
-          <Menu.Item
-            closeMenuOnClick={false}
-            disabled={snoozing}
-            onClick={() => onSnooze(notification, 48)}
-          >
-            {t("notifications.snooze48h")}
-          </Menu.Item>
-        </Group>
-      )}
-    </div>
-  );
-}
-
+/** Shows the bell with the unread count, and a menu that lists, opens, snoozes and clears notifications. */
 export default function NotificationBell() {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -122,7 +35,7 @@ export default function NotificationBell() {
     }
   }
 
-  async function handleSnooze(notification: AppNotification, hours: 24 | 48) {
+  async function handleSnooze(notification: AppNotification, hours: SnoozeHours) {
     if (!isWateringPayload(notification.payload)) return;
     setSnoozingId(notification.id);
     try {
@@ -212,7 +125,7 @@ export default function NotificationBell() {
                 notification={notification}
                 onSelect={(item) => void handleSelect(item)}
                 onSnooze={(item, hours) => void handleSnooze(item, hours)}
-                snoozing={snoozingId === notification.id}
+                isSnoozing={snoozingId === notification.id}
               />
             ))}
           </ScrollArea.Autosize>

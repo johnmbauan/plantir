@@ -11,20 +11,15 @@ import GardenMissionBar from "./expeditions/GardenMissionBar";
 import GardenNextVisitors from "./creatures/GardenNextVisitors";
 import GardenSection from "./scene/GardenSection";
 import ReturnSequence from "./expeditions/ReturnSequence";
+import { useExpeditionActions } from "./expeditions/useExpeditionActions";
 import { expeditionsForCreature, useSanctuaryState } from "./useSanctuaryState";
 import { useGardenState } from "./useGardenState";
 import type { AchievementKey } from "@/constants/achievements";
 import { EXPEDITION_TEAM_SIZE, FIRST_OUTING_ID, type DurationKey } from "@domain/gardenCatalog";
 import { GARDEN_JOURNAL_PATH } from "@/constants/routes";
-import {
-  cancelExpedition,
-  departExpedition,
-  markIntroCompleted,
-  welcomeExpedition,
-} from "@/services/expeditionService";
+import { departExpedition, markIntroCompleted } from "@/services/expeditionService";
 import { joinNamesAsList } from "@/utils/text";
 import "./GardenPage.css";
-import { showErrorToast } from "@/utils/toasts";
 import { getCreatureName } from "@/utils/achievementDisplay";
 
 /** Shows the Garden: the scene across the page, the next creatures that could visit, and the latest story. */
@@ -32,10 +27,11 @@ export default function GardenPage() {
   const { t } = useTranslation();
   const garden = useGardenState();
   const sanctuary = useSanctuaryState();
+  const expeditionActions = useExpeditionActions(sanctuary.refresh);
+  const busy = expeditionActions.isBusy;
   const [isPlanning, setIsPlanning] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [selectedKey, setSelectedKey] = useState<AchievementKey | null>(null);
-  const [busy, setBusy] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
   const [plannedTeam, setPlannedTeam] = useState<AchievementKey[]>([]);
   const isWideScreen = useIsWideScreen();
@@ -67,43 +63,15 @@ export default function GardenPage() {
   );
 
   async function handleDepart(destinationId: string, duration: DurationKey, team: AchievementKey[]) {
-    setBusy(true);
-    try {
-      await departExpedition(destinationId, duration, team);
-      await sanctuary.refresh();
-      closePlanner();
-    } catch (err) {
-      showErrorToast(err);
-    } finally {
-      setBusy(false);
-    }
+    if (await expeditionActions.startExpedition(destinationId, duration, team)) closePlanner();
   }
 
   async function handleWelcome() {
-    if (!readyExpedition) return;
-    setBusy(true);
-    try {
-      await welcomeExpedition(readyExpedition.id);
-      await sanctuary.refresh();
-    } catch (err) {
-      showErrorToast(err);
-    } finally {
-      setBusy(false);
-    }
+    if (readyExpedition) await expeditionActions.welcomeExpeditionHome(readyExpedition.id);
   }
 
   async function handleCancel() {
-    if (!activeExpedition) return;
-    setBusy(true);
-    try {
-      await cancelExpedition(activeExpedition.id);
-      await sanctuary.refresh();
-      setCancelOpen(false);
-    } catch (err) {
-      showErrorToast(err);
-    } finally {
-      setBusy(false);
-    }
+    if (activeExpedition && await expeditionActions.callExpeditionBack(activeExpedition.id)) setCancelOpen(false);
   }
 
   async function handleIntro(startOuting: boolean) {
@@ -127,6 +95,17 @@ export default function GardenPage() {
     setSelectedKey(key);
     closePlanner();
   }
+
+  const plannerProps = {
+    earned: garden.earned,
+    visualStage: garden.tier.visualStage,
+    team: plannedTeam,
+    onTeamChange: setPlannedTeam,
+    busy,
+    onDepart: handleDepart,
+    onClose: closePlanner,
+    onOpenHelp: () => setHelpOpen(true),
+  };
 
   function togglePlanner() {
     if (isPlanning) {
@@ -222,17 +201,7 @@ export default function GardenPage() {
           )}
         </div>
         {isPlanningBesideScene && (
-          <ExpeditionPlanner
-            layout="panel"
-            earned={garden.earned}
-            visualStage={garden.tier.visualStage}
-            team={plannedTeam}
-            onTeamChange={setPlannedTeam}
-            busy={busy}
-            onDepart={handleDepart}
-            onClose={closePlanner}
-            onOpenHelp={() => setHelpOpen(true)}
-          />
+          <ExpeditionPlanner layout="panel" {...plannerProps} />
         )}
       </div>
 
@@ -245,17 +214,7 @@ export default function GardenPage() {
         transitionProps={{ duration: 0 }}
         aria-labelledby="expedition-planner-title"
       >
-        <ExpeditionPlanner
-          layout="steps"
-          earned={garden.earned}
-          visualStage={garden.tier.visualStage}
-          team={plannedTeam}
-          onTeamChange={setPlannedTeam}
-          busy={busy}
-          onDepart={handleDepart}
-          onClose={closePlanner}
-          onOpenHelp={() => setHelpOpen(true)}
-        />
+        <ExpeditionPlanner layout="steps" {...plannerProps} />
       </Modal>
 
       <div className="garden-page__inner garden-page__below">

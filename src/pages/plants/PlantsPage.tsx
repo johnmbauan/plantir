@@ -1,17 +1,16 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Stack } from "@mantine/core";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import type { PlantStatus } from "@/types";
 import PlantFilterBar from "./PlantFilterBar";
 import PlantList from "./PlantList";
 import WeatherWidget from "./WeatherWidget";
 import OnboardingChecklist from "./OnboardingChecklist";
-import { getPlantCountsByStatus, isPlantStatus } from "@/constants/plantStatus";
+import { getPlantCountsByStatus } from "@/constants/plantStatus";
 import { buildPlantPagePath } from "@/constants/routes";
 import { recordDashboardVisitAndToastUnlocks } from "@/services/achievementService";
 import { usePlantsOverview } from "@/components/plants/usePlantsOverview";
-import { useConsumeSearchParam, useRemoveSearchParam } from "@/hooks/useConsumeSearchParam";
 import { usePlantDialog } from "@/components/plants/usePlantDialog";
 import PlantActionDialogs from "@/components/plants/PlantActionDialogs";
 import {
@@ -22,14 +21,12 @@ import {
   type PlantsSort,
 } from "./plantsSort";
 import { getWateringReportsByPlantId } from "@/utils/wateringReport";
+import { usePlantsPageAddress } from "./usePlantsPageAddress";
 
-type PlantsFilter = PlantStatus | "all";
-
+/** Shows the weather, the getting-started list and the plants with their filters and dialogs. */
 export default function PlantsPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const removeSearchParam = useRemoveSearchParam();
   const {
     plants,
     readingsByPlantId,
@@ -46,27 +43,27 @@ export default function PlantsPage() {
   const [sortBy, setSortBy] = useState<PlantsSort>(readPlantsSort);
 
   const loading = loadState === "loading";
-  // Links in notifications name the plant they are about.
-  const highlightedPlantId = Number(searchParams.get("highlightPlant")) || null;
-  // The filter lives in the address, so a notification can link to the plants it is about.
-  const filterInAddress = searchParams.get("filter");
-  const activeFilter: PlantsFilter = isPlantStatus(filterInAddress) ? filterInAddress : "all";
-
-  const setActiveFilter = useCallback((filter: PlantsFilter) => {
-    setSearchParams((params) => {
-      if (filter === "all") params.delete("filter");
-      else params.set("filter", filter);
-      return params;
-    }, { replace: true });
-  }, [setSearchParams]);
-
-  function toggleFilter(status: PlantStatus) {
-    setActiveFilter(activeFilter === status ? "all" : status);
-  }
 
   const openAddPlantForm = useCallback(() => {
     openDialog({ kind: "addPlant" });
   }, [openDialog]);
+
+  const {
+    highlightedPlantId,
+    activeFilter,
+    setActiveFilter,
+    isLocationSetupRequested,
+    clearLocationSetupRequest,
+  } = usePlantsPageAddress({
+    isLoading: loading,
+    plants,
+    onAddPlantRequested: openAddPlantForm,
+    onHighlightEnded: () => setSearch(""),
+  });
+
+  function toggleFilter(status: PlantStatus) {
+    setActiveFilter(activeFilter === status ? "all" : status);
+  }
 
   const changeSort = useCallback((sort: PlantsSort) => {
     setSortBy(sort);
@@ -76,52 +73,6 @@ export default function PlantsPage() {
   useEffect(() => {
     void recordDashboardVisitAndToastUnlocks();
   }, []);
-
-  // The getting started list links here to add the first plant.
-  useConsumeSearchParam("addPlant", (value) => {
-    if (value === "1") openAddPlantForm();
-  });
-
-  const locationSetupPrompt = searchParams.get("setLocation") === "1";
-
-  const clearLocationSetupParam = useCallback(() => {
-    if (locationSetupPrompt) removeSearchParam("setLocation");
-  }, [locationSetupPrompt, removeSearchParam]);
-
-  useEffect(() => {
-    if (!locationSetupPrompt) return;
-
-    const scrollTimer = window.setTimeout(() => {
-      document.getElementById("weather-widget")?.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
-    }, 100);
-
-    return () => window.clearTimeout(scrollTimer);
-  }, [locationSetupPrompt]);
-
-  useEffect(() => {
-    if (!highlightedPlantId || loading) return;
-
-    const scrollTimer = window.setTimeout(() => {
-      document.getElementById(`plant-row-${highlightedPlantId}`)?.scrollIntoView({
-        behavior: "smooth",
-        block: "center",
-      });
-    }, 100);
-
-    // Clearing the address also clears the filter.
-    const clearTimer = window.setTimeout(() => {
-      setSearch("");
-      setSearchParams({}, { replace: true });
-    }, 4000);
-
-    return () => {
-      window.clearTimeout(scrollTimer);
-      window.clearTimeout(clearTimer);
-    };
-  }, [highlightedPlantId, loading, plants, setSearchParams]);
 
   const counts = useMemo(() => getPlantCountsByStatus(plants), [plants]);
 
@@ -178,8 +129,8 @@ export default function PlantsPage() {
   return (
     <Stack gap="lg">
       <WeatherWidget
-        locationSetupPrompt={locationSetupPrompt}
-        onLocationSet={clearLocationSetupParam}
+        locationSetupPrompt={isLocationSetupRequested}
+        onLocationSet={clearLocationSetupRequest}
       />
       <OnboardingChecklist />
       <PlantFilterBar

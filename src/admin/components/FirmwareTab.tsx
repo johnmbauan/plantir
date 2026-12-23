@@ -24,6 +24,14 @@ import { useTranslation } from "react-i18next";
 import { useFirmwareTab } from "@/admin/hooks/useFirmwareTab";
 import { showErrorToast, showSuccessToast } from "@/utils/toasts";
 
+/** Holds the toasts that say how an action on a release went. */
+interface ReleaseActionToasts {
+  successTitle: string;
+  successMessage: string;
+  failureTitle: string;
+}
+
+/** Lists the firmware releases per board, and lets an admin upload, publish, assign and clear them. */
 export function FirmwareTab() {
   const { t } = useTranslation();
   const { releases, channels, loading, refresh } = useFirmwareTab();
@@ -38,30 +46,40 @@ export function FirmwareTab() {
     return map;
   }, [channels]);
 
-  async function handlePublish(release: FirmwareRelease) {
+  /** Runs one action on a release with its buttons turned off, says how it went, and loads the list again. */
+  async function runReleaseAction(
+    release: FirmwareRelease,
+    applyAction: () => Promise<unknown>,
+    toasts: ReleaseActionToasts,
+  ) {
     setBusyReleaseId(release.id);
     try {
-      await publishFirmwareToFleet(release.board, release.id);
-      showSuccessToast(t("admin.firmware.publishedTitle"), t("admin.firmware.publishedMessage", { board: release.board, version: release.version, semver: release.semver }));
+      await applyAction();
+      showSuccessToast(toasts.successTitle, toasts.successMessage);
       await refresh();
     } catch (err) {
-      showErrorToast(err, t("admin.firmware.publishFailedTitle"));
+      showErrorToast(err, toasts.failureTitle);
     } finally {
       setBusyReleaseId(null);
     }
   }
 
-  async function handleClearOverrides(release: FirmwareRelease) {
-    setBusyReleaseId(release.id);
-    try {
-      await clearFirmwareOverridesForRelease(release.id);
-      showSuccessToast(t("admin.firmware.clearedTitle"), t("admin.firmware.clearedMessage", { board: release.board, version: release.version, semver: release.semver }));
-      await refresh();
-    } catch (err) {
-      showErrorToast(err, t("admin.firmware.clearFailedTitle"));
-    } finally {
-      setBusyReleaseId(null);
-    }
+  function handlePublish(release: FirmwareRelease) {
+    const releaseNames = { board: release.board, version: release.version, semver: release.semver };
+    return runReleaseAction(release, () => publishFirmwareToFleet(release.board, release.id), {
+      successTitle: t("admin.firmware.publishedTitle"),
+      successMessage: t("admin.firmware.publishedMessage", releaseNames),
+      failureTitle: t("admin.firmware.publishFailedTitle"),
+    });
+  }
+
+  function handleClearOverrides(release: FirmwareRelease) {
+    const releaseNames = { board: release.board, version: release.version, semver: release.semver };
+    return runReleaseAction(release, () => clearFirmwareOverridesForRelease(release.id), {
+      successTitle: t("admin.firmware.clearedTitle"),
+      successMessage: t("admin.firmware.clearedMessage", releaseNames),
+      failureTitle: t("admin.firmware.clearFailedTitle"),
+    });
   }
 
   const header = (

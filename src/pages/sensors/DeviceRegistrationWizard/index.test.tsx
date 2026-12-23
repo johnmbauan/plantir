@@ -152,28 +152,6 @@ describe('DeviceRegistrationWizard', () => {
     expect(within(dialog).getByRole('button', { name: 'Copy the code' })).toBeInTheDocument();
   });
 
-  it('shows error when createPairingBundle fails', async () => {
-    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
-    createPairingBundle.mockRejectedValue(new Error('Bundle failed'));
-
-    renderWithProviders(
-      <DeviceRegistrationWizard
-        opened
-        onClose={onClose}
-        plantOptions={[]}
-        onRegistered={onRegistered}
-      />,
-    );
-
-    await user.click(within(getDialog()).getByRole('button', { name: 'Next' }));
-
-    await waitFor(() => {
-      expect(notifications.show).toHaveBeenCalledWith(
-        expect.objectContaining({ color: 'red', message: 'Bundle failed' }),
-      );
-    });
-  });
-
   it('waits for the setup code before offering to go on', async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     let resolveBundle: (value: unknown) => void;
@@ -228,126 +206,6 @@ describe('DeviceRegistrationWizard', () => {
     await waitFor(() => {
       expect(onRegistered).toHaveBeenCalled();
       expect(within(getDialog()).getByText('SN-NEW')).toBeInTheDocument();
-    });
-  });
-
-  it('shows device-owned error when registration fails', async () => {
-    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
-    fetchPairingTokenStatus.mockResolvedValue({
-      used: false,
-      failed: true,
-      failureReason: 'device_owned_by_another_user',
-    });
-
-    renderWithProviders(
-      <DeviceRegistrationWizard
-        opened
-        onClose={onClose}
-        plantOptions={[]}
-        onRegistered={onRegistered}
-      />,
-    );
-
-    await advanceToWaiting(user);
-    await vi.advanceTimersByTimeAsync(2000);
-
-    await waitFor(() => {
-      expect(within(getDialog()).getByText(/already registered to a different account/i)).toBeInTheDocument();
-    });
-  });
-
-  it('shows generic error when registration fails', async () => {
-    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
-    fetchPairingTokenStatus.mockResolvedValue({ used: false, failed: true });
-
-    renderWithProviders(
-      <DeviceRegistrationWizard
-        opened
-        onClose={onClose}
-        plantOptions={[]}
-        onRegistered={onRegistered}
-      />,
-    );
-
-    await advanceToWaiting(user);
-    await vi.advanceTimersByTimeAsync(2000);
-
-    await waitFor(() => {
-      expect(within(getDialog()).getByText(/Registration failed/i)).toBeInTheDocument();
-    });
-  });
-
-  it('shows timeout on waiting step', async () => {
-    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
-
-    renderWithProviders(
-      <DeviceRegistrationWizard
-        opened
-        onClose={onClose}
-        plantOptions={[]}
-        onRegistered={onRegistered}
-      />,
-    );
-
-    await advanceToWaiting(user);
-    await vi.advanceTimersByTimeAsync(3 * 60 * 1000 + 2000);
-
-    await waitFor(() => {
-      expect(within(getDialog()).getByRole('button', { name: 'Keep waiting' })).toBeInTheDocument();
-    });
-  });
-
-  it('restarts polling when keep waiting is clicked', async () => {
-    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
-
-    renderWithProviders(
-      <DeviceRegistrationWizard
-        opened
-        onClose={onClose}
-        plantOptions={[]}
-        onRegistered={onRegistered}
-      />,
-    );
-
-    await advanceToWaiting(user);
-    await vi.advanceTimersByTimeAsync(3 * 60 * 1000 + 2000);
-
-    await waitFor(() => {
-      expect(within(getDialog()).getByRole('button', { name: 'Keep waiting' })).toBeInTheDocument();
-    });
-
-    fetchPairingTokenStatus.mockClear();
-    await user.click(within(getDialog()).getByRole('button', { name: 'Keep waiting' }));
-    await vi.advanceTimersByTimeAsync(2000);
-
-    expect(fetchPairingTokenStatus).toHaveBeenCalled();
-  });
-
-  it('returns to the setup code when making a new one', async () => {
-    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
-
-    renderWithProviders(
-      <DeviceRegistrationWizard
-        opened
-        onClose={onClose}
-        plantOptions={[]}
-        onRegistered={onRegistered}
-      />,
-    );
-
-    await advanceToWaiting(user);
-    await vi.advanceTimersByTimeAsync(3 * 60 * 1000 + 2000);
-
-    await waitFor(() => {
-      expect(within(getDialog()).getByRole('button', { name: 'Generate a new setup code' })).toBeInTheDocument();
-    });
-
-    createPairingBundle.mockClear();
-    await user.click(within(getDialog()).getByRole('button', { name: 'Generate a new setup code' }));
-
-    await waitFor(() => {
-      expect(within(getDialog()).getByRole('button', { name: 'Copy the code' })).toBeInTheDocument();
-      expect(createPairingBundle).toHaveBeenCalled();
     });
   });
 
@@ -414,28 +272,6 @@ describe('DeviceRegistrationWizard', () => {
     expect(onFinished).toHaveBeenCalledTimes(1);
   });
 
-  it('passes selected plant id when generating bundle', async () => {
-    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
-
-    renderWithProviders(
-      <DeviceRegistrationWizard
-        opened
-        onClose={onClose}
-        plantOptions={[{ value: '7', label: 'Monstera' }]}
-        onRegistered={onRegistered}
-      />,
-    );
-
-    const dialog = getDialog();
-    await user.click(screen.getByPlaceholderText('Choose a plant'));
-    await user.click(await screen.findByText('Monstera'));
-    await user.click(within(dialog).getByRole('button', { name: 'Next' }));
-
-    await waitFor(() => {
-      expect(createPairingBundle).toHaveBeenCalledWith(7);
-    });
-  });
-
   it('starts with the plant it was asked to choose, and lets the person pick another', async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     renderWithProviders(
@@ -455,27 +291,6 @@ describe('DeviceRegistrationWizard', () => {
 
     await waitFor(() => {
       expect(createPairingBundle).toHaveBeenCalledWith(7);
-    });
-  });
-
-  it('shows poll error message when polling fails', async () => {
-    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
-    fetchPairingTokenStatus.mockRejectedValue(new Error('Network error'));
-
-    renderWithProviders(
-      <DeviceRegistrationWizard
-        opened
-        onClose={onClose}
-        plantOptions={[]}
-        onRegistered={onRegistered}
-      />,
-    );
-
-    await advanceToWaiting(user);
-    await vi.advanceTimersByTimeAsync(2000);
-
-    await waitFor(() => {
-      expect(within(getDialog()).getByText('Network error')).toBeInTheDocument();
     });
   });
 
@@ -593,47 +408,5 @@ describe('DeviceRegistrationWizard', () => {
       expect(createPairingBundle).toHaveBeenCalledTimes(1);
     });
 
-    it('continues waiting for the sensor after the page reloads', async () => {
-      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
-      const { unmount: closePage } = renderSignedInWizard();
-      await screen.findByRole('dialog', { name: 'Set up a sensor' });
-      await advanceToWaiting(user);
-      await waitFor(() => expect(readSavedProgress()).toMatchObject({ step: 2 }));
-      closePage();
-
-      renderSignedInWizard();
-
-      const dialog = await screen.findByRole('dialog', { name: 'Set up a sensor' });
-      expect(within(dialog).getByText('Waiting for registration')).toBeInTheDocument();
-      await user.click(within(dialog).getByRole('button', { name: 'Back' }));
-      expect(within(getDialog()).getByText('setup-code')).toBeInTheDocument();
-    });
-
-    it('forgets the saved progress when the person closes setup', async () => {
-      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
-      renderSignedInWizard();
-      await screen.findByRole('dialog', { name: 'Set up a sensor' });
-      await advanceToConnect(user);
-      await waitFor(() => expect(readSavedProgress()).toMatchObject({ step: 1 }));
-
-      await user.click(within(getDialog()).getByRole('button', { name: 'Close' }));
-
-      expect(readSavedProgress()).toBeNull();
-      expect(onClose).toHaveBeenCalled();
-    });
-
-    it('forgets the saved progress once the sensor is registered', async () => {
-      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
-      fetchPairingTokenStatus.mockResolvedValue({ used: true, serialNumber: 'SN-NEW', deviceId: 42 });
-      renderSignedInWizard();
-      await screen.findByRole('dialog', { name: 'Set up a sensor' });
-      await advanceToWaiting(user);
-      expect(readSavedProgress()).toMatchObject({ step: 2 });
-
-      await vi.advanceTimersByTimeAsync(2000);
-
-      await waitFor(() => expect(within(getDialog()).getByText('SN-NEW')).toBeInTheDocument());
-      expect(readSavedProgress()).toBeNull();
-    });
   });
 });

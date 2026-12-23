@@ -1,91 +1,31 @@
-import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Paper, Stack, Group, Text, ThemeIcon, ActionIcon, Button } from "@mantine/core";
-import {
-  IconCheck,
-  IconLeaf,
-  IconCpu,
-  IconBell,
-  IconMapPin,
-  IconX,
-  IconChevronRight,
-} from "@tabler/icons-react";
+import { Paper, Stack, Group, Text, ActionIcon } from "@mantine/core";
+import { IconLeaf, IconCpu, IconBell, IconMapPin, IconX } from "@tabler/icons-react";
 import { PLANTS_PATH, SENSORS_PATH } from "@/constants/routes";
-import { useAuth } from "@/context/AuthContext";
+import { isSkippableOnboardingStep } from "@/constants/onboarding";
 import {
-  ONBOARDING_CHANGED_EVENT,
-  isSkippableOnboardingStep,
-  type OnboardingStep,
-  type SkippableOnboardingStep,
-} from "@/constants/onboarding";
-import {
-  dismissOnboarding,
-  fetchOnboarding,
   isOnboardingStepComplete,
   isOnboardingStepSkipped,
   isOnboardingVisible,
-  skipOnboardingStep,
-  type OnboardingProgress,
 } from "@/services/onboardingService";
+import OnboardingStepRow, { type OnboardingChecklistStep } from "./OnboardingStepRow";
+import { useOnboardingProgress } from "./useOnboardingProgress";
 
-interface ChecklistStep {
-  key: OnboardingStep;
-  icon: React.ReactNode;
-  label: string;
-  description: string;
-  href: string;
-}
-
+/**
+ * Shows the getting-started checklist until every step is done or the user dismisses it.
+ * The list of steps below is a plain mapping of step to icon, text and address, so it stays whole.
+ */
 export default function OnboardingChecklist() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { user } = useAuth();
-  const [progress, setProgress] = useState<OnboardingProgress | null>(null);
-  const [loaded, setLoaded] = useState(false);
+  const { progress, skipStep, dismiss } = useOnboardingProgress();
 
-  useEffect(() => {
-    if (!user) {
-      setProgress(null);
-      setLoaded(true);
-      return;
-    }
-
-    let cancelled = false;
-
-    async function load() {
-      try {
-        const next = await fetchOnboarding();
-        if (!cancelled) {
-          setProgress(next);
-        }
-      } catch (err) {
-        console.error(err);
-        if (!cancelled) setProgress(null);
-      } finally {
-        if (!cancelled) setLoaded(true);
-      }
-    }
-
-    setLoaded(false);
-    void load();
-
-    const onChanged = () => {
-      void load();
-    };
-    window.addEventListener(ONBOARDING_CHANGED_EVENT, onChanged);
-
-    return () => {
-      cancelled = true;
-      window.removeEventListener(ONBOARDING_CHANGED_EVENT, onChanged);
-    };
-  }, [user]);
-
-  if (!user || !loaded || !progress || !isOnboardingVisible(progress)) {
+  if (!progress || !isOnboardingVisible(progress)) {
     return null;
   }
 
-  const steps: ChecklistStep[] = [
+  const steps: OnboardingChecklistStep[] = [
     {
       key: "plants",
       icon: <IconLeaf size={15} />,
@@ -123,19 +63,6 @@ export default function OnboardingChecklist() {
   );
   const completedCount = steps.filter((step) => isOnboardingStepComplete(progress, step.key)).length;
 
-  function handleSkip(step: SkippableOnboardingStep) {
-    const skippedAt = new Date().toISOString();
-    setProgress((prev) => {
-      if (!prev) return prev;
-      return step === "location"
-        ? { ...prev, skippedLocationAt: skippedAt }
-        : { ...prev, skippedNotificationsAt: skippedAt };
-    });
-    void skipOnboardingStep(step).catch((err) => {
-      console.error(err);
-    });
-  }
-
   return (
     <Paper shadow="xs" radius="md" p="lg" className="surface-card">
       <Group justify="space-between" mb="md" align="flex-start" wrap="nowrap">
@@ -151,12 +78,7 @@ export default function OnboardingChecklist() {
           variant="subtle"
           color="gray"
           aria-label={t("onboarding.dismissAria")}
-          onClick={() => {
-            setProgress({ ...progress, dismissedAt: new Date().toISOString() });
-            void dismissOnboarding().catch((err) => {
-              console.error(err);
-            });
-          }}
+          onClick={dismiss}
         >
           <IconX size={16} />
         </ActionIcon>
@@ -164,77 +86,18 @@ export default function OnboardingChecklist() {
 
       <Stack gap="xs">
         {visibleSteps.map((step) => {
-          const done = isOnboardingStepComplete(progress, step.key);
-          const skippable = !done && isSkippableOnboardingStep(step.key);
+          const isDone = isOnboardingStepComplete(progress, step.key);
           return (
-            <Group
+            <OnboardingStepRow
               key={step.key}
-              gap="sm"
-              p="sm"
-              style={{
-                borderRadius: "var(--mantine-radius-sm)",
-                background: done
-                  ? "var(--mantine-color-green-0)"
-                  : "var(--mantine-color-gray-0)",
-                cursor: done ? "default" : "pointer",
-                opacity: done ? 0.65 : 1,
-                transition: "opacity 0.15s",
+              step={step}
+              isDone={isDone}
+              isSkippable={!isDone && isSkippableOnboardingStep(step.key)}
+              onSkip={() => {
+                if (isSkippableOnboardingStep(step.key)) skipStep(step.key);
               }}
-              onClick={() => {
-                if (!done) navigate(step.href);
-              }}
-            >
-              <ThemeIcon
-                radius="xl"
-                size="md"
-                color={done ? "green" : "var(--green-700)"}
-                variant={done ? "filled" : "light"}
-              >
-                {done ? <IconCheck size={13} /> : step.icon}
-              </ThemeIcon>
-
-              {/* At least 160 px for the text: on narrow phones the buttons move to a line of their own. */}
-              <Stack gap={0} style={{ flex: "1 1 160px" }}>
-                <Text
-                  size="sm"
-                  fw={500}
-                  td={done ? "line-through" : undefined}
-                  c={done ? "dimmed" : undefined}
-                >
-                  {step.label}
-                </Text>
-                {!done && (
-                  <Text size="xs" c="dimmed">
-                    {step.description}
-                  </Text>
-                )}
-              </Stack>
-
-              {!done && (
-                <Group gap={4} wrap="nowrap" ml="auto" onClick={(e) => e.stopPropagation()}>
-                  {skippable && (
-                    <Button
-                      variant="subtle"
-                      color="gray"
-                      size="compact-sm"
-                      onClick={() => {
-                        if (isSkippableOnboardingStep(step.key)) handleSkip(step.key);
-                      }}
-                    >
-                      {t("onboarding.skip")}
-                    </Button>
-                  )}
-                  <Button
-                    variant="subtle"
-                    size="compact-sm"
-                    rightSection={<IconChevronRight size={14} />}
-                    onClick={() => navigate(step.href)}
-                  >
-                    {t("common.go")}
-                  </Button>
-                </Group>
-              )}
-            </Group>
+              onOpen={() => navigate(step.href)}
+            />
           );
         })}
       </Stack>

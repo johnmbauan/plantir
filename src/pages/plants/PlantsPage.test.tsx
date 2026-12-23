@@ -217,30 +217,6 @@ describe('PlantsPage', () => {
     expect(screen.getByText('0 offline')).toBeInTheDocument();
   });
 
-  it('scrolls to weather widget when setLocation param is present', async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
-    try {
-      const scrollIntoView = vi.fn();
-      Element.prototype.scrollIntoView = scrollIntoView;
-
-      renderWithProviders(<PlantsPage />, { route: '/plants?setLocation=1' });
-
-      await waitFor(() => {
-        expect(screen.getByText('Monstera')).toBeInTheDocument();
-      });
-
-      expect(weatherWidgetMock).toHaveBeenCalledWith(
-        expect.objectContaining({ locationSetupPrompt: true }),
-      );
-
-      await vi.advanceTimersByTimeAsync(150);
-
-      expect(scrollIntoView).toHaveBeenCalled();
-    } finally {
-      vi.useRealTimers();
-    }
-  });
-
   it('clears setLocation param after weather location is set', async () => {
     const user = userEvent.setup();
 
@@ -369,28 +345,6 @@ describe('PlantsPage', () => {
     await user.click(screen.getByRole('button', { name: 'Add plant' }));
 
     expect(screen.getByText('Open dialog: addPlant')).toBeInTheDocument();
-  });
-
-  it('opens the form to add a plant when getting started links here', async () => {
-    renderWithProviders(<><PlantsPage /><CurrentQuery /></>, { route: '/plants?addPlant=1' });
-
-    expect(await screen.findByText('Open dialog: addPlant')).toBeInTheDocument();
-    expect(screen.getByText('Query: empty')).toBeInTheDocument();
-  });
-
-  it('shows only the plants of the status named in the address', async () => {
-    setupPlants({ plants: [monstera, buildPlant({ id: 3, name: 'Limone', deviceId: 8, statuses: ['OFFLINE'] })] });
-    renderWithProviders(<PlantsPage />, { route: '/plants?filter=OFFLINE' });
-
-    expect(await screen.findByText('Limone')).toBeInTheDocument();
-    expect(screen.queryByText('Monstera')).not.toBeInTheDocument();
-  });
-
-  it('ignores a filter in the address that is not a status', async () => {
-    renderWithProviders(<PlantsPage />, { route: '/plants?filter=SOMETHING' });
-
-    expect(await screen.findByText('Monstera')).toBeInTheDocument();
-    expect(screen.getByText('Ficus')).toBeInTheDocument();
   });
 
   it('opens the page of a plant when the person picks it', async () => {

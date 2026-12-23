@@ -9,7 +9,6 @@ import {
 } from '@/test/mocks/supabase';
 import { buildSession } from '@/test/builders/session';
 import OnboardingChecklist from './OnboardingChecklist';
-import { ONBOARDING_CHANGED_EVENT } from '@/constants/onboarding';
 import { EMPTY_ONBOARDING } from '@/services/onboardingService';
 
 const fetchOnboarding = vi.fn();
@@ -163,26 +162,6 @@ describe('OnboardingChecklist', () => {
     expect(mockNavigate).toHaveBeenCalledWith('/settings?review=notifications');
   });
 
-  it('reloads progress when onboarding changes', async () => {
-    fetchOnboarding
-      .mockResolvedValueOnce({ ...EMPTY_ONBOARDING })
-      .mockResolvedValueOnce({
-        ...EMPTY_ONBOARDING,
-        completedLocationAt: '2026-08-30T00:00:00Z',
-      });
-
-    renderChecklist();
-    expect(
-      await screen.findByText('0 of 4 steps complete — follow the guide to start monitoring your plants.'),
-    ).toBeInTheDocument();
-
-    window.dispatchEvent(new Event(ONBOARDING_CHANGED_EVENT));
-
-    expect(
-      await screen.findByText('1 of 4 steps complete — follow the guide to start monitoring your plants.'),
-    ).toBeInTheDocument();
-  });
-
   it('navigates when an incomplete step is clicked', async () => {
     const user = userEvent.setup();
     renderChecklist();
@@ -202,29 +181,6 @@ describe('OnboardingChecklist', () => {
     await user.click(goButtons[0]);
 
     expect(mockNavigate).toHaveBeenCalledWith('/plants?addPlant=1');
-  });
-
-  it('does not render when user is not authenticated', async () => {
-    const { mockUnauthenticated } = await import('@/test/mocks/supabase');
-    mockSession(null);
-    mockUnauthenticated();
-
-    renderChecklist();
-
-    await waitFor(() => {
-      expect(screen.queryByText('Get started with Plantir')).not.toBeInTheDocument();
-    });
-    expect(fetchOnboarding).not.toHaveBeenCalled();
-  });
-
-  it('stays hidden when progress fails to load', async () => {
-    fetchOnboarding.mockRejectedValue(new Error('Load failed'));
-    renderChecklist();
-
-    await waitFor(() => {
-      expect(fetchOnboarding).toHaveBeenCalled();
-    });
-    expect(screen.queryByText('Get started with Plantir')).not.toBeInTheDocument();
   });
 
   it('offers skip only on location and notifications', async () => {

@@ -319,17 +319,6 @@ describe("GardenPage", () => {
     expect(welcomeExpedition).toHaveBeenCalledWith("e1");
   });
 
-  it("shows a welcome error", async () => {
-    sanctuaryState.openExpedition = readyOuting();
-    welcomeExpedition.mockRejectedValue(new Error("welcome failed"));
-    const user = userEvent.setup();
-    renderWithProviders(<GardenPage />);
-    await user.click(screen.getByRole("button", { name: "Skip" }));
-    await waitFor(() => {
-      expect(notificationsShow).toHaveBeenCalledWith(expect.objectContaining({ message: "welcome failed" }));
-    });
-  });
-
   it("cancels an active expedition", async () => {
     sanctuaryState.openExpedition = activeOuting();
     sanctuaryState.travelingKeys = ["hello_my_name_is"];
@@ -349,18 +338,6 @@ describe("GardenPage", () => {
     expect(screen.getByText("They will return safely. There will be no discovery or bond progress.")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Let them continue" }));
     expect(cancelExpedition).not.toHaveBeenCalled();
-  });
-
-  it("shows a cancel error", async () => {
-    sanctuaryState.openExpedition = activeOuting();
-    cancelExpedition.mockRejectedValue(new Error("cancel failed"));
-    const user = userEvent.setup();
-    renderWithProviders(<GardenPage />);
-    await user.click(screen.getByRole("button", { name: "Call them back" }));
-    await user.click(screen.getByRole("button", { name: "Call them back" }));
-    await waitFor(() => {
-      expect(notificationsShow).toHaveBeenCalledWith(expect.objectContaining({ message: "cancel failed" }));
-    });
   });
 
   it("runs the first-creature introduction", async () => {

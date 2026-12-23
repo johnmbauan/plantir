@@ -1,30 +1,13 @@
-import { useCallback, useEffect, useRef, useState } from "react";
 import { Stepper, Button, Group } from "@mantine/core";
-import SetupWizardModal from "@/components/sensors/SetupWizard/SetupWizardModal";
-import { usePolling } from "@/hooks/usePolling";
 import { useTranslation } from "react-i18next";
-import { createPairingBundle, fetchPairingTokenStatus } from "@/services/deviceService";
-import type { PairingBundle } from "@/types";
-import { getErrorMessage } from "@/utils/error";
-import { evaluateAndToastUnlocks } from "@/services/achievementService";
+import SetupWizardModal from "@/components/sensors/SetupWizard/SetupWizardModal";
+import DeviceCalibrationWizard from "@/components/sensors/DeviceCalibrationWizard";
+import type { PlantAssignmentOption } from "@/components/sensors/PlantAssignmentSelect/plantOptions";
 import PrepareStep from "./steps/PrepareStep";
 import ConnectStep from "./steps/ConnectStep";
 import WaitingStep from "./steps/WaitingStep";
 import CompletedStep from "./steps/CompletedStep";
-import DeviceCalibrationWizard from "@/components/sensors/DeviceCalibrationWizard";
-import { useAuth } from "@/context/AuthContext";
-import { forgetSetupProgress, readSavedSetupProgress, saveSetupProgress } from "./savedSetupProgress";
-import type { PlantAssignmentOption } from "@/components/sensors/PlantAssignmentSelect/plantOptions";
-import { showErrorToast } from "@/utils/toasts";
-
-const POLL_INTERVAL_MS = 2000;
-const POLL_TIMEOUT_MS = 3 * 60 * 1000;
-
-/** The steps of setup, in order: choosing a plant, connecting the sensor with the setup code, and waiting for it. */
-const PREPARE_STEP = 0;
-const CONNECT_STEP = 1;
-const WAITING_STEP = 2;
-const COMPLETED_STEP = 3;
+import { REGISTRATION_STEP, useRegistrationWizard } from "./useRegistrationWizard";
 
 interface Props {
   opened: boolean;
@@ -40,6 +23,10 @@ interface Props {
   onUseSerialNumber?: () => void;
 }
 
+/**
+ * Guides the person through setting up a sensor: choosing its plant, connecting it with a setup code,
+ * and waiting for it to register. At the end it offers to calibrate the new sensor.
+ */
 export default function DeviceRegistrationWizard({
   opened,
   onClose,
@@ -51,227 +38,80 @@ export default function DeviceRegistrationWizard({
   initialPlantId = null,
 }: Props) {
   const { t } = useTranslation();
-  const { user } = useAuth();
-  const userId = user?.id ?? null;
-  // Continues from where setup was when the page was closed, with the same setup code.
-  const [savedProgress] = useState(() => (userId ? readSavedSetupProgress(userId) : null));
-  const [active, setActive] = useState(savedProgress?.step ?? 0);
-  // Undefined until the person picks a plant, or clears the field, in the first step.
-  const [pickedPlantId, setPickedPlantId] = useState<string | null | undefined>(savedProgress ? savedProgress.plantId : undefined);
-  const plantId = pickedPlantId === undefined ? (initialPlantId != null ? String(initialPlantId) : null) : pickedPlantId;
-  const [pairing, setPairing] = useState<PairingBundle | null>(savedProgress?.pairing ?? null);
-  const [pairingLoading, setPairingLoading] = useState(false);
-  const [registeredSerial, setRegisteredSerial] = useState<string | null>(null);
-  const [registeredDeviceId, setRegisteredDeviceId] = useState<number | null>(null);
-  // Kept outside resetState so the calibration wizard can open after registration closes.
-  const [calibrationWizardOpen, setCalibrationWizardOpen] = useState(false);
-  const [calibrationTargetDeviceId, setCalibrationTargetDeviceId] = useState<number | null>(null);
-  const [waitingTimedOut, setWaitingTimedOut] = useState(false);
-  const [waitingError, setWaitingError] = useState<string | null>(null);
-  const [pollGeneration, setPollGeneration] = useState(0);
-  const didRegisterRef = useRef(false);
-  const finishAfterCalibrationRef = useRef(false);
-
-  const resetState = useCallback(() => {
-    forgetSetupProgress();
-    setActive(0);
-    setPickedPlantId(undefined);
-    setPairing(null);
-    setPairingLoading(false);
-    setRegisteredSerial(null);
-    setRegisteredDeviceId(null);
-    setWaitingTimedOut(false);
-    setWaitingError(null);
-    setPollGeneration(0);
-  }, []);
-
-  const notifyFinishedIfRegistered = () => {
-    if (!didRegisterRef.current) return;
-    didRegisterRef.current = false;
-    onFinished?.();
-  };
-
-  const handleClose = () => {
-    resetState();
-    onClose();
-    if (!finishAfterCalibrationRef.current) {
-      notifyFinishedIfRegistered();
-    }
-  };
-
-  useEffect(() => {
-    if (userId && pairing) saveSetupProgress({ userId, step: active, plantId, pairing });
-  }, [userId, active, plantId, pairing]);
-
-  const generateBundle = useCallback(async () => {
-    setPairingLoading(true);
-    try {
-      const result = await createPairingBundle(plantId ? Number(plantId) : null);
-      setPairing(result);
-      setWaitingTimedOut(false);
-      setWaitingError(null);
-    } catch (err) {
-      console.error(err);
-      showErrorToast(err);
-    } finally {
-      setPairingLoading(false);
-    }
-  }, [plantId]);
-
-  useEffect(() => {
-    if (!opened) return;
-    if (active === CONNECT_STEP && !pairing && !pairingLoading) {
-      // Makes one setup code when the connect step is first reached.
-      void generateBundle();
-    }
-  }, [opened, active, pairing, pairingLoading, generateBundle]);
-
-  usePolling({
-    isEnabled: opened && active === WAITING_STEP && pairing !== null,
-    intervalMs: POLL_INTERVAL_MS,
-    timeoutMs: POLL_TIMEOUT_MS,
-    restartKey: pollGeneration,
-    onTimeout: () => setWaitingTimedOut(true),
-    poll: async () => {
-      if (!pairing) return "stop";
-      try {
-        const result = await fetchPairingTokenStatus(pairing.tokenId);
-        if (result.used) {
-          setRegisteredSerial(result.serialNumber ?? null);
-          setRegisteredDeviceId(result.deviceId ?? null);
-          forgetSetupProgress();
-          setActive(COMPLETED_STEP);
-          didRegisterRef.current = true;
-          onRegistered();
-          void evaluateAndToastUnlocks(t);
-          return "stop";
-        }
-        if (result.failed) {
-          setWaitingError(
-            result.failureReason === "device_owned_by_another_user"
-              ? t("registrationWizard.waiting.ownedByAnother")
-              : t("registrationWizard.waiting.registrationFailed"),
-          );
-          return "stop";
-        }
-        return "continue";
-      } catch (err) {
-        console.error(err);
-        setWaitingError(getErrorMessage(err));
-        return "stop";
-      }
-    },
-  });
-
-  /** Waits for the sensor again, from the start of a new timeout. */
-  const keepWaiting = () => {
-    setWaitingTimedOut(false);
-    setWaitingError(null);
-    setPollGeneration((generation) => generation + 1);
-  };
-
-  const nextStep = () => {
-    // Waiting for the sensor starts with no timeout and no error from an earlier wait.
-    setWaitingTimedOut(false);
-    setWaitingError(null);
-    setActive((current) => Math.min(current + 1, COMPLETED_STEP));
-  };
-  const prevStep = () => setActive((current) => Math.max(current - 1, PREPARE_STEP));
+  const wizard = useRegistrationWizard({ opened, onClose, onRegistered, onFinished, initialPlantId });
+  const { activeStep } = wizard;
+  const isOnFirstStep = activeStep === REGISTRATION_STEP.prepare;
+  const isNextDisabled =
+    (activeStep === REGISTRATION_STEP.connect && (!wizard.pairing || wizard.isPairingLoading))
+    || activeStep === REGISTRATION_STEP.waiting;
 
   return (
     <>
-    <SetupWizardModal
-      opened={opened}
-      onClose={handleClose}
-      title={t("registrationWizard.title")}
-      closeLabel={t("common.close")}
-      activeStep={active}
-      onStepClick={setActive}
-      actions={
-        <>
-          {active < COMPLETED_STEP ? (
+      <SetupWizardModal
+        opened={opened}
+        onClose={wizard.close}
+        title={t("registrationWizard.title")}
+        closeLabel={t("common.close")}
+        activeStep={activeStep}
+        onStepClick={wizard.setActiveStep}
+        actions={
+          activeStep < REGISTRATION_STEP.completed ? (
             <>
-              <Button variant="default" onClick={active === PREPARE_STEP ? handleClose : prevStep}>
-                {active === PREPARE_STEP ? t("common.cancel") : t("common.back")}
+              <Button variant="default" onClick={isOnFirstStep ? wizard.close : wizard.goToPreviousStep}>
+                {isOnFirstStep ? t("common.cancel") : t("common.back")}
               </Button>
-              <Button
-                onClick={nextStep}
-                disabled={(active === CONNECT_STEP && (!pairing || pairingLoading)) || active === WAITING_STEP}
-              >
-                {active === CONNECT_STEP ? t("registrationWizard.connect.pressedSave") : t("common.next")}
+              <Button onClick={wizard.goToNextStep} disabled={isNextDisabled}>
+                {activeStep === REGISTRATION_STEP.connect ? t("registrationWizard.connect.pressedSave") : t("common.next")}
               </Button>
             </>
           ) : (
             <Group justify="space-between" w="100%" className="dialog-actions">
-              <Button variant="default" onClick={handleClose}>
+              <Button variant="default" onClick={wizard.close}>
                 {t("registrationWizard.completed.skipForNow")}
               </Button>
-              <Button
-                onClick={() => {
-                  // Capture ID before resetState clears it, then open calibration wizard.
-                  const id = registeredDeviceId;
-                  finishAfterCalibrationRef.current = Boolean(id);
-                  resetState();
-                  onClose();
-                  if (id) {
-                    setCalibrationTargetDeviceId(id);
-                    setCalibrationWizardOpen(true);
-                  } else {
-                    notifyFinishedIfRegistered();
-                  }
-                }}
-                disabled={!registeredDeviceId}
-              >
+              <Button onClick={wizard.calibrateRegisteredSensor} disabled={!wizard.registeredDeviceId}>
                 {t("registrationWizard.completed.calibrateSensor")}
               </Button>
             </Group>
-          )}
-        </>
-      }
-    >
-      <Stepper.Step label={t("registrationWizard.steps.prepare")}>
-        <PrepareStep
-          plantOptions={plantOptions}
-          plantId={plantId}
-          onPlantChange={setPickedPlantId}
-          onUseSerialNumber={onUseSerialNumber && (() => {
-            handleClose();
-            onUseSerialNumber();
-          })}
-        />
-      </Stepper.Step>
-
-      <Stepper.Step label={t("registrationWizard.steps.connect")}>
-        <ConnectStep pairing={pairing} loading={pairingLoading} onGenerate={() => void generateBundle()} />
-      </Stepper.Step>
-
-      <Stepper.Step label={t("registrationWizard.steps.waiting")}>
-        <WaitingStep
-          timedOut={waitingTimedOut}
-          error={waitingError}
-          onKeepWaiting={keepWaiting}
-          onRegenerateCode={() => { setActive(CONNECT_STEP); setPairing(null); }}
-        />
-      </Stepper.Step>
-
-      <Stepper.Completed>
-        <CompletedStep registeredSerial={registeredSerial} />
-      </Stepper.Completed>
-    </SetupWizardModal>
-
-    <DeviceCalibrationWizard
-      opened={calibrationWizardOpen}
-      onClose={() => {
-        setCalibrationWizardOpen(false);
-        setCalibrationTargetDeviceId(null);
-        if (finishAfterCalibrationRef.current) {
-          finishAfterCalibrationRef.current = false;
-          notifyFinishedIfRegistered();
+          )
         }
-      }}
-      deviceId={calibrationTargetDeviceId}
-      onCalibrated={onCalibrated}
-    />
+      >
+        <Stepper.Step label={t("registrationWizard.steps.prepare")}>
+          <PrepareStep
+            plantOptions={plantOptions}
+            plantId={wizard.plantId}
+            onPlantChange={wizard.pickPlant}
+            onUseSerialNumber={onUseSerialNumber && (() => {
+              wizard.close();
+              onUseSerialNumber();
+            })}
+          />
+        </Stepper.Step>
+
+        <Stepper.Step label={t("registrationWizard.steps.connect")}>
+          <ConnectStep pairing={wizard.pairing} loading={wizard.isPairingLoading} onGenerate={() => void wizard.generateSetupCode()} />
+        </Stepper.Step>
+
+        <Stepper.Step label={t("registrationWizard.steps.waiting")}>
+          <WaitingStep
+            timedOut={wizard.hasWaitingTimedOut}
+            error={wizard.waitingError}
+            onKeepWaiting={wizard.keepWaiting}
+            onRegenerateCode={wizard.makeNewSetupCode}
+          />
+        </Stepper.Step>
+
+        <Stepper.Completed>
+          <CompletedStep registeredSerial={wizard.registeredSerial} />
+        </Stepper.Completed>
+      </SetupWizardModal>
+
+      <DeviceCalibrationWizard
+        opened={wizard.calibrationDeviceId != null}
+        onClose={wizard.closeCalibration}
+        deviceId={wizard.calibrationDeviceId}
+        onCalibrated={onCalibrated}
+      />
     </>
   );
 }
