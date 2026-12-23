@@ -11,7 +11,6 @@ export interface ProfileAvatarPreview {
 export function useProfileAvatarPreview(
   avatarFile: File | null,
   savedAvatarUrl: string | null,
-  avatarRemoved: boolean,
 ): ProfileAvatarPreview {
   const filePreviewUrl = useMemo(
     () => (avatarFile ? URL.createObjectURL(avatarFile) : null),
@@ -30,7 +29,7 @@ export function useProfileAvatarPreview(
     return { leafSrc: filePreviewUrl, expandSrc: filePreviewUrl };
   }
 
-  if (avatarRemoved || !savedAvatarUrl) {
+  if (!savedAvatarUrl) {
     return { leafSrc: null, expandSrc: null };
   }
 

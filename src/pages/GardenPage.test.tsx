@@ -72,7 +72,6 @@ vi.mock("@/components/Garden/useGardenState", () => ({
     earned: roster,
     earnedCount: roster.length,
     tier: GARDEN_TIERS[1],
-    newlyUnlockedKeys: [],
     refresh,
   }),
 }));

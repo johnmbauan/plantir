@@ -9,7 +9,6 @@
     "save": "Save",
     "saved": "Saved",
     "delete": "Delete",
-    "deleted": "Deleted",
     "done": "Done",
     "close": "Close",
     "next": "Next",
@@ -354,7 +353,6 @@
     "accordionTitle": "How to set up Telegram notifications",
     "step1Title": "Find your Chat ID",
     "step1Body": "Open Telegram and search for <link>@userinfobot</link>. Tap <bold>Start</bold> — it will immediately reply with your numeric Chat ID (e.g. 123456789).",
-    "step1Start": "Start",
     "step2Title": "Start a conversation with the Plantir bot",
     "step2Body": "Search for <link>@PlantirAlert_bot</link> in Telegram and tap <bold>Start</bold>. This is required so Telegram allows the bot to send you messages.",
     "step3Title": "Enter your Chat ID below and verify",
@@ -463,8 +461,7 @@
     "range90d": "90 days"
   },
   "historyChart": {
-    "empty": "{{title}}: no measurements in this time range.",
-    "headerStats": "Latest {{latest}} · Min {{min}} · Max {{max}}"
+    "empty": "{{title}}: no measurements in this time range."
   },
   "devicesTab": {
     "columns": {
@@ -656,7 +653,6 @@
     "searchPlaceholder": "Search for a city",
     "searchAria": "Search city for weather forecast",
     "noCitiesFound": "No cities found. Try a different name.",
-    "couldNotLoadForecast": "Could not load forecast.",
     "today": "Today",
     "tomorrow": "Tomorrow",
     "conditions": {
@@ -1357,7 +1353,8 @@
         "description": "Selected sensors will OTA to this release on their next wake, even if the fleet channel points elsewhere.",
         "loadFailed": "Failed to load sensors",
         "assignedTitle": "Override assigned",
-        "assignedMessage": "Pinned OTA v{{version}} ({{semver}}) on {{count}} sensor(s).",
+        "assignedMessage_one": "Pinned OTA v{{version}} ({{semver}}) on {{count}} sensor.",
+        "assignedMessage_other": "Pinned OTA v{{version}} ({{semver}}) on {{count}} sensors.",
         "failedTitle": "Assign failed",
         "loading": "Loading sensors…",
         "empty": "No sensors found for this board.",

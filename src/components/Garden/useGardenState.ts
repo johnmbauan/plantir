@@ -13,7 +13,6 @@ export interface UseGardenStateResult {
   earned: EarnedAchievement[];
   earnedCount: number;
   tier: GardenTier;
-  newlyUnlockedKeys: string[];
   refresh: () => Promise<void>;
 }
 
@@ -50,7 +49,6 @@ export function useGardenState(): UseGardenStateResult {
     earned,
     earnedCount: earned.length,
     tier,
-    newlyUnlockedKeys: [],
     refresh,
   };
 }

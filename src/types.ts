@@ -111,14 +111,6 @@ export interface PlantSnooze {
   snoozedUntil: string;
 }
 
-export interface DevicePairingToken {
-  id: string;
-  expiresAt: string;
-  usedAt: string | null;
-  registeredSerialNumber: string | null;
-  registeredDeviceId: number | null;
-}
-
 export interface PairingBundle {
   tokenId: string;
   bundle: string;

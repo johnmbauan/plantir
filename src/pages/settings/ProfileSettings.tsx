@@ -34,7 +34,7 @@ export default function ProfileSettings() {
   const [isPhotoOpen, setIsPhotoOpen] = useState(false);
   const resetFileRef = useRef<() => void>(null);
   const { saveState: nicknameSaveState, runSave: runNicknameSave } = useSaveStatus();
-  const { leafSrc, expandSrc } = useProfileAvatarPreview(pendingPhoto, savedAvatarUrl, false);
+  const { leafSrc, expandSrc } = useProfileAvatarPreview(pendingPhoto, savedAvatarUrl);
 
   useEffect(() => {
     if (!profileError) return;

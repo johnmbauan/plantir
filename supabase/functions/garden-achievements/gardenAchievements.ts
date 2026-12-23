@@ -8,9 +8,6 @@ import { getOrInsertGardenProgress, writeClientEvent, writeDashboardVisit } from
 import { persistAndBroadcastUnlockNotifications } from "./unlockNotifications.ts";
 
 export { configureAchievementBroadcast } from "./unlockNotifications.ts";
-export type { AchievementDefinition, ClientEventKey } from "./achievementTypes.ts";
-export { ALLOWED_CLIENT_EVENTS } from "./achievementTypes.ts";
-export { getOrInsertGardenProgress } from "./gardenProgress.ts";
 
 /**
  * Core evaluation entry point. Computes which badges the user now qualifies for,

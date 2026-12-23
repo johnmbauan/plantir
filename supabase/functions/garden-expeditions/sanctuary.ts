@@ -269,5 +269,3 @@ export async function markIntro(admin: SupabaseClient, userId: string, completed
     updated_at: new Date().toISOString(),
   });
 }
-
-export { DESTINATIONS, FIRST_OUTING_ID };

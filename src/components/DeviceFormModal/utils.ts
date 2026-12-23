@@ -2,22 +2,18 @@ import { DEFAULT_HUMIDITY_CONFIG } from "@/constants/deviceDefaults";
 import type { DeviceFormValues } from "@/services/deviceService";
 import type { Device } from "@/types";
 
-export const DEFAULT_HUMIDITY: DeviceFormValues["humidityConfig"] = {
-  ...DEFAULT_HUMIDITY_CONFIG,
-};
-
 export function defaultFormValues(): DeviceFormValues {
   return {
     serialNumber: "",
     plantId: null,
     type: "humidity",
-    humidityConfig: { ...DEFAULT_HUMIDITY },
+    humidityConfig: { ...DEFAULT_HUMIDITY_CONFIG },
   };
 }
 
 export function formValuesFromDevice(device: Device): DeviceFormValues {
   const sleepDurationSeconds =
-    device.humidityConfig?.sleepDurationSeconds ?? DEFAULT_HUMIDITY.sleepDurationSeconds;
+    device.humidityConfig?.sleepDurationSeconds ?? DEFAULT_HUMIDITY_CONFIG.sleepDurationSeconds;
 
   return {
     serialNumber: device.serialNumber,
@@ -30,6 +26,6 @@ export function formValuesFromDevice(device: Device): DeviceFormValues {
           waterValue: device.humidityConfig.waterValue,
           sleepDurationSeconds,
         }
-      : { ...DEFAULT_HUMIDITY },
+      : { ...DEFAULT_HUMIDITY_CONFIG },
   };
 }

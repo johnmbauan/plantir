@@ -3,8 +3,6 @@ import type { CalibrationReading, Device, DeviceType, HumidityConfig, PairingBun
 import { evaluateAndToastUnlocks } from "@/services/achievementService";
 import { requireUser } from "@/utils/requireUser";
 
-export { DEFAULT_HUMIDITY_CONFIG } from "@/constants/deviceDefaults";
-
 interface RawDevice {
   id: number;
   serialNumber: string;

@@ -8,7 +8,6 @@ interface Props {
   loading: boolean;
   earned: EarnedAchievement[];
   tier: GardenTier;
-  newlyUnlockedKeys?: string[];
   travelingKeys?: AchievementKey[];
   gatheringKeys?: AchievementKey[];
   onSelectCreature?: (key: AchievementKey) => void;
@@ -19,7 +18,6 @@ export default function GardenSection({
   loading,
   earned,
   tier,
-  newlyUnlockedKeys = [],
   travelingKeys = [],
   gatheringKeys = [],
   onSelectCreature,
@@ -32,7 +30,6 @@ export default function GardenSection({
     <GardenScene
       visualStage={tier.visualStage}
       earned={earned}
-      newlyUnlockedKeys={newlyUnlockedKeys}
       travelingKeys={travelingKeys}
       gatheringKeys={gatheringKeys}
       onSelectCreature={onSelectCreature}

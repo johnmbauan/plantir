@@ -41,7 +41,7 @@ export interface OutcomeHistory {
  * left holding the team together. Ties fall back to team order so that a
  * frozen outcome always re-renders with the same names.
  */
-export function castRoles(destination: DestinationCatalog, team: string[]): StoryCast {
+function castRoles(destination: DestinationCatalog, team: string[]): StoryCast {
   const remaining = [...team];
 
   const fit = (key: string) => {

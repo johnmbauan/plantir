@@ -14,6 +14,7 @@ import CompletedStep from "./steps/CompletedStep";
 import DeviceCalibrationWizard from "@/components/DeviceCalibrationWizard";
 import { useAuth } from "@/context/AuthContext";
 import { forgetSetupProgress, readSavedSetupProgress, saveSetupProgress } from "./savedSetupProgress";
+import type { PlantOption } from "@/components/DeviceFormModal/types";
 
 const POLL_INTERVAL_MS = 2000;
 const POLL_TIMEOUT_MS = 3 * 60 * 1000;
@@ -23,8 +24,6 @@ const PREPARE_STEP = 0;
 const CONNECT_STEP = 1;
 const WAITING_STEP = 2;
 const COMPLETED_STEP = 3;
-
-import type { PlantOption } from "@/components/DeviceFormModal/types";
 
 interface Props {
   opened: boolean;

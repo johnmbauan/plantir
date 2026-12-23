@@ -5,13 +5,6 @@ export function batteryMantineColor(percent: number | null): string {
   return "green";
 }
 
-export function batteryCssColor(percent: number | null): string | undefined {
-  const color = batteryMantineColor(percent);
-  if (color === "red") return "var(--mantine-color-red-7)";
-  if (color === "orange") return "var(--mantine-color-orange-7)";
-  return undefined;
-}
-
 /** Picks the text colour of a battery level: red when it is almost empty, terracotta when it is low, quiet otherwise. */
 export function getBatteryTextColor(percent: number): string {
   if (percent < 15) return "var(--danger-700)";

@@ -6,15 +6,13 @@ const CORS_ORIGIN_HEADERS = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
-export interface TelegramChatResult {
+interface TelegramChatResult {
   type: "private" | "group" | "supergroup" | "channel";
   title?: string;
   firstName?: string;
   lastName?: string;
   username?: string;
 }
-
-export type LookupErrorCode = "invalid_chat_id" | "chat_not_found" | "bot_not_in_chat" | "telegram_error";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {

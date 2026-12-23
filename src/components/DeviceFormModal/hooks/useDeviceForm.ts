@@ -6,7 +6,8 @@ import { notifications } from "@mantine/notifications";
 import { getErrorMessage } from "@/utils/error";
 import { intervalPresetSelectValue } from "@/utils/time";
 import type { DeviceFormValidationErrors, PlantOption } from "@/components/DeviceFormModal/types";
-import { DEFAULT_HUMIDITY, defaultFormValues, formValuesFromDevice } from "@/components/DeviceFormModal/utils";
+import { DEFAULT_HUMIDITY_CONFIG } from "@/constants/deviceDefaults";
+import { defaultFormValues, formValuesFromDevice } from "@/components/DeviceFormModal/utils";
 
 interface UseDeviceFormOptions {
   opened: boolean;
@@ -33,7 +34,7 @@ export function useDeviceForm({
 }: UseDeviceFormOptions) {
   const { t } = useTranslation();
   const [form, setForm] = useState<DeviceFormValues>(defaultFormValues());
-  const [intervalPreset, setIntervalPreset] = useState(String(DEFAULT_HUMIDITY.sleepDurationSeconds));
+  const [intervalPreset, setIntervalPreset] = useState(String(DEFAULT_HUMIDITY_CONFIG.sleepDurationSeconds));
   const [saving, setSaving] = useState(false);
   const [createdDevice, setCreatedDevice] = useState<Device | null>(null);
   const [thresholdTouched, setThresholdTouched] = useState(false);
@@ -54,7 +55,7 @@ export function useDeviceForm({
       setInitialSnapshot(serializeFormState(values, preset));
     } else {
       const values = defaultFormValues();
-      const preset = String(DEFAULT_HUMIDITY.sleepDurationSeconds);
+      const preset = String(DEFAULT_HUMIDITY_CONFIG.sleepDurationSeconds);
       setForm(values);
       setIntervalPreset(preset);
       setInitialSnapshot(serializeFormState(values, preset));
@@ -63,7 +64,7 @@ export function useDeviceForm({
   }, [opened, editingDevice]);
 
   const setHumidityField = (
-    field: keyof typeof DEFAULT_HUMIDITY,
+    field: keyof typeof DEFAULT_HUMIDITY_CONFIG,
     value: string | number,
     options?: { markTouched?: boolean },
   ) => {

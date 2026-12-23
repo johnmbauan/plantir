@@ -1,4 +1,3 @@
-import type { AchievementKey } from "@/constants/achievements";
 import type { CreatureTalent } from "@/constants/creatures";
 
 export type ExpeditionFamily =
@@ -14,16 +13,7 @@ export type DurationKey = "instant" | "laterToday" | "tomorrow" | "fewDays";
 /** Every expedition leaves with exactly this many creatures. */
 export const EXPEDITION_TEAM_SIZE = 3;
 
-export const EXPEDITION_DURATIONS: Record<DurationKey, { hours: number; bondPoints: number }> = {
-  instant: { hours: 0, bondPoints: 20 },
-  laterToday: { hours: 8, bondPoints: 24 },
-  tomorrow: { hours: 24, bondPoints: 72 },
-  fewDays: { hours: 72, bondPoints: 216 },
-};
-
 export const BOND_LEVEL_THRESHOLDS = [0, 20, 80, 200, 400] as const;
-export const CARE_BOND_POINTS = 8;
-export const MILESTONE_BOND_POINTS = 6;
 
 export function bondLevelFromPoints(points: number): 1 | 2 | 3 | 4 | 5 {
   if (points >= BOND_LEVEL_THRESHOLDS[4]) return 5;
@@ -87,26 +77,6 @@ export const EXPEDITION_DESTINATIONS: ExpeditionDestination[] = [
   },
 ];
 
-export function destinationById(id: string): ExpeditionDestination | undefined {
-  return EXPEDITION_DESTINATIONS.find((destination) => destination.id === id);
-}
-
 export function availableDestinations(unlockedCount: number): ExpeditionDestination[] {
   return EXPEDITION_DESTINATIONS.filter((destination) => unlockedCount >= destination.minCreatures);
-}
-
-export function roundReturnsAt(from: Date, hours: number): Date {
-  if (hours <= 0) return from;
-  const raw = new Date(from.getTime() + hours * 60 * 60 * 1000);
-  const minutes = raw.getMinutes();
-  const roundedMinutes = minutes % 2 === 0 ? minutes : minutes + 1;
-  raw.setMinutes(roundedMinutes, 0, 0);
-  if (roundedMinutes === 60) {
-    raw.setHours(raw.getHours() + 1, 0, 0, 0);
-  }
-  return raw;
-}
-
-export function teamTalents(team: AchievementKey[], talentOf: (id: AchievementKey) => CreatureTalent[]): CreatureTalent[] {
-  return [...new Set(team.flatMap(talentOf))];
 }

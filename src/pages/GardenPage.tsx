@@ -209,7 +209,6 @@ export default function GardenPage() {
             loading={garden.loading}
             earned={garden.earned}
             tier={garden.tier}
-            newlyUnlockedKeys={garden.newlyUnlockedKeys}
             travelingKeys={sanctuary.travelingKeys}
             gatheringKeys={isPlanningBesideScene ? plannedTeam : []}
             onSelectCreature={handleSelect}

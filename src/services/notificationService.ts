@@ -102,10 +102,6 @@ export function isAchievementPayload(payload: NotificationPayload): payload is A
   return "achievementKey" in payload && "garden_element" in payload;
 }
 
-export function isOnboardingPayload(payload: NotificationPayload): payload is OnboardingPayload {
-  return "kind" in payload && payload.kind === "complete";
-}
-
 function shouldResolveNotification(
   notification: AppNotification,
   statusByPlantId: Map<number, PlantStatus[]>,

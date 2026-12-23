@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
   batteryMantineColor,
-  batteryCssColor,
   getBatteryTextColor,
   humidityMantineColor,
 } from './color-utils';
@@ -17,18 +16,6 @@ describe('batteryMantineColor', () => {
     [10, 'red'],
   ] as const)('returns %s for %s%% battery', (pct: number | null, expected: string) => {
     expect(batteryMantineColor(pct)).toBe(expected);
-  });
-});
-
-describe('batteryCssColor', () => {
-  it.each([
-    [null, undefined],
-    [80, undefined],
-    [30, undefined],
-    [20, 'var(--mantine-color-orange-7)'],
-    [10, 'var(--mantine-color-red-7)'],
-  ] as const)('returns %s for %s%% battery', (pct: number | null, expected: string | undefined) => {
-    expect(batteryCssColor(pct)).toBe(expected);
   });
 });
 

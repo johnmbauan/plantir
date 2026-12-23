@@ -106,8 +106,6 @@ export function getGardenTier(earnedCount: number): GardenTier {
   return GARDEN_TIERS[0];
 }
 
-export { GARDEN_PATH as GARDEN_PROFILE_PATH } from "@/constants/routes";
-
 /** Designed scene layout — sole source of truth for badge positions/sizes. */
 export interface GardenLayoutSlot {
   x: number;

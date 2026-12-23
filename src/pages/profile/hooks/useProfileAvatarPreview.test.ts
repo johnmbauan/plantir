@@ -20,7 +20,6 @@ describe('useProfileAvatarPreview', () => {
       useProfileAvatarPreview(
         null,
         'https://x.supabase.co/storage/v1/object/public/avatars/user/abc.jpg',
-        false,
       ),
     );
 
@@ -30,9 +29,9 @@ describe('useProfileAvatarPreview', () => {
     });
   });
 
-  it('returns null when avatar is marked removed', () => {
+  it('returns null when there is no saved avatar', () => {
     const { result } = renderHook(() =>
-      useProfileAvatarPreview(null, 'https://cdn/avatar.jpg', true),
+      useProfileAvatarPreview(null, null),
     );
     expect(result.current).toEqual({ leafSrc: null, expandSrc: null });
   });
@@ -40,7 +39,7 @@ describe('useProfileAvatarPreview', () => {
   it('prefers file preview over saved avatar URL', () => {
     const file = new File(['x'], 'avatar.jpg', { type: 'image/jpeg' });
     const { result } = renderHook(() =>
-      useProfileAvatarPreview(file, 'https://cdn/avatar.jpg', false),
+      useProfileAvatarPreview(file, 'https://cdn/avatar.jpg'),
     );
 
     expect(result.current).toEqual({

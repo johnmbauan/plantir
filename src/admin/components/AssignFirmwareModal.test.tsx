@@ -124,7 +124,7 @@ describe('AssignFirmwareModal', () => {
     expect(mockNotificationsShow).toHaveBeenCalledWith({
       color: 'green',
       title: 'Override assigned',
-      message: 'Pinned OTA v2 (1.2.0) on 1 sensor(s).',
+      message: 'Pinned OTA v2 (1.2.0) on 1 sensor.',
     });
     expect(onAssigned).toHaveBeenCalledTimes(1);
     expect(onClose).toHaveBeenCalledTimes(1);

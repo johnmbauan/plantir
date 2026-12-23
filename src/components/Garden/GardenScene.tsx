@@ -17,7 +17,8 @@ import "./GardenScene.css";
 interface Props {
   visualStage: GardenVisualStage;
   earned: EarnedAchievement[];
-  newlyUnlockedKeys: string[];
+  /** Lists creatures that play their arrival animation; only the Storybook preview sets it. */
+  newlyUnlockedKeys?: string[];
   travelingKeys?: AchievementKey[];
   gatheringKeys?: AchievementKey[];
   onSelectCreature?: (key: AchievementKey) => void;
@@ -52,7 +53,7 @@ function GardenBackdrop({ visualStage, timeOfDay }: { visualStage: GardenVisualS
 export default function GardenScene({
   visualStage,
   earned,
-  newlyUnlockedKeys,
+  newlyUnlockedKeys = [],
   travelingKeys = [],
   gatheringKeys = [],
   onSelectCreature,

@@ -116,12 +116,6 @@ describe('useGardenState', () => {
       expect(result.current.allDefinitions).toHaveLength(2);
       expect(result.current.earned).toEqual([earnedSprout]);
     });
-
-    it("keeps newlyUnlockedKeys empty because garden load does not evaluate", async () => {
-      const { result } = renderHook(() => useGardenState());
-      await waitFor(() => expect(result.current.loading).toBe(false));
-      expect(result.current.newlyUnlockedKeys).toEqual([]);
-    });
   });
 
   describe("errors", () => {

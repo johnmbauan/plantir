@@ -14,7 +14,6 @@ vi.mock('./GardenScene', () => ({
     isFullWidth,
   }: {
     earned: EarnedAchievement[];
-    newlyUnlockedKeys: string[];
     visualStage: string;
     travelingKeys?: string[];
     gatheringKeys?: string[];
