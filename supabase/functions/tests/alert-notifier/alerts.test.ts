@@ -3,6 +3,7 @@ import { assertEquals } from "jsr:@std/assert";
 import { assertSpyCall, assertSpyCalls, stub } from "jsr:@std/testing/mock";
 import { sendOfflineAlerts, sendWateringAlerts } from "../../alert-notifier/alerts.ts";
 import type { OfflineRow, WateringRow } from "../../alert-notifier/types.ts";
+import { OFFLINE_SLEEP_MULTIPLIER } from "../../_shared/domain/plantHealth.ts";
 import { json, routedFetch } from "../utils/supabase_env.ts";
 
 const BOT_TOKEN = "test-bot-token";
@@ -103,6 +104,29 @@ describe("sendWateringAlerts", () => {
       const result = (await sendWateringAlerts(client as any, BOT_TOKEN, SUPABASE_URL, SERVICE_KEY)).alerts;
       assertEquals(result, []);
       assertSpyCalls(fetchStub, 0);
+    });
+  });
+
+  describe("threshold rule", () => {
+    it("sends no alert when the effective humidity equals the threshold", async () => {
+      const client = makeClient([
+        { rows: [makeWateringRow({ humidity: 30, minHumidityThreshold: 30 })] },
+        { rows: [] },
+      ]);
+      using fetchStub = stub(globalThis, "fetch", async () => json({ ok: true }));
+      const result = (await sendWateringAlerts(client as any, BOT_TOKEN, SUPABASE_URL, SERVICE_KEY)).alerts;
+      assertEquals(result, []);
+      assertSpyCalls(fetchStub, 0);
+    });
+
+    it("sends an alert one point below the threshold", async () => {
+      const client = makeClient([
+        { rows: [makeWateringRow({ humidity: 29, minHumidityThreshold: 30 })] },
+        { rows: [] },
+      ]);
+      using _fetchStub = stub(globalThis, "fetch", async () => json({ ok: true }));
+      const result = (await sendWateringAlerts(client as any, BOT_TOKEN, SUPABASE_URL, SERVICE_KEY)).alerts;
+      assertEquals(result.length, 1);
     });
   });
 
@@ -311,6 +335,19 @@ describe("sendWateringAlerts", () => {
 // ---------------------------------------------------------------------------
 
 describe("sendOfflineAlerts", () => {
+  it("passes the allowed number of sleep cycles to the offline query", async () => {
+    const queryArgs: unknown[][] = [];
+    const client = {
+      queryObject: async (_text: string, args?: unknown[]) => {
+        queryArgs.push(args ?? []);
+        return { rows: [] };
+      },
+      release: () => {},
+    };
+    await sendOfflineAlerts(client as any, BOT_TOKEN, SUPABASE_URL, SERVICE_KEY);
+    assertEquals(queryArgs[0], [OFFLINE_SLEEP_MULTIPLIER]);
+  });
+
   describe("empty results", () => {
     it("returns an empty array when the query returns no rows", async () => {
       const client = makeClient([{ rows: [] }]);

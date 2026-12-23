@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { notifications } from "@mantine/notifications";
 import { useTranslation } from "react-i18next";
-import type { EnrichedPlant, PotDepthClass } from "@/types";
+import type { PotDepthClass } from "@domain/plantHealth";
+import type { EnrichedPlant } from "@/types";
 import { createPlant, deletePlantImage, updatePlant, uploadPlantImage } from "@/services/plantService";
 import { getErrorMessage } from "@/utils/error";
 import { usePlantSpeciesSelection } from "./usePlantSpeciesSelection";

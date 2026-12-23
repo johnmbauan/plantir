@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import { within } from '@testing-library/react';
 import { renderWithProviders, screen } from '@/test/render';
-import { DEFAULT_HUMIDITY_CONFIG } from '@/constants/deviceDefaults';
+import { DEFAULT_HUMIDITY_CONFIG } from '@domain/deviceDefaults';
 import ReportingSection from './ReportingSection';
 
 const recommendedInterval = String(DEFAULT_HUMIDITY_CONFIG.sleepDurationSeconds);

@@ -1,10 +1,10 @@
-import type { DestinationCatalog, StoryChapter } from "./catalog.ts";
+import type { ExpeditionDestination, StoryChapter } from "../_shared/domain/gardenCatalog.ts";
 import {
-  CREATURE_TALENTS,
+  getCreatureTalents,
   EXPEDITION_DURATIONS,
   type CreatureTalent,
   type DurationKey,
-} from "./catalog.ts";
+} from "../_shared/domain/gardenCatalog.ts";
 
 /** Talents that read as "went ahead to look": used to cast the scout. */
 const SCOUT_TALENTS: CreatureTalent[] = ["observation", "navigation", "nightSight"];
@@ -41,11 +41,11 @@ export interface OutcomeHistory {
  * left holding the team together. Ties fall back to team order so that a
  * frozen outcome always re-renders with the same names.
  */
-function castRoles(destination: DestinationCatalog, team: string[]): StoryCast {
+function castRoles(destination: ExpeditionDestination, team: string[]): StoryCast {
   const remaining = [...team];
 
   const fit = (key: string) => {
-    const talents = CREATURE_TALENTS[key] ?? [];
+    const talents = getCreatureTalents(key);
     return destination.recommendedTalents.filter((talent) => talents.includes(talent)).length;
   };
 
@@ -56,7 +56,7 @@ function castRoles(destination: DestinationCatalog, team: string[]): StoryCast {
   const lead = remaining.splice(leadIndex, 1)[0];
 
   const scoutIndex = remaining.findIndex((key) =>
-    (CREATURE_TALENTS[key] ?? []).some((talent) => SCOUT_TALENTS.includes(talent)),
+    (getCreatureTalents(key)).some((talent) => SCOUT_TALENTS.includes(talent)),
   );
   const scout = remaining.length === 0
     ? null
@@ -72,7 +72,7 @@ function castRoles(destination: DestinationCatalog, team: string[]): StoryCast {
  * falls back to its repeat beats.
  */
 function pickChapters(
-  destination: DestinationCatalog,
+  destination: ExpeditionDestination,
   history: OutcomeHistory,
   discoveryCount: number,
 ): { chapter: StoryChapter; extra: StoryChapter | null } {
@@ -98,13 +98,13 @@ function pickChapters(
 }
 
 export function computeOutcome(
-  destination: DestinationCatalog,
+  destination: ExpeditionDestination,
   durationKey: DurationKey,
   team: string[],
   history: OutcomeHistory,
 ): FrozenOutcome {
   const points = EXPEDITION_DURATIONS[durationKey].bondPoints;
-  const teamTalents = new Set(team.flatMap((key) => CREATURE_TALENTS[key] ?? []));
+  const teamTalents = new Set(team.flatMap((key) => getCreatureTalents(key)));
   const talentMatches = destination.recommendedTalents.filter((talent) => teamTalents.has(talent));
 
   const discoveryIds: string[] = [];

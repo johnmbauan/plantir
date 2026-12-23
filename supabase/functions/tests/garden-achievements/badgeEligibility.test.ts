@@ -196,7 +196,7 @@ describe("checkAllMonitoredPlantsHealthy", () => {
     });
 
     it("returns allHealthy=false when the measurement is stale (> 2× sleep cycle)", async () => {
-      // OFFLINE_SLEEP_MULTIPLIER=2, sleepDurationSeconds=3600 → max age 7200 s
+      // Two sleep cycles of 3600 s allow a reading to be 7200 s old.
       const stale = new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString(); // 3 h ago
       const client = createClient({
         devices: {
@@ -211,6 +211,42 @@ describe("checkAllMonitoredPlantsHealthy", () => {
       assertEquals(
         await checkAllMonitoredPlantsHealthy(client as any, "user-1"),
         { monitored: 1, allHealthy: false },
+      );
+    });
+
+    it("counts a plant exactly at the threshold as healthy, as the dashboard does", async () => {
+      const client = createClient({
+        devices: {
+          data: [{
+            id: 1,
+            plantId: 10,
+            humidity_sensors_config: { minHumidityThreshold: 40, sleepDurationSeconds: 3600 },
+          }],
+        },
+        humidity_measurements: { data: { humidityPercentage: 40, createdAt: recent } },
+      });
+      assertEquals(
+        await checkAllMonitoredPlantsHealthy(client as any, "user-1"),
+        { monitored: 1, allHealthy: true },
+      );
+    });
+
+    it("judges a deep-pot plant on its humidity boosted for the pot depth", async () => {
+      // A raw 15 % in a deep pot is an effective 28 %, which is above the threshold of 25.
+      const client = createClient({
+        devices: {
+          data: [{
+            id: 1,
+            plantId: 10,
+            humidity_sensors_config: { minHumidityThreshold: 25, sleepDurationSeconds: 3600 },
+          }],
+        },
+        plants: { data: [{ id: 10, pot_depth_class: "deep" }] },
+        humidity_measurements: { data: { humidityPercentage: 15, createdAt: recent } },
+      });
+      assertEquals(
+        await checkAllMonitoredPlantsHealthy(client as any, "user-1"),
+        { monitored: 1, allHealthy: true },
       );
     });
 
@@ -244,6 +280,7 @@ describe("checkAllMonitoredPlantsHealthy", () => {
               { id: 2, plantId: 20, humidity_sensors_config: { minHumidityThreshold: 40, sleepDurationSeconds: 3600 } },
             ]);
           }
+          if (table === "plants") return makeBuilder([]);
           humCallCount++;
           return makeBuilder({ humidityPercentage: 75, createdAt: recent });
         },
@@ -266,6 +303,7 @@ describe("checkAllMonitoredPlantsHealthy", () => {
               { id: 2, plantId: 20, humidity_sensors_config: { minHumidityThreshold: 40, sleepDurationSeconds: 3600 } },
             ]);
           }
+          if (table === "plants") return makeBuilder([]);
           humCallCount++;
           return makeBuilder({ humidityPercentage: 50, createdAt: recent });
         },
@@ -287,6 +325,18 @@ describe("checkAllMonitoredPlantsHealthy", () => {
         () => checkAllMonitoredPlantsHealthy(client as any, "user-1"),
         Error,
         "connection refused",
+      );
+    });
+
+    it("rethrows a DB error from the plants query", async () => {
+      const client = createClient({
+        devices: { data: [] },
+        plants: { data: null, error: new Error("plants unavailable") },
+      });
+      await assertRejects(
+        () => checkAllMonitoredPlantsHealthy(client as any, "user-1"),
+        Error,
+        "plants unavailable",
       );
     });
   });
@@ -426,7 +476,7 @@ describe("computeEligibleBadgeKeys", () => {
   });
 
   describe("battery badge", () => {
-    it("earns juice_box_refiller when a device battery recovers past 20% after dropping to ≤10%", async () => {
+    it("earns juice_box_refiller when a device battery recovers past 20% after dropping below 10%", async () => {
       const tableCalls: Record<string, BuilderCalls> = {};
       // Query returns newest-first (ORDER BY createdAt DESC LIMIT 500).
       const client = createClient(
@@ -436,7 +486,7 @@ describe("computeEligibleBadgeKeys", () => {
           battery_measurements: {
             data: [
               { deviceId: 1, batteryPercent: 25, createdAt: "2024-01-02T00:00:00Z" }, // >20 → recharged
-              { deviceId: 1, batteryPercent: 8, createdAt: "2024-01-01T00:00:00Z" }, // ≤10 → low
+              { deviceId: 1, batteryPercent: 8, createdAt: "2024-01-01T00:00:00Z" }, // below 10 → needs a recharge
             ],
           },
         },
@@ -465,6 +515,21 @@ describe("computeEligibleBadgeKeys", () => {
       assert(!keys.includes("juice_box_refiller"));
     });
 
+    it("does not count a battery at exactly 10% as needing a recharge", async () => {
+      const client = createClient({
+        ...EMPTY_TABLES,
+        devices: { data: [{ id: 1, plantId: null, humidity_sensors_config: null }] },
+        battery_measurements: {
+          data: [
+            { deviceId: 1, batteryPercent: 25, createdAt: "2024-01-02T00:00:00Z" },
+            { deviceId: 1, batteryPercent: 10, createdAt: "2024-01-01T00:00:00Z" },
+          ],
+        },
+      });
+      const keys = await computeEligibleBadgeKeys(client as any, "user-1", BASE_PROGRESS);
+      assert(!keys.includes("juice_box_refiller"));
+    });
+
     it("still detects recharge after reversing newest-first rows into chronological order", async () => {
       const client = createClient({
         ...EMPTY_TABLES,
@@ -479,6 +544,40 @@ describe("computeEligibleBadgeKeys", () => {
       });
       const keys = await computeEligibleBadgeKeys(client as any, "user-1", BASE_PROGRESS);
       assert(keys.includes("juice_box_refiller"));
+    });
+  });
+
+  describe("healthy garden badge", () => {
+    function buildTwoPlantGarden(rawHumidityPercent: number, potDepthClass: string | null) {
+      const recent = new Date(Date.now() - 60_000).toISOString();
+      const config = { minHumidityThreshold: 25, sleepDurationSeconds: 3600 };
+      return createClient({
+        ...EMPTY_TABLES,
+        plants: {
+          data: [
+            { id: 10, imageUrl: null, species_id: null, pot_depth_class: potDepthClass },
+            { id: 20, imageUrl: null, species_id: null, pot_depth_class: potDepthClass },
+          ],
+        },
+        devices: {
+          data: [
+            { id: 1, plantId: 10, humidity_sensors_config: config },
+            { id: 2, plantId: 20, humidity_sensors_config: config },
+          ],
+        },
+        humidity_measurements: { data: { humidityPercentage: rawHumidityPercent, createdAt: recent } },
+      });
+    }
+
+    it("earns all_green_no_envy when a deep-pot garden is healthy by its boosted humidity", async () => {
+      // A raw 15 % in a deep pot is an effective 28 %, above the threshold of 25.
+      const keys = await computeEligibleBadgeKeys(buildTwoPlantGarden(15, "deep") as any, "user-1", BASE_PROGRESS);
+      assert(keys.includes("all_green_no_envy"));
+    });
+
+    it("does not earn all_green_no_envy when the same reading comes from shallow pots", async () => {
+      const keys = await computeEligibleBadgeKeys(buildTwoPlantGarden(15, null) as any, "user-1", BASE_PROGRESS);
+      assert(!keys.includes("all_green_no_envy"));
     });
   });
 

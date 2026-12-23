@@ -1,20 +1,11 @@
 // Shared constants, types, and interfaces for the achievement system.
 // Nothing in this file imports from other modules.
 
-export const OFFLINE_SLEEP_MULTIPLIER = 2;
-export const BATTERY_LOW_PERCENT = 10;
+/**
+ * Holds the battery percentage a sensor must climb above, after it needed recharging, to earn
+ * the juice_box_refiller badge.
+ */
 export const BATTERY_RECHARGED_PERCENT = 20;
-
-/** Keys that the client is allowed to attest via `record_client_event`. */
-export const ALLOWED_CLIENT_EVENTS = [
-  "weather_city_set",
-  "viewed_30d_history",
-  "alert_hour_visit",
-  "inbox_cleared",
-  "notification_settings_saved",
-] as const;
-
-export type ClientEventKey = (typeof ALLOWED_CLIENT_EVENTS)[number];
 
 /** Full definition of a badge as stored in `achievement_definitions`. */
 export interface AchievementDefinition {

@@ -1,7 +1,10 @@
 import { useTranslation } from "react-i18next";
 import type { AchievementKey } from "@/constants/achievements";
-import { creatureTalents } from "@/constants/creatures";
-import { EXPEDITION_TEAM_SIZE, type ExpeditionDestination } from "@/constants/expeditions";
+import {
+  EXPEDITION_TEAM_SIZE,
+  getCreatureTalents,
+  type ExpeditionDestination,
+} from "@domain/gardenCatalog";
 import type { EarnedAchievement } from "@/services/achievementService";
 import { GardenSprite } from "@/components/garden/GardenSprites";
 
@@ -25,7 +28,7 @@ export default function ExpeditionCreaturePicker({ earned, destination, team, on
   return (
     <ul className="expedition-planner__creatures">
       {earned.map((creature) => {
-        const talents = creatureTalents(creature.key);
+        const talents = getCreatureTalents(creature.key);
         const helpfulTalent = talents.find((talent) => destination.recommendedTalents.includes(talent));
         const shownTalent = helpfulTalent ?? talents[0];
         const order = team.indexOf(creature.key) + 1;

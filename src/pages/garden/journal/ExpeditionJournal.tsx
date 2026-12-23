@@ -1,6 +1,6 @@
 import { Progress, Text, Title } from "@mantine/core";
 import { useTranslation } from "react-i18next";
-import { EXPEDITION_DESTINATIONS } from "@/constants/expeditions";
+import { EXPEDITION_DESTINATIONS } from "@domain/gardenCatalog";
 import type { EarnedAchievement } from "@/services/achievementService";
 import type { UserDiscovery, UserExpedition } from "@/services/expeditionService";
 import JournalStory from "./JournalStory";

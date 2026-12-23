@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { CARE_BOND_POINTS, MILESTONE_BOND_POINTS, gardenTierFromCount } from "./catalog.ts";
+import { CARE_BOND_POINTS, MILESTONE_BOND_POINTS, getGardenTierId } from "../_shared/domain/gardenCatalog.ts";
 import { applyBondGrants, type BondGrant } from "./bonds.ts";
 
 interface CareCandidate {
@@ -144,7 +144,7 @@ export async function grantCareBonds(admin: SupabaseClient, userId: string): Pro
     subjectId: candidate.subjectId,
   }));
 
-  const currentTier = gardenTierFromCount(unlocked.size);
+  const currentTier = getGardenTierId(unlocked.size);
   const lastTier = sanctuary?.last_celebrated_tier ?? 0;
   if (currentTier > lastTier) {
     for (const key of unlocked) {

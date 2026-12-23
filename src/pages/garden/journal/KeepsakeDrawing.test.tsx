@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { renderWithProviders, screen } from "@/test/render";
-import { EXPEDITION_DESTINATIONS } from "@/constants/expeditions";
+import { EXPEDITION_DESTINATIONS } from "@domain/gardenCatalog";
 import KeepsakeDrawing from "./KeepsakeDrawing";
 
 describe("KeepsakeDrawing", () => {

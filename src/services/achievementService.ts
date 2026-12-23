@@ -6,6 +6,7 @@ import { GARDEN_PATH } from "@/constants/routes";
 import { requireUser } from "@/utils/requireUser";
 import { achievementCopy } from "@/utils/achievementDisplay";
 import { grantCareBonds } from "@/services/expeditionService";
+import type { ClientEventKey } from "@domain/clientEvents";
 
 export interface AchievementDefinition {
   key: AchievementKey;
@@ -99,7 +100,8 @@ export async function evaluateAchievements(): Promise<AchievementDefinition[]> {
   return invokeGarden("evaluate");
 }
 
-export async function recordClientEvent(eventKey: string): Promise<AchievementDefinition[]> {
+/** Reports an event the user did in the app, grants care bonds, and returns the badges it unlocked. */
+export async function recordClientEvent(eventKey: ClientEventKey): Promise<AchievementDefinition[]> {
   const newly = await invokeGarden("record_client_event", { eventKey });
   void grantCareBonds();
   return newly;

@@ -2,12 +2,8 @@
 // All writes to that table go through this module.
 
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { ALLOWED_CLIENT_EVENTS, type ClientEventKey, type GardenProgress } from "./achievementTypes.ts";
-
-/** Returns true if `key` is in the server-side whitelist of allowed client-attested event keys. */
-function isClientEventKey(key: string): key is ClientEventKey {
-  return (ALLOWED_CLIENT_EVENTS as readonly string[]).includes(key);
-}
+import { isClientEventKey } from "../_shared/domain/clientEvents.ts";
+import type { GardenProgress } from "./achievementTypes.ts";
 
 /**
  * Fetches the `user_garden_progress` row for a user, creating it with defaults

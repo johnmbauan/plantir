@@ -3,7 +3,7 @@ import { Button, SegmentedControl, Skeleton, Text } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 import type { EnrichedPlant, HistoryRange } from "@/types";
 import { recordClientEvent, showUnlockToasts } from "@/services/achievementService";
-import { getEffectiveHumidity } from "@/utils/effectiveHumidity";
+import { getEffectiveHumidity } from "@domain/plantHealth";
 import { speciesLabel } from "@/utils/plantDisplay";
 import { relativeTime } from "@/utils/time";
 import { findWateringTimes, getAverageDaysBetweenWaterings } from "./watering";

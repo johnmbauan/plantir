@@ -1,7 +1,7 @@
 import supabase from "@/supabase";
 import { requireUser } from "@/utils/requireUser";
 import type { AchievementKey } from "@/constants/achievements";
-import type { DurationKey } from "@/constants/expeditions";
+import type { DurationKey } from "@domain/gardenCatalog";
 
 export type ExpeditionStatus = "active" | "ready" | "welcomed" | "cancelled";
 

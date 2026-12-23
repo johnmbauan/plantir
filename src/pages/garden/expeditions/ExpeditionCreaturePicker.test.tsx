@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import userEvent from "@testing-library/user-event";
 import { renderWithProviders, screen, within } from "@/test/render";
 import ExpeditionCreaturePicker from "./ExpeditionCreaturePicker";
-import { EXPEDITION_DESTINATIONS } from "@/constants/expeditions";
+import { EXPEDITION_DESTINATIONS } from "@domain/gardenCatalog";
 import type { AchievementKey } from "@/constants/achievements";
 import type { EarnedAchievement } from "@/services/achievementService";
 

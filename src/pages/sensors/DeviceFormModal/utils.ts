@@ -1,4 +1,4 @@
-import { DEFAULT_HUMIDITY_CONFIG } from "@/constants/deviceDefaults";
+import { DEFAULT_HUMIDITY_CONFIG } from "@domain/deviceDefaults";
 import type { DeviceFormValues } from "@/services/deviceService";
 import type { Device } from "@/types";
 

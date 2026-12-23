@@ -6,7 +6,11 @@ import type {
   WateringRow,
 } from "./types.ts";
 import { OFFLINE_QUERY, WATERING_QUERY } from "./queries.ts";
-import { getEffectiveHumidity } from "./effectiveHumidity.ts";
+import {
+  getEffectiveHumidity,
+  isWateringNeeded,
+  OFFLINE_SLEEP_MULTIPLIER,
+} from "../_shared/domain/plantHealth.ts";
 import { loadRainForecastsByCoords, rainNoteText } from "./weather.ts";
 import { sendTelegramMessage, sendTelegramPhoto } from "./telegram.ts";
 import { createInAppNotification } from "./notifications.ts";
@@ -101,7 +105,7 @@ export async function sendWateringAlerts(
     if (snoozedKeys.has(plantKey)) continue;
 
     const humidity = getEffectiveHumidity(Number(row.humidity), row.potDepthClass);
-    if (humidity > Number(row.minHumidityThreshold)) continue;
+    if (!isWateringNeeded(humidity, Number(row.minHumidityThreshold))) continue;
 
     let rainForecasted = false;
     let rainNote = "";
@@ -180,7 +184,9 @@ export async function sendOfflineAlerts(
   supabaseUrl: string,
   serviceRoleKey: string,
 ): Promise<OfflineSendResult> {
-  const { rows } = await connection.queryObject<OfflineRow>(OFFLINE_QUERY);
+  const { rows } = await connection.queryObject<OfflineRow>(OFFLINE_QUERY, [
+    OFFLINE_SLEEP_MULTIPLIER,
+  ]);
   if (rows.length === 0) return { alerts: [], digestItems: [] };
 
   const byTelegramChat = new Map<string, OfflineRow[]>();

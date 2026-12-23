@@ -1,7 +1,7 @@
 import { Badge, Group, NumberInput, Select, Stack, Text } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 import type { DeviceFormValidationErrors } from "@/pages/sensors/DeviceFormModal/types";
-import { DEFAULT_HUMIDITY_CONFIG } from "@/constants/deviceDefaults";
+import { DEFAULT_HUMIDITY_CONFIG } from "@domain/deviceDefaults";
 import { formatInterval, getIntervalPresetOptions } from "@/utils/time";
 
 const RECOMMENDED_INTERVAL = String(DEFAULT_HUMIDITY_CONFIG.sleepDurationSeconds);

@@ -7,6 +7,11 @@ const CHANNEL_FILTER = `
   AND EXTRACT(HOUR FROM NOW() AT TIME ZONE ns.notification_timezone)::smallint = ns.notification_hour
 `;
 
+/**
+ * Reads the plants whose latest reading in the last 24 hours may mean they need water. Both
+ * columns are integers and the pot-depth boost only raises a reading, so a raw reading below
+ * the threshold is the widest set; alerts.ts makes the final call with isWateringNeeded.
+ */
 export const WATERING_QUERY = `
   SELECT
     ns.user_id AS "userId",
@@ -38,10 +43,14 @@ export const WATERING_QUERY = `
   JOIN humidity_sensors_config hsc ON hsc."deviceId" = d.id
   JOIN notification_settings ns ON ns.user_id = d.user_id
   JOIN auth.users u ON u.id = ns.user_id
-  WHERE hm."humidityPercentage" <= hsc."minHumidityThreshold"
+  WHERE hm."humidityPercentage" < hsc."minHumidityThreshold"
   ${CHANNEL_FILTER}
 `;
 
+/**
+ * Reads the plants whose sensor has not reported for longer than the allowed number of sleep
+ * cycles. Its one parameter, `$1`, is that number: pass OFFLINE_SLEEP_MULTIPLIER.
+ */
 export const OFFLINE_QUERY = `
   SELECT
     ns.user_id AS "userId",
@@ -66,7 +75,7 @@ export const OFFLINE_QUERY = `
     ns.notification_timezone, ns.notification_hour, ns.locale
   HAVING (
     MAX(hm."createdAt") IS NULL
-    OR MAX(hm."createdAt") < NOW() - (hsc."sleepDurationSeconds" * 2 * INTERVAL '1 second')
+    OR MAX(hm."createdAt") < NOW() - (hsc."sleepDurationSeconds" * $1 * INTERVAL '1 second')
   )
   ${CHANNEL_FILTER}
 `;

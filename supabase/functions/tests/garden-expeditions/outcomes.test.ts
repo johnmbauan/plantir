@@ -1,10 +1,10 @@
 import { describe, it } from "jsr:@std/testing/bdd";
 import { assertEquals } from "jsr:@std/assert";
 import { computeOutcome, type OutcomeHistory } from "../../garden-expeditions/outcomes.ts";
-import { destinationById } from "../../garden-expeditions/catalog.ts";
+import { getDestination } from "../../_shared/domain/gardenCatalog.ts";
 
-const moss = destinationById("moss_lane")!;
-const first = destinationById("first_outing")!;
+const moss = getDestination("moss_lane")!;
+const first = getDestination("first_outing")!;
 
 function history(overrides: Partial<OutcomeHistory> = {}): OutcomeHistory {
   return {

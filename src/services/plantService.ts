@@ -5,8 +5,6 @@ import type {
   PlantSpeciesSummary,
   PlantStatus,
 } from "@/types";
-import type { PotDepthClass } from "@/constants/potDepth";
-import { isPotDepthClass } from "@/constants/potDepth";
 import { evaluateAndToastUnlocks } from "@/services/achievementService";
 import {
   PLANT_IMAGES_BUCKET,
@@ -14,7 +12,14 @@ import {
   prepareImageVariants,
   storageObjectPathFromPublicUrl,
 } from "@/utils/imageVariants";
-import { getEffectiveHumidity } from "@/utils/effectiveHumidity";
+import {
+  getEffectiveHumidity,
+  isBatteryRechargeNeeded,
+  isPotDepthClass,
+  isReadingOffline,
+  isWateringNeeded,
+  type PotDepthClass,
+} from "@domain/plantHealth";
 import { getSessionUser, requireUser } from "@/utils/requireUser";
 
 // ---------------------------------------------------------------------------
@@ -84,8 +89,6 @@ interface RawPlantSpeciesSummary {
   pruning: string | null;
 }
 
-const BATTERY_WARNING_THRESHOLD = 10; // Percent below which we consider the battery needs recharge
-const OFFLINE_SLEEP_MULTIPLIER = 2; // How many sleep cycles without measurements before considering the plant offline
 /** How far back the plant page reads moisture: its longest range. */
 export const MOISTURE_HISTORY_DAYS = 90;
 /** The most rows the database returns for one request, as set by max_rows in supabase/config.toml. */
@@ -103,10 +106,9 @@ function computeStatuses(
 ): PlantStatus[] {
   if (!latestMeasurement) return ["OFFLINE"];
 
-  const ageMs = Date.now() - new Date(latestMeasurement.createdAt).getTime();
-  const isOffline = ageMs > sleepDurationSeconds * OFFLINE_SLEEP_MULTIPLIER * 1000;
+  const isOffline = isReadingOffline(latestMeasurement.createdAt, sleepDurationSeconds, Date.now());
   const humidity = getEffectiveHumidity(latestMeasurement.humidityPercentage, potDepthClass);
-  const needsWater = humidity < minHumidityThreshold;
+  const needsWater = isWateringNeeded(humidity, minHumidityThreshold);
 
   if (isOffline && needsWater) return ["OFFLINE", "WATERING_NEEDED"];
   if (isOffline) return ["OFFLINE"];
@@ -189,7 +191,7 @@ function enrichPlant(plant: RawPlant): EnrichedPlant {
     config.sleepDurationSeconds,
     potDepthClass,
   );
-  if (latestBattery !== null && latestBattery.batteryPercent < BATTERY_WARNING_THRESHOLD) {
+  if (latestBattery !== null && isBatteryRechargeNeeded(latestBattery.batteryPercent)) {
     statuses.push("RECHARGE_NEEDED");
   }
 

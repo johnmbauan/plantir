@@ -1,4 +1,4 @@
-import type { PotDepthClass } from "@/constants/potDepth";
+import type { PotDepthClass } from "@domain/plantHealth";
 
 /**
  * Holds what the app can say about a plant right now:
@@ -14,7 +14,6 @@ export type PlantStatus =
 export type HistoryRange = "7d" | "14d" | "30d" | "90d";
 
 export type DeviceType = "humidity";
-export type { PotDepthClass };
 
 export interface HumidityConfig {
   id: number;

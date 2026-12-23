@@ -16,7 +16,7 @@ import "./expeditions/GardenMissionBar.css";
 import { expeditionsForCreature, useSanctuaryState } from "./useSanctuaryState";
 import { useGardenState } from "./useGardenState";
 import type { AchievementKey } from "@/constants/achievements";
-import { EXPEDITION_TEAM_SIZE, FIRST_OUTING_ID, type DurationKey } from "@/constants/expeditions";
+import { EXPEDITION_TEAM_SIZE, FIRST_OUTING_ID, type DurationKey } from "@domain/gardenCatalog";
 import { GARDEN_JOURNAL_PATH } from "@/constants/routes";
 import {
   cancelExpedition,

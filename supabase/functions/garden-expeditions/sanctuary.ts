@@ -1,13 +1,12 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
-  DESTINATIONS,
   EXPEDITION_DURATIONS,
   EXPEDITION_TEAM_SIZE,
   FIRST_OUTING_ID,
-  destinationById,
-  roundReturnsAt,
+  getDestination,
+  getExpeditionReturnTime,
   type DurationKey,
-} from "./catalog.ts";
+} from "../_shared/domain/gardenCatalog.ts";
 import { applyBondGrants, ensureBondsForUnlocks } from "./bonds.ts";
 import { computeOutcome, type FrozenOutcome } from "./outcomes.ts";
 import { persistReturnNotification, sendExternalReturnNotice } from "./notifications.ts";
@@ -51,7 +50,7 @@ export async function depart(
   const unique = new Set(team);
   if (unique.size !== team.length) throw new Error("Team members must be unique");
 
-  const destination = destinationById(destinationId);
+  const destination = getDestination(destinationId);
   if (!destination) throw new Error("Unknown destination");
   if (!destination.durations.includes(durationKey)) throw new Error("Duration is not available for this route");
 
@@ -68,7 +67,7 @@ export async function depart(
   if (open) throw new Error("An expedition is already in progress");
 
   const now = new Date();
-  const returnsAt = roundReturnsAt(now, EXPEDITION_DURATIONS[durationKey].hours);
+  const returnsAt = getExpeditionReturnTime(now, EXPEDITION_DURATIONS[durationKey].hours);
   const instant = Boolean(destination.instant || durationKey === "instant");
 
   let outcome: FrozenOutcome | null = null;
@@ -102,7 +101,7 @@ export async function depart(
 async function freezeOutcome(
   admin: SupabaseClient,
   userId: string,
-  destination: NonNullable<ReturnType<typeof destinationById>>,
+  destination: NonNullable<ReturnType<typeof getDestination>>,
   durationKey: DurationKey,
   team: string[],
 ): Promise<FrozenOutcome> {
@@ -151,7 +150,7 @@ export async function completeDue(admin: SupabaseClient): Promise<{ completed: n
 
   let completed = 0;
   for (const row of due ?? []) {
-    const destination = destinationById(String(row.destination_id));
+    const destination = getDestination(String(row.destination_id));
     if (!destination) continue;
 
     const { data: claimed, error: claimError } = await admin

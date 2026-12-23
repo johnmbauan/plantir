@@ -1,5 +1,5 @@
 import type { EnrichedPlant, MeasurementPoint, PlantSnooze } from "@/types";
-import { getEffectiveHumidity } from "@/utils/effectiveHumidity";
+import { getEffectiveHumidity } from "@domain/plantHealth";
 
 const MS_PER_HOUR = 3_600_000;
 

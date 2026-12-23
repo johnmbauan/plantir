@@ -9,13 +9,7 @@
 
 import { Pool } from "https://deno.land/x/postgres@v0.19.3/mod.ts";
 import type { PoolClient } from "https://deno.land/x/postgres@v0.19.3/mod.ts";
-
-const DEFAULT_HUMIDITY_CONFIG = {
-  minHumidityThreshold: 15,
-  airValue: 520,
-  waterValue: 260,
-  sleepDurationSeconds: 8 * 60 * 60, // 8h — keep in sync with src/constants/deviceDefaults.ts
-};
+import { DEFAULT_HUMIDITY_CONFIG } from "../_shared/domain/deviceDefaults.ts";
 
 interface RegisterDeviceRequest {
   token?: string;

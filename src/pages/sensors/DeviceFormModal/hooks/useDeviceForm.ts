@@ -7,7 +7,7 @@ import { getErrorMessage } from "@/utils/error";
 import { intervalPresetSelectValue } from "@/utils/time";
 import type { PlantAssignmentOption } from "@/components/sensors/PlantAssignmentSelect/plantOptions";
 import type { DeviceFormValidationErrors } from "@/pages/sensors/DeviceFormModal/types";
-import { DEFAULT_HUMIDITY_CONFIG } from "@/constants/deviceDefaults";
+import { DEFAULT_HUMIDITY_CONFIG } from "@domain/deviceDefaults";
 import { defaultFormValues, formValuesFromDevice } from "@/pages/sensors/DeviceFormModal/utils";
 
 interface UseDeviceFormOptions {

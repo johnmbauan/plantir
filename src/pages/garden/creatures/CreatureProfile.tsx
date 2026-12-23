@@ -2,8 +2,7 @@ import { Modal, Progress, Text, Title } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
 import { useTranslation } from "react-i18next";
 import type { AchievementKey, GardenVisualStage } from "@/constants/achievements";
-import { creatureTalents } from "@/constants/creatures";
-import { BOND_LEVEL_THRESHOLDS, pointsToNextLevel } from "@/constants/expeditions";
+import { BOND_LEVEL_THRESHOLDS, getBondProgress, getCreatureTalents } from "@domain/gardenCatalog";
 import type { AchievementDefinition, EarnedAchievement } from "@/services/achievementService";
 import type { BondEvent, CreatureBond, UserDiscovery, UserExpedition } from "@/services/expeditionService";
 import { achievementCopy } from "@/utils/achievementDisplay";
@@ -129,11 +128,11 @@ export default function CreatureProfile({
   const name = t(`garden.creatures.${creatureKey}.name`);
   const points = bond?.bond_points ?? 0;
   const level = bond?.bond_level ?? 1;
-  const bondPath = pointsToNextLevel(points);
+  const bondPath = getBondProgress(points);
   const nextThreshold = bondPath.next ?? BOND_LEVEL_THRESHOLDS[4];
   const memoryCount = Math.min(4, Math.max(0, level - 1));
   const memories = Array.from({ length: memoryCount }, (_, index) => t(`garden.creatures.${creatureKey}.memories.${memoryCount - index}`));
-  const talents = creatureTalents(creatureKey);
+  const talents = getCreatureTalents(creatureKey);
   const outings = buildOutingRows(history, events.slice(0, 10), discoveries, {
     untitled: t("garden.profile.outingUntitled"),
     bondGrew: t("garden.profile.outingBond"),

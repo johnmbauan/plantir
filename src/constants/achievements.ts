@@ -1,3 +1,5 @@
+import { GARDEN_TIER_MIN_UNLOCKS, getGardenTierId } from "@domain/gardenCatalog";
+
 /** Achievement keys (stable). Display names/copy live in the DB seed. */
 export type AchievementKey =
   | "hello_my_name_is"
@@ -61,49 +63,47 @@ export const GARDEN_TIERS: GardenTier[] = [
     id: 0,
     nameKey: "garden.tiers.seedPacket.name",
     taglineKey: "garden.tiers.seedPacket.tagline",
-    minUnlocks: 0,
-    maxUnlocks: 0,
+    minUnlocks: GARDEN_TIER_MIN_UNLOCKS[0],
+    maxUnlocks: GARDEN_TIER_MIN_UNLOCKS[1] - 1,
     visualStage: "soil",
   },
   {
     id: 1,
     nameKey: "garden.tiers.firstPots.name",
     taglineKey: "garden.tiers.firstPots.tagline",
-    minUnlocks: 1,
-    maxUnlocks: 4,
+    minUnlocks: GARDEN_TIER_MIN_UNLOCKS[1],
+    maxUnlocks: GARDEN_TIER_MIN_UNLOCKS[2] - 1,
     visualStage: "soil",
   },
   {
     id: 2,
     nameKey: "garden.tiers.greenfingers.name",
     taglineKey: "garden.tiers.greenfingers.tagline",
-    minUnlocks: 5,
-    maxUnlocks: 8,
+    minUnlocks: GARDEN_TIER_MIN_UNLOCKS[2],
+    maxUnlocks: GARDEN_TIER_MIN_UNLOCKS[3] - 1,
     visualStage: "garden",
   },
   {
     id: 3,
     nameKey: "garden.tiers.secretGarden.name",
     taglineKey: "garden.tiers.secretGarden.tagline",
-    minUnlocks: 9,
-    maxUnlocks: 12,
+    minUnlocks: GARDEN_TIER_MIN_UNLOCKS[3],
+    maxUnlocks: GARDEN_TIER_MIN_UNLOCKS[4] - 1,
     visualStage: "garden",
   },
   {
     id: 4,
     nameKey: "garden.tiers.littleForest.name",
     taglineKey: "garden.tiers.littleForest.tagline",
-    minUnlocks: 13,
+    minUnlocks: GARDEN_TIER_MIN_UNLOCKS[4],
     maxUnlocks: null,
     visualStage: "forest",
   },
 ];
 
+/** Gives the garden tier, with its display keys, that a garden with this many creatures is in. */
 export function getGardenTier(earnedCount: number): GardenTier {
-  for (let i = GARDEN_TIERS.length - 1; i >= 0; i--) {
-    if (earnedCount >= GARDEN_TIERS[i].minUnlocks) return GARDEN_TIERS[i];
-  }
-  return GARDEN_TIERS[0];
+  return GARDEN_TIERS[getGardenTierId(earnedCount)];
 }
 
 /** Designed scene layout — sole source of truth for badge positions/sizes. */

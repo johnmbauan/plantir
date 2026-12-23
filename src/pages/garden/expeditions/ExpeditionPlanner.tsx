@@ -4,11 +4,11 @@ import { IconChevronLeft, IconX } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import type { AchievementKey, GardenVisualStage } from "@/constants/achievements";
 import {
-  availableDestinations,
   EXPEDITION_TEAM_SIZE,
+  getAvailableDestinations,
   type DurationKey,
   type ExpeditionDestination,
-} from "@/constants/expeditions";
+} from "@domain/gardenCatalog";
 import type { EarnedAchievement } from "@/services/achievementService";
 import { joinNamesAsList } from "@/utils/text";
 import ExpeditionCreaturePicker from "./ExpeditionCreaturePicker";
@@ -53,7 +53,7 @@ export default function ExpeditionPlanner({
   onOpenHelp,
 }: Props) {
   const { t } = useTranslation();
-  const destinations = availableDestinations(earned.length);
+  const destinations = getAvailableDestinations(earned.length);
   const [destinationId, setDestinationId] = useState(destinations[0]?.id ?? "");
   const destination = destinations.find((item) => item.id === destinationId) ?? destinations[0];
   const [duration, setDuration] = useState<DurationKey>(destination?.durations[0] ?? "laterToday");

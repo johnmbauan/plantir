@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { bondLevelFromPoints } from "./catalog.ts";
+import { getBondLevel } from "../_shared/domain/gardenCatalog.ts";
 import { persistBondLevelNotification } from "./notifications.ts";
 
 export interface BondGrant {
@@ -77,7 +77,7 @@ export async function applyBondGrants(
     const current = byKey.get(key);
     const nextPoints = (current?.bond_points ?? 0) + (added.get(key) ?? 0);
     const previousLevel = current?.bond_level ?? 1;
-    const nextLevel = bondLevelFromPoints(nextPoints);
+    const nextLevel = getBondLevel(nextPoints);
     return {
       user_id: userId,
       achievement_key: key,

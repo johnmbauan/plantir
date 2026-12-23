@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { defaultFormValues, formValuesFromDevice } from './utils';
 import { buildDevice } from '@/test/builders/device';
-import { DEFAULT_HUMIDITY_CONFIG } from '@/constants/deviceDefaults';
+import { DEFAULT_HUMIDITY_CONFIG } from '@domain/deviceDefaults';
 
 describe('defaultFormValues', () => {
   it('returns empty serial and default humidity config', () => {

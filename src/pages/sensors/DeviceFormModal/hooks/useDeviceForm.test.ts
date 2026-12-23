@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, act, waitFor } from '@testing-library/react';
 import { useDeviceForm } from './useDeviceForm';
 import { buildDevice } from '@/test/builders/device';
-import { DEFAULT_HUMIDITY_CONFIG } from '@/constants/deviceDefaults';
+import { DEFAULT_HUMIDITY_CONFIG } from '@domain/deviceDefaults';
 
 vi.mock('@/services/deviceService', () => ({
   createDevice: vi.fn(),

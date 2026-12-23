@@ -1,8 +1,7 @@
 import { Divider, Group, Select, Stack, Switch, Text, TextInput, Tooltip, UnstyledButton } from "@mantine/core";
 import { IconInfoCircle } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
-import type { PotDepthClass } from "@/types";
-import { isPotDepthClass } from "@/constants/potDepth";
+import { isPotDepthClass, type PotDepthClass } from "@domain/plantHealth";
 import { SpeciesSection } from "./SpeciesSection";
 import { PhotoSection } from "./PhotoSection";
 import type { PlantForm } from "./usePlantForm";

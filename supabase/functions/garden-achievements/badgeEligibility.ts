@@ -3,9 +3,13 @@
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
-  BATTERY_LOW_PERCENT,
+  getEffectiveHumidity,
+  isBatteryRechargeNeeded,
+  isReadingOffline,
+  isWateringNeeded,
+} from "../_shared/domain/plantHealth.ts";
+import {
   BATTERY_RECHARGED_PERCENT,
-  OFFLINE_SLEEP_MULTIPLIER,
   type DeviceRow,
   type GardenProgress,
 } from "./achievementTypes.ts";
@@ -22,22 +26,29 @@ function getDeviceHumidityConfig(d: DeviceRow) {
 }
 
 /**
- * Returns true if a plant is considered healthy at the given point in time.
- * A plant is healthy when it has a recent measurement (within 2× the device sleep cycle)
- * and its humidity is at or above the configured threshold.
+ * Tells whether a plant is healthy at the given point in time, by the same rules the dashboard
+ * uses. A plant is healthy when its sensor is online and the plant does not need water, judged
+ * on the humidity boosted for its pot depth.
  */
 function isPlantHealthy(args: {
-  humidityPercent: number | null;
+  rawHumidityPercent: number | null;
+  potDepthClass: string | null;
   measuredAt: string | null;
   threshold: number;
   sleepDurationSeconds: number;
   nowMs: number;
 }): boolean {
-  if (args.humidityPercent == null || args.measuredAt == null) return false;
-  const ageMs = args.nowMs - new Date(args.measuredAt).getTime();
-  if (ageMs > args.sleepDurationSeconds * OFFLINE_SLEEP_MULTIPLIER * 1000) return false;
-  if (args.humidityPercent < args.threshold) return false;
-  return true;
+  if (args.rawHumidityPercent == null) return false;
+  if (isReadingOffline(args.measuredAt, args.sleepDurationSeconds, args.nowMs)) return false;
+  const effectiveHumidity = getEffectiveHumidity(args.rawHumidityPercent, args.potDepthClass);
+  return !isWateringNeeded(effectiveHumidity, args.threshold);
+}
+
+/** Builds a lookup from plant id to the plant's pot depth class. */
+function buildPotDepthByPlantId(
+  plants: Array<{ id: number; pot_depth_class?: string | null }>,
+): Map<number, string | null> {
+  return new Map(plants.map((plant) => [Number(plant.id), plant.pot_depth_class ?? null]));
 }
 
 /**
@@ -63,7 +74,7 @@ export async function computeEligibleBadgeKeys(
     { data: wateringNotifs, error: wateringError },
     { data: offlineResolved, error: offlineError },
   ] = await Promise.all([
-    admin.from("plants").select("id, imageUrl, species_id").eq("user_id", userId),
+    admin.from("plants").select("id, imageUrl, species_id, pot_depth_class").eq("user_id", userId),
     admin
       .from("devices")
       .select(
@@ -142,7 +153,7 @@ export async function computeEligibleBadgeKeys(
     for (const samples of byDevice.values()) {
       let sawLow = false;
       for (const s of samples) {
-        if (s.pct <= BATTERY_LOW_PERCENT) sawLow = true;
+        if (isBatteryRechargeNeeded(s.pct)) sawLow = true;
         if (sawLow && s.pct > BATTERY_RECHARGED_PERCENT) {
           batteryOk = true;
           break;
@@ -155,6 +166,7 @@ export async function computeEligibleBadgeKeys(
 
   const monitored = deviceRows.filter((d) => d.plantId != null);
   const monitoredPlantIds = [...new Set(monitored.map((d) => d.plantId!))];
+  const potDepthByPlantId = buildPotDepthByPlantId(plantRows);
   if (monitoredPlantIds.length >= 2) {
     let allHealthy = true;
     for (const plantId of monitoredPlantIds) {
@@ -175,7 +187,8 @@ export async function computeEligibleBadgeKeys(
 
       if (
         !isPlantHealthy({
-          humidityPercent: latestHum?.humidityPercentage ?? null,
+          rawHumidityPercent: latestHum?.humidityPercentage ?? null,
+          potDepthClass: potDepthByPlantId.get(plantId) ?? null,
           measuredAt: latestHum?.createdAt ?? null,
           threshold: cfg.minHumidityThreshold,
           sleepDurationSeconds: cfg.sleepDurationSeconds,
@@ -232,16 +245,21 @@ export async function checkAllMonitoredPlantsHealthy(
   admin: SupabaseClient,
   userId: string,
 ): Promise<{ monitored: number; allHealthy: boolean }> {
-  const { data: devices, error } = await admin
-    .from("devices")
-    .select("id, plantId, humidity_sensors_config(minHumidityThreshold, sleepDurationSeconds)")
-    .eq("user_id", userId)
-    .not("plantId", "is", null);
+  const [{ data: devices, error }, { data: plants, error: plantsError }] = await Promise.all([
+    admin
+      .from("devices")
+      .select("id, plantId, humidity_sensors_config(minHumidityThreshold, sleepDurationSeconds)")
+      .eq("user_id", userId)
+      .not("plantId", "is", null),
+    admin.from("plants").select("id, pot_depth_class").eq("user_id", userId),
+  ]);
   if (error) throw error;
+  if (plantsError) throw plantsError;
 
   const rows = (devices ?? []) as DeviceRow[];
   const monitored = rows.filter((d) => d.plantId != null);
   if (monitored.length === 0) return { monitored: 0, allHealthy: false };
+  const potDepthByPlantId = buildPotDepthByPlantId(plants ?? []);
 
   const nowMs = Date.now();
   for (const d of monitored) {
@@ -259,7 +277,8 @@ export async function checkAllMonitoredPlantsHealthy(
 
     if (
       !isPlantHealthy({
-        humidityPercent: latest?.humidityPercentage ?? null,
+        rawHumidityPercent: latest?.humidityPercentage ?? null,
+        potDepthClass: potDepthByPlantId.get(Number(d.plantId)) ?? null,
         measuredAt: latest?.createdAt ?? null,
         threshold: cfg.minHumidityThreshold,
         sleepDurationSeconds: cfg.sleepDurationSeconds,

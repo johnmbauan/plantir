@@ -21,7 +21,7 @@ import {
   type DeviceFormValues,
 } from './deviceService';
 import { mockInvoke } from '@/test/mocks/supabase';
-import { DEFAULT_HUMIDITY_CONFIG } from '@/constants/deviceDefaults';
+import { DEFAULT_HUMIDITY_CONFIG } from '@domain/deviceDefaults';
 
 const formValues: DeviceFormValues = {
   serialNumber: 'SN-NEW',

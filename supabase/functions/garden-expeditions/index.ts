@@ -8,7 +8,7 @@ import {
   markIntro,
   welcomeExpedition,
 } from "./sanctuary.ts";
-import type { DurationKey } from "./catalog.ts";
+import type { DurationKey } from "../_shared/domain/gardenCatalog.ts";
 
 const CORS_ORIGIN_HEADERS = {
   "Access-Control-Allow-Origin": "*",

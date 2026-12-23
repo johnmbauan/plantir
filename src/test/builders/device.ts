@@ -1,5 +1,5 @@
 import type { Device, HumidityConfig } from '@/types';
-import { DEFAULT_HUMIDITY_CONFIG } from '@/constants/deviceDefaults';
+import { DEFAULT_HUMIDITY_CONFIG } from '@domain/deviceDefaults';
 
 export function buildHumidityConfig(overrides: Partial<HumidityConfig> = {}): HumidityConfig {
   return {
