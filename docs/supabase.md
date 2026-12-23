@@ -141,12 +141,30 @@ curl -L -X POST 'https://zlsmzlingdehpgglxpmk.supabase.co/functions/v1/alert-not
 
 Replace the **SUPABASE_SERVICE_ROLE_KEY** with the `default` key found at [this link](https://supabase.com/dashboard/project/zlsmzlingdehpgglxpmk/settings/api-keys) under the section **Secret keys**.
 
-The `alert-notifier` code is versioned in the project, at the [supabase/functions/alert-notifier](../supabase/functions/alert-notifier) path. If you need to deploy a new version, type these commands using the [Supabase CLI](#install-the-cli):
-
-1. `supabase login`: login automatically with your Supabase account; follow the instructions in the terminal to authenticate yourself.
-2. `supabase functions deploy alert-notifier`: deploy on supabase the updated function code.
-
 This function used to be named `telegram-notifier`. After deploying `alert-notifier` and applying the cron migration, delete the old remote function so only one scheduler target remains.
+
+### Deploying Edge Functions
+
+The code of every function is versioned under [supabase/functions](../supabase/functions). To deploy, use the [Supabase CLI](#install-the-cli) from the repository root:
+
+1. `supabase login`: log in with your Supabase account and follow the instructions in the terminal.
+2. `cd supabase && deno task check && cd ..`: type-check every function first (see [below](#unit-testing-and-integration-testing-edge-functions)).
+3. `supabase functions deploy alert-notifier --use-api`: deploy one function.
+
+To deploy every function, deploy them one by one. Their names are the `[functions.*]` entries of `supabase/config.toml`:
+
+```sh
+for name in $(sed -n 's/^\[functions\.\(.*\)\]$/\1/p' supabase/config.toml); do
+  supabase functions deploy "$name" --use-api || break
+done
+```
+
+Keep these in mind:
+
+- `--use-api` bundles the code on Supabase's servers. Without it, the CLI bundles in a local Docker container whose Deno can be too old for the lockfiles in this repository; the deploy then fails with "Unsupported lockfile version".
+- Each function is bundled with its own `deno.json` (the `import_map` in `config.toml`), not with `supabase/deno.json`. A package that shared code imports must be in the `deno.json` of every function that uses that code. `deno task check` catches a missing one.
+- When `_shared/` changes, deploy every function: each one is bundled with its own copy of the shared code.
+- Deploy applies the `verify_jwt` setting of each function from `config.toml`.
 
 ### Unit testing and integration testing Edge Functions
 
@@ -171,7 +189,7 @@ cd supabase
 deno task test
 ```
 
-Type-check every function the way deploy does (CI runs this before the tests, which run with `--no-check`):
+Type-check every function with its own `deno.json`, the import map deploy uses. CI runs this before the tests, which run with `--no-check`:
 
 ```sh
 cd supabase

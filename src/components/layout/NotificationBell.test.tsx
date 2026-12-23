@@ -198,7 +198,8 @@ describe('NotificationBell', () => {
 
     renderBell();
     await user.click(screen.getByRole('button', { name: 'Notifications' }));
-    await user.click(await screen.findByRole('button', { name: 'Mark all as read' }));
+    // jsdom has no layout, so Mantine hides the open menu. "hidden" lets the query see it.
+    await user.click(await screen.findByRole('button', { name: 'Mark all as read', hidden: true }));
 
     expect(mockedMarkAll).toHaveBeenCalled();
     expect(mockClearAll).toHaveBeenCalled();
@@ -255,7 +256,8 @@ describe('NotificationBell', () => {
 
     renderBell();
     await user.click(screen.getByRole('button', { name: 'Notifications' }));
-    await user.click(await screen.findByRole('button', { name: 'Mark all as read' }));
+    // jsdom has no layout, so Mantine hides the open menu. "hidden" lets the query see it.
+    await user.click(await screen.findByRole('button', { name: 'Mark all as read', hidden: true }));
 
     await waitFor(() => {
       expect(mockNotificationsShow).toHaveBeenCalledWith(

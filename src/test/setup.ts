@@ -16,10 +16,12 @@ afterEach(() => {
 });
 afterAll(() => server.close());
 
+// Answers every media query check as a person who prefers reduced motion and no other match.
+// With the test theme in `render.tsx`, this keeps Mantine from starting animation timers.
 Object.defineProperty(window, 'matchMedia', {
   writable: true,
   value: (query: string) => ({
-    matches: false,
+    matches: query === '(prefers-reduced-motion: reduce)',
     media: query,
     onchange: null,
     addListener: () => {},
