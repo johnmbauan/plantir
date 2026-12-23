@@ -45,7 +45,7 @@ describe('UserMenu', () => {
   beforeEach(() => {
     resetSupabaseMocks();
     mockSession(buildSession());
-    fetchProfile.mockResolvedValue({ nickname: 'Plant Fan', avatar_url: null });
+    fetchProfile.mockResolvedValue({ nickname: 'Plant Fan', avatarUrl: null });
     fetchOnboarding.mockResolvedValue({ ...EMPTY_ONBOARDING });
     restoreOnboarding.mockResolvedValue(undefined);
     Object.assign(supabase.auth, {
@@ -165,10 +165,10 @@ describe('UserMenu', () => {
     expect(screen.queryByText('Login page')).not.toBeInTheDocument();
   });
 
-  it('shows profile avatar image when avatar_url is set', async () => {
+  it('shows the profile photo when the person has one', async () => {
     fetchProfile.mockResolvedValue({
       nickname: 'Plant Fan',
-      avatar_url: 'https://x.supabase.co/storage/v1/object/public/avatars/user/abc.jpg',
+      avatarUrl: 'https://x.supabase.co/storage/v1/object/public/avatars/user/abc.jpg',
     });
     renderUserMenu();
 

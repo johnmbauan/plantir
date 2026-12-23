@@ -27,6 +27,7 @@ import {
   type AchievementDefinition,
 } from './achievementService';
 
+/** Holds a badge row as the database stores it. */
 const defRow = {
   key: 'hello_my_name_is',
   name: 'Sprout Wars',
@@ -40,9 +41,9 @@ const sproutDef: AchievementDefinition = {
   key: 'hello_my_name_is',
   name: 'Sprout Wars',
   description: 'Create your first plant.',
-  garden_element: 'sprout',
-  sort_order: 1,
-  is_hidden: false,
+  gardenElement: 'sprout',
+  sortOrder: 1,
+  isHidden: false,
 };
 
 describe('achievementService', () => {
@@ -58,14 +59,7 @@ describe('achievementService', () => {
       const defs = await fetchAllDefinitions();
 
       expect(defs).toHaveLength(1);
-      expect(defs[0]).toEqual({
-        key: 'hello_my_name_is',
-        name: 'Sprout Wars',
-        description: 'Create your first plant.',
-        garden_element: 'sprout',
-        sort_order: 1,
-        is_hidden: false,
-      });
+      expect(defs[0]).toEqual(sproutDef);
     });
 
     it('returns multiple definitions preserving order', async () => {
@@ -96,7 +90,7 @@ describe('achievementService', () => {
       await expect(fetchGardenState()).rejects.toThrow('Not authenticated');
     });
 
-    it('returns earned achievements sorted by sort_order', async () => {
+    it('returns earned achievements in catalogue order, with when each was earned', async () => {
       mockAuthenticatedUser();
       const rows = [
         {
@@ -115,6 +109,7 @@ describe('achievementService', () => {
       expect(state.earned).toHaveLength(2);
       expect(state.earned[0].key).toBe('hello_my_name_is');
       expect(state.earned[1].key).toBe('stalking_fern_legally');
+      expect(state.earned[0].unlockedAt).toBe('2026-07-02T00:00:00Z');
     });
   });
 

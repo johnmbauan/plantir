@@ -1,7 +1,7 @@
 import { Button } from "@mantine/core";
 import { IconTool } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
-import type { EnrichedPlant } from "@/types";
+import type { PlantOverview } from "@/types";
 import { formatDuration } from "@/utils/time";
 
 type Translate = ReturnType<typeof useTranslation>["t"];
@@ -10,14 +10,14 @@ type Translate = ReturnType<typeof useTranslation>["t"];
 type SensorProblem = "silent" | "lowBattery" | "notCalibrated";
 
 interface PlantSensorNoteProps {
-  plant: EnrichedPlant;
+  plant: PlantOverview;
   isSensorCalibrated: boolean;
   onCalibrate: (deviceId: number) => void;
-  onShowRestartHelp: (plant: EnrichedPlant) => void;
+  onShowRestartHelp: (plant: PlantOverview) => void;
 }
 
 /** Finds the most urgent problem with the sensor of a plant, or null when the plant has no sensor or it works. */
-function findSensorProblem(plant: EnrichedPlant, isSensorCalibrated: boolean): SensorProblem | null {
+function findSensorProblem(plant: PlantOverview, isSensorCalibrated: boolean): SensorProblem | null {
   if (plant.deviceId == null) return null;
   if (plant.statuses.includes("OFFLINE")) return "silent";
   if (plant.statuses.includes("RECHARGE_NEEDED")) return "lowBattery";
@@ -26,7 +26,7 @@ function findSensorProblem(plant: EnrichedPlant, isSensorCalibrated: boolean): S
 }
 
 /** Says how long the sensor has been quiet, and the likely cause when its battery was low. */
-function getSilentText(plant: EnrichedPlant, t: Translate): string {
+function getSilentText(plant: PlantOverview, t: Translate): string {
   if (!plant.lastMeasuredAt) return t("sensorNote.neverRead");
 
   const duration = formatDuration(Date.now() - new Date(plant.lastMeasuredAt).getTime(), t);

@@ -10,7 +10,7 @@ const speciesPhotoUrl = 'https://images.example.org/monstera.jpg';
 describe('PlantPhoto', () => {
   it('opens a full size view of the photo, and closes it again', async () => {
     const user = userEvent.setup();
-    renderWithProviders(<PlantPhoto plant={buildPlant({ name: 'Monstera', image_url: photoUrl })} />);
+    renderWithProviders(<PlantPhoto plant={buildPlant({ name: 'Monstera', imageUrl: photoUrl })} />);
 
     expect(screen.getByRole('img', { name: 'Monstera' })).toHaveAttribute('src', photoUrl);
     await user.click(screen.getByRole('button', { name: 'View full size photo of Monstera' }));
@@ -27,7 +27,7 @@ describe('PlantPhoto', () => {
 
   it('closes the full size view with the Escape key', async () => {
     const user = userEvent.setup();
-    renderWithProviders(<PlantPhoto plant={buildPlant({ name: 'Monstera', image_url: photoUrl })} />);
+    renderWithProviders(<PlantPhoto plant={buildPlant({ name: 'Monstera', imageUrl: photoUrl })} />);
     await user.click(screen.getByRole('button', { name: 'View full size photo of Monstera' }));
 
     await user.keyboard('{Escape}');
@@ -63,7 +63,7 @@ describe('PlantPhoto', () => {
   });
 
   it('shows a drawing when there is no photo at all', () => {
-    const { container } = renderWithProviders(<PlantPhoto plant={buildPlant({ image_url: null })} />);
+    const { container } = renderWithProviders(<PlantPhoto plant={buildPlant({ imageUrl: null })} />);
 
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
     expect(container).toHaveTextContent('🪴');

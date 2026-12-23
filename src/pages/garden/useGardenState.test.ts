@@ -16,23 +16,23 @@ const sproutDef: AchievementDefinition = {
   key: 'hello_my_name_is',
   name: 'Sprout Wars',
   description: 'Create your first plant.',
-  garden_element: 'sprout',
-  sort_order: 1,
-  is_hidden: false,
+  gardenElement: 'sprout',
+  sortOrder: 1,
+  isHidden: false,
 };
 
 const sensorDef: AchievementDefinition = {
   key: 'stalking_fern_legally',
   name: 'Stalking Fern',
   description: 'Connect your first sensor.',
-  garden_element: 'sensor_mushroom',
-  sort_order: 2,
-  is_hidden: false,
+  gardenElement: 'sensor_mushroom',
+  sortOrder: 2,
+  isHidden: false,
 };
 
 const earnedSprout: EarnedAchievement = {
   ...sproutDef,
-  unlocked_at: '2026-01-01T00:00:00Z',
+  unlockedAt: '2026-01-01T00:00:00Z',
 };
 
 describe('useGardenState', () => {

@@ -8,15 +8,15 @@ vi.mock("@/components/garden/GardenSprites", () => ({
   GardenSprite: ({ element }: { element: string }) => <span data-testid={`sprite-${element}`} />,
 }));
 
-function buildEarned(key: AchievementKey, element: EarnedAchievement["garden_element"]): EarnedAchievement {
+function buildEarned(key: AchievementKey, element: EarnedAchievement["gardenElement"]): EarnedAchievement {
   return {
     key,
     name: key,
     description: key,
-    garden_element: element,
-    sort_order: 1,
-    is_hidden: false,
-    unlocked_at: "2026-09-24T00:00:00Z",
+    gardenElement: element,
+    sortOrder: 1,
+    isHidden: false,
+    unlockedAt: "2026-09-24T00:00:00Z",
   };
 }
 

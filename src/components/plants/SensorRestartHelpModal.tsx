@@ -1,10 +1,10 @@
 import { Button, Group, Modal, Stack, Text } from "@mantine/core";
 import { useTranslation } from "react-i18next";
-import type { EnrichedPlant } from "@/types";
+import type { PlantOverview } from "@/types";
 import "./SensorRestartHelpModal.css";
 
 interface SensorRestartHelpModalProps {
-  plant: EnrichedPlant | null;
+  plant: PlantOverview | null;
   opened: boolean;
   onClose: () => void;
 }

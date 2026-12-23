@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { notifications } from "@mantine/notifications";
 import { useTranslation } from "react-i18next";
 import type { PotDepthClass } from "@domain/plantHealth";
-import type { EnrichedPlant } from "@/types";
+import type { PlantOverview } from "@/types";
 import { createPlant, deletePlantImage, updatePlant, uploadPlantImage } from "@/services/plantService";
 import { getErrorMessage } from "@/utils/error";
 import { usePlantSpeciesSelection } from "./usePlantSpeciesSelection";
@@ -21,7 +21,7 @@ interface PlantFormSnapshot {
 
 interface UsePlantFormOptions {
   /** The plant to edit, or null to add a new one. */
-  plant: EnrichedPlant | null;
+  plant: PlantOverview | null;
   /** Whether the form is on screen. It starts again from the plant each time it becomes active. */
   isActive: boolean;
   /** Runs once the plant is saved and the person was told so. */
@@ -73,20 +73,20 @@ export function usePlantForm({ plant, isActive, onSaved }: UsePlantFormOptions) 
     if (!isActive) return;
 
     setName(plant?.name ?? "");
-    setIsOutdoor(plant?.is_outdoor ?? false);
+    setIsOutdoor(plant?.isOutdoor ?? false);
     setPotDepthClass(plant?.potDepthClass ?? null);
-    setExistingImageUrl(plant?.image_url ?? null);
+    setExistingImageUrl(plant?.imageUrl ?? null);
     initializeSpecies(plant);
     setImageFile(null);
     resetFileRef.current?.();
     setInitialSnapshot({
       name: plant?.name.trim() ?? "",
-      isOutdoor: plant?.is_outdoor ?? false,
+      isOutdoor: plant?.isOutdoor ?? false,
       potDepthClass: plant?.potDepthClass ?? null,
       selectedSpeciesId: plant?.species?.sourceSpeciesId ?? null,
       selectedSpeciesDbId: plant?.species?.id ?? plant?.speciesId ?? null,
       useSpeciesImage: false,
-      existingImageUrl: plant?.image_url ?? null,
+      existingImageUrl: plant?.imageUrl ?? null,
     });
   }, [isActive, plant, initializeSpecies]);
 

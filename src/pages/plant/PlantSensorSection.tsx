@@ -2,19 +2,19 @@ import { Button, Group, Text } from "@mantine/core";
 import { IconCpu } from "@tabler/icons-react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import type { EnrichedPlant } from "@/types";
+import type { PlantOverview } from "@/types";
 import { SENSORS_PATH } from "@/constants/routes";
 import { formatDuration, formatTimeAgo } from "@/utils/time";
 
 type Translate = ReturnType<typeof useTranslation>["t"];
 
 interface PlantSensorSectionProps {
-  plant: EnrichedPlant;
+  plant: PlantOverview;
   onCalibrateSensor: (deviceId: number) => void;
 }
 
 /** Says how full the battery of the sensor is, how often it reads the soil, and when it last did. */
-function getSensorDescription(plant: EnrichedPlant, t: Translate): string {
+function getSensorDescription(plant: PlantOverview, t: Translate): string {
   const lastReadingTime = formatTimeAgo(plant.lastMeasuredAt, t);
   const sentences = [
     plant.batteryPercent != null ? t("plantPage.batteryLine", { battery: plant.batteryPercent }) : null,

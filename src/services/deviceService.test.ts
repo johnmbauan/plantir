@@ -57,6 +57,7 @@ describe('deviceService', () => {
               airValue: 2400,
               waterValue: 850,
               sleepDurationSeconds: 3600,
+              calibrationModeStartedAt: null,
               calibrated_at: '2026-06-01T00:00:00Z',
             }],
           }],
@@ -71,7 +72,8 @@ describe('deviceService', () => {
         plantName: 'Fern',
         humidityConfig: expect.objectContaining({
           deviceId: 1,
-          calibrated_at: '2026-06-01T00:00:00Z',
+          calibrationModeStartedAt: null,
+          calibratedAt: '2026-06-01T00:00:00Z',
         }),
       });
     });

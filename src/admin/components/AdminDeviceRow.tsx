@@ -44,8 +44,8 @@ export function AdminDeviceRow({ device, onOverrideCleared }: AdminDeviceRowProp
     <Table.Tr>
       <Table.Td fw={500} ff="monospace">{device.serialNumber}</Table.Td>
       <Table.Td>
-        {device.owner_email
-          ? <Text size="sm">{device.owner_email}</Text>
+        {device.ownerEmail
+          ? <Text size="sm">{device.ownerEmail}</Text>
           : <Text size="sm" c="dimmed">{t("common.emDash")}</Text>}
       </Table.Td>
       <Table.Td>

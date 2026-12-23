@@ -57,7 +57,7 @@ const stagedRelease: FirmwareRelease = {
   board: 'esp32c6',
   version: 2,
   semver: '1.2.0',
-  binary_url: 'https://cdn/a.bin',
+  binaryUrl: 'https://cdn/a.bin',
   label: 'pilot',
   createdAt: '2026-08-01T00:00:00Z',
   updatedAt: '2026-08-01T00:00:00Z',
@@ -68,7 +68,7 @@ const fleetRelease: FirmwareRelease = {
   board: 'esp32c5',
   version: 3,
   semver: '1.3.0',
-  binary_url: 'https://cdn/b.bin',
+  binaryUrl: 'https://cdn/b.bin',
   label: null,
   createdAt: '2026-08-02T00:00:00Z',
   updatedAt: '2026-08-02T00:00:00Z',
@@ -76,7 +76,7 @@ const fleetRelease: FirmwareRelease = {
 
 const channels: FirmwareChannel[] = [{
   board: 'esp32c5',
-  release_id: 2,
+  releaseId: 2,
   updatedAt: '2026-08-02T00:00:00Z',
   release: fleetRelease,
 }];

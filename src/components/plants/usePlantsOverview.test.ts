@@ -124,8 +124,8 @@ describe('usePlantsOverview', () => {
     it('finds the sensors that were never calibrated', async () => {
       const config = { id: 1, deviceId: 0, minHumidityThreshold: 30, airValue: 3000, waterValue: 1200, sleepDurationSeconds: 14400, calibrationModeStartedAt: null };
       fetchDevices.mockResolvedValue([
-        { id: 5, serialNumber: 'PLT-005', plantId: 1, plantName: 'Basilico', type: 'humidity', humidityConfig: { ...config, calibrated_at: null } },
-        { id: 6, serialNumber: 'PLT-006', plantId: 2, plantName: 'Limone', type: 'humidity', humidityConfig: { ...config, calibrated_at: '2026-12-01T10:00:00Z' } },
+        { id: 5, serialNumber: 'PLT-005', plantId: 1, plantName: 'Basilico', type: 'humidity', humidityConfig: { ...config, calibratedAt: null } },
+        { id: 6, serialNumber: 'PLT-006', plantId: 2, plantName: 'Limone', type: 'humidity', humidityConfig: { ...config, calibratedAt: '2026-12-01T10:00:00Z' } },
       ]);
 
       const { result } = await renderLoadedHook();

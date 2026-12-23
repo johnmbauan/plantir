@@ -60,7 +60,7 @@ export function ProfileProvider({ children }: { children: React.ReactNode }) {
     <ProfileContext.Provider
       value={{
         nickname: profile?.nickname ?? null,
-        avatarUrl: profile?.avatar_url ?? null,
+        avatarUrl: profile?.avatarUrl ?? null,
         loading,
         error,
         setLocalProfile,

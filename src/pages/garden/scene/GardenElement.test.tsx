@@ -23,18 +23,18 @@ const sproutDef: AchievementDefinition = {
   key: 'hello_my_name_is',
   name: 'Sprout Wars',
   description: 'Create your first plant.',
-  garden_element: 'sprout',
-  sort_order: 1,
-  is_hidden: false,
+  gardenElement: 'sprout',
+  sortOrder: 1,
+  isHidden: false,
 };
 
 const hiddenDef: AchievementDefinition = {
   key: 'seven_days_without_drama',
   name: 'Seven Happy Days',
   description: 'Keep all monitored plants healthy for 7 days in a row.',
-  garden_element: 'week_wreath',
-  sort_order: 200,
-  is_hidden: true,
+  gardenElement: 'week_wreath',
+  sortOrder: 200,
+  isHidden: true,
 };
 
 function renderElement(props: {

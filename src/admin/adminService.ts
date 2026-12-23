@@ -3,6 +3,7 @@ import type { SortDirection } from "@/utils/sort";
 
 export type FirmwareBoard = "esp32c5" | "esp32c6";
 
+/** Names the columns the devices page can be sorted by, as the page RPC calls them. */
 export type AdminDeviceSortKey =
   | "serialNumber"
   | "owner_email"
@@ -15,12 +16,13 @@ export type AdminDeviceSortKey =
 
 export type AdminLogSortKey = "createdAt" | "serialNumber" | "level" | "message";
 
+/** Holds one device as the admin devices table shows it: its owner, plant, latest readings and firmware. */
 export interface AdminDevice {
   id: number;
   serialNumber: string;
   type: string;
-  user_id: string;
-  owner_email: string | null;
+  userId: string;
+  ownerEmail: string | null;
   plantName: string | null;
   lastHumidity: number | null;
   lastBattery: number | null;
@@ -32,20 +34,22 @@ export interface AdminDevice {
   firmwareOverrideVersion: number | null;
 }
 
+/** Holds one uploaded firmware build for a board. */
 export interface FirmwareRelease {
   id: number;
   board: FirmwareBoard;
   version: number;
   semver: string;
-  binary_url: string;
+  binaryUrl: string;
   label: string | null;
   createdAt: string;
   updatedAt: string;
 }
 
+/** Holds the firmware build every device of a board installs, unless it has its own. */
 export interface FirmwareChannel {
   board: FirmwareBoard;
-  release_id: number;
+  releaseId: number;
   updatedAt: string;
   release?: FirmwareRelease | null;
 }
@@ -129,6 +133,43 @@ export async function fetchAdminFilterOptions(): Promise<AdminFilterOptions> {
   return parseFilterOptions(data);
 }
 
+// The rows below are the admin data as the database and its RPCs give it; the functions after them
+// build the app's types from them.
+
+interface RawAdminDevice extends Omit<AdminDevice, "userId" | "ownerEmail"> {
+  user_id: string;
+  owner_email: string | null;
+}
+
+interface RawFirmwareRelease extends Omit<FirmwareRelease, "binaryUrl"> {
+  binary_url: string;
+}
+
+interface RawFirmwareChannel extends Omit<FirmwareChannel, "releaseId" | "release"> {
+  release_id: number;
+  release?: RawFirmwareRelease | null;
+}
+
+/** Builds an admin device from its RPC row. */
+function buildAdminDevice({ user_id, owner_email, ...device }: RawAdminDevice): AdminDevice {
+  return { ...device, userId: user_id, ownerEmail: owner_email };
+}
+
+/** Builds a firmware release from its database row. */
+function buildFirmwareRelease({ binary_url, ...release }: RawFirmwareRelease): FirmwareRelease {
+  return { ...release, binaryUrl: binary_url };
+}
+
+/** Builds a firmware channel, with its release, from its database row. */
+function buildFirmwareChannel({ release_id, release, ...channel }: RawFirmwareChannel): FirmwareChannel {
+  return {
+    ...channel,
+    releaseId: release_id,
+    release: release ? buildFirmwareRelease(release) : release,
+  };
+}
+
+/** Reads one page of the devices table, filtered and sorted as asked. */
 export async function fetchAdminDevicesPage(
   query: AdminDevicesQuery,
 ): Promise<PaginatedResult<AdminDevice>> {
@@ -142,7 +183,8 @@ export async function fetchAdminDevicesPage(
     p_page_size: query.pageSize,
   });
   if (error) throw error;
-  return parsePaginatedResult<AdminDevice>(data);
+  const page = parsePaginatedResult<RawAdminDevice>(data);
+  return { ...page, items: page.items.map(buildAdminDevice) };
 }
 
 export async function fetchAdminLogsPage(
@@ -169,7 +211,7 @@ export async function fetchFirmwareReleases(): Promise<FirmwareRelease[]> {
     .select("*")
     .order("createdAt", { ascending: false });
   if (error) throw error;
-  return (data ?? []) as FirmwareRelease[];
+  return ((data ?? []) as RawFirmwareRelease[]).map(buildFirmwareRelease);
 }
 
 export async function fetchFirmwareChannels(): Promise<FirmwareChannel[]> {
@@ -177,7 +219,7 @@ export async function fetchFirmwareChannels(): Promise<FirmwareChannel[]> {
     .from("firmware_channels")
     .select("*, release:firmware_releases(*)");
   if (error) throw error;
-  return (data ?? []) as FirmwareChannel[];
+  return ((data ?? []) as RawFirmwareChannel[]).map(buildFirmwareChannel);
 }
 
 export async function uploadFirmwareRelease(
@@ -216,7 +258,7 @@ export async function uploadFirmwareRelease(
     .select("*")
     .single();
   if (error) throw error;
-  return data as FirmwareRelease;
+  return buildFirmwareRelease(data as RawFirmwareRelease);
 }
 
 export async function publishFirmwareToFleet(

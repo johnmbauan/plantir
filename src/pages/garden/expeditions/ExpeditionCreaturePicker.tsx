@@ -51,7 +51,7 @@ export default function ExpeditionCreaturePicker({ earned, destination, team, on
               }}
             >
               {isChosen && <span className="expedition-planner__order" aria-hidden>{order}</span>}
-              <GardenSprite element={creature.garden_element} size={48} animated={isChosen} />
+              <GardenSprite element={creature.gardenElement} size={48} animated={isChosen} />
               <span className="expedition-planner__creature-name">{name}</span>
               <span className="expedition-planner__creature-talent" data-helpful={Boolean(helpfulTalent) || undefined}>
                 {talentLabel}

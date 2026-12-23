@@ -37,13 +37,13 @@ export default function GardenMissionBar({
         <div className="garden-mission__copy">
           <Text className="garden-mission__kicker">{t("garden.expeditionStatus")}</Text>
           <h3 className="garden-mission__title">
-            {t(`garden.destinations.${expedition.destination_id}.name`)}
+            {t(`garden.destinations.${expedition.destinationId}.name`)}
           </h3>
           <Text size="sm" className="garden-mission__when">
-            {formatReturnLabel(expedition.returns_at, locale, t)}
+            {formatReturnLabel(expedition.returnsAt, locale, t)}
           </Text>
           <Text size="sm" className="garden-mission__premise">
-            {t(`garden.destinations.${expedition.destination_id}.premise`)}
+            {t(`garden.destinations.${expedition.destinationId}.premise`)}
           </Text>
         </div>
         {cancelOpen ? (
@@ -72,7 +72,7 @@ export default function GardenMissionBar({
           const member = earned.find((item) => item.key === key);
           return (
             <span key={key} className="garden-mission__member">
-              {member && <GardenSprite element={member.garden_element} size={28} />}
+              {member && <GardenSprite element={member.gardenElement} size={28} />}
               <span>{t(`garden.creatures.${key}.name`)}</span>
             </span>
           );

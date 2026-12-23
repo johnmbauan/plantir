@@ -14,7 +14,7 @@ import { notifications } from "@mantine/notifications";
 import { fetchPlants } from "@/services/plantService";
 import { useTranslation } from "react-i18next";
 import { PLANTS_PATH, buildPlantPagePath } from "@/constants/routes";
-import type { Device, EnrichedPlant } from "@/types";
+import type { Device, PlantOverview } from "@/types";
 import { buildPlantAssignmentOptions } from "@/components/sensors/PlantAssignmentSelect/plantOptions";
 import { getErrorMessage } from "@/utils/error";
 import type { SortDirection } from "@/utils/sort";
@@ -54,7 +54,7 @@ export default function SensorsPage() {
   const { user } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const [devices, setDevices] = useState<Device[]>([]);
-  const [plants, setPlants] = useState<EnrichedPlant[]>([]);
+  const [plants, setPlants] = useState<PlantOverview[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [sortKey, setSortKey] = useState<SensorSortKey>("serial");

@@ -20,13 +20,15 @@ const mockUpdateLocale = vi.mocked(updateLocale);
 function buildSettings(locale: string): NotificationSettings {
   return {
     id: 1,
-    telegram_chat_id: '',
-    notification_hour: 8,
-    notification_timezone: 'UTC',
-    browser_notifications_enabled: false,
-    email_notifications_enabled: false,
-    expedition_notifications_enabled: false,
+    telegramChatId: '',
+    notificationHour: 8,
+    notificationTimezone: 'UTC',
+    inAppEnabled: false,
+    emailEnabled: false,
+    expeditionEnabled: false,
     locale,
+    weatherLat: null,
+    weatherLng: null,
   };
 }
 

@@ -1,23 +1,23 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@mantine/core";
 import { useTranslation } from "react-i18next";
-import type { EnrichedPlant } from "@/types";
+import type { PlantOverview } from "@/types";
 import { formatDuration } from "@/utils/time";
 import type { WateringReport } from "@/utils/wateringReport";
 
 type Translate = ReturnType<typeof useTranslation>["t"];
 
 interface PlantWateringActionsProps {
-  plant: EnrichedPlant;
+  plant: PlantOverview;
   wateringReport: WateringReport | null;
-  onMarkAsWatered: (plant: EnrichedPlant) => Promise<void>;
+  onMarkAsWatered: (plant: PlantOverview) => Promise<void>;
   onUndo: (plantId: number) => Promise<void>;
   /** Says next to the button what reporting a watering does. The plant page has room for it; the list has not. */
   isHintShown?: boolean;
 }
 
 /** Says that the watering is saved, and when the sensor can confirm it. */
-function getWaitingText({ lastMeasuredAt, sleepDurationSeconds }: EnrichedPlant, t: Translate): string {
+function getWaitingText({ lastMeasuredAt, sleepDurationSeconds }: PlantOverview, t: Translate): string {
   const remainingMs = lastMeasuredAt
     ? new Date(lastMeasuredAt).getTime() + (sleepDurationSeconds ?? 0) * 1000 - Date.now()
     : 0;

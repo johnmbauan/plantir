@@ -1,7 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildPlant } from '@/test/builders/plant';
-import type { EnrichedPlant, PlantSpecies } from '@/types';
+import type { PlantOverview, PlantSpecies } from '@/types';
 import { usePlantForm } from './usePlantForm';
 
 const createPlant = vi.fn();
@@ -52,7 +52,7 @@ const monsteraSpecies: PlantSpecies = {
 };
 
 /** Renders the form of a plant, open, and returns what is needed to look at it and the saved call. */
-function renderForm(plant: EnrichedPlant | null = null) {
+function renderForm(plant: PlantOverview | null = null) {
   const onSaved = vi.fn();
   const { result } = renderHook(() => usePlantForm({ plant, isActive: true, onSaved }));
   return { result, onSaved };
@@ -94,7 +94,7 @@ describe('usePlantForm', () => {
   });
 
   it('starts from the plant being edited, and has nothing to save until something changes', async () => {
-    const plant = buildPlant({ id: 5, name: 'Monstera', is_outdoor: true, potDepthClass: 'large' });
+    const plant = buildPlant({ id: 5, name: 'Monstera', isOutdoor: true, potDepthClass: 'large' });
     const { result } = renderForm(plant);
 
     expect(result.current).toEqual(
@@ -128,7 +128,7 @@ describe('usePlantForm', () => {
   it('uploads a photo of the person, in place of the one the plant had', async () => {
     uploadPlantImage.mockResolvedValue('https://cdn/new.jpg');
     const file = new File(['img'], 'plant.jpg', { type: 'image/jpeg' });
-    const { result } = renderForm(buildPlant({ id: 5, name: 'Monstera', image_url: 'https://cdn/old.jpg' }));
+    const { result } = renderForm(buildPlant({ id: 5, name: 'Monstera', imageUrl: 'https://cdn/old.jpg' }));
 
     act(() => result.current.chooseImageFile(file));
     await act(() => result.current.save());
@@ -139,7 +139,7 @@ describe('usePlantForm', () => {
   });
 
   it('uses the photo of the species, and removes the photo it replaces', async () => {
-    const { result } = renderForm(buildPlant({ id: 5, name: 'Monstera', image_url: 'https://cdn/old.jpg' }));
+    const { result } = renderForm(buildPlant({ id: 5, name: 'Monstera', imageUrl: 'https://cdn/old.jpg' }));
     await act(() => result.current.species.handleSpeciesSelect('monstera_deliciosa'));
     expect(result.current.speciesImageAvailable).toBe(true);
 

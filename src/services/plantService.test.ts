@@ -383,7 +383,7 @@ describe('plantService', () => {
 
       const plants = await fetchPlants();
       expect(plants[0]).toMatchObject({
-        is_outdoor: true,
+        isOutdoor: true,
         statuses: ['WATERING_NEEDED'],
         batteryPercent: 80,
       });

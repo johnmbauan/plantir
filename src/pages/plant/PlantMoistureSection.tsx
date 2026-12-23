@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Button, SegmentedControl, Skeleton, Text } from "@mantine/core";
 import { useTranslation } from "react-i18next";
-import type { EnrichedPlant, HistoryRange } from "@/types";
+import type { PlantOverview, HistoryRange } from "@/types";
 import { recordClientEventAndToastUnlocks } from "@/services/achievementService";
 import { getEffectiveHumidity } from "@domain/plantHealth";
 import { getSpeciesName } from "@/utils/plantDisplay";
@@ -22,7 +22,7 @@ const RANGE_OPTIONS: Array<{ value: HistoryRange; labelKey: string }> = [
 ];
 
 /** Finds the moisture range that suits the plant's species, when both ends are known. */
-function getSpeciesMoistureRange(plant: EnrichedPlant): SpeciesMoistureRange | null {
+function getSpeciesMoistureRange(plant: PlantOverview): SpeciesMoistureRange | null {
   const min = plant.species?.minSoilMoisture;
   const max = plant.species?.maxSoilMoisture;
   const speciesName = getSpeciesName(plant);
@@ -40,7 +40,7 @@ function getWateringSummary(wateringTimes: string[], t: Translate): string {
 }
 
 /** Shows the moisture of a plant over 7 to 90 days, and how often it is watered. */
-export default function PlantMoistureSection({ plant }: { plant: EnrichedPlant }) {
+export default function PlantMoistureSection({ plant }: { plant: PlantOverview }) {
   const { t } = useTranslation();
   const [range, setRange] = useState<HistoryRange>("14d");
   const history = usePlantMoistureHistory(plant.id, plant.lastMeasuredAt);
@@ -103,7 +103,7 @@ export default function PlantMoistureSection({ plant }: { plant: EnrichedPlant }
             points={pointsInSpan}
             span={span}
             days={HISTORY_RANGE_DAYS[range]}
-            threshold={plant.threshold}
+            threshold={plant.minHumidityThreshold}
             speciesRange={getSpeciesMoistureRange(plant)}
             wateringTimes={wateringTimesInSpan}
           />

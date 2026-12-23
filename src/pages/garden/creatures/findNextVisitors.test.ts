@@ -7,22 +7,22 @@ function buildDefinition(overrides: Partial<AchievementDefinition>): Achievement
     key: "hello_my_name_is",
     name: "First Plant",
     description: "Create your first plant.",
-    garden_element: "sprout",
-    sort_order: 1,
-    is_hidden: false,
+    gardenElement: "sprout",
+    sortOrder: 1,
+    isHidden: false,
     ...overrides,
   };
 }
 
 const firstPlant = buildDefinition({});
-const firstSensor = buildDefinition({ key: "stalking_fern_legally", garden_element: "sensor_mushroom", sort_order: 2 });
-const linked = buildDefinition({ key: "matchmaker_of_moisture", garden_element: "vine_link", sort_order: 3 });
-const secret = buildDefinition({ key: "midnight_mulcher", garden_element: "moon_mushroom", sort_order: 4, is_hidden: true });
-const calibrated = buildDefinition({ key: "dirt_whisperer_initiate", garden_element: "magnifier", sort_order: 5 });
-const alert = buildDefinition({ key: "plant_texted_back", garden_element: "bell_flower", sort_order: 6 });
+const firstSensor = buildDefinition({ key: "stalking_fern_legally", gardenElement: "sensor_mushroom", sortOrder: 2 });
+const linked = buildDefinition({ key: "matchmaker_of_moisture", gardenElement: "vine_link", sortOrder: 3 });
+const secret = buildDefinition({ key: "midnight_mulcher", gardenElement: "moon_mushroom", sortOrder: 4, isHidden: true });
+const calibrated = buildDefinition({ key: "dirt_whisperer_initiate", gardenElement: "magnifier", sortOrder: 5 });
+const alert = buildDefinition({ key: "plant_texted_back", gardenElement: "bell_flower", sortOrder: 6 });
 
 function buildEarned(definition: AchievementDefinition): EarnedAchievement {
-  return { ...definition, unlocked_at: "2026-12-01T00:00:00Z" };
+  return { ...definition, unlockedAt: "2026-12-01T00:00:00Z" };
 }
 
 describe("findNextVisitors", () => {

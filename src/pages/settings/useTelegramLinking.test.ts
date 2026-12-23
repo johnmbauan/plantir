@@ -39,7 +39,7 @@ describe('useTelegramLinking', () => {
     vi.useFakeTimers();
     vi.setSystemTime(NOW);
     createTelegramLink.mockResolvedValue(link);
-    fetchSettings.mockResolvedValue({ telegram_chat_id: '' });
+    fetchSettings.mockResolvedValue({ telegramChatId: '' });
   });
 
   afterEach(() => {
@@ -108,7 +108,7 @@ describe('useTelegramLinking', () => {
     await waitMilliseconds(3000);
     expect(onLinked).not.toHaveBeenCalled();
 
-    fetchSettings.mockResolvedValue({ telegram_chat_id: '4242' });
+    fetchSettings.mockResolvedValue({ telegramChatId: '4242' });
     await waitMilliseconds(3000);
 
     expect(onLinked).toHaveBeenCalledWith('4242');

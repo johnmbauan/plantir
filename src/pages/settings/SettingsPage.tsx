@@ -58,13 +58,13 @@ export default function SettingsPage() {
         if (isCancelled) return;
         setLoadedSettings(settings ? {
           preferences: {
-            notificationHour: settings.notification_hour,
-            notificationTimezone: settings.notification_timezone,
-            inAppEnabled: settings.browser_notifications_enabled,
-            emailEnabled: settings.email_notifications_enabled,
-            expeditionEnabled: Boolean(settings.expedition_notifications_enabled),
+            notificationHour: settings.notificationHour,
+            notificationTimezone: settings.notificationTimezone,
+            inAppEnabled: settings.inAppEnabled,
+            emailEnabled: settings.emailEnabled,
+            expeditionEnabled: Boolean(settings.expeditionEnabled),
           },
-          telegramChatId: settings.telegram_chat_id,
+          telegramChatId: settings.telegramChatId,
         } : DEFAULT_SETTINGS);
       })
       .catch((err) => {

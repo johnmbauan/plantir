@@ -1,4 +1,4 @@
-import type { EnrichedPlant } from "@/types";
+import type { PlantOverview } from "@/types";
 import { compareNullableNumber } from "@/utils/sort";
 
 export const PLANTS_SORTS = [
@@ -49,7 +49,7 @@ export function writePlantsSort(sort: PlantsSort): void {
  * - 2: it is healthy.
  * - 3: it has no sensor, so nothing is known about it.
  */
-function getUrgencyRank(plant: EnrichedPlant): number {
+function getUrgencyRank(plant: PlantOverview): number {
   if (plant.statuses.includes("WATERING_NEEDED")) return 0;
   if (plant.statuses.includes("OFFLINE") || plant.statuses.includes("RECHARGE_NEEDED")) return 1;
   if (plant.statuses.includes("NO_SENSOR")) return 3;
@@ -57,16 +57,16 @@ function getUrgencyRank(plant: EnrichedPlant): number {
 }
 
 /** Measures how far a plant's moisture is above its own alert level. Negative means too dry. */
-function getMoistureMargin(plant: EnrichedPlant): number | null {
-  if (plant.humidityPercent == null || plant.threshold == null) return null;
-  return plant.humidityPercent - plant.threshold;
+function getMoistureMargin(plant: PlantOverview): number | null {
+  if (plant.humidityPercent == null || plant.minHumidityThreshold == null) return null;
+  return plant.humidityPercent - plant.minHumidityThreshold;
 }
 
-function getLastReadingTime(plant: EnrichedPlant): number | null {
+function getLastReadingTime(plant: PlantOverview): number | null {
   return plant.lastMeasuredAt ? new Date(plant.lastMeasuredAt).getTime() : null;
 }
 
-function comparePlants(a: EnrichedPlant, b: EnrichedPlant, sort: PlantsSort): number {
+function comparePlants(a: PlantOverview, b: PlantOverview, sort: PlantsSort): number {
   switch (sort) {
     case "urgency":
       return (
@@ -85,6 +85,6 @@ function comparePlants(a: EnrichedPlant, b: EnrichedPlant, sort: PlantsSort): nu
 }
 
 /** Orders plants for the dashboard. Plants that tie are ordered by name. */
-export function sortPlantsBy(plants: EnrichedPlant[], sort: PlantsSort): EnrichedPlant[] {
+export function sortPlantsBy(plants: PlantOverview[], sort: PlantsSort): PlantOverview[] {
   return [...plants].sort((a, b) => comparePlants(a, b, sort) || a.name.localeCompare(b.name));
 }

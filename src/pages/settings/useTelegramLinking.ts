@@ -61,9 +61,9 @@ export function useTelegramLinking({ onLinked }: Options) {
       }
       try {
         const settings = await fetchSettings();
-        if (!settings?.telegram_chat_id) return;
+        if (!settings?.telegramChatId) return;
         setOpenedLink(null);
-        onLinked(settings.telegram_chat_id);
+        onLinked(settings.telegramChatId);
       } catch (err) {
         console.error("Failed to check the Telegram link:", err);
       }

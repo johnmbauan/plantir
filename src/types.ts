@@ -23,7 +23,7 @@ export interface HumidityConfig {
   waterValue: number;
   sleepDurationSeconds: number;
   calibrationModeStartedAt: string | null;
-  calibrated_at?: string | null;
+  calibratedAt?: string | null;
 }
 
 export interface CalibrationReading {
@@ -42,17 +42,18 @@ export interface Device {
   humidityConfig: HumidityConfig | null;
 }
 
-export interface EnrichedPlant {
+/** Holds what the app shows about a plant: its photo, species, sensor, latest reading and statuses. */
+export interface PlantOverview {
   id: number;
   name: string;
-  image_url: string | null;
-  created_at: string;
-  is_outdoor: boolean;
+  imageUrl: string | null;
+  createdAt: string;
+  isOutdoor: boolean;
   potDepthClass: PotDepthClass | null;
   speciesId?: number | null;
   species?: PlantSpeciesSummary | null;
   statuses: PlantStatus[];
-  threshold: number | null;
+  minHumidityThreshold: number | null;
   lastMeasuredAt: string | null;
   deviceId: number | null;
   serialNumber: string | null;

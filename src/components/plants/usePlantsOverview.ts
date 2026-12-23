@@ -10,13 +10,13 @@ import { fetchDevices } from "@/services/deviceService";
 import { fetchPlants, fetchRecentHumidityReadings } from "@/services/plantService";
 import { isDeviceCalibrated } from "@/utils/device";
 import supabase from "@/supabase";
-import type { EnrichedPlant, MeasurementPoint, PlantSnooze } from "@/types";
+import type { PlantOverview, MeasurementPoint, PlantSnooze } from "@/types";
 import { getErrorMessage } from "@/utils/error";
 import { getWateringPauseHours } from "@/utils/wateringReport";
 
 /** Holds what the dashboard needs to know about all plants. */
 interface DashboardData {
-  plants: EnrichedPlant[];
+  plants: PlantOverview[];
   snoozesByPlantId: Map<number, PlantSnooze>;
   /** Recent readings, to check reported waterings against. Empty when no watering was reported. */
   readingsByPlantId: Map<number, MeasurementPoint[]>;
@@ -159,7 +159,7 @@ export function usePlantsOverview() {
   }, []);
 
   const markAsWatered = useCallback(
-    (plant: EnrichedPlant) =>
+    (plant: PlantOverview) =>
       saveSnoozeChange(plant.id, () => reportWatering(plant.id, getWateringPauseHours(plant.sleepDurationSeconds))),
     [saveSnoozeChange],
   );

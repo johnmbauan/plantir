@@ -7,11 +7,11 @@ import GardenLatestStory from "./GardenLatestStory";
 function buildExpedition(overrides: Partial<UserExpedition>): UserExpedition {
   return {
     id: "e1",
-    destination_id: "first_outing",
-    duration_key: "instant",
+    destinationId: "first_outing",
+    durationKey: "instant",
     team: ["hello_my_name_is"],
-    started_at: "2026-12-15T09:00:00Z",
-    returns_at: "2026-12-15T09:00:00Z",
+    startedAt: "2026-12-15T09:00:00Z",
+    returnsAt: "2026-12-15T09:00:00Z",
     status: "welcomed",
     outcome: {
       chapterKey: "first_outing_ch1",
@@ -31,15 +31,15 @@ const sprout: EarnedAchievement = {
   key: "hello_my_name_is",
   name: "First Plant",
   description: "Create your first plant.",
-  garden_element: "sprout",
-  sort_order: 1,
-  is_hidden: false,
-  unlocked_at: "2026-12-01T00:00:00Z",
+  gardenElement: "sprout",
+  sortOrder: 1,
+  isHidden: false,
+  unlockedAt: "2026-12-01T00:00:00Z",
 };
 
 const firstWalk = buildExpedition({});
-const mossLane = buildExpedition({ id: "e2", destination_id: "moss_lane", returns_at: "2026-12-19T18:00:00Z" });
-const stillOut = buildExpedition({ id: "e3", destination_id: "seed_hollow", returns_at: "2026-12-25T18:00:00Z", status: "active" });
+const mossLane = buildExpedition({ id: "e2", destinationId: "moss_lane", returnsAt: "2026-12-19T18:00:00Z" });
+const stillOut = buildExpedition({ id: "e3", destinationId: "seed_hollow", returnsAt: "2026-12-25T18:00:00Z", status: "active" });
 
 describe("GardenLatestStory", () => {
   it("shows where the last team went and when, and links to the whole story", () => {

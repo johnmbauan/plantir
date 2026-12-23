@@ -1,6 +1,6 @@
 import { beforeEach, describe, it, expect } from 'vitest';
 import { buildPlant } from '@/test/builders/plant';
-import type { EnrichedPlant } from '@/types';
+import type { PlantOverview } from '@/types';
 import {
   PLANTS_SORT_STORAGE_KEY,
   LEGACY_PLANTS_SORT_STORAGE_KEY,
@@ -10,7 +10,7 @@ import {
   type PlantsSort,
 } from './plantsSort';
 
-function getSortedNames(plants: EnrichedPlant[], sort: PlantsSort): string[] {
+function getSortedNames(plants: PlantOverview[], sort: PlantsSort): string[] {
   return sortPlantsBy(plants, sort).map((plant) => plant.name);
 }
 
@@ -49,8 +49,8 @@ describe('readPlantsSort', () => {
 describe('sortPlantsBy', () => {
   it('puts a thirsty plant above a healthy plant that is naturally dry', () => {
     const plants = [
-      buildPlant({ name: 'Cactus', humidityPercent: 9, threshold: 5, statuses: ['HEALTHY'] }),
-      buildPlant({ name: 'Basil', humidityPercent: 14, threshold: 28, statuses: ['WATERING_NEEDED'] }),
+      buildPlant({ name: 'Cactus', humidityPercent: 9, minHumidityThreshold: 5, statuses: ['HEALTHY'] }),
+      buildPlant({ name: 'Basil', humidityPercent: 14, minHumidityThreshold: 28, statuses: ['WATERING_NEEDED'] }),
     ];
 
     expect(getSortedNames(plants, 'urgency')).toEqual(['Basil', 'Cactus']);
@@ -58,7 +58,7 @@ describe('sortPlantsBy', () => {
 
   it('orders by water, then sensor trouble, then healthy, then no sensor', () => {
     const plants = [
-      buildPlant({ name: 'No sensor', statuses: ['NO_SENSOR'], humidityPercent: null, threshold: null }),
+      buildPlant({ name: 'No sensor', statuses: ['NO_SENSOR'], humidityPercent: null, minHumidityThreshold: null }),
       buildPlant({ name: 'Healthy', statuses: ['HEALTHY'] }),
       buildPlant({ name: 'Low battery', statuses: ['HEALTHY', 'RECHARGE_NEEDED'], humidityPercent: 60 }),
       buildPlant({ name: 'Offline', statuses: ['OFFLINE'], humidityPercent: 50 }),
@@ -76,8 +76,8 @@ describe('sortPlantsBy', () => {
 
   it('orders thirsty plants by how far they are below their own alert level', () => {
     const plants = [
-      buildPlant({ name: 'Slightly dry', statuses: ['WATERING_NEEDED'], humidityPercent: 10, threshold: 12 }),
-      buildPlant({ name: 'Very dry', statuses: ['WATERING_NEEDED'], humidityPercent: 20, threshold: 40 }),
+      buildPlant({ name: 'Slightly dry', statuses: ['WATERING_NEEDED'], humidityPercent: 10, minHumidityThreshold: 12 }),
+      buildPlant({ name: 'Very dry', statuses: ['WATERING_NEEDED'], humidityPercent: 20, minHumidityThreshold: 40 }),
     ];
 
     expect(getSortedNames(plants, 'urgency')).toEqual(['Very dry', 'Slightly dry']);

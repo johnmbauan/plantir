@@ -4,12 +4,12 @@ import { Table } from '@mantine/core';
 import { renderWithProviders, screen } from '@/test/render';
 import { buildDevice, buildHumidityConfig } from '@/test/builders/device';
 import { buildPlant } from '@/test/builders/plant';
-import type { Device, EnrichedPlant } from '@/types';
+import type { Device, PlantOverview } from '@/types';
 import SensorTableRow from './SensorTableRow';
 
 const HOUR = 60 * 60 * 1000;
 
-function renderRow(device: Device, plant: EnrichedPlant | null) {
+function renderRow(device: Device, plant: PlantOverview | null) {
   const handlers = { onEdit: vi.fn(), onDelete: vi.fn(), onCalibrate: vi.fn(), onOpenPlant: vi.fn() };
   renderWithProviders(
     <Table>
@@ -64,7 +64,7 @@ describe('SensorTableRow', () => {
   });
 
   it('recommends calibrating a sensor that was never calibrated', () => {
-    renderRow(buildDevice({ humidityConfig: buildHumidityConfig({ calibrated_at: null }) }), null);
+    renderRow(buildDevice({ humidityConfig: buildHumidityConfig({ calibratedAt: null }) }), null);
 
     expect(screen.getByText('Calibration recommended')).toBeInTheDocument();
   });

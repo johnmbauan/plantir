@@ -39,7 +39,7 @@ describe('PlantMoistureSection', () => {
   });
 
   it('draws the last 14 days and says how often the plant is watered', async () => {
-    renderWithProviders(<PlantMoistureSection plant={buildPlant({ id: 3, threshold: 28 })} />);
+    renderWithProviders(<PlantMoistureSection plant={buildPlant({ id: 3, minHumidityThreshold: 28 })} />);
 
     expect(await screen.findByRole('img')).toHaveAccessibleName(
       'Moisture over the last 14 days, on a scale from 0 to 100%. Now 40%. The plant needs water below 28%.',
@@ -51,7 +51,7 @@ describe('PlantMoistureSection', () => {
   });
 
   it('shows the moisture the plant sees in a tall pot, not the raw reading', async () => {
-    renderWithProviders(<PlantMoistureSection plant={buildPlant({ potDepthClass: 'deep', threshold: 28 })} />);
+    renderWithProviders(<PlantMoistureSection plant={buildPlant({ potDepthClass: 'deep', minHumidityThreshold: 28 })} />);
 
     expect(await screen.findByRole('img')).toHaveAccessibleName(/Now 64%\./);
   });

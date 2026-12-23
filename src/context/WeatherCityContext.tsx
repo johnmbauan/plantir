@@ -103,8 +103,8 @@ export function WeatherCityProvider({ children }: { children: React.ReactNode })
         const settings = await fetchSettings();
         if (cancelled) return;
 
-        const lat = settings?.weather_lat ?? null;
-        const lng = settings?.weather_lng ?? null;
+        const lat = settings?.weatherLat ?? null;
+        const lng = settings?.weatherLng ?? null;
 
         if (lat != null && lng != null) {
           let name = cached && sameCoords(cached, lat, lng) ? cached.name : null;

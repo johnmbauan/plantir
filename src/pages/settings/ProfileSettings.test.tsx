@@ -48,7 +48,7 @@ async function waitForSavedNickname() {
 describe('ProfileSettings', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    fetchProfile.mockResolvedValue({ nickname: 'PlantFan', avatar_url: 'https://cdn/avatar.jpg' });
+    fetchProfile.mockResolvedValue({ nickname: 'PlantFan', avatarUrl: 'https://cdn/avatar.jpg' });
     upsertProfile.mockResolvedValue(undefined);
     uploadAvatar.mockResolvedValue('https://cdn/new-avatar.jpg');
     deleteAvatar.mockResolvedValue(undefined);
@@ -133,7 +133,7 @@ describe('ProfileSettings', () => {
   });
 
   it('offers to add a photo, without enlarging, when there is none', async () => {
-    fetchProfile.mockResolvedValue({ nickname: 'PlantFan', avatar_url: null });
+    fetchProfile.mockResolvedValue({ nickname: 'PlantFan', avatarUrl: null });
     renderProfileSettings();
     await waitForSavedNickname();
 

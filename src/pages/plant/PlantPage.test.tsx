@@ -41,7 +41,7 @@ const basilico = buildPlant({
   name: 'Basilico',
   deviceId: 12,
   humidityPercent: 17,
-  threshold: 28,
+  minHumidityThreshold: 28,
   statuses: ['WATERING_NEEDED'],
 });
 

@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import { buildPlant } from '@/test/builders/plant';
 import { renderWithProviders, screen } from '@/test/render';
-import type { EnrichedPlant } from '@/types';
+import type { PlantOverview } from '@/types';
 import type { WateringReport } from '@/utils/wateringReport';
 import PlantWateringActions from './PlantWateringActions';
 
@@ -13,7 +13,7 @@ const minutesAgo = (minutes: number) => new Date(NOW - minutes * 60_000).toISOSt
 const thirsty = { name: 'Basilico', statuses: ['WATERING_NEEDED' as const] };
 
 function renderActions(
-  changes: Partial<EnrichedPlant>,
+  changes: Partial<PlantOverview>,
   wateringReport: WateringReport | null = null,
   isHintShown = false,
 ) {

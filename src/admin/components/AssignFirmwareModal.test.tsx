@@ -24,7 +24,7 @@ const release: FirmwareRelease = {
   board: 'esp32c6',
   version: 2,
   semver: '1.2.0',
-  binary_url: 'https://cdn/firmware.bin',
+  binaryUrl: 'https://cdn/firmware.bin',
   label: 'pilot',
   createdAt: '2026-08-01T00:00:00Z',
   updatedAt: '2026-08-01T00:00:00Z',

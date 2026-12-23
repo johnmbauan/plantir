@@ -57,7 +57,7 @@ describe('PlantList', () => {
         plants={[
           buildPlant({
             name: 'Monstera',
-            image_url:
+            imageUrl:
               'https://x.supabase.co/storage/v1/object/public/plant-images/user/abc.jpg',
           }),
         ]}
@@ -143,8 +143,8 @@ describe('PlantList', () => {
     renderWithProviders(
       <Leaderboard
         plants={[
-          buildPlant({ statuses: ['OFFLINE'], humidityPercent: null, threshold: 30 }),
-          buildPlant({ statuses: ['HEALTHY'], humidityPercent: 40, threshold: null }),
+          buildPlant({ statuses: ['OFFLINE'], humidityPercent: null, minHumidityThreshold: 30 }),
+          buildPlant({ statuses: ['HEALTHY'], humidityPercent: 40, minHumidityThreshold: null }),
         ]}
         loading={false}
       />,
@@ -304,7 +304,7 @@ describe('PlantList', () => {
   it('shows outdoor plant indicator next to the name', () => {
     renderWithProviders(
       <Leaderboard
-        plants={[buildPlant({ name: 'Rosemary', is_outdoor: true })]}
+        plants={[buildPlant({ name: 'Rosemary', isOutdoor: true })]}
         loading={false}
       />,
     );
@@ -315,7 +315,7 @@ describe('PlantList', () => {
   it('does not show outdoor indicator for indoor plants', () => {
     renderWithProviders(
       <Leaderboard
-        plants={[buildPlant({ name: 'Fern', is_outdoor: false })]}
+        plants={[buildPlant({ name: 'Fern', isOutdoor: false })]}
         loading={false}
       />,
     );

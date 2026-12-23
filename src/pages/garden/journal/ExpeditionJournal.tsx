@@ -24,14 +24,14 @@ export default function ExpeditionJournal({ expeditions, discoveries, earned }: 
   const { t } = useTranslation();
   const welcomed = expeditions
     .filter((row) => row.status === "welcomed")
-    .sort((left, right) => Date.parse(right.returns_at) - Date.parse(left.returns_at));
-  const visitedTrailIds = new Set(welcomed.map((row) => row.destination_id));
-  const foundIds = new Set(discoveries.map((item) => item.discovery_id));
+    .sort((left, right) => Date.parse(right.returnsAt) - Date.parse(left.returnsAt));
+  const visitedTrailIds = new Set(welcomed.map((row) => row.destinationId));
+  const foundIds = new Set(discoveries.map((item) => item.discoveryId));
   const allKeepsakeIds = EXPEDITION_DESTINATIONS.flatMap((destination) => destination.discoveryIds);
   const keepsakesLeft = allKeepsakeIds.filter((id) => !foundIds.has(id)).length;
   const keepsakes = discoveries
     .slice()
-    .sort((left, right) => Date.parse(right.unlocked_at) - Date.parse(left.unlocked_at));
+    .sort((left, right) => Date.parse(right.unlockedAt) - Date.parse(left.unlockedAt));
 
   return (
     <div className="expedition-journal">
@@ -47,7 +47,7 @@ export default function ExpeditionJournal({ expeditions, discoveries, earned }: 
               key={row.id}
               expedition={row}
               earned={earned}
-              foundIds={discoveries.filter((item) => item.expedition_id === row.id).map((item) => item.discovery_id)}
+              foundIds={discoveries.filter((item) => item.expeditionId === row.id).map((item) => item.discoveryId)}
               isLatest={index === 0}
             />
           ))
@@ -61,11 +61,11 @@ export default function ExpeditionJournal({ expeditions, discoveries, earned }: 
           </Title>
           <ul className="expedition-journal__keepsakes">
             {keepsakes.map((item) => {
-              const trail = EXPEDITION_DESTINATIONS.find((destination) => destination.discoveryIds.includes(item.discovery_id));
+              const trail = EXPEDITION_DESTINATIONS.find((destination) => destination.discoveryIds.includes(item.discoveryId));
               return (
-                <li className="expedition-journal__keepsake" key={item.discovery_id}>
-                  <KeepsakeDrawing discoveryId={item.discovery_id} />
-                  <Text size="sm" fw={700}>{t(`garden.discoveries.${item.discovery_id}`)}</Text>
+                <li className="expedition-journal__keepsake" key={item.discoveryId}>
+                  <KeepsakeDrawing discoveryId={item.discoveryId} />
+                  <Text size="sm" fw={700}>{t(`garden.discoveries.${item.discoveryId}`)}</Text>
                   {trail && <Text size="xs" c="dimmed">{t(`garden.destinations.${trail.id}.name`)}</Text>}
                 </li>
               );

@@ -25,7 +25,7 @@ export default function GardenNextVisitors({ allDefinitions, earned }: Props) {
         {nextVisitors.map((definition) => (
           <li className="garden-next__card" key={definition.key}>
             <span className="garden-next__outline" aria-hidden>
-              <GardenSprite element={definition.garden_element} size={64} />
+              <GardenSprite element={definition.gardenElement} size={64} />
             </span>
             <Text fw={700}>{getAchievementCopy(definition.key, definition).description}</Text>
           </li>

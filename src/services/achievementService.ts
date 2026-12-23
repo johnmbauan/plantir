@@ -9,17 +9,18 @@ import { grantCareBonds } from "@/services/expeditionService";
 import { invokeEdgeFunction } from "@/services/edgeFunctionClient";
 import type { ClientEventKey } from "@domain/clientEvents";
 
+/** Holds one badge of the catalogue: its texts, the garden element it brings and its place in the list. */
 export interface AchievementDefinition {
   key: AchievementKey;
   name: string;
   description: string;
-  garden_element: GardenElementId;
-  sort_order: number;
-  is_hidden: boolean;
+  gardenElement: GardenElementId;
+  sortOrder: number;
+  isHidden: boolean;
 }
 
 export interface EarnedAchievement extends AchievementDefinition {
-  unlocked_at: string;
+  unlockedAt: string;
 }
 
 export interface GardenState {
@@ -35,9 +36,9 @@ function mapDefinition(row: Record<string, unknown>): AchievementDefinition {
     key: row.key as AchievementKey,
     name: String(row.name),
     description: String(row.description),
-    garden_element: row.garden_element as GardenElementId,
-    sort_order: Number(row.sort_order),
-    is_hidden: Boolean(row.is_hidden),
+    gardenElement: row.garden_element as GardenElementId,
+    sortOrder: Number(row.sort_order),
+    isHidden: Boolean(row.is_hidden),
   };
 }
 
@@ -81,11 +82,11 @@ export async function fetchGardenState(): Promise<GardenState> {
       if (!def) return null;
       return {
         ...mapDefinition(def),
-        unlocked_at: String(row.unlocked_at),
+        unlockedAt: String(row.unlocked_at),
       };
     })
     .filter((x): x is EarnedAchievement => x !== null)
-    .sort((a, b) => a.sort_order - b.sort_order);
+    .sort((a, b) => a.sortOrder - b.sortOrder);
 
   return { earned, earnedCount: earned.length };
 }

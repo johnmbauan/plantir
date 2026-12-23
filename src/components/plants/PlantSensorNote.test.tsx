@@ -2,13 +2,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import { buildPlant } from '@/test/builders/plant';
 import { renderWithProviders, screen } from '@/test/render';
-import type { EnrichedPlant } from '@/types';
+import type { PlantOverview } from '@/types';
 import PlantSensorNote from './PlantSensorNote';
 
 const NOW = new Date('2026-12-21T12:00:00Z').getTime();
 const hoursAgo = (hours: number) => new Date(NOW - hours * 3_600_000).toISOString();
 
-function renderNote(changes: Partial<EnrichedPlant>, isSensorCalibrated = true) {
+function renderNote(changes: Partial<PlantOverview>, isSensorCalibrated = true) {
   const plant = buildPlant({ id: 4, name: 'Limone', deviceId: 9, ...changes });
   const handlers = { onCalibrate: vi.fn(), onShowRestartHelp: vi.fn(), onRowClick: vi.fn() };
   renderWithProviders(

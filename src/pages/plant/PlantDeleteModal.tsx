@@ -1,6 +1,6 @@
 import { Modal, Text, Button, Group } from "@mantine/core";
 import { Trans, useTranslation } from "react-i18next";
-import type { EnrichedPlant } from "@/types";
+import type { PlantOverview } from "@/types";
 import { deletePlant } from "@/services/plantService";
 import { notifications } from "@mantine/notifications";
 import { getErrorMessage } from "@/utils/error";
@@ -8,7 +8,7 @@ import { getErrorMessage } from "@/utils/error";
 interface Props {
   opened: boolean;
   onClose: () => void;
-  plant: EnrichedPlant | null;
+  plant: PlantOverview | null;
   onDeleted: () => void;
 }
 

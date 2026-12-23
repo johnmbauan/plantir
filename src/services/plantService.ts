@@ -1,6 +1,6 @@
 import supabase from "@/supabase";
 import type {
-  EnrichedPlant,
+  PlantOverview,
   MeasurementPoint,
   PlantSpeciesSummary,
   PlantStatus,
@@ -122,7 +122,7 @@ function getLatestBattery(device: RawPlantSensor): RawBatteryMeasurement | null 
  * Builds what the app shows about a plant from its database row: its latest reading boosted for
  * the pot depth, its statuses and its sensor.
  */
-function buildPlantOverview(plant: RawPlant): EnrichedPlant {
+function buildPlantOverview(plant: RawPlant): PlantOverview {
   const species = plant.plant_species ?? null;
 
   const potDepthClass = getPotDepthClass(plant.pot_depth_class);
@@ -132,16 +132,16 @@ function buildPlantOverview(plant: RawPlant): EnrichedPlant {
     return {
       id: plant.id,
       name: plant.name,
-      image_url: plant.imageUrl,
-      created_at: plant.createdAt,
-      is_outdoor: plant.is_outdoor ?? false,
+      imageUrl: plant.imageUrl,
+      createdAt: plant.createdAt,
+      isOutdoor: plant.is_outdoor ?? false,
       potDepthClass,
       speciesId: plant.species_id ?? null,
       species,
       statuses: ["NO_SENSOR"],
       humidityPercent: null,
       rawHumidityPercent: null,
-      threshold: null,
+      minHumidityThreshold: null,
       lastMeasuredAt: null,
       deviceId: null,
       serialNumber: null,
@@ -170,16 +170,16 @@ function buildPlantOverview(plant: RawPlant): EnrichedPlant {
   return {
     id: plant.id,
     name: plant.name,
-    image_url: plant.imageUrl,
-    created_at: plant.createdAt,
-    is_outdoor: plant.is_outdoor ?? false,
+    imageUrl: plant.imageUrl,
+    createdAt: plant.createdAt,
+    isOutdoor: plant.is_outdoor ?? false,
     potDepthClass,
     speciesId: plant.species_id ?? null,
     species,
     statuses,
     humidityPercent,
     rawHumidityPercent: potDepthClass != null ? rawHumidity : null,
-    threshold: config.minHumidityThreshold,
+    minHumidityThreshold: config.minHumidityThreshold,
     lastMeasuredAt: latest?.createdAt ?? null,
     deviceId: humidityDevice.id,
     serialNumber: humidityDevice.serialNumber,
@@ -192,7 +192,7 @@ function buildPlantOverview(plant: RawPlant): EnrichedPlant {
  * Sorts plants from the wettest to the driest, then by name, with plants without a reading last.
  * The Sensors plant picker shows plants in this order.
  */
-function sortPlantsByHumidity(plants: EnrichedPlant[]): EnrichedPlant[] {
+function sortPlantsByHumidity(plants: PlantOverview[]): PlantOverview[] {
   return [...plants].sort((a, b) => {
     if (a.humidityPercent === null && b.humidityPercent === null)
       return a.name.localeCompare(b.name);
@@ -220,13 +220,13 @@ async function fetchUserPlantsRaw(plantIds?: number[]): Promise<RawPlant[]> {
 // ---------------------------------------------------------------------------
 
 /** Reads the signed-in account's plants, sorted from the wettest to the driest. */
-export async function fetchPlants(): Promise<EnrichedPlant[]> {
+export async function fetchPlants(): Promise<PlantOverview[]> {
   const plants = await fetchUserPlantsRaw();
   return sortPlantsByHumidity(plants.map(buildPlantOverview));
 }
 
 /** Reads one of the signed-in account's plants, or null when it has no plant with that id. */
-export async function fetchPlant(plantId: number): Promise<EnrichedPlant | null> {
+export async function fetchPlant(plantId: number): Promise<PlantOverview | null> {
   const [plant] = await fetchUserPlantsRaw([plantId]);
   return plant ? buildPlantOverview(plant) : null;
 }

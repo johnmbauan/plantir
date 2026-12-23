@@ -21,7 +21,7 @@ export default function GardenLatestStory({ expeditions, earned, storyPath }: Pr
   if (!latest) return null;
 
   const locale = i18n.language.startsWith("it") ? "it-IT" : "en-GB";
-  const date = new Date(latest.returns_at).toLocaleDateString(locale, { day: "numeric", month: "long" });
+  const date = new Date(latest.returnsAt).toLocaleDateString(locale, { day: "numeric", month: "long" });
   const story = expeditionStory(latest, t);
   const opening = story ? storyParagraphs(story.story)[0] : null;
 
@@ -30,12 +30,12 @@ export default function GardenLatestStory({ expeditions, earned, storyPath }: Pr
       <div className="garden-story__team" aria-hidden>
         {latest.team.map((key) => {
           const member = earned.find((item) => item.key === key);
-          return member ? <GardenSprite key={key} element={member.garden_element} size={52} /> : null;
+          return member ? <GardenSprite key={key} element={member.gardenElement} size={52} /> : null;
         })}
       </div>
       <div className="garden-story__text">
         <Title order={3} id="garden-story-title">
-          {t("garden.latestStory.title", { trail: t(`garden.destinations.${latest.destination_id}.name`), date })}
+          {t("garden.latestStory.title", { trail: t(`garden.destinations.${latest.destinationId}.name`), date })}
         </Title>
         {opening && <Text className="garden-story__opening">{opening}</Text>}
       </div>

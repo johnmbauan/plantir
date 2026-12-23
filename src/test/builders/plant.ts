@@ -1,15 +1,15 @@
-import type { EnrichedPlant, PlantSpeciesSummary } from '@/types';
+import type { PlantOverview, PlantSpeciesSummary } from '@/types';
 
-export function buildPlant(overrides: Partial<EnrichedPlant> = {}): EnrichedPlant {
+export function buildPlant(overrides: Partial<PlantOverview> = {}): PlantOverview {
   return {
     id: 1,
     name: 'Monstera',
-    image_url: null,
-    created_at: '2026-01-01T00:00:00Z',
-    is_outdoor: false,
+    imageUrl: null,
+    createdAt: '2026-01-01T00:00:00Z',
+    isOutdoor: false,
     potDepthClass: null,
     statuses: ['HEALTHY'],
-    threshold: 15,
+    minHumidityThreshold: 15,
     lastMeasuredAt: '2026-07-06T08:00:00Z',
     deviceId: 1,
     serialNumber: 'SN-001',

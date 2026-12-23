@@ -57,19 +57,19 @@ function buildOutingRows(
   const matchedEventIds = new Set<string>();
   const rows: OutingRow[] = history.slice(0, 6).map((row) => {
     const matched = events.filter(
-      (event) => event.source === "expedition" && (event.subject_id === row.id || event.subject_id === row.destination_id),
+      (event) => event.source === "expedition" && (event.subjectId === row.id || event.subjectId === row.destinationId),
     );
     for (const event of matched) matchedEventIds.add(event.id);
     const found = discoveries
-      .filter((item) => item.expedition_id === row.id)
-      .map((item) => wording.translate(`garden.discoveries.${item.discovery_id}`));
+      .filter((item) => item.expeditionId === row.id)
+      .map((item) => wording.translate(`garden.discoveries.${item.discoveryId}`));
     const outcome = found.length > 0
       ? wording.translate("garden.profile.found", { items: joinNamesAsList(found, wording.translate("common.and")) })
       : matched.length > 0 ? wording.bondGrew : null;
-    const happenedAt = row.returns_at || row.started_at;
+    const happenedAt = row.returnsAt || row.startedAt;
     return {
       key: row.id,
-      title: getTrailName(row.destination_id, wording) ?? wording.untitled,
+      title: getTrailName(row.destinationId, wording) ?? wording.untitled,
       happenedAt,
       date: wording.formatDate(happenedAt),
       outcome,
@@ -82,10 +82,10 @@ function buildOutingRows(
     rows.push({
       key: event.id,
       title: isExpedition
-        ? getTrailName(event.subject_id, wording) ?? wording.untitled
-        : wording.translate(`garden.bondReasons.${event.reason_code}`, { defaultValue: event.reason_code }),
-      happenedAt: event.created_at,
-      date: wording.formatDate(event.created_at),
+        ? getTrailName(event.subjectId, wording) ?? wording.untitled
+        : wording.translate(`garden.bondReasons.${event.reasonCode}`, { defaultValue: event.reasonCode }),
+      happenedAt: event.createdAt,
+      date: wording.formatDate(event.createdAt),
       outcome: isExpedition ? wording.bondGrew : null,
     });
   }
@@ -126,8 +126,8 @@ export default function CreatureProfile({
   const timeOfDay = useTimeOfDay();
   const locale = i18n.language.startsWith("it") ? "it-IT" : "en-GB";
   const name = t(`garden.creatures.${creatureKey}.name`);
-  const points = bond?.bond_points ?? 0;
-  const level = bond?.bond_level ?? 1;
+  const points = bond?.bondPoints ?? 0;
+  const level = bond?.bondLevel ?? 1;
   const bondPath = getBondProgress(points);
   const nextThreshold = bondPath.next ?? BOND_LEVEL_THRESHOLDS[4];
   const memoryCount = Math.min(4, Math.max(0, level - 1));
@@ -140,7 +140,7 @@ export default function CreatureProfile({
     hasText: (key) => i18n.exists(key),
     formatDate: (iso) => new Date(iso).toLocaleDateString(locale, { day: "numeric", month: "short" }),
   });
-  const movedInDate = new Date(earned.unlocked_at).toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" });
+  const movedInDate = new Date(earned.unlockedAt).toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" });
 
   return (
     <Modal
@@ -158,7 +158,7 @@ export default function CreatureProfile({
         <div className="creature-profile__portrait">
           <img className="creature-profile__painting" src={getGardenBackdrop(visualStage, timeOfDay)} alt="" />
           <span className="creature-profile__sprite">
-            <GardenSprite element={definition.garden_element} size={150} animated />
+            <GardenSprite element={definition.gardenElement} size={150} animated />
           </span>
         </div>
 

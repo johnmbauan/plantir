@@ -5,11 +5,11 @@ import type { UserExpedition } from "@/services/expeditionService";
 
 const welcomedFirst: UserExpedition = {
   id: "e1",
-  destination_id: "first_outing",
-  duration_key: "instant",
+  destinationId: "first_outing",
+  durationKey: "instant",
   team: ["hello_my_name_is"],
-  started_at: "2026-12-15T09:00:00Z",
-  returns_at: "2026-12-15T09:00:00Z",
+  startedAt: "2026-12-15T09:00:00Z",
+  returnsAt: "2026-12-15T09:00:00Z",
   status: "welcomed",
   outcome: {
     chapterKey: "first_outing_ch1",
@@ -26,13 +26,13 @@ const welcomedFirst: UserExpedition = {
 const welcomedMoss: UserExpedition = {
   ...welcomedFirst,
   id: "e2",
-  destination_id: "moss_lane",
-  duration_key: "laterToday",
-  returns_at: "2026-12-19T18:00:00Z",
+  destinationId: "moss_lane",
+  durationKey: "laterToday",
+  returnsAt: "2026-12-19T18:00:00Z",
   outcome: { ...welcomedFirst.outcome!, chapterKey: "moss_lane_ch1" },
 };
 
-const stillOut: UserExpedition = { ...welcomedFirst, id: "e3", destination_id: "seed_hollow", status: "active" };
+const stillOut: UserExpedition = { ...welcomedFirst, id: "e3", destinationId: "seed_hollow", status: "active" };
 
 describe("ExpeditionJournal", () => {
   it("says the journal fills in once a team comes home, and counts every keepsake as waiting", () => {
@@ -61,8 +61,8 @@ describe("ExpeditionJournal", () => {
       <ExpeditionJournal
         expeditions={[welcomedFirst, welcomedMoss]}
         discoveries={[
-          { discovery_id: "first_outing_journal", expedition_id: "e1", unlocked_at: "2026-12-15T09:00:00Z" },
-          { discovery_id: "moss_lane_map", expedition_id: "e2", unlocked_at: "2026-12-19T18:00:00Z" },
+          { discoveryId: "first_outing_journal", expeditionId: "e1", unlockedAt: "2026-12-15T09:00:00Z" },
+          { discoveryId: "moss_lane_map", expeditionId: "e2", unlockedAt: "2026-12-19T18:00:00Z" },
         ]}
         earned={[]}
       />,
@@ -80,7 +80,7 @@ describe("ExpeditionJournal", () => {
     renderWithProviders(
       <ExpeditionJournal
         expeditions={[welcomedFirst, welcomedMoss]}
-        discoveries={[{ discovery_id: "first_outing_journal", expedition_id: "e1", unlocked_at: "2026-12-15T09:00:00Z" }]}
+        discoveries={[{ discoveryId: "first_outing_journal", expeditionId: "e1", unlockedAt: "2026-12-15T09:00:00Z" }]}
         earned={[]}
       />,
     );
@@ -99,7 +99,7 @@ describe("ExpeditionJournal", () => {
     renderWithProviders(
       <ExpeditionJournal
         expeditions={[welcomedFirst]}
-        discoveries={allIds.map((id) => ({ discovery_id: id, expedition_id: "e1", unlocked_at: "2026-12-15T09:00:00Z" }))}
+        discoveries={allIds.map((id) => ({ discoveryId: id, expeditionId: "e1", unlockedAt: "2026-12-15T09:00:00Z" }))}
         earned={[]}
       />,
     );

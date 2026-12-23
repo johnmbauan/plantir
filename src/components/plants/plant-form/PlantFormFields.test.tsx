@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import { renderWithProviders, screen, waitFor } from '@/test/render';
 import { buildPlant } from '@/test/builders/plant';
-import type { EnrichedPlant, PlantSpecies } from '@/types';
+import type { PlantOverview, PlantSpecies } from '@/types';
 import PlantFormFields from './PlantFormFields';
 import { usePlantForm } from './usePlantForm';
 
@@ -61,7 +61,7 @@ const monsteraResult = {
 };
 
 /** Shows the fields with a save button, the way the dialog and the edit page use them. */
-function FormWithSaveButton({ plant }: { plant: EnrichedPlant | null }) {
+function FormWithSaveButton({ plant }: { plant: PlantOverview | null }) {
   const form = usePlantForm({ plant, isActive: true, onSaved: () => {} });
   return (
     <>
@@ -107,7 +107,7 @@ describe('PlantFormFields', () => {
       pruning: null,
     };
     renderWithProviders(
-      <FormWithSaveButton plant={buildPlant({ name: 'Rosemary', is_outdoor: true, potDepthClass: 'large', species })} />,
+      <FormWithSaveButton plant={buildPlant({ name: 'Rosemary', isOutdoor: true, potDepthClass: 'large', species })} />,
     );
 
     expect(screen.getByRole('textbox', { name: 'Plant species (optional)' })).toHaveValue('Rosemary');

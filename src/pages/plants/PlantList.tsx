@@ -1,7 +1,7 @@
 import { Skeleton, Stack, Text, Button, Tooltip } from "@mantine/core";
 import { IconBellOff, IconSun } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
-import type { EnrichedPlant, PlantSnooze } from "@/types";
+import type { PlantOverview, PlantSnooze } from "@/types";
 import { getMoistureBarColor } from "@/constants/plantStatus";
 import { capitalizeFirstLetter } from "@/utils/text";
 import { formatTimeAgo } from "@/utils/time";
@@ -56,7 +56,7 @@ function isRemindedLater(snooze: PlantSnooze | undefined): snooze is PlantSnooze
 }
 
 /** True when the last reading is older than one reporting interval (or the plant is offline). */
-function isReadingStale(plant: EnrichedPlant): boolean {
+function isReadingStale(plant: PlantOverview): boolean {
   if (plant.statuses.includes("OFFLINE")) return true;
   if (!plant.lastMeasuredAt) return true;
   if (plant.sleepDurationSeconds == null) return false;
@@ -65,17 +65,17 @@ function isReadingStale(plant: EnrichedPlant): boolean {
 }
 
 interface PlantLeaderboardProps {
-  plants: EnrichedPlant[];
+  plants: PlantOverview[];
   loading: boolean;
   highlightedPlantId?: number | null;
   snoozesByPlantId: Map<number, PlantSnooze>;
   wateringReportsByPlantId: Map<number, WateringReport>;
   uncalibratedDeviceIds: Set<number>;
-  onPlantClick?: (plant: EnrichedPlant) => void;
-  onMarkAsWatered: (plant: EnrichedPlant) => Promise<void>;
+  onPlantClick?: (plant: PlantOverview) => void;
+  onMarkAsWatered: (plant: PlantOverview) => Promise<void>;
   onUnsnooze: (plantId: number) => Promise<void>;
   onCalibrateSensor: (deviceId: number) => void;
-  onShowRestartHelp: (plant: EnrichedPlant) => void;
+  onShowRestartHelp: (plant: PlantOverview) => void;
   emptyState?: {
     title: string;
     description?: string;
@@ -97,17 +97,17 @@ function PlantLeaderboardRow({
   onCalibrateSensor,
   onShowRestartHelp,
 }: {
-  plant: EnrichedPlant;
+  plant: PlantOverview;
   index: number;
   highlighted: boolean;
   snooze: PlantSnooze | undefined;
   wateringReport: WateringReport | null;
   isSensorCalibrated: boolean;
   onClick?: () => void;
-  onMarkAsWatered: (plant: EnrichedPlant) => Promise<void>;
+  onMarkAsWatered: (plant: PlantOverview) => Promise<void>;
   onUnsnooze: (plantId: number) => Promise<void>;
   onCalibrateSensor: (deviceId: number) => void;
-  onShowRestartHelp: (plant: EnrichedPlant) => void;
+  onShowRestartHelp: (plant: PlantOverview) => void;
 }) {
   const { t } = useTranslation();
   const barColor = getMoistureBarColor(plant.statuses);
@@ -141,7 +141,7 @@ function PlantLeaderboardRow({
             ) : (
               <span className="leaderboard-name">{plant.name}</span>
             )}
-            {plant.is_outdoor && (
+            {plant.isOutdoor && (
               <Tooltip label={t("plantLeaderboard.outdoorPlant")} withArrow>
                 <span className="leaderboard-outdoor" role="img" aria-label={t("plantLeaderboard.outdoorPlant")} onClick={(e) => e.stopPropagation()}>
                   <IconSun size={14} color="var(--terracotta-500)" />
@@ -172,7 +172,7 @@ function PlantLeaderboardRow({
         <div className="leaderboard-track-row">
           <HumidityBar
             humidityPercent={plant.humidityPercent}
-            threshold={plant.threshold}
+            threshold={plant.minHumidityThreshold}
             barColor={barColor}
             animationDelay={`${index * 70}ms`}
             style={{ flex: 1 }}

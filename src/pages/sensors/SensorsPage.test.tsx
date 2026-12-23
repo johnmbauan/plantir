@@ -153,7 +153,7 @@ describe('SensorsPage', () => {
   it('shows a calibration-recommended chip for uncalibrated devices', async () => {
     vi.mocked(fetchDevices).mockResolvedValue([
       buildDevice({
-        humidityConfig: buildHumidityConfig({ calibrated_at: null }),
+        humidityConfig: buildHumidityConfig({ calibratedAt: null }),
       }),
     ]);
 
@@ -166,7 +166,7 @@ describe('SensorsPage', () => {
   it('does not show calibration-recommended chip for calibrated devices', async () => {
     vi.mocked(fetchDevices).mockResolvedValue([
       buildDevice({
-        humidityConfig: buildHumidityConfig({ calibrated_at: '2026-06-01T00:00:00Z' }),
+        humidityConfig: buildHumidityConfig({ calibratedAt: '2026-06-01T00:00:00Z' }),
       }),
     ]);
 
@@ -179,7 +179,7 @@ describe('SensorsPage', () => {
   it('renders icon-only action chips without label expansion', async () => {
     vi.mocked(fetchDevices).mockResolvedValue([
       buildDevice({
-        humidityConfig: buildHumidityConfig({ calibrated_at: '2026-06-01T00:00:00Z' }),
+        humidityConfig: buildHumidityConfig({ calibratedAt: '2026-06-01T00:00:00Z' }),
       }),
     ]);
 
@@ -723,7 +723,7 @@ describe('SensorsPage', () => {
       buildDevice({ plantId: 1, plantName: 'Monstera' }),
     ]);
     vi.mocked(fetchPlants).mockResolvedValue([
-      buildPlant({ id: 1, name: 'Monstera', image_url: 'https://cdn/plant.jpg' }),
+      buildPlant({ id: 1, name: 'Monstera', imageUrl: 'https://cdn/plant.jpg' }),
     ]);
 
     renderWithProviders(<SensorsPage />);

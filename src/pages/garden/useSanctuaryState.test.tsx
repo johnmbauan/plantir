@@ -14,11 +14,11 @@ vi.mock("@/services/expeditionService", () => ({
 
 const active: UserExpedition = {
   id: "e1",
-  destination_id: "moss_lane",
-  duration_key: "laterToday",
+  destinationId: "moss_lane",
+  durationKey: "laterToday",
   team: ["hello_my_name_is"],
-  started_at: "2026-09-24T00:00:00Z",
-  returns_at: "2026-09-24T08:00:00Z",
+  startedAt: "2026-09-24T00:00:00Z",
+  returnsAt: "2026-09-24T08:00:00Z",
   status: "active",
   outcome: null,
 };
@@ -34,7 +34,7 @@ const emptyState = {
   events: [],
   expeditions: [] as UserExpedition[],
   discoveries: [],
-  sanctuary: { intro_completed: true, visible_decoration_ids: [], last_celebrated_tier: 0, last_welcomed_expedition_id: null },
+  sanctuary: { introCompleted: true, visibleDecorationIds: [], lastCelebratedTier: 0, lastWelcomedExpeditionId: null },
 };
 
 describe("useSanctuaryState", () => {

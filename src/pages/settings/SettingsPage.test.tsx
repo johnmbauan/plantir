@@ -58,12 +58,12 @@ describe('SettingsPage', () => {
     mockSetLocale.mockResolvedValue(undefined);
     markOnboardingStepComplete.mockResolvedValue({ newlyCompleted: true, dismissed: false });
     fetchSettings.mockResolvedValue({
-      browser_notifications_enabled: true,
-      email_notifications_enabled: false,
-      expedition_notifications_enabled: null,
-      telegram_chat_id: '12345',
-      notification_hour: 9,
-      notification_timezone: 'Europe/Rome',
+      inAppEnabled: true,
+      emailEnabled: false,
+      expeditionEnabled: null,
+      telegramChatId: '12345',
+      notificationHour: 9,
+      notificationTimezone: 'Europe/Rome',
     });
   });
 

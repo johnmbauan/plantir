@@ -216,7 +216,7 @@ describe('WeatherCityContext', () => {
 
   it('hydrates city from account coordinates when signed in', async () => {
     mockSession(buildSession());
-    mockFetchSettings.mockResolvedValue({ weather_lat: 41.89, weather_lng: 12.49 });
+    mockFetchSettings.mockResolvedValue({ weatherLat: 41.89, weatherLng: 12.49 });
 
     const { result } = renderHook(() => useWeatherCity(), { wrapper });
 
@@ -238,7 +238,7 @@ describe('WeatherCityContext', () => {
     mockSession(buildSession());
     const storedCity = { name: 'Rome, Lazio, Italy', lat: 41.89, lng: 12.49 };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(storedCity));
-    mockFetchSettings.mockResolvedValue({ weather_lat: 41.89, weather_lng: 12.49 });
+    mockFetchSettings.mockResolvedValue({ weatherLat: 41.89, weatherLng: 12.49 });
 
     const { result } = renderHook(() => useWeatherCity(), { wrapper });
 
@@ -258,7 +258,7 @@ describe('WeatherCityContext', () => {
 
   it('falls back to a generic name when reverse geocoding fails', async () => {
     mockSession(buildSession());
-    mockFetchSettings.mockResolvedValue({ weather_lat: 48.8, weather_lng: 2.3 });
+    mockFetchSettings.mockResolvedValue({ weatherLat: 48.8, weatherLng: 2.3 });
     server.use(
       http.get('https://nominatim.openstreetmap.org/reverse', () => HttpResponse.error()),
     );

@@ -1,11 +1,11 @@
 import { useCallback, useState } from "react";
-import type { EnrichedPlant } from "@/types";
+import type { PlantOverview } from "@/types";
 
 /** Names a dialog of the Plants page or a plant's page, with the plant or sensor it is about. */
 export type PlantDialog =
   | { kind: "addPlant" }
   | { kind: "calibrateSensor"; deviceId: number }
-  | { kind: "restartSensor"; plant: EnrichedPlant };
+  | { kind: "restartSensor"; plant: PlantOverview };
 
 /** Holds the last dialog of each kind that was opened. */
 export type LastDialogByKind = {

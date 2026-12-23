@@ -17,7 +17,7 @@ const releases: FirmwareRelease[] = [{
   board: 'esp32c6',
   version: 2,
   semver: '1.2.0',
-  binary_url: 'https://cdn/firmware.bin',
+  binaryUrl: 'https://cdn/firmware.bin',
   label: null,
   createdAt: '2026-08-01T00:00:00Z',
   updatedAt: '2026-08-01T00:00:00Z',
@@ -25,7 +25,7 @@ const releases: FirmwareRelease[] = [{
 
 const channels: FirmwareChannel[] = [{
   board: 'esp32c6',
-  release_id: 1,
+  releaseId: 1,
   updatedAt: '2026-08-01T00:00:00Z',
   release: releases[0],
 }];

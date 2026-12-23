@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { fetchPlant } from "@/services/plantService";
-import type { EnrichedPlant } from "@/types";
+import type { PlantOverview } from "@/types";
 
 /** Holds the plant to edit, or null when it is not in the person's list, and whether it loaded. */
 interface PlantForEditingState {
-  plant: EnrichedPlant | null;
+  plant: PlantOverview | null;
   loadState: "loading" | "ready" | "failed";
 }
 

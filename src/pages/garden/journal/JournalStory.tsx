@@ -24,7 +24,7 @@ export default function JournalStory({ expedition, earned, foundIds, isLatest }:
   const { t, i18n } = useTranslation();
   const [isOpened, setIsOpened] = useState(false);
   const locale = i18n.language.startsWith("it") ? "it-IT" : "en-GB";
-  const date = new Date(expedition.returns_at).toLocaleDateString(locale, { day: "numeric", month: "long" });
+  const date = new Date(expedition.returnsAt).toLocaleDateString(locale, { day: "numeric", month: "long" });
   const story = expeditionStory(expedition, t);
   const paragraphs = story ? [...storyParagraphs(story.story), ...(story.extra ? storyParagraphs(story.extra) : [])] : [];
   const isWhole = isLatest || isOpened || paragraphs.length === 0;
@@ -38,7 +38,7 @@ export default function JournalStory({ expedition, earned, foundIds, isLatest }:
     <article className={`journal-story${isLatest ? " journal-story--latest" : ""}`} aria-labelledby={titleId}>
       <Text size="sm" c="dimmed">{isLatest ? t("garden.journal.latestReturn", { date }) : date}</Text>
       <Title order={3} id={titleId} className="journal-story__title">
-        {t(`garden.destinations.${expedition.destination_id}.name`)}
+        {t(`garden.destinations.${expedition.destinationId}.name`)}
       </Title>
 
       {isWhole && (
@@ -46,7 +46,7 @@ export default function JournalStory({ expedition, earned, foundIds, isLatest }:
           <span className="journal-story__sprites" data-testid="journal-story-sprites" aria-hidden>
             {expedition.team.map((key) => {
               const member = earned.find((item) => item.key === key);
-              return member ? <GardenSprite key={key} element={member.garden_element} size={36} /> : null;
+              return member ? <GardenSprite key={key} element={member.gardenElement} size={36} /> : null;
             })}
           </span>
           <Text size="sm" c="dimmed">{t("garden.journal.withTeam", { names: joinNamesAsList(teamNames, and) })}</Text>

@@ -47,7 +47,7 @@ describe('getPlantThumbnailUrl', () => {
     expect(
       getPlantThumbnailUrl(
         buildPlant({
-          image_url:
+          imageUrl:
             'https://x.supabase.co/storage/v1/object/public/plant-images/user/abc.jpg',
           species: buildSpecies({ imageUrl: 'https://cdn/species.jpg' }),
         }),
@@ -59,7 +59,7 @@ describe('getPlantThumbnailUrl', () => {
     expect(
       getPlantThumbnailUrl(
         buildPlant({
-          image_url: 'https://cdn/plant.jpg',
+          imageUrl: 'https://cdn/plant.jpg',
           species: buildSpecies({ imageUrl: 'https://cdn/species.jpg' }),
         }),
       ),
@@ -70,11 +70,11 @@ describe('getPlantThumbnailUrl', () => {
     expect(
       getPlantThumbnailUrl(
         buildPlant({
-          image_url: null,
+          imageUrl: null,
           species: buildSpecies({ imageUrl: 'https://cdn/species.jpg' }),
         }),
       ),
     ).toBe('https://cdn/species.jpg');
-    expect(getPlantThumbnailUrl(buildPlant({ image_url: null, species: null }))).toBeNull();
+    expect(getPlantThumbnailUrl(buildPlant({ imageUrl: null, species: null }))).toBeNull();
   });
 });

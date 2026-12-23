@@ -9,11 +9,11 @@ import JournalStory from "./JournalStory";
 function buildExpedition(overrides: Partial<UserExpedition>): UserExpedition {
   return {
     id: "e2",
-    destination_id: "moss_lane",
-    duration_key: "laterToday",
+    destinationId: "moss_lane",
+    durationKey: "laterToday",
     team: ["hello_my_name_is", "stalking_fern_legally", "plant_texted_back"],
-    started_at: "2026-12-19T09:00:00Z",
-    returns_at: "2026-12-19T18:00:00Z",
+    startedAt: "2026-12-19T09:00:00Z",
+    returnsAt: "2026-12-19T18:00:00Z",
     status: "welcomed",
     outcome: {
       chapterKey: "moss_lane_ch1",
@@ -33,10 +33,10 @@ const sprout: EarnedAchievement = {
   key: "hello_my_name_is",
   name: "First Plant",
   description: "Create your first plant.",
-  garden_element: "sprout",
-  sort_order: 1,
-  is_hidden: false,
-  unlocked_at: "2026-12-01T00:00:00Z",
+  gardenElement: "sprout",
+  sortOrder: 1,
+  isHidden: false,
+  unlockedAt: "2026-12-01T00:00:00Z",
 };
 
 const mossLane = buildExpedition({});

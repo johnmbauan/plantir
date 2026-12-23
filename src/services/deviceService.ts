@@ -11,7 +11,12 @@ interface RawDeviceWithConfig {
   plantId: number | null;
   type: DeviceType;
   plants: { name: string } | null;
-  humidity_sensors_config: Omit<HumidityConfig, "deviceId">[];
+  humidity_sensors_config: RawHumidityConfig[];
+}
+
+/** Holds a sensor settings row as the database stores it. */
+interface RawHumidityConfig extends Omit<HumidityConfig, "deviceId" | "calibratedAt"> {
+  calibrated_at?: string | null;
 }
 
 /** Builds the app's device from its database row. */
@@ -23,7 +28,18 @@ function buildDevice(raw: RawDeviceWithConfig): Device {
     plantId: raw.plantId,
     plantName: raw.plants?.name ?? null,
     type: raw.type,
-    humidityConfig: config ? { ...config, deviceId: raw.id } : null,
+    humidityConfig: config
+      ? {
+          id: config.id,
+          deviceId: raw.id,
+          minHumidityThreshold: config.minHumidityThreshold,
+          airValue: config.airValue,
+          waterValue: config.waterValue,
+          sleepDurationSeconds: config.sleepDurationSeconds,
+          calibrationModeStartedAt: config.calibrationModeStartedAt ?? null,
+          calibratedAt: config.calibrated_at ?? null,
+        }
+      : null,
   };
 }
 
@@ -50,7 +66,7 @@ export interface DeviceInput {
   serialNumber: string;
   plantId: number | null;
   type: DeviceType;
-  humidityConfig: Omit<HumidityConfig, "id" | "deviceId" | "calibrationModeStartedAt">;
+  humidityConfig: Omit<HumidityConfig, "id" | "deviceId" | "calibrationModeStartedAt" | "calibratedAt">;
 }
 
 /**

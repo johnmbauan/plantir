@@ -27,7 +27,7 @@ export default function ExpeditionGatePreview({ team, earned, visualStage }: Pro
           className="expedition-gate__member"
           style={{ left: `${GARDEN_GATE_SLOTS[order].x}%`, top: `${GARDEN_GATE_SLOTS[order].y}%` }}
         >
-          <GardenSprite element={creature.garden_element} size={44} />
+          <GardenSprite element={creature.gardenElement} size={44} />
         </span>
       ))}
     </div>

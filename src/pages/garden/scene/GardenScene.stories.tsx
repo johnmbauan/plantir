@@ -44,16 +44,16 @@ const definitions: AchievementDefinition[] = definitionSeeds.map(
     key,
     name: key,
     description: "",
-    garden_element: gardenElement,
-    sort_order: (index + 1) * 10,
-    is_hidden: isHidden ?? false,
+    gardenElement,
+    sortOrder: (index + 1) * 10,
+    isHidden: isHidden ?? false,
   }),
 );
 
 function earnedThrough(count: number): EarnedAchievement[] {
   return definitions.slice(0, count).map((definition) => ({
     ...definition,
-    unlocked_at: "2026-09-19T10:00:00.000Z",
+    unlockedAt: "2026-09-19T10:00:00.000Z",
   }));
 }
 

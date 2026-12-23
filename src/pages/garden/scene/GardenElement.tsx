@@ -31,10 +31,10 @@ export default function GardenElement({
   const { t } = useTranslation();
   const copy = getAchievementCopy(definition.key, definition);
   const [hovered, setHovered] = useState(false);
-  const layout = GARDEN_LAYOUT[definition.garden_element];
+  const layout = GARDEN_LAYOUT[definition.gardenElement];
   const size = Math.round(layout.size * sizeScale);
   const position = gatePosition ?? layout;
-  const isHiddenLocked = !earned && definition.is_hidden;
+  const isHiddenLocked = !earned && definition.isHidden;
 
   const classNames = [
     "garden-element",
@@ -86,7 +86,7 @@ export default function GardenElement({
             ? <span className="garden-travel-marker" aria-hidden />
             : isHiddenLocked
               ? <MysterySprite size={size} />
-              : <GardenSprite element={definition.garden_element} size={size} animated={earned} />}
+              : <GardenSprite element={definition.gardenElement} size={size} animated={earned} />}
         </button>
       </Popover.Target>
       <Popover.Dropdown>
@@ -94,7 +94,7 @@ export default function GardenElement({
           name={traveling ? t("garden.travelingName", { name: creatureName }) : earned ? creatureName : copy.name}
           description={traveling ? t("garden.travelingDescription") : copy.description}
           locked={!earned}
-          hidden={definition.is_hidden}
+          hidden={definition.isHidden}
         />
       </Popover.Dropdown>
     </Popover>

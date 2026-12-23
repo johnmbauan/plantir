@@ -29,6 +29,18 @@ const sampleRelease: FirmwareRelease = {
   board: 'esp32c6',
   version: 2,
   semver: '1.2.0',
+  binaryUrl: 'https://cdn/firmware/esp32c6/2.bin',
+  label: 'pilot',
+  createdAt: '2026-08-01T00:00:00Z',
+  updatedAt: '2026-08-01T00:00:00Z',
+};
+
+/** Holds the same release as the database stores it. */
+const sampleReleaseRow = {
+  id: 10,
+  board: 'esp32c6',
+  version: 2,
+  semver: '1.2.0',
   binary_url: 'https://cdn/firmware/esp32c6/2.bin',
   label: 'pilot',
   createdAt: '2026-08-01T00:00:00Z',
@@ -70,7 +82,7 @@ describe('adminService', () => {
   describe('fetchAdminDevicesPage', () => {
     it('returns a paginated result from the admin RPC', async () => {
       const page = {
-        items: [{ id: 1, serialNumber: 'SN-1', type: 'humidity' }],
+        items: [{ id: 1, serialNumber: 'SN-1', type: 'humidity', user_id: 'user-1', owner_email: 'alice@example.com' }],
         total_count: 42,
       };
       mockRpc.mockResolvedValue({ data: page, error: null });
@@ -84,7 +96,7 @@ describe('adminService', () => {
         page: 2,
         pageSize: ADMIN_PAGE_SIZE,
       })).resolves.toEqual({
-        items: page.items,
+        items: [{ id: 1, serialNumber: 'SN-1', type: 'humidity', userId: 'user-1', ownerEmail: 'alice@example.com' }],
         totalCount: 42,
       });
 
@@ -135,7 +147,7 @@ describe('adminService', () => {
 
   describe('fetchFirmwareReleases', () => {
     it('returns releases ordered by creation date, newest first', async () => {
-      const chain = createQueryChain({ data: [sampleRelease], error: null });
+      const chain = createQueryChain({ data: [sampleReleaseRow], error: null });
       mockFrom.mockImplementation((name: string) =>
         name === 'firmware_releases' ? chain : createQueryChain(),
       );
@@ -159,14 +171,19 @@ describe('adminService', () => {
         board: 'esp32c6',
         release_id: 10,
         updatedAt: '2026-08-01T00:00:00Z',
-        release: sampleRelease,
+        release: sampleReleaseRow,
       }];
       const chain = createQueryChain({ data: channels, error: null });
       mockFrom.mockImplementation((name: string) =>
         name === 'firmware_channels' ? chain : createQueryChain(),
       );
 
-      await expect(fetchFirmwareChannels()).resolves.toEqual(channels);
+      await expect(fetchFirmwareChannels()).resolves.toEqual([{
+        board: 'esp32c6',
+        releaseId: 10,
+        updatedAt: '2026-08-01T00:00:00Z',
+        release: sampleRelease,
+      }]);
       expect(chain.select).toHaveBeenCalledWith('*, release:firmware_releases(*)');
     });
   });
@@ -175,11 +192,11 @@ describe('adminService', () => {
     it('uploads the binary, upserts the release, and returns the row', async () => {
       const upload = vi.fn().mockResolvedValue({ error: null });
       const getPublicUrl = vi.fn().mockReturnValue({
-        data: { publicUrl: sampleRelease.binary_url },
+        data: { publicUrl: sampleRelease.binaryUrl },
       });
       mockStorageFrom.mockReturnValue({ upload, getPublicUrl });
 
-      const chain = createQueryChain({ data: sampleRelease, error: null });
+      const chain = createQueryChain({ data: sampleReleaseRow, error: null });
       mockFrom.mockImplementation((name: string) =>
         name === 'firmware_releases' ? chain : createQueryChain(),
       );
@@ -200,7 +217,7 @@ describe('adminService', () => {
           board: 'esp32c6',
           version: 2,
           semver: '1.2.0',
-          binary_url: sampleRelease.binary_url,
+          binary_url: sampleRelease.binaryUrl,
           label: 'pilot',
         }),
         { onConflict: 'board,version' },
@@ -211,7 +228,7 @@ describe('adminService', () => {
       mockStorageFrom.mockReturnValue({
         upload: vi.fn().mockResolvedValue({ error: null }),
         getPublicUrl: vi.fn().mockReturnValue({
-          data: { publicUrl: sampleRelease.binary_url },
+          data: { publicUrl: sampleRelease.binaryUrl },
         }),
       });
       const chain = createQueryChain({
@@ -248,7 +265,7 @@ describe('adminService', () => {
       mockStorageFrom.mockReturnValue({
         upload: vi.fn().mockResolvedValue({ error: null }),
         getPublicUrl: vi.fn().mockReturnValue({
-          data: { publicUrl: sampleRelease.binary_url },
+          data: { publicUrl: sampleRelease.binaryUrl },
         }),
       });
       setupFromMocks({

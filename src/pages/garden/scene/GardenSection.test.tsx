@@ -36,10 +36,10 @@ const earnedSprout: EarnedAchievement = {
   key: 'hello_my_name_is',
   name: 'Sprout Wars',
   description: 'Create your first plant.',
-  garden_element: 'sprout',
-  sort_order: 1,
-  is_hidden: false,
-  unlocked_at: '2026-01-01T00:00:00Z',
+  gardenElement: 'sprout',
+  sortOrder: 1,
+  isHidden: false,
+  unlockedAt: '2026-01-01T00:00:00Z',
 };
 
 function renderSection(overrides: Partial<ComponentProps<typeof GardenSection>> = {}) {

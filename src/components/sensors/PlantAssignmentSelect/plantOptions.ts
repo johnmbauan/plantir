@@ -1,4 +1,4 @@
-import type { EnrichedPlant } from "@/types";
+import type { PlantOverview } from "@/types";
 
 /** Holds one plant a sensor can be assigned to, with its suggested threshold and whether another sensor has it. */
 export interface PlantAssignmentOption {
@@ -9,7 +9,7 @@ export interface PlantAssignmentOption {
 }
 
 export function buildPlantAssignmentOptions(
-  plants: EnrichedPlant[],
+  plants: PlantOverview[],
   editingDeviceId: number | null = null,
 ): PlantAssignmentOption[] {
   return plants.map((plant) => ({

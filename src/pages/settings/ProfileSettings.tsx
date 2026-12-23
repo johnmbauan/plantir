@@ -56,7 +56,7 @@ export default function ProfileSettings() {
   const saveNickname = useCallback(async (nextNickname: string | null) => {
     const { avatarUrl } = savedProfileRef.current;
     await upsertProfile(nextNickname, avatarUrl);
-    setLocalProfile({ nickname: nextNickname, avatar_url: avatarUrl });
+    setLocalProfile({ nickname: nextNickname, avatarUrl: avatarUrl });
   }, [setLocalProfile]);
 
   useEffect(() => {
@@ -70,7 +70,7 @@ export default function ProfileSettings() {
   async function savePhoto(nextAvatarUrl: string | null) {
     const { nickname: currentNickname, avatarUrl: previousAvatarUrl } = savedProfileRef.current;
     await upsertProfile(currentNickname, nextAvatarUrl);
-    setLocalProfile({ nickname: currentNickname, avatar_url: nextAvatarUrl });
+    setLocalProfile({ nickname: currentNickname, avatarUrl: nextAvatarUrl });
     if (previousAvatarUrl && previousAvatarUrl !== nextAvatarUrl) void deleteAvatar(previousAvatarUrl);
   }
 

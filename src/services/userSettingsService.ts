@@ -2,8 +2,26 @@ import supabase from "@/supabase";
 import { recordClientEventAndToastUnlocks } from "@/services/achievementService";
 import { readSignedInUser } from "@/utils/readSignedInUser";
 
-/** Holds the account settings row: alert channels and hour, language and weather place. */
-export interface NotificationSettings {
+/** Holds the notification choices Settings saves as soon as they change. The Telegram chat is saved on its own. */
+export interface NotificationPreferences {
+  notificationHour: number;
+  notificationTimezone: string;
+  inAppEnabled: boolean;
+  emailEnabled: boolean;
+  expeditionEnabled: boolean;
+}
+
+/** Holds the account's settings: its notification choices, Telegram chat, language and weather place. */
+export interface NotificationSettings extends NotificationPreferences {
+  id: number;
+  telegramChatId: string;
+  locale: string;
+  weatherLat: number | null;
+  weatherLng: number | null;
+}
+
+/** Holds the settings row as the database stores it. */
+interface RawNotificationSettings {
   id: number;
   telegram_chat_id: string;
   notification_hour: number;
@@ -14,6 +32,22 @@ export interface NotificationSettings {
   locale: string;
   weather_lat?: number | null;
   weather_lng?: number | null;
+}
+
+/** Builds the account's settings from their database row. */
+function buildNotificationSettings(row: RawNotificationSettings): NotificationSettings {
+  return {
+    id: row.id,
+    telegramChatId: row.telegram_chat_id,
+    notificationHour: row.notification_hour,
+    notificationTimezone: row.notification_timezone,
+    inAppEnabled: row.browser_notifications_enabled,
+    emailEnabled: row.email_notifications_enabled,
+    expeditionEnabled: row.expedition_notifications_enabled,
+    locale: row.locale,
+    weatherLat: row.weather_lat ?? null,
+    weatherLng: row.weather_lng ?? null,
+  };
 }
 
 /** Reads the signed-in account's settings, or null when it has none yet. */
@@ -29,16 +63,7 @@ export async function fetchSettings(): Promise<NotificationSettings | null> {
     .maybeSingle();
 
   if (error) throw error;
-  return data;
-}
-
-/** Holds the notification choices Settings saves as soon as they change. The Telegram chat is saved on its own. */
-export interface NotificationPreferences {
-  notificationHour: number;
-  notificationTimezone: string;
-  inAppEnabled: boolean;
-  emailEnabled: boolean;
-  expeditionEnabled: boolean;
+  return data ? buildNotificationSettings(data as RawNotificationSettings) : null;
 }
 
 /**

@@ -47,8 +47,15 @@ describe('profileService', () => {
 
       await expect(fetchProfile()).resolves.toEqual({
         nickname: 'GreenThumb',
-        avatar_url: 'https://cdn/avatar.jpg',
+        avatarUrl: 'https://cdn/avatar.jpg',
       });
+    });
+
+    it('returns null when the account has no profile yet', async () => {
+      mockAuthenticatedUser();
+      setupFromMocks({ profiles: { data: null, error: null } });
+
+      await expect(fetchProfile()).resolves.toBeNull();
     });
   });
 

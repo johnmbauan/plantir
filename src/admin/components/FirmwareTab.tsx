@@ -32,7 +32,7 @@ export function FirmwareTab() {
   const fleetByBoard = useMemo(() => {
     const map = new Map<FirmwareBoard, number>();
     for (const channel of channels) {
-      map.set(channel.board, channel.release_id);
+      map.set(channel.board, channel.releaseId);
     }
     return map;
   }, [channels]);

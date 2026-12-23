@@ -1,7 +1,7 @@
 import { Button, Skeleton, Text } from "@mantine/core";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import type { EnrichedPlant, PlantSpeciesSummary, SpeciesCare } from "@/types";
+import type { PlantOverview, PlantSpeciesSummary, SpeciesCare } from "@/types";
 import { buildPlantEditPath } from "@/constants/routes";
 import { useSpeciesCareTranslation } from "@/components/plants/species/useSpeciesCareTranslation";
 import { getSpeciesName } from "@/utils/plantDisplay";
@@ -52,7 +52,7 @@ function getCareEntries(species: PlantSpeciesSummary, care: SpeciesCare, species
 }
 
 /** Lists how to look after the species of the plant, in the person's language. */
-function SpeciesCareList({ plant, species }: { plant: EnrichedPlant; species: PlantSpeciesSummary }) {
+function SpeciesCareList({ plant, species }: { plant: PlantOverview; species: PlantSpeciesSummary }) {
   const { t } = useTranslation();
   const { care, isTranslating } = useSpeciesCareTranslation(species);
   const speciesName = capitalizeFirstLetter(getSpeciesName(plant) ?? "");
@@ -83,7 +83,7 @@ function SpeciesCareList({ plant, species }: { plant: EnrichedPlant; species: Pl
 }
 
 /** Shows how to look after the plant, or asks for its species when it has none. */
-export default function PlantCareSection({ plant }: { plant: EnrichedPlant }) {
+export default function PlantCareSection({ plant }: { plant: PlantOverview }) {
   const { t } = useTranslation();
 
   return (

@@ -34,18 +34,39 @@ describe('userSettingsService', () => {
       await expect(fetchSettings()).rejects.toThrow('Not authenticated');
     });
 
-    it('returns notification settings', async () => {
+    it("returns the account's settings with the app's field names", async () => {
       mockAuthenticatedUser();
-      const settings = {
+      const row = {
         id: 1,
         telegram_chat_id: '123',
         notification_hour: 9,
         notification_timezone: 'Europe/Rome',
         browser_notifications_enabled: true,
         email_notifications_enabled: false,
+        expedition_notifications_enabled: true,
+        locale: 'it',
+        weather_lat: 41.89,
+        weather_lng: null,
       };
-      setupFromMocks({ notification_settings: { data: settings, error: null } });
-      await expect(fetchSettings()).resolves.toEqual(settings);
+      setupFromMocks({ notification_settings: { data: row, error: null } });
+      await expect(fetchSettings()).resolves.toEqual({
+        id: 1,
+        telegramChatId: '123',
+        notificationHour: 9,
+        notificationTimezone: 'Europe/Rome',
+        inAppEnabled: true,
+        emailEnabled: false,
+        expeditionEnabled: true,
+        locale: 'it',
+        weatherLat: 41.89,
+        weatherLng: null,
+      });
+    });
+
+    it('returns null when the account has no settings yet', async () => {
+      mockAuthenticatedUser();
+      setupFromMocks({ notification_settings: { data: null, error: null } });
+      await expect(fetchSettings()).resolves.toBeNull();
     });
   });
 

@@ -1,4 +1,4 @@
-import type { EnrichedPlant, MeasurementPoint, PlantSnooze } from "@/types";
+import type { PlantOverview, MeasurementPoint, PlantSnooze } from "@/types";
 import { getEffectiveHumidity } from "@domain/plantHealth";
 
 const MS_PER_HOUR = 3_600_000;
@@ -30,7 +30,7 @@ export function getWateringPauseHours(sleepDurationSeconds: number | null): numb
  * The readings are what the sensor measured, oldest first. This applies the pot height correction to them.
  */
 export function getWateringReport(
-  plant: EnrichedPlant,
+  plant: PlantOverview,
   snooze: PlantSnooze | undefined,
   readings: MeasurementPoint[],
   now: number = Date.now(),
@@ -49,7 +49,7 @@ export function getWateringReport(
 
 /** Works out the watering report of every plant that has one, by plant. */
 export function getWateringReportsByPlantId(
-  plants: EnrichedPlant[],
+  plants: PlantOverview[],
   snoozesByPlantId: Map<number, PlantSnooze>,
   readingsByPlantId: Map<number, MeasurementPoint[]>,
   now: number = Date.now(),

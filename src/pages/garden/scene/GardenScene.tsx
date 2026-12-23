@@ -68,9 +68,9 @@ export default function GardenScene({
 
   // Paints from back to front by layout y, so overlapping creatures look grounded.
   const ordered = [...earned].sort((a, b) => {
-    const ay = GARDEN_LAYOUT[a.garden_element].y;
-    const by = GARDEN_LAYOUT[b.garden_element].y;
-    return ay - by || a.sort_order - b.sort_order;
+    const ay = GARDEN_LAYOUT[a.gardenElement].y;
+    const by = GARDEN_LAYOUT[b.gardenElement].y;
+    return ay - by || a.sortOrder - b.sortOrder;
   });
 
   return (

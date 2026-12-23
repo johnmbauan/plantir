@@ -10,7 +10,7 @@ export function findNextVisitors(
 ): AchievementDefinition[] {
   const earnedKeys = new Set(earned.map((item) => item.key));
   return allDefinitions
-    .filter((definition) => !earnedKeys.has(definition.key) && !definition.is_hidden)
-    .sort((left, right) => left.sort_order - right.sort_order)
+    .filter((definition) => !earnedKeys.has(definition.key) && !definition.isHidden)
+    .sort((left, right) => left.sortOrder - right.sortOrder)
     .slice(0, NEXT_VISITOR_COUNT);
 }

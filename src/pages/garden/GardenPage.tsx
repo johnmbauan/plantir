@@ -52,7 +52,7 @@ export default function GardenPage() {
   const showIntro = Boolean(
     garden.earned.length > 0 &&
       sanctuary.state?.sanctuary &&
-      !sanctuary.state.sanctuary.intro_completed,
+      !sanctuary.state.sanctuary.introCompleted,
   );
 
   const readyExpedition = sanctuary.openExpedition?.status === "ready" ? sanctuary.openExpedition : null;
@@ -281,8 +281,8 @@ export default function GardenPage() {
           creatureKey={selectedKey}
           definition={selectedDefinition}
           earned={selectedEarned}
-          bond={sanctuary.state.bonds.find((row) => row.achievement_key === selectedKey) ?? null}
-          events={sanctuary.state.events.filter((row) => row.achievement_key === selectedKey)}
+          bond={sanctuary.state.bonds.find((row) => row.achievementKey === selectedKey) ?? null}
+          events={sanctuary.state.events.filter((row) => row.achievementKey === selectedKey)}
           discoveries={sanctuary.state.discoveries}
           history={expeditionsForCreature(sanctuary.state.expeditions, selectedKey)}
           visualStage={garden.tier.visualStage}

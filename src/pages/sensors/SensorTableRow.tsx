@@ -1,6 +1,6 @@
 import { Table, Group, Text, Anchor, Avatar, Tooltip, UnstyledButton } from "@mantine/core";
 import { useTranslation } from "react-i18next";
-import type { Device, EnrichedPlant } from "@/types";
+import type { Device, PlantOverview } from "@/types";
 import { formatInterval, formatTimeAgo } from "@/utils/time";
 import { getBatteryTextColor } from "@/utils/readingColors";
 import { getPlantThumbnailUrl } from "@/utils/plantDisplay";
@@ -14,7 +14,7 @@ import IconOffline from "@/components/ui/icons/IconOffline";
 interface SensorTableRowProps {
   device: Device;
   /** The plant the sensor is in, which holds its battery and last reading. Null when the sensor has no plant. */
-  plant: EnrichedPlant | null;
+  plant: PlantOverview | null;
   onEdit: (device: Device) => void;
   onDelete: (device: Device) => void;
   onCalibrate: (device: Device) => void;

@@ -9,32 +9,32 @@ const definition: AchievementDefinition = {
   key: "hello_my_name_is",
   name: "First Plant",
   description: "Create your first plant.",
-  garden_element: "sprout",
-  sort_order: 1,
-  is_hidden: false,
+  gardenElement: "sprout",
+  sortOrder: 1,
+  isHidden: false,
 };
 
 const rillDefinition: AchievementDefinition = {
   key: "hydration_hero",
   name: "Watered in Time",
   description: "Water a plant within 48 hours of a watering alert.",
-  garden_element: "watering_can",
-  sort_order: 7,
-  is_hidden: false,
+  gardenElement: "watering_can",
+  sortOrder: 7,
+  isHidden: false,
 };
 
-const earned: EarnedAchievement = { ...definition, unlocked_at: "2026-09-24T00:00:00Z" };
-const rillEarned: EarnedAchievement = { ...rillDefinition, unlocked_at: "2026-09-24T00:00:00Z" };
+const earned: EarnedAchievement = { ...definition, unlockedAt: "2026-09-24T00:00:00Z" };
+const rillEarned: EarnedAchievement = { ...rillDefinition, unlockedAt: "2026-09-24T00:00:00Z" };
 const outingDate = new Date("2026-09-24T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 const movedInDate = new Date("2026-09-24T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 
 const welcomed: UserExpedition = {
   id: "e1",
-  destination_id: "first_outing",
-  duration_key: "instant",
+  destinationId: "first_outing",
+  durationKey: "instant",
   team: ["hello_my_name_is"],
-  started_at: "2026-09-24T00:00:00Z",
-  returns_at: "2026-09-24T00:00:00Z",
+  startedAt: "2026-09-24T00:00:00Z",
+  returnsAt: "2026-09-24T00:00:00Z",
   status: "welcomed",
   outcome: null,
 };
@@ -43,12 +43,12 @@ const welcomed: UserExpedition = {
 function buildExpeditionEvent(id: string, subjectId: string): BondEvent {
   return {
     id,
-    achievement_key: "hello_my_name_is",
+    achievementKey: "hello_my_name_is",
     source: "expedition",
     points: 20,
-    reason_code: "expedition",
-    subject_id: subjectId,
-    created_at: "2026-09-24T00:00:00Z",
+    reasonCode: "expedition",
+    subjectId: subjectId,
+    createdAt: "2026-09-24T00:00:00Z",
   };
 }
 
@@ -70,7 +70,7 @@ describe("CreatureProfile", () => {
         creatureKey="hello_my_name_is"
         definition={definition}
         earned={earned}
-        bond={{ achievement_key: "hello_my_name_is", bond_points: 25, bond_level: 2, updated_at: "2026-09-24T00:00:00Z" }}
+        bond={{ achievementKey: "hello_my_name_is", bondPoints: 25, bondLevel: 2, updatedAt: "2026-09-24T00:00:00Z" }}
         events={[buildExpeditionEvent("ev1", "first_outing")]}
         discoveries={[]}
         history={[welcomed]}
@@ -99,7 +99,7 @@ describe("CreatureProfile", () => {
         creatureKey="hello_my_name_is"
         definition={definition}
         earned={earned}
-        bond={{ achievement_key: "hello_my_name_is", bond_points: 400, bond_level: 5, updated_at: "2026-09-24T00:00:00Z" }}
+        bond={{ achievementKey: "hello_my_name_is", bondPoints: 400, bondLevel: 5, updatedAt: "2026-09-24T00:00:00Z" }}
         events={[]}
         discoveries={[]}
         history={[]}
@@ -126,7 +126,7 @@ describe("CreatureProfile", () => {
         creatureKey="hello_my_name_is"
         definition={definition}
         earned={earned}
-        bond={{ achievement_key: "hello_my_name_is", bond_points: 25, bond_level: 2, updated_at: "2026-09-24T00:00:00Z" }}
+        bond={{ achievementKey: "hello_my_name_is", bondPoints: 25, bondLevel: 2, updatedAt: "2026-09-24T00:00:00Z" }}
         events={[]}
         discoveries={[]}
         history={[]}
@@ -144,9 +144,9 @@ describe("CreatureProfile", () => {
         creatureKey="hello_my_name_is"
         definition={definition}
         earned={earned}
-        bond={{ achievement_key: "hello_my_name_is", bond_points: 25, bond_level: 2, updated_at: "2026-09-24T00:00:00Z" }}
+        bond={{ achievementKey: "hello_my_name_is", bondPoints: 25, bondLevel: 2, updatedAt: "2026-09-24T00:00:00Z" }}
         events={[buildExpeditionEvent("ev1", "e1")]}
-        discoveries={[{ discovery_id: "first_outing_pebble", expedition_id: "e1", unlocked_at: "2026-09-24T00:00:00Z" }]}
+        discoveries={[{ discoveryId: "first_outing_pebble", expeditionId: "e1", unlockedAt: "2026-09-24T00:00:00Z" }]}
         history={[welcomed]}
         visualStage="soil"
         onClose={vi.fn()}
@@ -166,7 +166,7 @@ describe("CreatureProfile", () => {
         creatureKey="hello_my_name_is"
         definition={definition}
         earned={earned}
-        bond={{ achievement_key: "hello_my_name_is", bond_points: 25, bond_level: 2, updated_at: "2026-09-24T00:00:00Z" }}
+        bond={{ achievementKey: "hello_my_name_is", bondPoints: 25, bondLevel: 2, updatedAt: "2026-09-24T00:00:00Z" }}
         events={[buildExpeditionEvent("ev1", "first_outing")]}
         discoveries={[]}
         history={[welcomed]}
@@ -209,15 +209,15 @@ describe("CreatureProfile", () => {
         creatureKey="hello_my_name_is"
         definition={definition}
         earned={earned}
-        bond={{ achievement_key: "hello_my_name_is", bond_points: 8, bond_level: 1, updated_at: "2026-09-24T00:00:00Z" }}
+        bond={{ achievementKey: "hello_my_name_is", bondPoints: 8, bondLevel: 1, updatedAt: "2026-09-24T00:00:00Z" }}
         events={[{
           id: "care1",
-          achievement_key: "hello_my_name_is",
+          achievementKey: "hello_my_name_is",
           source: "care",
           points: 8,
-          reason_code: "care_profile",
-          subject_id: "once",
-          created_at: "2026-09-24T00:00:00Z",
+          reasonCode: "care_profile",
+          subjectId: "once",
+          createdAt: "2026-09-24T00:00:00Z",
         }]}
         discoveries={[]}
         history={[]}
@@ -236,15 +236,15 @@ describe("CreatureProfile", () => {
         creatureKey="hello_my_name_is"
         definition={definition}
         earned={earned}
-        bond={{ achievement_key: "hello_my_name_is", bond_points: 30, bond_level: 2, updated_at: "2026-09-26T00:00:00Z" }}
+        bond={{ achievementKey: "hello_my_name_is", bondPoints: 30, bondLevel: 2, updatedAt: "2026-09-26T00:00:00Z" }}
         events={[{
           id: "care1",
-          achievement_key: "hello_my_name_is",
+          achievementKey: "hello_my_name_is",
           source: "care",
           points: 8,
-          reason_code: "care_watering",
-          subject_id: "1",
-          created_at: "2026-09-26T00:00:00Z",
+          reasonCode: "care_watering",
+          subjectId: "1",
+          createdAt: "2026-09-26T00:00:00Z",
         }]}
         discoveries={[]}
         history={[welcomed]}
@@ -263,7 +263,7 @@ describe("CreatureProfile", () => {
         creatureKey="hello_my_name_is"
         definition={definition}
         earned={earned}
-        bond={{ achievement_key: "hello_my_name_is", bond_points: 20, bond_level: 2, updated_at: "2026-09-24T00:00:00Z" }}
+        bond={{ achievementKey: "hello_my_name_is", bondPoints: 20, bondLevel: 2, updatedAt: "2026-09-24T00:00:00Z" }}
         events={[buildExpeditionEvent("ev-unknown", "exp-uuid-not-a-trail")]}
         discoveries={[]}
         history={[]}
@@ -281,10 +281,10 @@ describe("CreatureProfile", () => {
         creatureKey="hello_my_name_is"
         definition={definition}
         earned={earned}
-        bond={{ achievement_key: "hello_my_name_is", bond_points: 20, bond_level: 2, updated_at: "2026-09-24T00:00:00Z" }}
+        bond={{ achievementKey: "hello_my_name_is", bondPoints: 20, bondLevel: 2, updatedAt: "2026-09-24T00:00:00Z" }}
         events={[]}
         discoveries={[]}
-        history={[{ ...welcomed, destination_id: "unknown_trail", returns_at: "" }]}
+        history={[{ ...welcomed, destinationId: "unknown_trail", returnsAt: "" }]}
         visualStage="soil"
         onClose={vi.fn()}
       />,

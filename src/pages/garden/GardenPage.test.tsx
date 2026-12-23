@@ -15,26 +15,26 @@ const sprout: EarnedAchievement = {
   key: "hello_my_name_is",
   name: "First Plant",
   description: "Create your first plant.",
-  garden_element: "sprout",
-  sort_order: 1,
-  is_hidden: false,
-  unlocked_at: "2026-09-24T00:00:00Z",
+  gardenElement: "sprout",
+  sortOrder: 1,
+  isHidden: false,
+  unlockedAt: "2026-09-24T00:00:00Z",
 };
 
 const mushroom: EarnedAchievement = {
   ...sprout,
   key: "stalking_fern_legally",
   name: "First Sensor",
-  garden_element: "sensor_mushroom",
-  sort_order: 2,
+  gardenElement: "sensor_mushroom",
+  sortOrder: 2,
 };
 
 const vine: EarnedAchievement = {
   ...sprout,
   key: "matchmaker_of_moisture",
   name: "Sensor Linked",
-  garden_element: "vine_link",
-  sort_order: 3,
+  gardenElement: "vine_link",
+  sortOrder: 3,
 };
 
 /** Expeditions need three creatures, so the page is tested with a full roster. */
@@ -42,14 +42,14 @@ const roster = [sprout, mushroom, vine];
 const rosterKeys = roster.map((item) => item.key);
 
 let sanctuaryState: {
-  bonds: { achievement_key: string; bond_points: number; bond_level: number; updated_at: string }[];
+  bonds: { achievementKey: string; bondPoints: number; bondLevel: number; updatedAt: string }[];
   openExpedition: null | {
     id: string;
-    destination_id: string;
-    duration_key: string;
+    destinationId: string;
+    durationKey: string;
     team: string[];
-    started_at: string;
-    returns_at: string;
+    startedAt: string;
+    returnsAt: string;
     status: string;
     outcome: null | {
       chapterKey: string;
@@ -85,10 +85,10 @@ vi.mock("./useSanctuaryState", () => ({
       expeditions: sanctuaryState.openExpedition ? [sanctuaryState.openExpedition] : [],
       discoveries: [],
       sanctuary: {
-        intro_completed: sanctuaryState.introCompleted,
-        visible_decoration_ids: [],
-        last_celebrated_tier: 0,
-        last_welcomed_expedition_id: null,
+        introCompleted: sanctuaryState.introCompleted,
+        visibleDecorationIds: [],
+        lastCelebratedTier: 0,
+        lastWelcomedExpeditionId: null,
       },
     },
     refresh,
@@ -134,11 +134,11 @@ import GardenPage from "./GardenPage";
 function readyOuting() {
   return {
     id: "e1",
-    destination_id: "first_outing",
-    duration_key: "instant",
+    destinationId: "first_outing",
+    durationKey: "instant",
     team: ["hello_my_name_is"],
-    started_at: "2026-09-24T00:00:00Z",
-    returns_at: "2026-09-24T00:00:00Z",
+    startedAt: "2026-09-24T00:00:00Z",
+    returnsAt: "2026-09-24T00:00:00Z",
     status: "ready",
     outcome: {
       chapterKey: "first_outing_ch1",
@@ -155,11 +155,11 @@ function readyOuting() {
 function activeOuting() {
   return {
     id: "e2",
-    destination_id: "moss_lane",
-    duration_key: "laterToday",
+    destinationId: "moss_lane",
+    durationKey: "laterToday",
     team: ["hello_my_name_is"],
-    started_at: "2026-09-24T00:00:00Z",
-    returns_at: "2026-09-24T08:00:00Z",
+    startedAt: "2026-09-24T00:00:00Z",
+    returnsAt: "2026-09-24T08:00:00Z",
     status: "active",
     outcome: null,
   };
@@ -195,7 +195,7 @@ describe("GardenPage", () => {
     markIntroCompleted.mockReset().mockResolvedValue(undefined);
     notificationsShow.mockReset();
     sanctuaryState = {
-      bonds: [{ achievement_key: "hello_my_name_is", bond_points: 0, bond_level: 1, updated_at: "2026-09-24T00:00:00Z" }],
+      bonds: [{ achievementKey: "hello_my_name_is", bondPoints: 0, bondLevel: 1, updatedAt: "2026-09-24T00:00:00Z" }],
       openExpedition: null,
       travelingKeys: [],
       introCompleted: true,

@@ -15,19 +15,19 @@ const sprout: EarnedAchievement = {
   key: "hello_my_name_is",
   name: "First Plant",
   description: "Create your first plant.",
-  garden_element: "sprout",
-  sort_order: 1,
-  is_hidden: false,
-  unlocked_at: "2026-09-24T00:00:00Z",
+  gardenElement: "sprout",
+  sortOrder: 1,
+  isHidden: false,
+  unlockedAt: "2026-09-24T00:00:00Z",
 };
 
 const expedition: UserExpedition = {
   id: "e1",
-  destination_id: "moss_lane",
-  duration_key: "laterToday",
+  destinationId: "moss_lane",
+  durationKey: "laterToday",
   team: ["hello_my_name_is", "hydration_hero"],
-  started_at: "2026-10-06T08:00:00.000Z",
-  returns_at: "2026-10-06T16:00:00.000Z",
+  startedAt: "2026-10-06T08:00:00.000Z",
+  returnsAt: "2026-10-06T16:00:00.000Z",
   status: "active",
   outcome: null,
 };

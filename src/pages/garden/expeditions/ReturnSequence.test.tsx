@@ -6,11 +6,11 @@ import type { UserExpedition } from "@/services/expeditionService";
 
 const expedition: UserExpedition = {
   id: "e1",
-  destination_id: "first_outing",
-  duration_key: "instant",
+  destinationId: "first_outing",
+  durationKey: "instant",
   team: ["hello_my_name_is", "stalking_fern_legally", "matchmaker_of_moisture"],
-  started_at: "2026-09-24T00:00:00Z",
-  returns_at: "2026-09-24T00:00:00Z",
+  startedAt: "2026-09-24T00:00:00Z",
+  returnsAt: "2026-09-24T00:00:00Z",
   status: "ready",
   outcome: {
     chapterKey: "first_outing_ch1",

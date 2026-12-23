@@ -23,47 +23,53 @@ export interface FrozenOutcome {
   bondGrants: { achievementKey: AchievementKey; points: number }[];
 }
 
+/** Holds one expedition of the account: where it went, for how long, with whom, and how it went. */
 export interface UserExpedition {
   id: string;
-  destination_id: string;
-  duration_key: DurationKey;
+  destinationId: string;
+  durationKey: DurationKey;
   team: AchievementKey[];
-  started_at: string;
-  returns_at: string;
+  startedAt: string;
+  returnsAt: string;
   status: ExpeditionStatus;
   outcome: FrozenOutcome | null;
 }
 
+/** Holds how close the account is to one creature. */
 export interface CreatureBond {
-  achievement_key: AchievementKey;
-  bond_points: number;
-  bond_level: number;
-  updated_at: string;
+  achievementKey: AchievementKey;
+  bondPoints: number;
+  bondLevel: number;
+  updatedAt: string;
 }
 
+/** Holds one gain of bond points: for which creature, from what, and why. */
 export interface BondEvent {
   id: string;
-  achievement_key: AchievementKey;
+  achievementKey: AchievementKey;
   source: "expedition" | "care" | "milestone";
   points: number;
-  reason_code: string;
-  subject_id: string;
-  created_at: string;
+  reasonCode: string;
+  subjectId: string;
+  createdAt: string;
 }
 
+/** Holds a keepsake the account found, and the expedition that found it. */
 export interface UserDiscovery {
-  discovery_id: string;
-  expedition_id: string | null;
-  unlocked_at: string;
+  discoveryId: string;
+  expeditionId: string | null;
+  unlockedAt: string;
 }
 
+/** Holds the account's sanctuary settings: the introduction, the decorations and the last celebrations. */
 export interface SanctuaryRow {
-  intro_completed: boolean;
-  visible_decoration_ids: string[];
-  last_celebrated_tier: number;
-  last_welcomed_expedition_id: string | null;
+  introCompleted: boolean;
+  visibleDecorationIds: string[];
+  lastCelebratedTier: number;
+  lastWelcomedExpeditionId: string | null;
 }
 
+/** Holds everything the Garden shows about the sanctuary. */
 export interface SanctuaryState {
   bonds: CreatureBond[];
   events: BondEvent[];
@@ -133,6 +139,107 @@ export async function markIntroCompleted(): Promise<void> {
   await invokeExpedition("mark_intro", { introCompleted: true });
 }
 
+// The rows below are the sanctuary tables as the database stores them; the functions after them
+// build the app's types from them.
+
+interface RawUserExpedition {
+  id: string;
+  destination_id: string;
+  duration_key: DurationKey;
+  team: AchievementKey[];
+  started_at: string;
+  returns_at: string;
+  status: ExpeditionStatus;
+  outcome: FrozenOutcome | null;
+}
+
+interface RawCreatureBond {
+  achievement_key: AchievementKey;
+  bond_points: number;
+  bond_level: number;
+  updated_at: string;
+}
+
+interface RawBondEvent {
+  id: string;
+  achievement_key: AchievementKey;
+  source: BondEvent["source"];
+  points: number;
+  reason_code: string;
+  subject_id: string;
+  created_at: string;
+}
+
+interface RawUserDiscovery {
+  discovery_id: string;
+  expedition_id: string | null;
+  unlocked_at: string;
+}
+
+interface RawSanctuaryRow {
+  intro_completed: boolean;
+  visible_decoration_ids: string[];
+  last_celebrated_tier: number;
+  last_welcomed_expedition_id: string | null;
+}
+
+/** Builds an expedition from its database row. */
+function buildUserExpedition(row: RawUserExpedition): UserExpedition {
+  return {
+    id: row.id,
+    destinationId: row.destination_id,
+    durationKey: row.duration_key,
+    team: row.team,
+    startedAt: row.started_at,
+    returnsAt: row.returns_at,
+    status: row.status,
+    outcome: row.outcome,
+  };
+}
+
+/** Builds a creature bond from its database row. */
+function buildCreatureBond(row: RawCreatureBond): CreatureBond {
+  return {
+    achievementKey: row.achievement_key,
+    bondPoints: row.bond_points,
+    bondLevel: row.bond_level,
+    updatedAt: row.updated_at,
+  };
+}
+
+/** Builds a bond event from its database row. */
+function buildBondEvent(row: RawBondEvent): BondEvent {
+  return {
+    id: row.id,
+    achievementKey: row.achievement_key,
+    source: row.source,
+    points: row.points,
+    reasonCode: row.reason_code,
+    subjectId: row.subject_id,
+    createdAt: row.created_at,
+  };
+}
+
+/** Builds a found keepsake from its database row. */
+function buildUserDiscovery(row: RawUserDiscovery): UserDiscovery {
+  return {
+    discoveryId: row.discovery_id,
+    expeditionId: row.expedition_id,
+    unlockedAt: row.unlocked_at,
+  };
+}
+
+/** Builds the sanctuary settings from their database row. */
+function buildSanctuaryRow(row: RawSanctuaryRow): SanctuaryRow {
+  return {
+    introCompleted: row.intro_completed,
+    visibleDecorationIds: row.visible_decoration_ids,
+    lastCelebratedTier: row.last_celebrated_tier,
+    lastWelcomedExpeditionId: row.last_welcomed_expedition_id,
+  };
+}
+
+/** Reads the account's bonds, recent bond events, expeditions, keepsakes and sanctuary settings. */
 export async function fetchSanctuaryState(): Promise<SanctuaryState> {
   const user = await readSignedInUser();
 
@@ -171,10 +278,10 @@ export async function fetchSanctuaryState(): Promise<SanctuaryState> {
   if (sanctuary.error) throw sanctuary.error;
 
   return {
-    bonds: (bonds.data ?? []) as CreatureBond[],
-    events: (events.data ?? []) as BondEvent[],
-    expeditions: (expeditions.data ?? []) as UserExpedition[],
-    discoveries: (discoveries.data ?? []) as UserDiscovery[],
-    sanctuary: (sanctuary.data as SanctuaryRow | null) ?? null,
+    bonds: ((bonds.data ?? []) as RawCreatureBond[]).map(buildCreatureBond),
+    events: ((events.data ?? []) as RawBondEvent[]).map(buildBondEvent),
+    expeditions: ((expeditions.data ?? []) as RawUserExpedition[]).map(buildUserExpedition),
+    discoveries: ((discoveries.data ?? []) as RawUserDiscovery[]).map(buildUserDiscovery),
+    sanctuary: sanctuary.data ? buildSanctuaryRow(sanctuary.data as RawSanctuaryRow) : null,
   };
 }

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { EnrichedPlant, PlantSpecies } from "@/types";
+import type { PlantOverview, PlantSpecies } from "@/types";
 import { fetchPlantSpeciesDetail, searchPlantSpecies } from "@/services/plantSpeciesService";
 import { getErrorMessage } from "@/utils/error";
 
@@ -9,7 +9,7 @@ export interface PlantSpeciesOption {
   scientificName: string | null;
 }
 
-const hydrateFromSummary = (plant: EnrichedPlant): PlantSpecies | null => {
+const hydrateFromSummary = (plant: PlantOverview): PlantSpecies | null => {
   if (!plant.species) return null;
   return {
     ...plant.species,
@@ -17,8 +17,8 @@ const hydrateFromSummary = (plant: EnrichedPlant): PlantSpecies | null => {
     minEnvHumidity: null,
     maxEnvHumidity: null,
     sourceUpdatedAt: null,
-    createdAt: plant.created_at,
-    updatedAt: plant.created_at,
+    createdAt: plant.createdAt,
+    updatedAt: plant.createdAt,
   };
 };
 
@@ -57,7 +57,7 @@ export function usePlantSpeciesSelection({ opened }: UsePlantSpeciesSelectionPar
     setSpeciesError(null);
   }, []);
 
-  const initializeSpecies = useCallback((plant: EnrichedPlant | null) => {
+  const initializeSpecies = useCallback((plant: PlantOverview | null) => {
     if (plant) {
       const prefilledSpecies = hydrateFromSummary(plant);
       setSelectedSpecies(prefilledSpecies);
