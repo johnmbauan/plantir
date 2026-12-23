@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { fetchPlants } from "@/services/plantService";
+import { fetchPlant } from "@/services/plantService";
 import type { EnrichedPlant } from "@/types";
 
 /** Holds the plant to edit, or null when it is not in the person's list, and whether it loaded. */
@@ -18,9 +18,9 @@ export function usePlantForEditing(plantId: number) {
 
   useEffect(() => {
     let isCurrent = true;
-    fetchPlants().then(
-      (plants) => {
-        if (isCurrent) setState({ plant: plants.find((plant) => plant.id === plantId) ?? null, loadState: "ready" });
+    fetchPlant(plantId).then(
+      (plant) => {
+        if (isCurrent) setState({ plant, loadState: "ready" });
       },
       (error: unknown) => {
         console.error("Failed to load the plant:", error);

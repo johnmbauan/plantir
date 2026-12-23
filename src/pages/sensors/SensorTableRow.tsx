@@ -1,9 +1,9 @@
 import { Table, Group, Text, Anchor, Avatar, Tooltip, UnstyledButton } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 import type { Device, EnrichedPlant } from "@/types";
-import { formatInterval, relativeTime } from "@/utils/time";
+import { formatInterval, formatTimeAgo } from "@/utils/time";
 import { getBatteryTextColor } from "@/utils/readingColors";
-import { plantThumbnailUrl } from "@/utils/plantDisplay";
+import { getPlantThumbnailUrl } from "@/utils/plantDisplay";
 import { isDeviceCalibrated } from "@/utils/device";
 import FilterChip from "@/components/ui/FilterChip";
 import IconEdit from "@/components/ui/icons/IconEdit";
@@ -33,7 +33,7 @@ export default function SensorTableRow({
   const { t } = useTranslation();
   const calibrated = isDeviceCalibrated(device);
   const isSilent = plant?.statuses.includes("OFFLINE") ?? false;
-  const lastReading = relativeTime(plant?.lastMeasuredAt ?? null, t);
+  const lastReading = formatTimeAgo(plant?.lastMeasuredAt ?? null, t);
   const emptyCell = <Text size="sm" c="dimmed">—</Text>;
 
   return (
@@ -59,7 +59,7 @@ export default function SensorTableRow({
         {device.plantName && device.plantId != null ? (
           <UnstyledButton className="touch-target" onClick={() => onOpenPlant(device.plantId!)}>
             <Group gap="sm" wrap="nowrap">
-              <Avatar src={plant ? plantThumbnailUrl(plant) : null} radius="sm" size={36} alt="" aria-hidden>
+              <Avatar src={plant ? getPlantThumbnailUrl(plant) : null} radius="sm" size={36} alt="" aria-hidden>
                 {device.plantName.charAt(0).toUpperCase()}
               </Avatar>
               <Anchor size="sm" component="span">

@@ -24,7 +24,7 @@ vi.mock('@/services/deviceService', () => ({
   fetchDevices: (...args: unknown[]) => fetchDevices(...args),
 }));
 
-vi.mock('@/services/notificationService', () => ({
+vi.mock('@/services/plantSnoozeService', () => ({
   fetchRecentSnoozes: (...args: unknown[]) => fetchRecentSnoozes(...args),
   reportWatering: (...args: unknown[]) => reportWatering(...args),
   unsnoozeNotification: (...args: unknown[]) => unsnoozeNotification(...args),

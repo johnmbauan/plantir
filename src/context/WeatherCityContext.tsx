@@ -1,8 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import type { GeocodingResult, WeatherForecast } from "@/services/weatherService";
-import { UNNAMED_LOCATION, getWeatherForecast, reverseGeocode } from "@/services/weatherService";
-import { recordClientEvent, showUnlockToasts } from "@/services/achievementService";
-import { fetchSettings, updateWeatherLocation } from "@/services/notificationService";
+import { UNNAMED_LOCATION, fetchWeatherForecast, fetchPlaceName } from "@/services/weatherService";
+import { recordClientEventAndToastUnlocks } from "@/services/achievementService";
+import { fetchSettings, updateWeatherLocation } from "@/services/userSettingsService";
 import { markOnboardingStepComplete } from "@/services/onboardingService";
 import { useAuth } from "@/context/AuthContext";
 
@@ -70,7 +70,7 @@ export function WeatherCityProvider({ children }: { children: React.ReactNode })
     setLoading(true);
     setError(null);
     try {
-      const data = await getWeatherForecast(c.lat, c.lng);
+      const data = await fetchWeatherForecast(c.lat, c.lng);
       setForecast(data);
     } catch {
       setError("Could not load forecast.");
@@ -110,7 +110,7 @@ export function WeatherCityProvider({ children }: { children: React.ReactNode })
           let name = cached && sameCoords(cached, lat, lng) ? cached.name : null;
           if (!name) {
             try {
-              name = await reverseGeocode(lat, lng);
+              name = await fetchPlaceName(lat, lng);
             } catch {
               name = cached?.name ?? UNNAMED_LOCATION;
             }
@@ -164,9 +164,7 @@ export function WeatherCityProvider({ children }: { children: React.ReactNode })
       void updateWeatherLocation(newCity.lat, newCity.lng).catch((err) =>
         console.error("Failed to sync weather location:", err),
       );
-      void recordClientEvent("weather_city_set")
-        .then((newly) => showUnlockToasts(newly))
-        .catch((err) => console.error("Weather achievement event failed:", err));
+      void recordClientEventAndToastUnlocks("weather_city_set");
       void markOnboardingStepComplete("location").catch((err) =>
         console.error("Failed to record onboarding location step:", err),
       );

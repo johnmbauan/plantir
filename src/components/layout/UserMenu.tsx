@@ -14,7 +14,7 @@ import {
   isOnboardingRestoreAvailable,
   restoreOnboarding,
 } from "@/services/onboardingService";
-import { AVATARS_BUCKET, isStorageImageUrl, toThumbnailUrl } from "@/utils/imageVariants";
+import { AVATARS_BUCKET, getThumbnailOrOriginalUrl } from "@/utils/imageVariants";
 import { getProfileInitials } from "@/components/ui/LeafAvatar/getProfileInitials";
 
 export default function UserMenu() {
@@ -24,10 +24,7 @@ export default function UserMenu() {
   const email = session?.user.email;
   const { nickname, avatarUrl } = useProfile();
   const [showOnboardingItem, setShowOnboardingItem] = useState(false);
-  const avatarThumbUrl =
-    avatarUrl && isStorageImageUrl(avatarUrl, AVATARS_BUCKET)
-      ? (toThumbnailUrl(avatarUrl) ?? avatarUrl)
-      : avatarUrl;
+  const avatarThumbUrl = getThumbnailOrOriginalUrl(avatarUrl, AVATARS_BUCKET);
 
   useEffect(() => {
     if (!session) {

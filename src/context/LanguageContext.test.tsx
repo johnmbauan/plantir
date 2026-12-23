@@ -4,15 +4,15 @@ import { renderHook, waitFor, act } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import i18n from '@/i18n';
 import { readGuestLocale, writeGuestLocale } from '@/i18n/guestLocale';
-import type { NotificationSettings } from '@/services/notificationService';
+import type { NotificationSettings } from '@/services/userSettingsService';
 import { LanguageProvider, useLanguage } from './LanguageContext';
 
-vi.mock('@/services/notificationService', () => ({
+vi.mock('@/services/userSettingsService', () => ({
   fetchSettings: vi.fn(),
   updateLocale: vi.fn(),
 }));
 
-import { fetchSettings, updateLocale } from '@/services/notificationService';
+import { fetchSettings, updateLocale } from '@/services/userSettingsService';
 
 const mockFetchSettings = vi.mocked(fetchSettings);
 const mockUpdateLocale = vi.mocked(updateLocale);

@@ -5,7 +5,7 @@ import { renderWithProviders, screen, waitFor } from '@/test/render';
 import { buildSession } from '@/test/builders/session';
 import { mockSession, mockGetSession, resetSupabaseMocks, supabaseMock } from '@/test/mocks/supabase';
 import { GUEST_LOCALE_STORAGE_KEY, writeGuestLocale } from '@/i18n/guestLocale';
-import { updateLocale } from '@/services/notificationService';
+import { updateLocale } from '@/services/userSettingsService';
 import { clearPendingPasswordSetup, PASSWORD_REQUIREMENTS_MESSAGE } from '@/utils/passwordSetup';
 import SetPasswordPage from './SetPasswordPage';
 
@@ -21,7 +21,7 @@ vi.mock('react-router-dom', async () => {
   };
 });
 
-vi.mock('@/services/notificationService', () => ({
+vi.mock('@/services/userSettingsService', () => ({
   updateLocale: vi.fn(),
 }));
 

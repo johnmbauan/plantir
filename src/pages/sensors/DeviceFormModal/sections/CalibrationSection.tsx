@@ -2,10 +2,10 @@ import { Button, Group, Stack, Text, Title } from "@mantine/core";
 import { IconAdjustments } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import type { Device } from "@/types";
-import type { DeviceFormValues } from "@/services/deviceService";
+import type { DeviceInput } from "@/services/deviceService";
 
 interface Props {
-  calibration: DeviceFormValues["humidityConfig"];
+  calibration: DeviceInput["humidityConfig"];
   editingDevice: Device;
   onRecalibrate?: (device: Device) => void;
 }

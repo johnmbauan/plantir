@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { notifications } from '@mantine/notifications';
 import { renderWithProviders, screen, waitFor } from '@/test/render';
 import { buildSession } from '@/test/builders/session';
-import type { NotificationPreferences } from '@/services/notificationService';
+import type { NotificationPreferences } from '@/services/userSettingsService';
 import SettingsPage from './SettingsPage';
 
 const fetchSettings = vi.fn();
@@ -14,7 +14,7 @@ const { mockSetLocale, mockUseAuth } = vi.hoisted(() => ({
   mockUseAuth: vi.fn(),
 }));
 
-vi.mock('@/services/notificationService', () => ({
+vi.mock('@/services/userSettingsService', () => ({
   fetchSettings: (...args: unknown[]) => fetchSettings(...args),
 }));
 

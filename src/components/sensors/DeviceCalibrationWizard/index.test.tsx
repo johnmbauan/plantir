@@ -79,7 +79,7 @@ async function startCalibration(user: ReturnType<typeof userEvent.setup>) {
 
 async function reachDryReadingStep(user: ReturnType<typeof userEvent.setup>) {
   await startCalibration(user);
-  vi.mocked(deviceService.getLatestCalibrationReading).mockResolvedValue(connectivityReading);
+  vi.mocked(deviceService.fetchLatestCalibrationReading).mockResolvedValue(connectivityReading);
   await vi.advanceTimersByTimeAsync(2000);
   await waitFor(() => {
     expect(within(getDialog()).getByText(/Hold the black tip in open air/)).toBeInTheDocument();
@@ -93,9 +93,9 @@ describe('DeviceCalibrationWizard', () => {
     vi.setSystemTime(new Date('2026-07-06T11:58:00Z'));
     vi.spyOn(deviceService, 'startCalibrationMode').mockResolvedValue(undefined);
     vi.spyOn(deviceService, 'clearCalibrationMode').mockResolvedValue(undefined);
-    vi.spyOn(deviceService, 'getLatestCalibrationReading').mockResolvedValue(null);
+    vi.spyOn(deviceService, 'fetchLatestCalibrationReading').mockResolvedValue(null);
     vi.spyOn(deviceService, 'saveCalibrationValues').mockResolvedValue(undefined);
-    vi.spyOn(deviceService, 'isCalibrationModeActive').mockResolvedValue(true);
+    vi.spyOn(deviceService, 'fetchIsCalibrationModeActive').mockResolvedValue(true);
   });
 
   afterEach(() => {
@@ -210,7 +210,7 @@ describe('DeviceCalibrationWizard', () => {
 
     await startCalibration(user);
 
-    vi.mocked(deviceService.isCalibrationModeActive).mockResolvedValue(false);
+    vi.mocked(deviceService.fetchIsCalibrationModeActive).mockResolvedValue(false);
     await vi.advanceTimersByTimeAsync(2000);
 
     await waitFor(() => {
@@ -232,7 +232,7 @@ describe('DeviceCalibrationWizard', () => {
 
     await startCalibration(user);
 
-    vi.mocked(deviceService.isCalibrationModeActive).mockResolvedValue(false);
+    vi.mocked(deviceService.fetchIsCalibrationModeActive).mockResolvedValue(false);
     await vi.advanceTimersByTimeAsync(2000);
 
     await waitFor(() => {
@@ -265,7 +265,7 @@ describe('DeviceCalibrationWizard', () => {
 
     await reachDryReadingStep(user);
 
-    vi.mocked(deviceService.getLatestCalibrationReading).mockResolvedValue(invalidDryReading);
+    vi.mocked(deviceService.fetchLatestCalibrationReading).mockResolvedValue(invalidDryReading);
     await vi.advanceTimersByTimeAsync(2000);
 
     await waitFor(() => {
@@ -285,25 +285,25 @@ describe('DeviceCalibrationWizard', () => {
 
     await reachDryReadingStep(user);
 
-    vi.mocked(deviceService.getLatestCalibrationReading).mockResolvedValue(invalidDryReading);
+    vi.mocked(deviceService.fetchLatestCalibrationReading).mockResolvedValue(invalidDryReading);
     await vi.advanceTimersByTimeAsync(2000);
     await waitFor(() => {
       expect(within(getDialog()).getByText(/The tip reads as damp/)).toBeInTheDocument();
     });
 
-    vi.mocked(deviceService.getLatestCalibrationReading).mockResolvedValue(validDryReading);
+    vi.mocked(deviceService.fetchLatestCalibrationReading).mockResolvedValue(validDryReading);
     await vi.advanceTimersByTimeAsync(2000);
     await waitFor(() => {
       expect(within(getDialog()).getByText(/Lower the black tip into the glass/)).toBeInTheDocument();
     });
 
-    vi.mocked(deviceService.getLatestCalibrationReading).mockResolvedValue(invalidWetReading);
+    vi.mocked(deviceService.fetchLatestCalibrationReading).mockResolvedValue(invalidWetReading);
     await vi.advanceTimersByTimeAsync(2000);
     await waitFor(() => {
       expect(within(getDialog()).getByText(/Too deep. Raise it/)).toBeInTheDocument();
     });
 
-    vi.mocked(deviceService.getLatestCalibrationReading).mockResolvedValue(validWetReading);
+    vi.mocked(deviceService.fetchLatestCalibrationReading).mockResolvedValue(validWetReading);
     await vi.advanceTimersByTimeAsync(2000);
 
     await waitFor(() => {
@@ -325,13 +325,13 @@ describe('DeviceCalibrationWizard', () => {
 
     await reachDryReadingStep(user);
 
-    vi.mocked(deviceService.getLatestCalibrationReading).mockResolvedValue(validDryReading);
+    vi.mocked(deviceService.fetchLatestCalibrationReading).mockResolvedValue(validDryReading);
     await vi.advanceTimersByTimeAsync(2000);
     await waitFor(() => {
       expect(within(getDialog()).getByText(/Lower the black tip into the glass/)).toBeInTheDocument();
     });
 
-    vi.mocked(deviceService.getLatestCalibrationReading).mockResolvedValue(validWetReading);
+    vi.mocked(deviceService.fetchLatestCalibrationReading).mockResolvedValue(validWetReading);
     await vi.advanceTimersByTimeAsync(2000);
 
     await waitFor(() => {
@@ -350,13 +350,13 @@ describe('DeviceCalibrationWizard', () => {
     );
 
     await startCalibration(user);
-    vi.mocked(deviceService.getLatestCalibrationReading).mockResolvedValue(connectivityReading);
+    vi.mocked(deviceService.fetchLatestCalibrationReading).mockResolvedValue(connectivityReading);
     await vi.advanceTimersByTimeAsync(2000);
     await waitFor(() => {
       expect(within(getDialog()).getByText('Waiting for the first reading…')).toBeInTheDocument();
     });
 
-    vi.mocked(deviceService.getLatestCalibrationReading).mockResolvedValue(null);
+    vi.mocked(deviceService.fetchLatestCalibrationReading).mockResolvedValue(null);
     await vi.advanceTimersByTimeAsync(3 * 60 * 1000 + 2000);
 
     await waitFor(() => {
@@ -371,7 +371,7 @@ describe('DeviceCalibrationWizard', () => {
 
   async function reachWetReadingStep(user: ReturnType<typeof userEvent.setup>) {
     await reachDryReadingStep(user);
-    vi.mocked(deviceService.getLatestCalibrationReading).mockResolvedValue(validDryReading);
+    vi.mocked(deviceService.fetchLatestCalibrationReading).mockResolvedValue(validDryReading);
     await vi.advanceTimersByTimeAsync(2000);
     await waitFor(() => expect(within(getDialog()).getByText(/Lower the black tip into the glass/)).toBeInTheDocument());
   }
@@ -439,7 +439,7 @@ describe('DeviceCalibrationWizard', () => {
   it('logs poll errors without crashing', async () => {
     const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
-    vi.mocked(deviceService.getLatestCalibrationReading).mockRejectedValue(new Error('Poll failed'));
+    vi.mocked(deviceService.fetchLatestCalibrationReading).mockRejectedValue(new Error('Poll failed'));
 
     renderWithProviders(
       <DeviceCalibrationWizard opened onClose={onClose} deviceId={1} />,

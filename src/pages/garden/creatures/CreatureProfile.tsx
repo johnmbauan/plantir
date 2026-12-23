@@ -5,7 +5,7 @@ import type { AchievementKey, GardenVisualStage } from "@/constants/achievements
 import { BOND_LEVEL_THRESHOLDS, getBondProgress, getCreatureTalents } from "@domain/gardenCatalog";
 import type { AchievementDefinition, EarnedAchievement } from "@/services/achievementService";
 import type { BondEvent, CreatureBond, UserDiscovery, UserExpedition } from "@/services/expeditionService";
-import { achievementCopy } from "@/utils/achievementDisplay";
+import { getAchievementCopy } from "@/utils/achievementDisplay";
 import { joinNamesAsList } from "@/utils/text";
 import { getGardenBackdrop } from "@/components/garden/gardenBackdrop";
 import { GardenSprite } from "@/components/garden/GardenSprites";
@@ -241,7 +241,7 @@ export default function CreatureProfile({
         )}
 
         <Text size="sm" c="dimmed" className="creature-profile__moved-in">
-          {t("garden.profile.movedIn", { date: movedInDate, milestone: achievementCopy(creatureKey, definition).name })}
+          {t("garden.profile.movedIn", { date: movedInDate, milestone: getAchievementCopy(creatureKey, definition).name })}
         </Text>
       </div>
     </Modal>

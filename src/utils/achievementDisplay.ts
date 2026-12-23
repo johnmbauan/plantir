@@ -1,6 +1,6 @@
 import i18n from "@/i18n";
 
-export function achievementCopy(
+export function getAchievementCopy(
   key: string,
   fallback: { name?: string; description?: string } = {},
 ): { name: string; description: string } {

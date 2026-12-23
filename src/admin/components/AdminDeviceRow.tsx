@@ -8,7 +8,7 @@ import {
   batteryMantineColor,
   humidityMantineColor,
 } from "@/utils/readingColors";
-import { relativeTime } from "@/utils/time";
+import { formatTimeAgo } from "@/utils/time";
 
 interface AdminDeviceRowProps {
   device: AdminDevice;
@@ -69,7 +69,7 @@ export function AdminDeviceRow({ device, onOverrideCleared }: AdminDeviceRowProp
           : <Text size="sm" c="dimmed">{t("common.emDash")}</Text>}
       </Table.Td>
       <Table.Td>
-        <Text size="sm" c="dimmed">{relativeTime(device.lastSeenAt, t) ?? t("common.emDash")}</Text>
+        <Text size="sm" c="dimmed">{formatTimeAgo(device.lastSeenAt, t) ?? t("common.emDash")}</Text>
       </Table.Td>
       <Table.Td>
         <Stack gap={4}>

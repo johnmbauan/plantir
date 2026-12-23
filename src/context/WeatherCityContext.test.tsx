@@ -18,8 +18,7 @@ import {
 import { mockGeocodingResults, mockForecastResponse } from '@/test/msw/handlers';
 
 const mockUpdateWeatherLocation = vi.fn().mockResolvedValue(undefined);
-const mockRecordClientEvent = vi.fn().mockResolvedValue([]);
-const mockShowUnlockToasts = vi.fn();
+const mockRecordClientEventAndToastUnlocks = vi.fn().mockResolvedValue(undefined);
 
 const mockFetchSettings = vi.fn().mockResolvedValue(null);
 const mockMarkOnboardingStepComplete = vi.fn().mockResolvedValue({
@@ -27,14 +26,13 @@ const mockMarkOnboardingStepComplete = vi.fn().mockResolvedValue({
   dismissed: false,
 });
 
-vi.mock('@/services/notificationService', () => ({
+vi.mock('@/services/userSettingsService', () => ({
   fetchSettings: (...args: unknown[]) => mockFetchSettings(...args),
   updateWeatherLocation: (...args: unknown[]) => mockUpdateWeatherLocation(...args),
 }));
 
 vi.mock('@/services/achievementService', () => ({
-  recordClientEvent: (...args: unknown[]) => mockRecordClientEvent(...args),
-  showUnlockToasts: (...args: unknown[]) => mockShowUnlockToasts(...args),
+  recordClientEventAndToastUnlocks: (...args: unknown[]) => mockRecordClientEventAndToastUnlocks(...args),
 }));
 
 vi.mock('@/services/onboardingService', () => ({
@@ -59,9 +57,7 @@ describe('WeatherCityContext', () => {
     mockFetchSettings.mockReset();
     mockFetchSettings.mockResolvedValue(null);
     mockUpdateWeatherLocation.mockClear();
-    mockRecordClientEvent.mockClear();
-    mockShowUnlockToasts.mockClear();
-    mockRecordClientEvent.mockResolvedValue([]);
+    mockRecordClientEventAndToastUnlocks.mockClear();
     mockMarkOnboardingStepComplete.mockReset();
     mockMarkOnboardingStepComplete.mockResolvedValue({ newlyCompleted: true, dismissed: false });
   });
@@ -81,7 +77,7 @@ describe('WeatherCityContext', () => {
     expect(result.current.forecast).toBeNull();
     expect(result.current.loading).toBe(false);
     expect(mockUpdateWeatherLocation).not.toHaveBeenCalled();
-    expect(mockRecordClientEvent).not.toHaveBeenCalled();
+    expect(mockRecordClientEventAndToastUnlocks).not.toHaveBeenCalled();
 
     act(() => {
       result.current.ensureForecast();
@@ -117,10 +113,9 @@ describe('WeatherCityContext', () => {
       weatherCode: mockForecastResponse.daily.weather_code[0],
     });
     expect(mockUpdateWeatherLocation).toHaveBeenCalledWith(41.89, 12.49);
-    expect(mockRecordClientEvent).toHaveBeenCalledWith('weather_city_set');
+    expect(mockRecordClientEventAndToastUnlocks).toHaveBeenCalledWith('weather_city_set');
     expect(mockMarkOnboardingStepComplete).toHaveBeenCalledWith('location');
-    expect(mockRecordClientEvent).not.toHaveBeenCalledWith('notification_settings_saved');
-    expect(mockShowUnlockToasts).toHaveBeenCalled();
+    expect(mockRecordClientEventAndToastUnlocks).not.toHaveBeenCalledWith('notification_settings_saved');
   });
 
   it('starts with no city when localStorage is empty', () => {
@@ -201,21 +196,6 @@ describe('WeatherCityContext', () => {
   it('logs when weather location sync fails after selectCity', async () => {
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     mockUpdateWeatherLocation.mockRejectedValueOnce(new Error('sync failed'));
-
-    const { result } = renderHook(() => useWeatherCity(), { wrapper });
-
-    act(() => {
-      result.current.selectCity(mockGeocodingResults[0]);
-    });
-
-    await waitFor(() => expect(result.current.loading).toBe(false));
-    await waitFor(() => expect(consoleError).toHaveBeenCalled());
-    consoleError.mockRestore();
-  });
-
-  it('logs when weather achievement event fails after selectCity', async () => {
-    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    mockRecordClientEvent.mockRejectedValueOnce(new Error('achievement failed'));
 
     const { result } = renderHook(() => useWeatherCity(), { wrapper });
 

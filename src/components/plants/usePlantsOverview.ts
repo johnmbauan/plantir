@@ -5,7 +5,7 @@ import {
   fetchRecentSnoozes,
   reportWatering,
   unsnoozeNotification,
-} from "@/services/notificationService";
+} from "@/services/plantSnoozeService";
 import { fetchDevices } from "@/services/deviceService";
 import { fetchPlants, fetchRecentHumidityReadings } from "@/services/plantService";
 import { isDeviceCalibrated } from "@/utils/device";

@@ -1,13 +1,22 @@
 import { afterEach, describe, it, expect, vi } from 'vitest';
 import i18n from '@/i18n';
 import type { AppNotification } from '@/services/notificationService';
-import { formatNotificationCopy, formatNotificationSummary } from '@/utils/notificationDisplay';
+import {
+  formatNotificationCopy,
+  formatNotificationSummary,
+  getNotificationHref,
+  isGardenNotificationType,
+  isSanctuaryNotificationType,
+} from '@/utils/notificationDisplay';
 
 afterEach(async () => {
   await i18n.changeLanguage('en');
 });
 
-function wateringNotification(overrides: Partial<AppNotification> = {}): AppNotification {
+/** Holds a notification of one kind. */
+type NotificationOf<Type extends AppNotification['type']> = Extract<AppNotification, { type: Type }>;
+
+function wateringNotification(overrides: Partial<NotificationOf<'watering'>> = {}): NotificationOf<'watering'> {
   return {
     id: 'n-water',
     type: 'watering',
@@ -19,7 +28,7 @@ function wateringNotification(overrides: Partial<AppNotification> = {}): AppNoti
   };
 }
 
-function offlineNotification(overrides: Partial<AppNotification> = {}): AppNotification {
+function offlineNotification(overrides: Partial<NotificationOf<'offline'>> = {}): NotificationOf<'offline'> {
   return {
     id: 'n-offline',
     type: 'offline',
@@ -220,7 +229,7 @@ describe('formatNotificationCopy', () => {
           body: 'stored',
           payload: { kind: 'complete' },
           created_at: '2024-01-01T00:00:00Z',
-        }).title,
+        } as unknown as AppNotification).title,
       ).toBe(' reached ');
       expect(
         formatNotificationCopy({
@@ -230,7 +239,7 @@ describe('formatNotificationCopy', () => {
           body: 'stored',
           payload: { kind: 'complete' },
           created_at: '2024-01-01T00:00:00Z',
-        }).body,
+        } as unknown as AppNotification).body,
       ).toBe(' is ready to lead a story of their own.');
     });
 
@@ -260,7 +269,7 @@ describe('formatNotificationCopy', () => {
         body: 'Stored body',
         payload: { plantId: 1, plantName: 'Monstera', humidity: 10, imageUrl: null },
         created_at: '2024-01-01T00:00:00Z',
-      }),
+      } as unknown as AppNotification),
     ).toEqual({
       title: 'Stored title',
       body: 'Stored body',
@@ -315,5 +324,108 @@ describe('formatNotificationSummary', () => {
         }),
       ),
     ).toBe('Moisture reading: 18%');
+  });
+});
+
+describe('getNotificationHref', () => {
+  const watering = wateringNotification();
+
+  it('links watering alerts to the page of the plant', () => {
+    expect(getNotificationHref(watering)).toBe('/plants/1');
+  });
+
+  it('links an offline alert about one plant to that plant, which says what to do', () => {
+    const offline: AppNotification = {
+      ...watering,
+      id: 'n-2',
+      type: 'offline',
+      payload: { plants: [{ plantId: 1, plantName: 'Monstera', lastSeenAt: null }] },
+    };
+    expect(getNotificationHref(offline)).toBe('/plants/1');
+  });
+
+  it('links an offline alert about several plants to the offline plants', () => {
+    const offline: AppNotification = {
+      ...watering,
+      id: 'n-3',
+      type: 'offline',
+      payload: {
+        plants: [
+          { plantId: 1, plantName: 'Monstera', lastSeenAt: null },
+          { plantId: 2, plantName: 'Limone', lastSeenAt: null },
+        ],
+      },
+    };
+    expect(getNotificationHref(offline)).toBe('/plants?filter=OFFLINE');
+  });
+
+  it('links garden notices to the garden page', () => {
+    const returned: AppNotification = {
+      ...watering,
+      id: 'n-returned',
+      type: 'expedition_returned',
+      payload: { expeditionId: 'e1', destinationId: 'moss_lane' },
+    };
+    const bond: AppNotification = {
+      ...watering,
+      id: 'n-bond',
+      type: 'bond_level',
+      payload: { achievementKey: 'hello_my_name_is', bondLevel: 2 },
+    };
+    const personal: AppNotification = {
+      ...watering,
+      id: 'n-personal',
+      type: 'personal_expedition',
+      payload: { achievementKey: 'hello_my_name_is' },
+    };
+    expect(getNotificationHref(returned)).toBe('/garden');
+    expect(getNotificationHref(bond)).toBe('/garden');
+    expect(getNotificationHref(personal)).toBe('/garden');
+  });
+
+  it('links achievement notifications to the garden page', () => {
+    const achievement: AppNotification = {
+      ...watering,
+      id: 'n-achievement',
+      type: 'achievement',
+      payload: { achievementKey: 'hello_my_name_is', garden_element: 'sprout' },
+    };
+    expect(getNotificationHref(achievement)).toBe('/garden');
+  });
+
+  it('links onboarding congratulations to the Plants page', () => {
+    const onboarding: AppNotification = {
+      ...watering,
+      id: 'n-onboarding',
+      type: 'onboardingCompleted',
+      payload: { kind: 'complete' },
+    };
+    expect(getNotificationHref(onboarding)).toBe('/plants');
+  });
+});
+
+describe('isGardenNotificationType', () => {
+  it.each(['achievement', 'expedition_returned', 'bond_level', 'personal_expedition'] as const)(
+    'counts %s as Garden news',
+    (type) => {
+      expect(isGardenNotificationType(type)).toBe(true);
+    },
+  );
+
+  it.each(['watering', 'offline', 'onboardingCompleted'] as const)('does not count %s as Garden news', (type) => {
+    expect(isGardenNotificationType(type)).toBe(false);
+  });
+});
+
+describe('isSanctuaryNotificationType', () => {
+  it.each(['expedition_returned', 'bond_level', 'personal_expedition'] as const)(
+    'counts %s as sanctuary news',
+    (type) => {
+      expect(isSanctuaryNotificationType(type)).toBe(true);
+    },
+  );
+
+  it('does not count a badge, which its own action already shows', () => {
+    expect(isSanctuaryNotificationType('achievement')).toBe(false);
   });
 });

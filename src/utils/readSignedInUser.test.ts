@@ -6,37 +6,37 @@ import {
   mockGetSession,
   resetSupabaseMocks,
 } from '@/test/mocks/supabase';
-import { getSessionUser, requireUser } from './requireUser';
+import { readSessionUser, readSignedInUser } from './readSignedInUser';
 
-describe('requireUser', () => {
+describe('readSignedInUser', () => {
   beforeEach(() => {
     resetSupabaseMocks();
   });
 
   it('returns the session user when authenticated', async () => {
     const user = mockAuthenticatedUser({ id: 'u-42' });
-    await expect(requireUser()).resolves.toEqual(user);
+    await expect(readSignedInUser()).resolves.toEqual(user);
     expect(mockGetSession).toHaveBeenCalledOnce();
   });
 
   it('throws when there is no session', async () => {
     mockUnauthenticated();
-    await expect(requireUser()).rejects.toThrow('Not authenticated');
+    await expect(readSignedInUser()).rejects.toThrow('Not authenticated');
   });
 });
 
-describe('getSessionUser', () => {
+describe('readSessionUser', () => {
   beforeEach(() => {
     resetSupabaseMocks();
   });
 
   it('returns the session user when authenticated', async () => {
     const user = mockAuthenticatedUser({ id: 'u-7' });
-    await expect(getSessionUser()).resolves.toEqual(user);
+    await expect(readSessionUser()).resolves.toEqual(user);
   });
 
   it('returns null when there is no session', async () => {
     mockUnauthenticated();
-    await expect(getSessionUser()).resolves.toBeNull();
+    await expect(readSessionUser()).resolves.toBeNull();
   });
 });

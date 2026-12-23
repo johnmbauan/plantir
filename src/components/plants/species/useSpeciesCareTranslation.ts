@@ -1,11 +1,23 @@
 import { useEffect, useState } from "react";
 import { useLanguage } from "@/context/LanguageContext";
-import { fetchSpeciesTranslation, type SpeciesCareTranslation } from "@/services/plantSpeciesService";
+import { fetchSpeciesTranslation } from "@/services/plantSpeciesService";
+import type { SpeciesCare } from "@/types";
 
 /** Holds the care texts of a species in the person's language, and whether they are still being translated. */
 interface TranslatedSpeciesCare {
-  care: SpeciesCareTranslation;
+  care: SpeciesCare;
   isTranslating: boolean;
+}
+
+/** Gets the five care texts of a species, with null for any it does not have. */
+function getSpeciesCare(species: Partial<SpeciesCare>): SpeciesCare {
+  return {
+    sunlight: species.sunlight ?? null,
+    soil: species.soil ?? null,
+    watering: species.watering ?? null,
+    fertilization: species.fertilization ?? null,
+    pruning: species.pruning ?? null,
+  };
 }
 
 /**
@@ -13,10 +25,10 @@ interface TranslatedSpeciesCare {
  * The texts come in English; in another language they are translated, and stay in English when that fails.
  */
 export function useSpeciesCareTranslation(
-  species: SpeciesCareTranslation & { sourceSpeciesId?: string },
+  species: Partial<SpeciesCare> & { sourceSpeciesId?: string },
 ): TranslatedSpeciesCare {
   const { locale } = useLanguage();
-  const [translation, setTranslation] = useState<SpeciesCareTranslation | null>(null);
+  const [translation, setTranslation] = useState<SpeciesCare | null>(null);
   const [isTranslating, setIsTranslating] = useState(false);
   const sourceSpeciesId = species.sourceSpeciesId;
 
@@ -43,5 +55,5 @@ export function useSpeciesCareTranslation(
   }, [sourceSpeciesId, locale]);
 
   const isTranslated = locale !== "en" && sourceSpeciesId && translation;
-  return { care: isTranslated ? translation : species, isTranslating };
+  return { care: isTranslated ? translation : getSpeciesCare(species), isTranslating };
 }

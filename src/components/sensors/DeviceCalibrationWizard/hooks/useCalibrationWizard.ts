@@ -4,9 +4,9 @@ import { notifications } from "@mantine/notifications";
 import {
   startCalibrationMode,
   clearCalibrationMode,
-  getLatestCalibrationReading,
+  fetchLatestCalibrationReading,
   saveCalibrationValues,
-  isCalibrationModeActive,
+  fetchIsCalibrationModeActive,
 } from "@/services/deviceService";
 import type { CalibrationReading } from "@/types";
 import { getErrorMessage } from "@/utils/error";
@@ -170,7 +170,7 @@ export function useCalibrationWizard({ opened, deviceId, onClose, onCalibrated }
 
       try {
         if (calibrationStartedRef.current) {
-          const active = await isCalibrationModeActive(deviceId);
+          const active = await fetchIsCalibrationModeActive(deviceId);
           if (!active) {
             window.clearInterval(intervalId);
             setCalibrationExpired(true);
@@ -179,7 +179,7 @@ export function useCalibrationWizard({ opened, deviceId, onClose, onCalibrated }
         }
 
         const since = pollingSinceRef.current ?? pollingSince;
-        const reading = await getLatestCalibrationReading(deviceId, since);
+        const reading = await fetchLatestCalibrationReading(deviceId, since);
         if (!reading) return;
 
         await handlePolledReading(reading, intervalId);

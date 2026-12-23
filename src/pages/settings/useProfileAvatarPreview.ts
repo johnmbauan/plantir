@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from "react";
-import { AVATARS_BUCKET, isStorageImageUrl, toThumbnailUrl } from "@/utils/imageVariants";
+import { AVATARS_BUCKET, getThumbnailOrOriginalUrl } from "@/utils/imageVariants";
 
 export interface ProfileAvatarPreview {
   /** Small surfaces (leaf avatar). */
@@ -33,10 +33,5 @@ export function useProfileAvatarPreview(
     return { leafSrc: null, expandSrc: null };
   }
 
-  const leafSrc =
-    isStorageImageUrl(savedAvatarUrl, AVATARS_BUCKET)
-      ? (toThumbnailUrl(savedAvatarUrl) ?? savedAvatarUrl)
-      : savedAvatarUrl;
-
-  return { leafSrc, expandSrc: savedAvatarUrl };
+  return { leafSrc: getThumbnailOrOriginalUrl(savedAvatarUrl, AVATARS_BUCKET), expandSrc: savedAvatarUrl };
 }

@@ -5,9 +5,9 @@ import { Trans, useTranslation } from "react-i18next";
 import type { EnrichedPlant } from "@/types";
 import { getMoistureBarColor } from "@/constants/plantStatus";
 import { buildPlantEditPath } from "@/constants/routes";
-import { speciesLabel } from "@/utils/plantDisplay";
+import { getSpeciesName } from "@/utils/plantDisplay";
 import { capitalizeFirstLetter } from "@/utils/text";
-import { relativeTime } from "@/utils/time";
+import { formatTimeAgo } from "@/utils/time";
 import type { WateringReport } from "@/utils/wateringReport";
 import HumidityBar from "@/components/plants/HumidityBar";
 import PlantSensorNote from "@/components/plants/PlantSensorNote";
@@ -29,7 +29,7 @@ interface PlantPageSummaryProps {
 
 /** Names the species of the plant and says when it is kept outdoors, or returns null when there is nothing to say. */
 function getPlantSubtitle(plant: EnrichedPlant, t: Translate): string | null {
-  const species = speciesLabel(plant);
+  const species = getSpeciesName(plant);
   if (species && plant.is_outdoor) return t("plantPage.speciesOutdoors", { species: capitalizeFirstLetter(species) });
   if (species) return capitalizeFirstLetter(species);
   if (plant.is_outdoor) return t("plantPage.outdoors");
@@ -48,7 +48,7 @@ function PlantReading({ plant }: { plant: EnrichedPlant }) {
   if (plant.deviceId == null) return null;
   if (plant.humidityPercent == null) return <p className="plant-page__reading">{t("plantPage.noReadingYet")}</p>;
 
-  const time = relativeTime(plant.lastMeasuredAt, t);
+  const time = formatTimeAgo(plant.lastMeasuredAt, t);
   return (
     <p className="plant-page__reading">
       <Trans

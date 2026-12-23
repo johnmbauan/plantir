@@ -5,8 +5,11 @@ import { useTelegramLinking } from './useTelegramLinking';
 const createTelegramLink = vi.fn();
 const fetchSettings = vi.fn();
 
-vi.mock('@/services/notificationService', () => ({
+vi.mock('@/services/telegramService', () => ({
   createTelegramLink: (...args: unknown[]) => createTelegramLink(...args),
+}));
+
+vi.mock('@/services/userSettingsService', () => ({
   fetchSettings: (...args: unknown[]) => fetchSettings(...args),
 }));
 

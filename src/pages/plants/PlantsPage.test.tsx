@@ -20,8 +20,7 @@ vi.mock('@/components/plants/usePlantsOverview', () => ({
 }));
 
 vi.mock('@/services/achievementService', () => ({
-  recordDashboardVisit: vi.fn().mockResolvedValue([]),
-  showUnlockToasts: vi.fn(),
+  recordDashboardVisitAndToastUnlocks: vi.fn().mockResolvedValue(undefined),
 }));
 
 vi.mock('./WeatherWidget', () => ({
@@ -128,6 +127,11 @@ describe('PlantsPage', () => {
           maxSoilMoisture: 60,
           minTemperatureCelsius: 18,
           maxTemperatureCelsius: 30,
+          sunlight: null,
+          soil: null,
+          watering: null,
+          fertilization: null,
+          pruning: null,
         },
       }),
     ] });

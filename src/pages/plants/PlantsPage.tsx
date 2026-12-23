@@ -9,7 +9,7 @@ import WeatherWidget from "./WeatherWidget";
 import OnboardingChecklist from "./OnboardingChecklist";
 import { isPlantStatus } from "@/constants/plantStatus";
 import { buildPlantPagePath } from "@/constants/routes";
-import { recordDashboardVisit, showUnlockToasts } from "@/services/achievementService";
+import { recordDashboardVisitAndToastUnlocks } from "@/services/achievementService";
 import { usePlantsOverview } from "@/components/plants/usePlantsOverview";
 import { usePlantDialog } from "@/components/plants/usePlantDialog";
 import PlantActionDialogs from "@/components/plants/PlantActionDialogs";
@@ -74,9 +74,7 @@ export default function PlantsPage() {
   }, []);
 
   useEffect(() => {
-    void recordDashboardVisit()
-      .then((newly) => showUnlockToasts(newly))
-      .catch((err) => console.error("Dashboard achievement visit failed:", err));
+    void recordDashboardVisitAndToastUnlocks();
   }, []);
 
   // The getting started list links here to add the first plant.

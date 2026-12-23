@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { lookupTelegramChat, type TelegramChatInfo, type TelegramLookupErrorCode } from "@/services/notificationService";
+import { lookupTelegramChat, type TelegramChatInfo, type TelegramLookupErrorCode } from "@/services/telegramService";
 
 const DEBOUNCE_MS = 600;
 

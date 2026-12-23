@@ -3,10 +3,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildPlant } from '@/test/builders/plant';
 import { usePlantForEditing } from './usePlantForEditing';
 
-const fetchPlants = vi.fn();
+const fetchPlant = vi.fn();
 
 vi.mock('@/services/plantService', () => ({
-  fetchPlants: (...args: unknown[]) => fetchPlants(...args),
+  fetchPlant: (...args: unknown[]) => fetchPlant(...args),
 }));
 
 const monstera = buildPlant({ id: 3, name: 'Monstera' });
@@ -18,18 +18,19 @@ describe('usePlantForEditing', () => {
   });
 
   it('loads the plant once', async () => {
-    fetchPlants.mockResolvedValue([buildPlant({ id: 1 }), monstera]);
+    fetchPlant.mockResolvedValue(monstera);
 
     const { result } = renderHook(() => usePlantForEditing(3));
 
     expect(result.current.loadState).toBe('loading');
     await waitFor(() => expect(result.current.loadState).toBe('ready'));
     expect(result.current.plant).toBe(monstera);
-    expect(fetchPlants).toHaveBeenCalledTimes(1);
+    expect(fetchPlant).toHaveBeenCalledTimes(1);
+    expect(fetchPlant).toHaveBeenCalledWith(3);
   });
 
   it('gives no plant when it is not in the list', async () => {
-    fetchPlants.mockResolvedValue([monstera]);
+    fetchPlant.mockResolvedValue(null);
 
     const { result } = renderHook(() => usePlantForEditing(99));
 
@@ -38,7 +39,7 @@ describe('usePlantForEditing', () => {
   });
 
   it('says the load failed, and tries again on request', async () => {
-    fetchPlants.mockRejectedValueOnce(new Error('Down')).mockResolvedValue([monstera]);
+    fetchPlant.mockRejectedValueOnce(new Error('Down')).mockResolvedValue(monstera);
     const { result } = renderHook(() => usePlantForEditing(3));
     await waitFor(() => expect(result.current.loadState).toBe('failed'));
 

@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import { useLanguage } from "@/context/LanguageContext";
-import { fetchSettings, type NotificationPreferences } from "@/services/notificationService";
+import { fetchSettings, type NotificationPreferences } from "@/services/userSettingsService";
 import { markOnboardingStepComplete } from "@/services/onboardingService";
 import { getErrorMessage } from "@/utils/error";
 import NotificationChoices from "./NotificationChoices";

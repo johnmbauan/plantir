@@ -4,9 +4,9 @@ import { useTranslation } from "react-i18next";
 import type { EnrichedPlant, PlantSnooze } from "@/types";
 import { getMoistureBarColor } from "@/constants/plantStatus";
 import { capitalizeFirstLetter } from "@/utils/text";
-import { relativeTime } from "@/utils/time";
+import { formatTimeAgo } from "@/utils/time";
 import { getBatteryTextColor } from "@/utils/readingColors";
-import { plantThumbnailUrl } from "@/utils/plantDisplay";
+import { getPlantThumbnailUrl } from "@/utils/plantDisplay";
 import type { WateringReport } from "@/utils/wateringReport";
 import HumidityBar from "@/components/plants/HumidityBar";
 import PlantSensorNote from "@/components/plants/PlantSensorNote";
@@ -111,9 +111,9 @@ function PlantLeaderboardRow({
 }) {
   const { t } = useTranslation();
   const barColor = getMoistureBarColor(plant.statuses);
-  const timeAgo = relativeTime(plant.lastMeasuredAt, t);
+  const timeAgo = formatTimeAgo(plant.lastMeasuredAt, t);
   const readingStale = isReadingStale(plant);
-  const thumbUrl = plantThumbnailUrl(plant);
+  const thumbUrl = getPlantThumbnailUrl(plant);
 
   return (
     <div

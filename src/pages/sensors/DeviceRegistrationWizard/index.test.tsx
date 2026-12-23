@@ -10,7 +10,7 @@ import { useAuth } from '@/context/AuthContext';
 import DeviceRegistrationWizard from './index';
 
 const createPairingBundle = vi.fn();
-const pollPairingToken = vi.fn();
+const fetchPairingTokenStatus = vi.fn();
 const onClose = vi.fn();
 const onRegistered = vi.fn();
 const onFinished = vi.fn();
@@ -18,7 +18,7 @@ const onCalibrated = vi.fn();
 
 vi.mock('@/services/deviceService', () => ({
   createPairingBundle: (...args: unknown[]) => createPairingBundle(...args),
-  pollPairingToken: (...args: unknown[]) => pollPairingToken(...args),
+  fetchPairingTokenStatus: (...args: unknown[]) => fetchPairingTokenStatus(...args),
 }));
 
 vi.mock('@/components/sensors/DeviceCalibrationWizard', () => ({
@@ -70,7 +70,7 @@ describe('DeviceRegistrationWizard', () => {
       bundle: 'setup-code',
       expiresAt: '2026-07-06T14:00:00Z',
     });
-    pollPairingToken.mockResolvedValue({ used: false, failed: false });
+    fetchPairingTokenStatus.mockResolvedValue({ used: false, failed: false });
   });
 
   afterEach(() => {
@@ -207,7 +207,7 @@ describe('DeviceRegistrationWizard', () => {
 
   it('advances to completed step when pairing succeeds', async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
-    pollPairingToken.mockResolvedValue({
+    fetchPairingTokenStatus.mockResolvedValue({
       used: true,
       serialNumber: 'SN-NEW',
       deviceId: 42,
@@ -233,7 +233,7 @@ describe('DeviceRegistrationWizard', () => {
 
   it('shows device-owned error when registration fails', async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
-    pollPairingToken.mockResolvedValue({
+    fetchPairingTokenStatus.mockResolvedValue({
       used: false,
       failed: true,
       failureReason: 'device_owned_by_another_user',
@@ -258,7 +258,7 @@ describe('DeviceRegistrationWizard', () => {
 
   it('shows generic error when registration fails', async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
-    pollPairingToken.mockResolvedValue({ used: false, failed: true });
+    fetchPairingTokenStatus.mockResolvedValue({ used: false, failed: true });
 
     renderWithProviders(
       <DeviceRegistrationWizard
@@ -316,11 +316,11 @@ describe('DeviceRegistrationWizard', () => {
       expect(within(getDialog()).getByRole('button', { name: 'Keep waiting' })).toBeInTheDocument();
     });
 
-    pollPairingToken.mockClear();
+    fetchPairingTokenStatus.mockClear();
     await user.click(within(getDialog()).getByRole('button', { name: 'Keep waiting' }));
     await vi.advanceTimersByTimeAsync(2000);
 
-    expect(pollPairingToken).toHaveBeenCalled();
+    expect(fetchPairingTokenStatus).toHaveBeenCalled();
   });
 
   it('returns to the setup code when making a new one', async () => {
@@ -353,7 +353,7 @@ describe('DeviceRegistrationWizard', () => {
 
   it('opens calibration wizard after registration completes', async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
-    pollPairingToken.mockResolvedValue({
+    fetchPairingTokenStatus.mockResolvedValue({
       used: true,
       serialNumber: 'SN-NEW',
       deviceId: 42,
@@ -385,7 +385,7 @@ describe('DeviceRegistrationWizard', () => {
 
   it('skips calibration and closes on completed step', async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
-    pollPairingToken.mockResolvedValue({
+    fetchPairingTokenStatus.mockResolvedValue({
       used: true,
       serialNumber: 'SN-NEW',
       deviceId: 42,
@@ -460,7 +460,7 @@ describe('DeviceRegistrationWizard', () => {
 
   it('shows poll error message when polling fails', async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
-    pollPairingToken.mockRejectedValue(new Error('Network error'));
+    fetchPairingTokenStatus.mockRejectedValue(new Error('Network error'));
 
     renderWithProviders(
       <DeviceRegistrationWizard
@@ -481,7 +481,7 @@ describe('DeviceRegistrationWizard', () => {
 
   it('disables calibrate button when device id is missing', async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
-    pollPairingToken.mockResolvedValue({
+    fetchPairingTokenStatus.mockResolvedValue({
       used: true,
       serialNumber: 'SN-NEW',
       deviceId: undefined,
@@ -506,7 +506,7 @@ describe('DeviceRegistrationWizard', () => {
 
   it('closes nested calibration wizard', async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
-    pollPairingToken.mockResolvedValue({
+    fetchPairingTokenStatus.mockResolvedValue({
       used: true,
       serialNumber: 'SN-NEW',
       deviceId: 42,
@@ -624,7 +624,7 @@ describe('DeviceRegistrationWizard', () => {
 
     it('forgets the saved progress once the sensor is registered', async () => {
       const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
-      pollPairingToken.mockResolvedValue({ used: true, serialNumber: 'SN-NEW', deviceId: 42 });
+      fetchPairingTokenStatus.mockResolvedValue({ used: true, serialNumber: 'SN-NEW', deviceId: 42 });
       renderSignedInWizard();
       await screen.findByRole('dialog', { name: 'Set up a sensor' });
       await advanceToWaiting(user);

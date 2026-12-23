@@ -1,40 +1,35 @@
 import { describe, it, expect } from 'vitest';
-import { buildPlant } from '@/test/builders/plant';
+import { buildPlant, buildSpeciesSummary } from '@/test/builders/plant';
 import type { PlantSpeciesSummary } from '@/types';
-import { plantThumbnailUrl, speciesLabel } from '@/utils/plantDisplay';
+import { getPlantThumbnailUrl, getSpeciesName } from '@/utils/plantDisplay';
 
+/** Builds a species with a photo from the catalogue. */
 function buildSpecies(overrides: Partial<PlantSpeciesSummary> = {}): PlantSpeciesSummary {
-  return {
-    id: 10,
+  return buildSpeciesSummary({
     source: 'perenual',
     sourceSpeciesId: '42',
-    scientificName: 'Monstera deliciosa',
     displayName: 'Swiss cheese plant',
     imageUrl: 'https://cdn/species.jpg',
-    minSoilMoisture: null,
-    maxSoilMoisture: null,
-    minTemperatureCelsius: null,
-    maxTemperatureCelsius: null,
     ...overrides,
-  };
+  });
 }
 
-describe('speciesLabel', () => {
+describe('getSpeciesName', () => {
   it('returns null when species is missing', () => {
-    expect(speciesLabel(buildPlant({ species: undefined }))).toBeNull();
+    expect(getSpeciesName(buildPlant({ species: undefined }))).toBeNull();
   });
 
   it('prefers displayName, then scientificName, then sourceSpeciesId', () => {
-    expect(speciesLabel(buildPlant({ species: buildSpecies() }))).toBe('Swiss cheese plant');
+    expect(getSpeciesName(buildPlant({ species: buildSpecies() }))).toBe('Swiss cheese plant');
     expect(
-      speciesLabel(
+      getSpeciesName(
         buildPlant({
           species: buildSpecies({ displayName: null, scientificName: 'Ficus lyrata' }),
         }),
       ),
     ).toBe('Ficus lyrata');
     expect(
-      speciesLabel(
+      getSpeciesName(
         buildPlant({
           species: buildSpecies({
             displayName: null,
@@ -47,10 +42,10 @@ describe('speciesLabel', () => {
   });
 });
 
-describe('plantThumbnailUrl', () => {
+describe('getPlantThumbnailUrl', () => {
   it('prefers a plant Storage thumbnail over species image', () => {
     expect(
-      plantThumbnailUrl(
+      getPlantThumbnailUrl(
         buildPlant({
           image_url:
             'https://x.supabase.co/storage/v1/object/public/plant-images/user/abc.jpg',
@@ -62,7 +57,7 @@ describe('plantThumbnailUrl', () => {
 
   it('leaves non-storage plant URLs unchanged', () => {
     expect(
-      plantThumbnailUrl(
+      getPlantThumbnailUrl(
         buildPlant({
           image_url: 'https://cdn/plant.jpg',
           species: buildSpecies({ imageUrl: 'https://cdn/species.jpg' }),
@@ -73,13 +68,13 @@ describe('plantThumbnailUrl', () => {
 
   it('falls back to species image, then null', () => {
     expect(
-      plantThumbnailUrl(
+      getPlantThumbnailUrl(
         buildPlant({
           image_url: null,
           species: buildSpecies({ imageUrl: 'https://cdn/species.jpg' }),
         }),
       ),
     ).toBe('https://cdn/species.jpg');
-    expect(plantThumbnailUrl(buildPlant({ image_url: null, species: null }))).toBeNull();
+    expect(getPlantThumbnailUrl(buildPlant({ image_url: null, species: null }))).toBeNull();
   });
 });

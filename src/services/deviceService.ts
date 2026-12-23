@@ -1,9 +1,11 @@
 import supabase from "@/supabase";
 import type { CalibrationReading, Device, DeviceType, HumidityConfig, PairingBundle, PairingPollResult } from "@/types";
 import { evaluateAndToastUnlocks } from "@/services/achievementService";
-import { requireUser } from "@/utils/requireUser";
+import { invokeEdgeFunction } from "@/services/edgeFunctionClient";
+import { readSignedInUser } from "@/utils/readSignedInUser";
 
-interface RawDevice {
+/** Holds a device row as the devices query returns it, with its plant name and sensor settings. */
+interface RawDeviceWithConfig {
   id: number;
   serialNumber: string;
   plantId: number | null;
@@ -12,7 +14,8 @@ interface RawDevice {
   humidity_sensors_config: Omit<HumidityConfig, "deviceId">[];
 }
 
-function enrichDevice(raw: RawDevice): Device {
+/** Builds the app's device from its database row. */
+function buildDevice(raw: RawDeviceWithConfig): Device {
   const config = raw.humidity_sensors_config?.[0] ?? null;
   return {
     id: raw.id,
@@ -24,32 +27,38 @@ function enrichDevice(raw: RawDevice): Device {
   };
 }
 
+/** Reads the signed-in account's devices with their plants and sensor settings. */
 export async function fetchDevices(): Promise<Device[]> {
-  const user = await requireUser();
+  const user = await readSignedInUser();
 
   const { data, error } = await supabase
     .from("devices")
     .select(
       `id, serialNumber, plantId, type,
        plants(name),
-       humidity_sensors_config(id, minHumidityThreshold, airValue, waterValue, sleepDurationSeconds, calibrated_at)`,
+       humidity_sensors_config(id, minHumidityThreshold, airValue, waterValue, sleepDurationSeconds, calibrationModeStartedAt, calibrated_at)`,
     )
     .eq("user_id", user.id);
 
   if (error) throw error;
 
-  return (data as unknown as RawDevice[]).map(enrichDevice);
+  return (data as unknown as RawDeviceWithConfig[]).map(buildDevice);
 }
 
-export interface DeviceFormValues {
+/** Holds what a person enters to add or change a device. */
+export interface DeviceInput {
   serialNumber: string;
   plantId: number | null;
   type: DeviceType;
   humidityConfig: Omit<HumidityConfig, "id" | "deviceId" | "calibrationModeStartedAt">;
 }
 
-export async function createDevice(values: DeviceFormValues): Promise<{ id: number }> {
-  const user = await requireUser();
+/**
+ * Creates a device for the signed-in account, with its sensor settings when it is a humidity
+ * sensor. When the settings cannot be saved, the device is removed again.
+ */
+export async function createDevice(values: DeviceInput): Promise<{ id: number }> {
+  const user = await readSignedInUser();
 
   const { data: device, error: deviceError } = await supabase
     .from("devices")
@@ -65,7 +74,7 @@ export async function createDevice(values: DeviceFormValues): Promise<{ id: numb
       .insert([{ ...values.humidityConfig, deviceId: device.id }]);
 
     if (configError) {
-      // Compensate: remove the device so we don't leave an orphan row
+      // Removes the device again, so no device is left without its settings.
       await supabase.from("devices").delete().eq("id", device.id);
       throw configError;
     }
@@ -75,8 +84,9 @@ export async function createDevice(values: DeviceFormValues): Promise<{ id: numb
   return { id: device.id };
 }
 
-export async function updateDevice(id: number, values: DeviceFormValues): Promise<void> {
-  const user = await requireUser();
+/** Updates a device of the signed-in account, creating its sensor settings when it has none yet. */
+export async function updateDevice(id: number, values: DeviceInput): Promise<void> {
+  const user = await readSignedInUser();
 
   const { error: deviceError } = await supabase
     .from("devices")
@@ -87,11 +97,13 @@ export async function updateDevice(id: number, values: DeviceFormValues): Promis
   if (deviceError) throw deviceError;
 
   if (values.type === "humidity") {
-    const { data: existing } = await supabase
+    const { data: existing, error: existingError } = await supabase
       .from("humidity_sensors_config")
       .select("id")
       .eq("deviceId", id)
       .maybeSingle();
+
+    if (existingError) throw existingError;
 
     if (existing) {
       const { error: configError } = await supabase
@@ -111,31 +123,26 @@ export async function updateDevice(id: number, values: DeviceFormValues): Promis
   void evaluateAndToastUnlocks();
 }
 
+/** Deletes a device of the signed-in account. */
 export async function deleteDevice(id: number): Promise<void> {
-  const user = await requireUser();
+  const user = await readSignedInUser();
 
   const { error } = await supabase.from("devices").delete().eq("id", id).eq("user_id", user.id);
   if (error) throw error;
 }
 
+/** Creates the setup code a new sensor reads to join the account, optionally for a given plant. */
 export async function createPairingBundle(plantId?: number | null): Promise<PairingBundle> {
-  const { data, error } = await supabase.functions.invoke("create-device-pairing", {
-    body: { plantId: plantId ?? null },
+  const result = await invokeEdgeFunction<Partial<PairingBundle> | null>("create-device-pairing", {
+    plantId: plantId ?? null,
   });
-
-  if (error) throw error;
-  if (!data || typeof data !== "object" || !("bundle" in data)) {
-    throw new Error("Failed to create pairing bundle");
-  }
-
-  const result = data as PairingBundle;
-  if (!result.tokenId || !result.bundle || !result.expiresAt) {
+  if (!result?.tokenId || !result.bundle || !result.expiresAt) {
     throw new Error("Invalid pairing bundle response");
   }
-
-  return result;
+  return result as PairingBundle;
 }
 
+/** Tells the sensor to send raw readings for calibration, from now on. */
 export async function startCalibrationMode(deviceId: number): Promise<void> {
   const { error } = await supabase
     .from("humidity_sensors_config")
@@ -145,6 +152,7 @@ export async function startCalibrationMode(deviceId: number): Promise<void> {
   if (error) throw error;
 }
 
+/** Tells the sensor to stop sending raw readings for calibration. */
 export async function clearCalibrationMode(deviceId: number): Promise<void> {
   const { error } = await supabase
     .from("humidity_sensors_config")
@@ -154,7 +162,8 @@ export async function clearCalibrationMode(deviceId: number): Promise<void> {
   if (error) throw error;
 }
 
-export async function isCalibrationModeActive(deviceId: number): Promise<boolean> {
+/** Reads whether the sensor is currently asked to send raw readings for calibration. */
+export async function fetchIsCalibrationModeActive(deviceId: number): Promise<boolean> {
   const { data, error } = await supabase
     .from("humidity_sensors_config")
     .select("calibrationModeStartedAt")
@@ -165,7 +174,8 @@ export async function isCalibrationModeActive(deviceId: number): Promise<boolean
   return data?.calibrationModeStartedAt != null;
 }
 
-export async function getLatestCalibrationReading(
+/** Reads the sensor's latest raw calibration reading after the given time, or null when there is none. */
+export async function fetchLatestCalibrationReading(
   deviceId: number,
   since: string,
 ): Promise<CalibrationReading | null> {
@@ -182,6 +192,10 @@ export async function getLatestCalibrationReading(
   return data as CalibrationReading | null;
 }
 
+/**
+ * Saves the sensor's dry and wet readings, ends calibration mode and removes the raw readings it
+ * sent meanwhile.
+ */
 export async function saveCalibrationValues(
   deviceId: number,
   airValue: number,
@@ -208,7 +222,8 @@ export async function saveCalibrationValues(
   void evaluateAndToastUnlocks();
 }
 
-export async function pollPairingToken(tokenId: string): Promise<PairingPollResult> {
+/** Reads whether a sensor has used the setup code yet, and how that went. */
+export async function fetchPairingTokenStatus(tokenId: string): Promise<PairingPollResult> {
   const { data, error } = await supabase
     .from("device_pairing_tokens")
     .select("used_at, registered_device_id, registered_serial_number, failed_at, failure_reason")

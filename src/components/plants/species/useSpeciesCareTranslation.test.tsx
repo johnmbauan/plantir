@@ -11,13 +11,14 @@ vi.mock('@/services/plantSpeciesService', () => ({
 }));
 
 const englishCare = {
-  soil: 'Well draining',
   sunlight: 'Bright indirect',
+  soil: 'Well draining',
   watering: 'Keep slightly moist',
   fertilization: null,
   pruning: null,
-  sourceSpeciesId: 'monstera_deliciosa',
 };
+
+const englishSpecies = { ...englishCare, sourceSpeciesId: 'monstera_deliciosa' };
 
 const italianCare = {
   soil: 'Ben drenato',
@@ -28,7 +29,7 @@ const italianCare = {
 };
 
 /** Renders the hook for a person who reads the app in the given language. */
-function renderInLanguage(locale: 'en' | 'it', species = englishCare) {
+function renderInLanguage(locale: 'en' | 'it', species: Record<string, string | null> = englishSpecies) {
   const wrapper = ({ children }: { children: ReactNode }) => (
     <LanguageContext.Provider value={{ locale, setLocale: async () => {} }}>{children}</LanguageContext.Provider>
   );
@@ -68,9 +69,21 @@ describe('useSpeciesCareTranslation', () => {
   });
 
   it('does not translate a species it cannot name', () => {
-    const { result } = renderInLanguage('it', { ...englishCare, sourceSpeciesId: '' });
+    const { result } = renderInLanguage('it', { ...englishSpecies, sourceSpeciesId: '' });
 
-    expect(result.current).toEqual({ care: { ...englishCare, sourceSpeciesId: '' }, isTranslating: false });
+    expect(result.current).toEqual({ care: englishCare, isTranslating: false });
     expect(fetchSpeciesTranslation).not.toHaveBeenCalled();
+  });
+
+  it('gives null for the care texts the species does not have', () => {
+    const { result } = renderInLanguage('en', { sunlight: 'Full sun', sourceSpeciesId: 'rosmarinus' });
+
+    expect(result.current.care).toEqual({
+      sunlight: 'Full sun',
+      soil: null,
+      watering: null,
+      fertilization: null,
+      pruning: null,
+    });
   });
 });

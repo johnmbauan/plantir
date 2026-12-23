@@ -100,6 +100,11 @@ describe('PlantFormFields', () => {
       maxSoilMoisture: 50,
       minTemperatureCelsius: null,
       maxTemperatureCelsius: null,
+      sunlight: null,
+      soil: null,
+      watering: null,
+      fertilization: null,
+      pruning: null,
     };
     renderWithProviders(
       <FormWithSaveButton plant={buildPlant({ name: 'Rosemary', is_outdoor: true, potDepthClass: 'large', species })} />,

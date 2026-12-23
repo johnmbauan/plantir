@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { Device } from "@/types";
-import { createDevice, updateDevice, type DeviceFormValues } from "@/services/deviceService";
+import { createDevice, updateDevice, type DeviceInput } from "@/services/deviceService";
 import { notifications } from "@mantine/notifications";
 import { getErrorMessage } from "@/utils/error";
 import { intervalPresetSelectValue } from "@/utils/time";
@@ -20,7 +20,7 @@ interface UseDeviceFormOptions {
   onOpenCalibration?: (device: Device) => void;
 }
 
-function serializeFormState(form: DeviceFormValues, intervalPreset: string): string {
+function serializeFormState(form: DeviceInput, intervalPreset: string): string {
   return JSON.stringify({ form, intervalPreset });
 }
 
@@ -34,7 +34,7 @@ export function useDeviceForm({
   onOpenCalibration,
 }: UseDeviceFormOptions) {
   const { t } = useTranslation();
-  const [form, setForm] = useState<DeviceFormValues>(defaultFormValues());
+  const [form, setForm] = useState<DeviceInput>(defaultFormValues());
   const [intervalPreset, setIntervalPreset] = useState(String(DEFAULT_HUMIDITY_CONFIG.sleepDurationSeconds));
   const [saving, setSaving] = useState(false);
   const [createdDevice, setCreatedDevice] = useState<Device | null>(null);

@@ -1,13 +1,13 @@
 import { Badge, Stack, TextInput, Title } from "@mantine/core";
 import { useTranslation } from "react-i18next";
-import type { DeviceFormValues } from "@/services/deviceService";
+import type { DeviceInput } from "@/services/deviceService";
 import type { DeviceFormValidationErrors } from "@/pages/sensors/DeviceFormModal/types";
 import type { PlantAssignmentOption } from "@/components/sensors/PlantAssignmentSelect/plantOptions";
 import PlantAssignmentSelect from "@/components/sensors/PlantAssignmentSelect";
 
 interface Props {
   isEditing: boolean;
-  form: DeviceFormValues;
+  form: DeviceInput;
   plantOptions: PlantAssignmentOption[];
   validation: DeviceFormValidationErrors;
   onSerialChange: (serialNumber: string) => void;

@@ -5,7 +5,8 @@ import { IconBrandTelegram, IconCheck } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import TelegramSetupAccordion from "./TelegramSetupAccordion";
 import { TelegramChatIdField } from "./TelegramChatIdField";
-import { recordNotificationSettingsSaved, saveTelegramChatId, sendTelegramTestMessage } from "@/services/notificationService";
+import { recordClientEventAndToastUnlocks } from "@/services/achievementService";
+import { saveTelegramChatId, sendTelegramTestMessage } from "@/services/telegramService";
 import { markOnboardingStepComplete } from "@/services/onboardingService";
 import SettingsSection from "./SettingsSection";
 import { useTelegramLinking } from "./useTelegramLinking";
@@ -31,7 +32,7 @@ export default function TelegramSettings({ initialChatId }: Props) {
   const handleLinked = useCallback((linkedChatId: string) => {
     setChatId(linkedChatId);
     notifications.show({ color: "green", title: t("settings.telegram.connected"), message: t("settings.telegram.connectedHint") });
-    void recordNotificationSettingsSaved();
+    void recordClientEventAndToastUnlocks("notification_settings_saved");
     void markOnboardingStepComplete("notifications").catch((err) => {
       console.error("Failed to record onboarding notifications step:", err);
     });

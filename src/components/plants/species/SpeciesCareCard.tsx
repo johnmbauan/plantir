@@ -2,10 +2,12 @@ import { Accordion, Button, Group, Image, Paper, SimpleGrid, Skeleton, Stack, Te
 import { useTranslation } from "react-i18next";
 import FilterChip from "@/components/ui/FilterChip";
 import IconLeaf from "@/components/ui/icons/IconLeaf";
+import type { SpeciesCare } from "@/types";
 import { capitalizeFirstLetter } from "@/utils/text";
 import { useSpeciesCareTranslation } from "./useSpeciesCareTranslation";
 
-export interface SpeciesCareFields {
+/** Holds what the card shows about a species: its names, picture, ranges and care advice. */
+export interface SpeciesCareFields extends Partial<SpeciesCare> {
   displayName?: string | null;
   scientificName?: string | null;
   sourceSpeciesId?: string;
@@ -14,11 +16,6 @@ export interface SpeciesCareFields {
   maxSoilMoisture?: number | null;
   minTemperatureCelsius?: number | null;
   maxTemperatureCelsius?: number | null;
-  soil?: string | null;
-  sunlight?: string | null;
-  watering?: string | null;
-  fertilization?: string | null;
-  pruning?: string | null;
 }
 
 interface SpeciesCareCardProps {
@@ -29,14 +26,7 @@ interface SpeciesCareCardProps {
 
 export function SpeciesCareCard({ species, showImage = false, onClear }: SpeciesCareCardProps) {
   const { t } = useTranslation();
-  const { care, isTranslating: translating } = useSpeciesCareTranslation({
-    soil: species.soil ?? null,
-    sunlight: species.sunlight ?? null,
-    watering: species.watering ?? null,
-    fertilization: species.fertilization ?? null,
-    pruning: species.pruning ?? null,
-    sourceSpeciesId: species.sourceSpeciesId,
-  });
+  const { care, isTranslating: translating } = useSpeciesCareTranslation(species);
 
   const scientificName = species.scientificName?.trim() ?? null;
   const primaryName = species.displayName ?? scientificName ?? species.sourceSpeciesId ?? "";

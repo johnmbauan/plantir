@@ -1,5 +1,6 @@
 import supabase from "@/supabase";
-import { requireUser } from "@/utils/requireUser";
+import { invokeEdgeFunction } from "@/services/edgeFunctionClient";
+import { readSignedInUser } from "@/utils/readSignedInUser";
 import type { AchievementKey } from "@/constants/achievements";
 import type { DurationKey } from "@domain/gardenCatalog";
 
@@ -71,63 +72,69 @@ export interface SanctuaryState {
   sanctuary: SanctuaryRow | null;
 }
 
-type ExpeditionAction =
-  | "bootstrap"
-  | "depart"
-  | "cancel"
-  | "welcome"
-  | "grant_care"
-  | "mark_intro";
+/** Names the actions the garden-expeditions function runs for the app. */
+type ExpeditionAction = "bootstrap" | "depart" | "cancel" | "welcome" | "mark_intro";
 
-async function invokeExpedition(action: ExpeditionAction, extra?: Record<string, unknown>): Promise<unknown> {
-  const { data, error } = await supabase.functions.invoke("garden-expeditions", {
-    body: { action, ...extra },
-  });
-  if (error) throw error;
-  if (data && typeof data === "object" && "error" in data) {
-    throw new Error(String((data as { error: unknown }).error));
-  }
-  return data;
+/** Runs one garden-expeditions action and gives its answer. */
+async function invokeExpedition<Answer = unknown>(
+  action: ExpeditionAction,
+  extra?: Record<string, unknown>,
+): Promise<Answer> {
+  return invokeEdgeFunction<Answer>("garden-expeditions", { action, ...extra });
 }
 
+/**
+ * Sets up the account's sanctuary and grants the care points it has earned since the last time.
+ */
 export async function bootstrapSanctuary(): Promise<void> {
   await invokeExpedition("bootstrap");
 }
 
+/**
+ * Grants the care points the account has earned, without waiting for or reporting a failure: the
+ * points are a bonus, and the next visit grants them again.
+ */
 export async function grantCareBonds(): Promise<void> {
   try {
-    await invokeExpedition("grant_care");
+    await invokeExpedition("bootstrap");
   } catch (err) {
     console.error("Care bond grant failed:", err);
   }
 }
 
+/** Holds the expedition the server started, and whether it came back at once. */
+export interface StartedExpedition {
+  expeditionId: string;
+  status: ExpeditionStatus;
+  instant: boolean;
+}
+
+/** Sends a team to a destination for the chosen time. */
 export async function departExpedition(
   destinationId: string,
   durationKey: DurationKey,
   team: AchievementKey[],
-): Promise<{ expeditionId: string; status: ExpeditionStatus; instant: boolean }> {
-  return invokeExpedition("depart", { destinationId, durationKey, team }) as Promise<{
-    expeditionId: string;
-    status: ExpeditionStatus;
-    instant: boolean;
-  }>;
+): Promise<StartedExpedition> {
+  return invokeExpedition<StartedExpedition>("depart", { destinationId, durationKey, team });
 }
 
+/** Calls back an expedition that is still out. */
 export async function cancelExpedition(expeditionId: string): Promise<void> {
   await invokeExpedition("cancel", { expeditionId });
 }
 
+/** Welcomes a returned team home and gives the outcome of its trip. */
 export async function welcomeExpedition(expeditionId: string): Promise<FrozenOutcome> {
-  return invokeExpedition("welcome", { expeditionId }) as Promise<FrozenOutcome>;
+  return invokeExpedition<FrozenOutcome>("welcome", { expeditionId });
 }
 
+/** Records that the account finished the garden introduction. */
 export async function markIntroCompleted(): Promise<void> {
   await invokeExpedition("mark_intro", { introCompleted: true });
 }
 
 export async function fetchSanctuaryState(): Promise<SanctuaryState> {
-  const user = await requireUser();
+  const user = await readSignedInUser();
 
   const [bonds, events, expeditions, discoveries, sanctuary] = await Promise.all([
     supabase

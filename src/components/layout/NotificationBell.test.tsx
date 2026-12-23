@@ -31,17 +31,21 @@ vi.mock('@/services/notificationService', async (importOriginal) => {
     ...actual,
     markNotificationRead: vi.fn().mockResolvedValue(undefined),
     markAllNotificationsRead: vi.fn().mockResolvedValue(undefined),
-    getNotificationHref: vi.fn(() => '/'),
-    snoozeNotification: vi.fn().mockResolvedValue(undefined),
   };
 });
 
-import {
-  markNotificationRead,
-  markAllNotificationsRead,
-  getNotificationHref,
-  snoozeNotification,
-} from '@/services/notificationService';
+vi.mock('@/services/plantSnoozeService', () => ({
+  snoozeNotification: vi.fn().mockResolvedValue(undefined),
+}));
+
+vi.mock('@/utils/notificationDisplay', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/utils/notificationDisplay')>();
+  return { ...actual, getNotificationHref: vi.fn(() => '/') };
+});
+
+import { markNotificationRead, markAllNotificationsRead } from '@/services/notificationService';
+import { snoozeNotification } from '@/services/plantSnoozeService';
+import { getNotificationHref } from '@/utils/notificationDisplay';
 
 const mockedMarkRead = vi.mocked(markNotificationRead);
 const mockedMarkAll = vi.mocked(markAllNotificationsRead);
@@ -358,7 +362,7 @@ describe('NotificationBell', () => {
       type: 'achievement',
       title: 'Sprout Wars',
       body: 'Create your first plant.',
-      payload: { achievementKey: 'hello_my_name_is', garden_element: 'sprout' } as AppNotification['payload'],
+      payload: { achievementKey: 'hello_my_name_is', garden_element: 'sprout' },
       created_at: new Date().toISOString(),
     };
 

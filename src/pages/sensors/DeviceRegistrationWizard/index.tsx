@@ -3,7 +3,7 @@ import { Modal, Stepper, Button, Group } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
 import { useTranslation } from "react-i18next";
-import { createPairingBundle, pollPairingToken } from "@/services/deviceService";
+import { createPairingBundle, fetchPairingTokenStatus } from "@/services/deviceService";
 import type { PairingBundle } from "@/types";
 import { getErrorMessage } from "@/utils/error";
 import { evaluateAndToastUnlocks } from "@/services/achievementService";
@@ -143,7 +143,7 @@ export default function DeviceRegistrationWizard({
       }
 
       try {
-        const result = await pollPairingToken(pairing.tokenId);
+        const result = await fetchPairingTokenStatus(pairing.tokenId);
         if (result.used) {
           window.clearInterval(intervalId);
           setRegisteredSerial(result.serialNumber ?? null);

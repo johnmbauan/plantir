@@ -1,6 +1,6 @@
 type TFunc = (key: string, opts?: Record<string, unknown>) => string;
 
-export function relativeTime(isoString: string | null, t: TFunc): string | null {
+export function formatTimeAgo(isoString: string | null, t: TFunc): string | null {
   if (!isoString) return null;
   const diffMs = Date.now() - new Date(isoString).getTime();
   const mins = Math.floor(diffMs / 60000);
@@ -11,9 +11,9 @@ export function relativeTime(isoString: string | null, t: TFunc): string | null 
   return t("time.daysAgo", { count: Math.floor(hrs / 24) });
 }
 
-const MS_PER_MINUTE = 60_000;
-const MS_PER_HOUR = 60 * MS_PER_MINUTE;
-const MS_PER_DAY = 24 * MS_PER_HOUR;
+export const MS_PER_MINUTE = 60_000;
+export const MS_PER_HOUR = 60 * MS_PER_MINUTE;
+export const MS_PER_DAY = 24 * MS_PER_HOUR;
 
 /** Formats a length of time in words, rounded to minutes, hours or days: "4 hours". */
 export function formatDuration(milliseconds: number, t: TFunc): string {

@@ -14,7 +14,7 @@ vi.mock('@/services/notificationService', async (importOriginal) => {
   return {
     ...actual,
     fetchUnreadNotifications: (...args: unknown[]) => mockFetchUnreadNotifications(...args),
-    autoResolveNotifications: (...args: unknown[]) => mockAutoResolveNotifications(...args),
+    resolveSettledNotifications: (...args: unknown[]) => mockAutoResolveNotifications(...args),
   };
 });
 
@@ -326,7 +326,7 @@ describe('useNotifications', () => {
       type: 'achievement',
       title: 'Sprout Wars',
       body: 'Create your first plant.',
-      payload: { achievementKey: 'hello_my_name_is', garden_element: 'sprout' } as AppNotification['payload'],
+      payload: { achievementKey: 'hello_my_name_is', garden_element: 'sprout' },
       created_at: new Date().toISOString(),
     };
 

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { createTelegramLink, fetchSettings } from "@/services/notificationService";
+import { createTelegramLink } from "@/services/telegramService";
+import { fetchSettings } from "@/services/userSettingsService";
 
 /** How often Settings asks whether Telegram has linked the chat yet. */
 const LINK_CHECK_INTERVAL_MS = 3000;

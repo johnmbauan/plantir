@@ -2,15 +2,15 @@ import { afterEach, describe, it, expect } from 'vitest';
 import i18n from '@/i18n';
 import en from '@/i18n/locales/en.json';
 import italian from '@/i18n/locales/it.json';
-import { achievementCopy } from '@/utils/achievementDisplay';
+import { getAchievementCopy } from '@/utils/achievementDisplay';
 
 afterEach(async () => {
   await i18n.changeLanguage('en');
 });
 
-describe('achievementCopy', () => {
+describe('getAchievementCopy', () => {
   it('returns English catalog copy for a known achievement', () => {
-    expect(achievementCopy('hello_my_name_is')).toEqual({
+    expect(getAchievementCopy('hello_my_name_is')).toEqual({
       name: 'First Plant',
       description: 'Create your first plant.',
     });
@@ -19,19 +19,19 @@ describe('achievementCopy', () => {
   it('returns Italian catalog copy after the language changes', async () => {
     await i18n.changeLanguage('it');
 
-    expect(achievementCopy('hello_my_name_is')).toEqual({
+    expect(getAchievementCopy('hello_my_name_is')).toEqual({
       name: 'Prima pianta',
       description: 'Aggiungi la tua prima pianta.',
     });
-    expect(achievementCopy('back_from_the_mulch').name).toBe('Sensore di nuovo online');
-    expect(achievementCopy('cloud_oracle').name).toBe('Meteo configurato');
-    expect(achievementCopy('the_comeback_kid').name).toBe('Salvataggio in extremis');
-    expect(achievementCopy('dirt_whisperer_initiate').name).toBe('Sensore calibrato');
+    expect(getAchievementCopy('back_from_the_mulch').name).toBe('Sensore di nuovo online');
+    expect(getAchievementCopy('cloud_oracle').name).toBe('Meteo configurato');
+    expect(getAchievementCopy('the_comeback_kid').name).toBe('Salvataggio in extremis');
+    expect(getAchievementCopy('dirt_whisperer_initiate').name).toBe('Sensore calibrato');
   });
 
   it('uses fallback copy when the achievement key has no translation', () => {
     expect(
-      achievementCopy('not_a_real_badge', {
+      getAchievementCopy('not_a_real_badge', {
         name: 'Catalog name',
         description: 'Catalog description.',
       }),
@@ -42,7 +42,7 @@ describe('achievementCopy', () => {
   });
 
   it('falls back to the key and an empty description when no fallback is given', () => {
-    expect(achievementCopy('not_a_real_badge')).toEqual({
+    expect(getAchievementCopy('not_a_real_badge')).toEqual({
       name: 'not_a_real_badge',
       description: '',
     });

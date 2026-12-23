@@ -8,7 +8,7 @@ import { useAuth } from "@/context/AuthContext";
 import supabase from "@/supabase";
 import { PLANTS_PATH } from "@/constants/routes";
 import { readGuestLocale } from "@/i18n/guestLocale";
-import { updateLocale } from "@/services/notificationService";
+import { updateLocale } from "@/services/userSettingsService";
 import {
   clearPendingPasswordSetup,
   needsPasswordSetup,

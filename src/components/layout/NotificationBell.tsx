@@ -17,17 +17,16 @@ import { notifications } from "@mantine/notifications";
 import { useTranslation } from "react-i18next";
 import { useNotifications } from "./useNotifications";
 import {
-  getNotificationHref,
   isWateringPayload,
   markAllNotificationsRead,
   markNotificationRead,
-  snoozeNotification,
   type AppNotification,
 } from "@/services/notificationService";
+import { snoozeNotification } from "@/services/plantSnoozeService";
 import { getErrorMessage } from "@/utils/error";
-import { isStorageImageUrl, PLANT_IMAGES_BUCKET, toThumbnailUrl } from "@/utils/imageVariants";
-import { relativeTime } from "@/utils/time";
-import { formatNotificationCopy, formatNotificationSummary } from "@/utils/notificationDisplay";
+import { getThumbnailOrOriginalUrl, PLANT_IMAGES_BUCKET } from "@/utils/imageVariants";
+import { formatTimeAgo } from "@/utils/time";
+import { formatNotificationCopy, formatNotificationSummary, getNotificationHref } from "@/utils/notificationDisplay";
 import { WATERING_COLOR } from "@/constants/plantStatus";
 import "./NotificationBell.css";
 
@@ -36,12 +35,6 @@ function notificationAvatar(notification: AppNotification): { color: string; lab
   if (notification.type === "offline") return { color: "red", label: "📡" };
   if (notification.type === "onboardingCompleted") return { color: "green", label: "🎉" };
   return { color: "green", label: "🌿" };
-}
-
-function notificationImageUrl(raw: string | null): string | null {
-  if (!raw) return null;
-  if (isStorageImageUrl(raw, PLANT_IMAGES_BUCKET)) return toThumbnailUrl(raw) ?? raw;
-  return raw;
 }
 
 function NotificationItem({
@@ -58,7 +51,7 @@ function NotificationItem({
   const { t } = useTranslation();
   const watering = isWateringPayload(notification.payload) ? notification.payload : null;
   const { title } = formatNotificationCopy(notification);
-  const imageUrl = notificationImageUrl(watering?.imageUrl ?? null);
+  const imageUrl = getThumbnailOrOriginalUrl(watering?.imageUrl ?? null, PLANT_IMAGES_BUCKET);
   const fallback = notificationAvatar(notification);
 
   return (
@@ -85,7 +78,7 @@ function NotificationItem({
               </Text>
             )}
             <Text size="xs" c="dimmed">
-              {relativeTime(notification.created_at, t) ?? ""}
+              {formatTimeAgo(notification.created_at, t) ?? ""}
             </Text>
           </Stack>
         </Group>

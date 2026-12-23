@@ -1,7 +1,7 @@
 import { Text, Title } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 import type { AchievementDefinition, EarnedAchievement } from "@/services/achievementService";
-import { achievementCopy } from "@/utils/achievementDisplay";
+import { getAchievementCopy } from "@/utils/achievementDisplay";
 import { findNextVisitors } from "./findNextVisitors";
 import { GardenSprite } from "@/components/garden/GardenSprites";
 
@@ -27,7 +27,7 @@ export default function GardenNextVisitors({ allDefinitions, earned }: Props) {
             <span className="garden-next__outline" aria-hidden>
               <GardenSprite element={definition.garden_element} size={64} />
             </span>
-            <Text fw={700}>{achievementCopy(definition.key, definition).description}</Text>
+            <Text fw={700}>{getAchievementCopy(definition.key, definition).description}</Text>
           </li>
         ))}
       </ul>

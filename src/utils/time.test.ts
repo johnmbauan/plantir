@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import {
   formatDuration,
-  relativeTime,
+  formatTimeAgo,
   formatInterval,
   isIntervalPreset,
   intervalPresetSelectValue,
@@ -49,7 +49,7 @@ describe('formatDuration', () => {
   });
 });
 
-describe('relativeTime', () => {
+describe('formatTimeAgo', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-07-06T12:00:00Z'));
@@ -60,7 +60,7 @@ describe('relativeTime', () => {
   });
 
   it('returns null for null input', () => {
-    expect(relativeTime(null, mockT)).toBeNull();
+    expect(formatTimeAgo(null, mockT)).toBeNull();
   });
 
   it.each([
@@ -70,7 +70,7 @@ describe('relativeTime', () => {
     ['2d ago', 2 * 24 * 60 * 60_000],
   ])('returns %s for the right age', (expected, offsetMs) => {
     const iso = new Date(Date.now() - offsetMs).toISOString();
-    expect(relativeTime(iso, mockT)).toBe(expected);
+    expect(formatTimeAgo(iso, mockT)).toBe(expected);
   });
 });
 

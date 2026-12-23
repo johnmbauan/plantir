@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import type { EnrichedPlant } from "@/types";
 import { SENSORS_PATH } from "@/constants/routes";
-import { formatDuration, relativeTime } from "@/utils/time";
+import { formatDuration, formatTimeAgo } from "@/utils/time";
 
 type Translate = ReturnType<typeof useTranslation>["t"];
 
@@ -15,7 +15,7 @@ interface PlantSensorSectionProps {
 
 /** Says how full the battery of the sensor is, how often it reads the soil, and when it last did. */
 function getSensorDescription(plant: EnrichedPlant, t: Translate): string {
-  const lastReadingTime = relativeTime(plant.lastMeasuredAt, t);
+  const lastReadingTime = formatTimeAgo(plant.lastMeasuredAt, t);
   const sentences = [
     plant.batteryPercent != null ? t("plantPage.batteryLine", { battery: plant.batteryPercent }) : null,
     plant.sleepDurationSeconds != null

@@ -2,7 +2,7 @@ import { Loader, Text, TextInput } from "@mantine/core";
 import { IconCheck, IconUser, IconUsersGroup, IconX } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { useTelegramChatLookup } from "./useTelegramChatLookup";
-import type { TelegramChatInfo, TelegramLookupErrorCode } from "@/services/notificationService";
+import type { TelegramChatInfo, TelegramLookupErrorCode } from "@/services/telegramService";
 
 interface TelegramChatPreviewProps {
   info: TelegramChatInfo;

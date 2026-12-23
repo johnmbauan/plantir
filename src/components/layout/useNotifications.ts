@@ -1,15 +1,20 @@
 import { useCallback, useEffect, useState } from "react";
 import { notifications } from "@mantine/notifications";
-import supabase from "@/supabase";
 import { useAuth } from "@/context/AuthContext";
 import {
-  autoResolveNotifications,
+  resolveSettledNotifications,
   fetchUnreadNotifications,
   NOTIFICATIONS_CHANGED_EVENT,
+  subscribeToNotifications,
   type AppNotification,
 } from "@/services/notificationService";
 import { WATERING_COLOR } from "@/constants/plantStatus";
-import { formatNotificationCopy, formatNotificationSummary } from "@/utils/notificationDisplay";
+import {
+  formatNotificationCopy,
+  formatNotificationSummary,
+  isGardenNotificationType,
+  isSanctuaryNotificationType,
+} from "@/utils/notificationDisplay";
 
 const POLL_INTERVAL_MS = 30 * 60 * 1000;
 
@@ -29,7 +34,7 @@ export function useNotifications() {
       const unread = await fetchUnreadNotifications();
       setItems(unread);
       setLoading(false);
-      void autoResolveNotifications(unread)
+      void resolveSettledNotifications(unread)
         .then((resolved) => setItems(resolved))
         .catch((err) => console.error("Failed to auto-resolve notifications:", err));
     } catch (err) {
@@ -44,25 +49,18 @@ export function useNotifications() {
       return [notification, ...current];
     });
 
-    if (
-      notification.type === "expedition_returned" ||
-      notification.type === "bond_level" ||
-      notification.type === "personal_expedition"
-    ) {
+    if (isSanctuaryNotificationType(notification.type)) {
       window.dispatchEvent(new Event(NOTIFICATIONS_CHANGED_EVENT));
     }
 
     // Achievement and onboarding already toast from the action that created them.
     if (document.hasFocus() && notification.type !== "achievement" && notification.type !== "onboardingCompleted") {
       const { title } = formatNotificationCopy(notification);
-      const gardenType =
-        notification.type === "expedition_returned" ||
-        notification.type === "bond_level" ||
-        notification.type === "personal_expedition";
+      const isGardenNews = isGardenNotificationType(notification.type);
       notifications.show({
         title,
         message: formatNotificationSummary(notification),
-        color: notification.type === "watering" ? WATERING_COLOR : gardenType ? "green" : "red",
+        color: notification.type === "watering" ? WATERING_COLOR : isGardenNews ? "green" : "red",
         autoClose: 8000,
       });
     }
@@ -83,7 +81,7 @@ export function useNotifications() {
         if (cancelled) return;
         setItems(unread);
         setLoading(false);
-        void autoResolveNotifications(unread)
+        void resolveSettledNotifications(unread)
           .then((resolved) => {
             if (!cancelled) setItems(resolved);
           })
@@ -114,29 +112,9 @@ export function useNotifications() {
   useEffect(() => {
     if (!userId || !accessToken) return;
 
-    const channelName = `user:${userId}`;
-
-    void supabase.realtime.setAuth(accessToken);
-
-    const channel = supabase
-      .channel(channelName, { config: { private: true } })
-      .on("broadcast", { event: "notification_created" }, (message) => {
-        const payload = message.payload as AppNotification;
-        if (!payload?.id) return;
-        handleIncoming(payload);
-      })
-      .subscribe((status) => {
-        if (status === "SUBSCRIBED") {
-          setRealtimeAvailable(true);
-        }
-        if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
-          setRealtimeAvailable(false);
-        }
-      });
-
-    return () => {
-      void supabase.removeChannel(channel);
-    };
+    return subscribeToNotifications(userId, accessToken, handleIncoming, (status) =>
+      setRealtimeAvailable(status === "connected"),
+    );
   }, [userId, accessToken, handleIncoming]);
 
   useEffect(() => {

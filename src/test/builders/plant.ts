@@ -1,4 +1,4 @@
-import type { EnrichedPlant } from '@/types';
+import type { EnrichedPlant, PlantSpeciesSummary } from '@/types';
 
 export function buildPlant(overrides: Partial<EnrichedPlant> = {}): EnrichedPlant {
   return {
@@ -17,6 +17,28 @@ export function buildPlant(overrides: Partial<EnrichedPlant> = {}): EnrichedPlan
     humidityPercent: 55,
     rawHumidityPercent: null,
     batteryPercent: 80,
+    ...overrides,
+  };
+}
+
+/** Builds the species of a plant as the plant list holds it, with no care advice unless given. */
+export function buildSpeciesSummary(overrides: Partial<PlantSpeciesSummary> = {}): PlantSpeciesSummary {
+  return {
+    id: 10,
+    source: 'openplantbook',
+    sourceSpeciesId: 'monstera_deliciosa',
+    scientificName: 'Monstera deliciosa',
+    displayName: 'Monstera',
+    imageUrl: null,
+    minSoilMoisture: null,
+    maxSoilMoisture: null,
+    minTemperatureCelsius: null,
+    maxTemperatureCelsius: null,
+    sunlight: null,
+    soil: null,
+    watering: null,
+    fertilization: null,
+    pruning: null,
     ...overrides,
   };
 }

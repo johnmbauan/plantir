@@ -7,8 +7,8 @@ import {
   setupFromMocks,
 } from "@/test/mocks/supabase";
 
-vi.mock("@/utils/requireUser", async () => {
-  const actual = await vi.importActual<typeof import("@/utils/requireUser")>("@/utils/requireUser");
+vi.mock("@/utils/readSignedInUser", async () => {
+  const actual = await vi.importActual<typeof import("@/utils/readSignedInUser")>("@/utils/readSignedInUser");
   return actual;
 });
 
@@ -75,7 +75,7 @@ describe("expeditionService", () => {
     mockInvoke.mockResolvedValue({ data: { ok: true }, error: null });
     await grantCareBonds();
     expect(mockInvoke).toHaveBeenCalledWith("garden-expeditions", {
-      body: { action: "grant_care" },
+      body: { action: "bootstrap" },
     });
   });
 

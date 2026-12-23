@@ -3,7 +3,7 @@ import { renderHook, act } from '@testing-library/react';
 
 const mockLookupTelegramChat = vi.fn();
 
-vi.mock('@/services/notificationService', () => ({
+vi.mock('@/services/telegramService', () => ({
   lookupTelegramChat: (...args: unknown[]) => mockLookupTelegramChat(...args),
 }));
 

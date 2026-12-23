@@ -5,12 +5,12 @@ import { renderWithProviders, screen, within } from '@/test/render';
 import { buildPlant } from '@/test/builders/plant';
 import PlantEditPage from './PlantEditPage';
 
-const fetchPlants = vi.fn();
+const fetchPlant = vi.fn();
 const updatePlant = vi.fn();
 const deletePlant = vi.fn();
 
 vi.mock('@/services/plantService', () => ({
-  fetchPlants: (...args: unknown[]) => fetchPlants(...args),
+  fetchPlant: (...args: unknown[]) => fetchPlant(...args),
   updatePlant: (...args: unknown[]) => updatePlant(...args),
   deletePlant: (...args: unknown[]) => deletePlant(...args),
   createPlant: vi.fn(),
@@ -44,7 +44,7 @@ describe('PlantEditPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    fetchPlants.mockResolvedValue([monstera]);
+    fetchPlant.mockImplementation(async (plantId: number) => (plantId === monstera.id ? monstera : null));
     updatePlant.mockResolvedValue(undefined);
     deletePlant.mockResolvedValue(undefined);
   });
@@ -102,7 +102,7 @@ describe('PlantEditPage', () => {
 
   it('says the plant could not be loaded, and loads it again on request', async () => {
     const user = userEvent.setup();
-    fetchPlants.mockRejectedValueOnce(new Error('Down'));
+    fetchPlant.mockRejectedValueOnce(new Error('Down'));
     renderPage();
     expect(screen.getByRole('generic', { busy: true })).toBeInTheDocument();
 

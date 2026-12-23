@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import i18n from "@/i18n";
 import { readGuestLocale, writeGuestLocale, type GuestLocale } from "@/i18n/guestLocale";
-import { fetchSettings, updateLocale } from "@/services/notificationService";
+import { fetchSettings, updateLocale } from "@/services/userSettingsService";
 
 type Locale = GuestLocale;
 

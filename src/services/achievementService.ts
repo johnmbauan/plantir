@@ -3,9 +3,10 @@ import supabase from "@/supabase";
 import i18n from "@/i18n";
 import type { AchievementKey, GardenElementId } from "@/constants/achievements";
 import { GARDEN_PATH } from "@/constants/routes";
-import { requireUser } from "@/utils/requireUser";
-import { achievementCopy } from "@/utils/achievementDisplay";
+import { readSignedInUser } from "@/utils/readSignedInUser";
+import { getAchievementCopy } from "@/utils/achievementDisplay";
 import { grantCareBonds } from "@/services/expeditionService";
+import { invokeEdgeFunction } from "@/services/edgeFunctionClient";
 import type { ClientEventKey } from "@domain/clientEvents";
 
 export interface AchievementDefinition {
@@ -40,20 +41,12 @@ function mapDefinition(row: Record<string, unknown>): AchievementDefinition {
   };
 }
 
+/** Runs one garden-achievements action and gives the definitions of the badges it unlocked. */
 async function invokeGarden(
   action: GardenAction,
-  extra?: { eventKey?: string },
+  extra?: { eventKey?: ClientEventKey },
 ): Promise<AchievementDefinition[]> {
-  const { data, error } = await supabase.functions.invoke("garden-achievements", {
-    body: { action, ...extra },
-  });
-
-  if (error) throw error;
-
-  if (data && typeof data === "object" && "error" in data && !Array.isArray(data)) {
-    throw new Error(String((data as { error: unknown }).error));
-  }
-
+  const data = await invokeEdgeFunction<unknown>("garden-achievements", { action, ...extra });
   if (!Array.isArray(data)) return [];
   return data.map((row) => mapDefinition(row as Record<string, unknown>));
 }
@@ -69,8 +62,9 @@ export async function fetchAllDefinitions(): Promise<AchievementDefinition[]> {
   return (data ?? []).map((row) => mapDefinition(row as Record<string, unknown>));
 }
 
+/** Reads the badges the signed-in account has earned, in catalogue order. */
 export async function fetchGardenState(): Promise<GardenState> {
-  const user = await requireUser();
+  const user = await readSignedInUser();
 
   const { data, error } = await supabase
     .from("user_achievements")
@@ -96,24 +90,53 @@ export async function fetchGardenState(): Promise<GardenState> {
   return { earned, earnedCount: earned.length };
 }
 
-export async function evaluateAchievements(): Promise<AchievementDefinition[]> {
+/** Asks the server to check every badge rule, and gives the badges that this unlocked. */
+async function evaluateAchievements(): Promise<AchievementDefinition[]> {
   return invokeGarden("evaluate");
 }
 
 /** Reports an event the user did in the app, grants care bonds, and returns the badges it unlocked. */
-export async function recordClientEvent(eventKey: ClientEventKey): Promise<AchievementDefinition[]> {
+async function recordClientEvent(eventKey: ClientEventKey): Promise<AchievementDefinition[]> {
   const newly = await invokeGarden("record_client_event", { eventKey });
   void grantCareBonds();
   return newly;
 }
 
-export async function recordDashboardVisit(): Promise<AchievementDefinition[]> {
+/** Reports a visit to the plant list, grants care bonds, and returns the badges it unlocked. */
+async function recordDashboardVisit(): Promise<AchievementDefinition[]> {
   const newly = await invokeGarden("dashboard_visit");
   void grantCareBonds();
   return newly;
 }
 
-/** Fire-and-forget evaluate that surfaces unlock toasts. Never throws to callers. */
+/**
+ * Reports an event the user did in the app and shows a toast for any badge it unlocked. It never
+ * throws: the event is a bonus to what the user did, so a failure is only logged.
+ */
+export async function recordClientEventAndToastUnlocks(eventKey: ClientEventKey): Promise<void> {
+  try {
+    showUnlockToasts(await recordClientEvent(eventKey));
+  } catch (err) {
+    console.error(`Failed to record the ${eventKey} achievement event:`, err);
+  }
+}
+
+/**
+ * Records a visit to the plant list and shows a toast for any badge it unlocked. It never throws,
+ * for the same reason as recordClientEventAndToastUnlocks.
+ */
+export async function recordDashboardVisitAndToastUnlocks(): Promise<void> {
+  try {
+    showUnlockToasts(await recordDashboardVisit());
+  } catch (err) {
+    console.error("Failed to record the dashboard visit:", err);
+  }
+}
+
+/**
+ * Checks every badge rule, shows a toast for each badge this unlocked and grants care bonds. It
+ * never throws, so callers can start it without waiting.
+ */
 export async function evaluateAndToastUnlocks(t: TFunc = i18n.t.bind(i18n)): Promise<AchievementDefinition[]> {
   try {
     const newly = await evaluateAchievements();
@@ -136,7 +159,7 @@ export function showUnlockToasts(newAchievements: AchievementDefinition[], t: TF
 
   if (newAchievements.length === 1) {
     const a = newAchievements[0];
-    const copy = achievementCopy(a.key, a);
+    const copy = getAchievementCopy(a.key, a);
     notifications.show({
       color: "green",
       title: copy.name,

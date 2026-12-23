@@ -1,12 +1,8 @@
 import supabase from "@/supabase";
 import { evaluateAndToastUnlocks } from "@/services/achievementService";
-import {
-  AVATARS_BUCKET,
-  pairedThumbPath,
-  prepareImageVariants,
-  storageObjectPathFromPublicUrl,
-} from "@/utils/imageVariants";
-import { getSessionUser, requireUser } from "@/utils/requireUser";
+import { deleteImageWithThumbnail, uploadImageWithThumbnail } from "@/services/imageStorageService";
+import { AVATARS_BUCKET } from "@/utils/imageVariants";
+import { readSignedInUser } from "@/utils/readSignedInUser";
 
 export interface UserProfile {
   nickname: string | null;
@@ -14,7 +10,7 @@ export interface UserProfile {
 }
 
 export async function fetchProfile(): Promise<UserProfile | null> {
-  const user = await requireUser();
+  const user = await readSignedInUser();
 
   const { data, error } = await supabase
     .from("profiles")
@@ -30,7 +26,7 @@ export async function upsertProfile(
   nickname: string | null,
   avatarUrl: string | null,
 ): Promise<void> {
-  const user = await requireUser();
+  const user = await readSignedInUser();
 
   const { error } = await supabase
     .from("profiles")
@@ -48,50 +44,12 @@ export async function upsertProfile(
   void evaluateAndToastUnlocks();
 }
 
-/** Uploads full + thumbnail variants and returns the full-size public URL. */
+/** Uploads a profile photo and its thumbnail, and gives the photo's public address. */
 export async function uploadAvatar(file: File): Promise<string> {
-  const user = await requireUser();
-  const id = crypto.randomUUID();
-  const fullPath = `${user.id}/${id}.jpg`;
-  const thumbPath = `${user.id}/${id}_thumb.jpg`;
-  const { full, thumb } = await prepareImageVariants(file, id);
-
-  const bucket = supabase.storage.from(AVATARS_BUCKET);
-  const { error: fullError } = await bucket.upload(fullPath, full, {
-    upsert: false,
-    contentType: "image/jpeg",
-  });
-  if (fullError) throw fullError;
-
-  const { error: thumbError } = await bucket.upload(thumbPath, thumb, {
-    upsert: false,
-    contentType: "image/jpeg",
-  });
-  if (thumbError) {
-    await bucket.remove([fullPath]);
-    throw thumbError;
-  }
-
-  const { data } = bucket.getPublicUrl(fullPath);
-  return data.publicUrl;
+  return uploadImageWithThumbnail(AVATARS_BUCKET, file);
 }
 
-/**
- * Deletes a previously uploaded avatar (full + thumb) from storage.
- * Safe to call with null/undefined (no-op).
- */
+/** Deletes a profile photo and its thumbnail; it does nothing for an empty address. */
 export async function deleteAvatar(publicUrl: string | null | undefined): Promise<void> {
-  if (!publicUrl) return;
-
-  const user = await getSessionUser();
-  if (!user) return;
-
-  const path = storageObjectPathFromPublicUrl(publicUrl, AVATARS_BUCKET);
-  if (!path) return;
-
-  const paths = [path];
-  const thumb = pairedThumbPath(path);
-  if (thumb && thumb !== path) paths.push(thumb);
-
-  await supabase.storage.from(AVATARS_BUCKET).remove(paths);
+  await deleteImageWithThumbnail(AVATARS_BUCKET, publicUrl);
 }

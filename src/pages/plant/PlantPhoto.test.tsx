@@ -49,6 +49,11 @@ describe('PlantPhoto', () => {
         maxSoilMoisture: 60,
         minTemperatureCelsius: null,
         maxTemperatureCelsius: null,
+        sunlight: null,
+        soil: null,
+        watering: null,
+        fertilization: null,
+        pruning: null,
       },
     });
 

@@ -1,23 +1,19 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import { renderWithProviders, screen } from '@/test/render';
-import { buildPlant } from '@/test/builders/plant';
+import { buildPlant, buildSpeciesSummary } from '@/test/builders/plant';
 import type { EnrichedPlant } from '@/types';
 import type { WateringReport } from '@/utils/wateringReport';
 import PlantPageSummary from './PlantPageSummary';
 
-const basil = {
+const basil = buildSpeciesSummary({
   id: 1,
-  source: 'openplantbook',
   sourceSpeciesId: 'ocimum_basilicum',
   scientificName: 'Ocimum basilicum',
   displayName: 'basil',
-  imageUrl: null,
   minSoilMoisture: 20,
   maxSoilMoisture: 60,
-  minTemperatureCelsius: null,
-  maxTemperatureCelsius: null,
-};
+});
 
 /** Renders the summary of a plant and returns the handlers, so tests can check the calls. */
 function renderSummary(

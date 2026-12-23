@@ -11,19 +11,19 @@ import {
   createDevice,
   updateDevice,
   deleteDevice,
-  pollPairingToken,
+  fetchPairingTokenStatus,
   createPairingBundle,
   startCalibrationMode,
   clearCalibrationMode,
-  isCalibrationModeActive,
-  getLatestCalibrationReading,
+  fetchIsCalibrationModeActive,
+  fetchLatestCalibrationReading,
   saveCalibrationValues,
-  type DeviceFormValues,
+  type DeviceInput,
 } from './deviceService';
 import { mockInvoke } from '@/test/mocks/supabase';
 import { DEFAULT_HUMIDITY_CONFIG } from '@domain/deviceDefaults';
 
-const formValues: DeviceFormValues = {
+const formValues: DeviceInput = {
   serialNumber: 'SN-NEW',
   plantId: 1,
   type: 'humidity',
@@ -144,6 +144,16 @@ describe('deviceService', () => {
 
       await expect(updateDevice(1, formValues)).resolves.toBeUndefined();
     });
+
+    it('throws when it cannot read whether the sensor settings exist', async () => {
+      mockAuthenticatedUser();
+      setupFromMocks({
+        devices: { data: null, error: null },
+        humidity_sensors_config: { data: null, error: new Error('read failed') },
+      });
+
+      await expect(updateDevice(1, formValues)).rejects.toThrow('read failed');
+    });
   });
 
   describe('createPairingBundle', () => {
@@ -152,11 +162,17 @@ describe('deviceService', () => {
       mockInvoke.mockResolvedValue({ data: bundle, error: null });
 
       await expect(createPairingBundle(1)).resolves.toEqual(bundle);
+      expect(mockInvoke).toHaveBeenCalledWith('create-device-pairing', { body: { plantId: 1 } });
     });
 
     it('throws on invalid response', async () => {
       mockInvoke.mockResolvedValue({ data: {}, error: null });
-      await expect(createPairingBundle()).rejects.toThrow('Failed to create pairing bundle');
+      await expect(createPairingBundle()).rejects.toThrow('Invalid pairing bundle response');
+    });
+
+    it('throws the error code the function answered with', async () => {
+      mockInvoke.mockResolvedValue({ data: { error: 'unauthorized' }, error: null });
+      await expect(createPairingBundle()).rejects.toThrow('unauthorized');
     });
   });
 
@@ -178,7 +194,7 @@ describe('deviceService', () => {
           error: null,
         },
       });
-      await expect(isCalibrationModeActive(1)).resolves.toBe(true);
+      await expect(fetchIsCalibrationModeActive(1)).resolves.toBe(true);
     });
 
     it('reports inactive calibration mode when flag is cleared', async () => {
@@ -188,13 +204,13 @@ describe('deviceService', () => {
           error: null,
         },
       });
-      await expect(isCalibrationModeActive(1)).resolves.toBe(false);
+      await expect(fetchIsCalibrationModeActive(1)).resolves.toBe(false);
     });
 
     it('returns latest calibration reading', async () => {
       const reading = { id: 1, deviceId: 1, rawValue: 100, createdAt: '2026-01-01' };
       setupFromMocks({ calibration_readings: { data: reading, error: null } });
-      await expect(getLatestCalibrationReading(1, '2026-01-01')).resolves.toEqual(reading);
+      await expect(fetchLatestCalibrationReading(1, '2026-01-01')).resolves.toEqual(reading);
     });
 
     it('saves calibration values and clears readings', async () => {
@@ -206,7 +222,7 @@ describe('deviceService', () => {
     });
   });
 
-  describe('pollPairingToken', () => {
+  describe('fetchPairingTokenStatus', () => {
     it('returns used result when token is consumed', async () => {
       setupFromMocks({
         device_pairing_tokens: {
@@ -221,7 +237,7 @@ describe('deviceService', () => {
         },
       });
 
-      await expect(pollPairingToken('token-1')).resolves.toEqual({
+      await expect(fetchPairingTokenStatus('token-1')).resolves.toEqual({
         used: true,
         failed: false,
         deviceId: 5,
@@ -243,7 +259,7 @@ describe('deviceService', () => {
         },
       });
 
-      await expect(pollPairingToken('token-1')).resolves.toEqual({
+      await expect(fetchPairingTokenStatus('token-1')).resolves.toEqual({
         used: false,
         failed: true,
         failureReason: 'timeout',
@@ -264,7 +280,7 @@ describe('deviceService', () => {
         },
       });
 
-      await expect(pollPairingToken('token-1')).resolves.toEqual({
+      await expect(fetchPairingTokenStatus('token-1')).resolves.toEqual({
         used: false,
         failed: false,
       });

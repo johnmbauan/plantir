@@ -3,7 +3,7 @@ import { Popover } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 import { GARDEN_LAYOUT, type AchievementKey, type GardenPoint } from "@/constants/achievements";
 import type { AchievementDefinition } from "@/services/achievementService";
-import { achievementCopy } from "@/utils/achievementDisplay";
+import { getAchievementCopy } from "@/utils/achievementDisplay";
 import { GardenSprite, MysterySprite } from "@/components/garden/GardenSprites";
 import GardenInspectPopover from "./GardenInspectPopover";
 
@@ -29,7 +29,7 @@ export default function GardenElement({
   onSelect,
 }: Props) {
   const { t } = useTranslation();
-  const copy = achievementCopy(definition.key, definition);
+  const copy = getAchievementCopy(definition.key, definition);
   const [hovered, setHovered] = useState(false);
   const layout = GARDEN_LAYOUT[definition.garden_element];
   const size = Math.round(layout.size * sizeScale);
