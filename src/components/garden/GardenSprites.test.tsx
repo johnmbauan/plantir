@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import { MantineProvider } from '@mantine/core';
+import { TestMantineProvider } from '@/test/render';
 import type { GardenElementId } from '@/constants/achievements';
 import { GardenSprite } from './GardenSprites';
 
@@ -31,18 +31,18 @@ const ALL_ELEMENTS: GardenElementId[] = [
 describe('GardenSprite', () => {
   it.each(ALL_ELEMENTS)('renders %s without crashing', (element) => {
     render(
-      <MantineProvider>
+      <TestMantineProvider>
         <GardenSprite element={element} size={40} />
-      </MantineProvider>,
+      </TestMantineProvider>,
     );
     expect(screen.getByTestId('garden-sprite-svg')).toBeInTheDocument();
   });
 
   it('renders at the requested size', () => {
     render(
-      <MantineProvider>
+      <TestMantineProvider>
         <GardenSprite element="sprout" size={64} />
-      </MantineProvider>,
+      </TestMantineProvider>,
     );
     const svg = screen.getByTestId('garden-sprite-svg');
     expect(svg).toHaveAttribute('width', '64');
@@ -51,9 +51,9 @@ describe('GardenSprite', () => {
 
   it('uses a default size of 40 when none is provided', () => {
     render(
-      <MantineProvider>
+      <TestMantineProvider>
         <GardenSprite element="sprout" />
-      </MantineProvider>,
+      </TestMantineProvider>,
     );
     const svg = screen.getByTestId('garden-sprite-svg');
     expect(svg).toHaveAttribute('width', '40');

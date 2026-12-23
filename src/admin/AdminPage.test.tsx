@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import { render, screen } from '@testing-library/react';
-import { MantineProvider } from '@mantine/core';
+import { TestMantineProvider } from '@/test/render';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { AuthProvider } from '@/context/AuthContext';
 import AdminPage from './AdminPage';
@@ -27,11 +27,11 @@ function createAdminPageRouter(route = '/admin') {
 
 function renderAdminPage(router: ReturnType<typeof createAdminPageRouter>) {
   render(
-    <MantineProvider>
+    <TestMantineProvider>
       <AuthProvider>
         <RouterProvider router={router} />
       </AuthProvider>
-    </MantineProvider>,
+    </TestMantineProvider>,
   );
 }
 

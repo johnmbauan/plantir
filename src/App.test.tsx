@@ -1,7 +1,7 @@
 import '@/test/mocks/supabase';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
-import { MantineProvider } from '@mantine/core';
+import { TestMantineProvider } from '@/test/render';
 import App from './App';
 import { mockSession, resetSupabaseMocks } from '@/test/mocks/supabase';
 import { buildSession } from '@/test/builders/session';
@@ -33,9 +33,9 @@ vi.mock('@/admin/AdminPage', () => ({
 function renderApp(initialRoute = '/') {
   window.history.pushState({}, '', initialRoute);
   return render(
-    <MantineProvider>
+    <TestMantineProvider>
       <App />
-    </MantineProvider>,
+    </TestMantineProvider>,
   );
 }
 

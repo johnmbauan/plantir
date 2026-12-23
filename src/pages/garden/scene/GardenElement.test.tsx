@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import { render, screen, waitFor } from '@testing-library/react';
-import { MantineProvider } from '@mantine/core';
+import { TestMantineProvider } from '@/test/render';
 import type { AchievementDefinition } from '@/services/achievementService';
 
 vi.mock('@/components/garden/GardenSprites', () => ({
@@ -46,7 +46,7 @@ function renderElement(props: {
   onSelect?: (key: string) => void;
 } = {}) {
   return render(
-    <MantineProvider>
+    <TestMantineProvider>
       <GardenElement
         definition={props.definition ?? sproutDef}
         earned={props.earned ?? true}
@@ -55,7 +55,7 @@ function renderElement(props: {
         sizeScale={props.sizeScale}
         onSelect={props.onSelect}
       />
-    </MantineProvider>,
+    </TestMantineProvider>,
   );
 }
 

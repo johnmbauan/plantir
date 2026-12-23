@@ -1,5 +1,5 @@
 import { render, type RenderOptions } from '@testing-library/react';
-import { MantineProvider } from '@mantine/core';
+import { MantineProvider, createTheme } from '@mantine/core';
 import { MemoryRouter, type MemoryRouterProps } from 'react-router-dom';
 import type { ReactElement, ReactNode } from 'react';
 import { AuthProvider } from '@/context/AuthContext';
@@ -21,6 +21,21 @@ function MockLanguageProvider({ children }: { children: ReactNode }) {
 
 export { screen, waitFor, within } from '@testing-library/react';
 
+/**
+ * Turns Mantine's open and close animations off, together with the reduced-motion answer that
+ * `setup.ts` gives every media query check.
+ */
+const THEME_WITHOUT_ANIMATIONS = createTheme({ respectReducedMotion: true });
+
+/**
+ * Provides Mantine to a test with its animations turned off.
+ * A Mantine animation ends on a timer. On a slow machine that timer can fire after the test file's
+ * page is torn down, and Vitest then fails the whole run even though every test passed.
+ */
+export function TestMantineProvider({ children }: { children: ReactNode }) {
+  return <MantineProvider theme={THEME_WITHOUT_ANIMATIONS}>{children}</MantineProvider>;
+}
+
 interface RenderWithProvidersOptions extends Omit<RenderOptions, 'wrapper'> {
   route?: string
   routerProps?: MemoryRouterProps
@@ -36,7 +51,7 @@ function AllProviders({
   routerProps?: MemoryRouterProps
 }) {
   return (
-    <MantineProvider>
+    <TestMantineProvider>
       <MemoryRouter initialEntries={[route]} {...routerProps}>
         <AuthProvider>
           <ProfileProvider>
@@ -46,7 +61,7 @@ function AllProviders({
           </ProfileProvider>
         </AuthProvider>
       </MemoryRouter>
-    </MantineProvider>
+    </TestMantineProvider>
   );
 }
 

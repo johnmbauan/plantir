@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import type { ComponentProps } from 'react';
 import { render, screen } from '@testing-library/react';
-import { MantineProvider } from '@mantine/core';
+import { TestMantineProvider } from '@/test/render';
 import type { EarnedAchievement } from '@/services/achievementService';
 import { GARDEN_TIERS } from '@/constants/achievements';
 
@@ -44,9 +44,9 @@ const earnedSprout: EarnedAchievement = {
 
 function renderSection(overrides: Partial<ComponentProps<typeof GardenSection>> = {}) {
   return render(
-    <MantineProvider>
+    <TestMantineProvider>
       <GardenSection loading={false} earned={[]} tier={GARDEN_TIERS[2]} {...overrides} />
-    </MantineProvider>,
+    </TestMantineProvider>,
   );
 }
 

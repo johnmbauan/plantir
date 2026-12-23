@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import { MantineProvider } from '@mantine/core';
+import { TestMantineProvider } from '@/test/render';
 import type { AchievementDefinition, EarnedAchievement } from '@/services/achievementService';
 import type { AchievementKey } from '@/constants/achievements';
 
@@ -67,7 +67,7 @@ function renderScene(
   }> = {},
 ) {
   return render(
-    <MantineProvider>
+    <TestMantineProvider>
       <GardenScene
         visualStage="garden"
         earned={props.earned ?? [earnedSprout, earnedSensor]}
@@ -75,7 +75,7 @@ function renderScene(
         travelingKeys={props.travelingKeys}
         isFullWidth={props.isFullWidth}
       />
-    </MantineProvider>,
+    </TestMantineProvider>,
   );
 }
 
@@ -109,9 +109,9 @@ describe('GardenScene', () => {
 
   it('applies the class for the visual stage', () => {
     render(
-      <MantineProvider>
+      <TestMantineProvider>
         <GardenScene visualStage="forest" earned={[]} newlyUnlockedKeys={[]} />
-      </MantineProvider>,
+      </TestMantineProvider>,
     );
 
     expect(screen.getByRole('group', { name: 'Your growing garden' })).toHaveClass('garden-scene--forest');
