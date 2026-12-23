@@ -2,6 +2,7 @@ import { Text, Tooltip } from "@mantine/core";
 import { IconBellOff } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import type { PlantOverview, PlantSnooze } from "@/types";
+import type { CalibrationDueReason } from "@/utils/device";
 import { getMoistureBarColor } from "@/constants/plantStatus";
 import { capitalizeFirstLetter } from "@/utils/text";
 import { formatTimeAgo } from "@/utils/time";
@@ -25,7 +26,8 @@ export interface PlantListRowProps {
   isHighlighted: boolean;
   snooze: PlantSnooze | undefined;
   wateringReport: WateringReport | null;
-  isSensorCalibrated: boolean;
+  /** Why the plant's sensor should be calibrated, or null when it needs no calibration. */
+  calibrationDueReason: CalibrationDueReason | null;
   /** Opens the plant. Without it the row cannot be opened. */
   onOpen?: () => void;
   onMarkAsWatered: (plant: PlantOverview) => Promise<void>;
@@ -44,7 +46,7 @@ export default function PlantListRow({
   isHighlighted,
   snooze,
   wateringReport,
-  isSensorCalibrated,
+  calibrationDueReason,
   onOpen,
   onMarkAsWatered,
   onUnsnooze,
@@ -150,7 +152,7 @@ export default function PlantListRow({
 
         <PlantSensorNote
           plant={plant}
-          isSensorCalibrated={isSensorCalibrated}
+          calibrationDueReason={calibrationDueReason}
           onCalibrate={onCalibrateSensor}
           onShowRestartHelp={onShowRestartHelp}
         />

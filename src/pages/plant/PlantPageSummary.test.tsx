@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { renderWithProviders, screen } from '@/test/render';
 import { buildPlant, buildSpeciesSummary } from '@/test/builders/plant';
 import type { PlantOverview } from '@/types';
+import type { CalibrationDueReason } from '@/utils/device';
 import type { WateringReport } from '@/utils/wateringReport';
 import PlantPageSummary from './PlantPageSummary';
 
@@ -18,7 +19,10 @@ const basil = buildSpeciesSummary({
 /** Renders the summary of a plant and returns the handlers, so tests can check the calls. */
 function renderSummary(
   changes: Partial<PlantOverview> = {},
-  { wateringReport = null, isSensorCalibrated = true }: { wateringReport?: WateringReport | null; isSensorCalibrated?: boolean } = {},
+  {
+    wateringReport = null,
+    calibrationDueReason = null,
+  }: { wateringReport?: WateringReport | null; calibrationDueReason?: CalibrationDueReason | null } = {},
 ) {
   const plant = buildPlant({ id: 4, name: 'Basilico', ...changes });
   const handlers = {
@@ -31,7 +35,7 @@ function renderSummary(
     <PlantPageSummary
       plant={plant}
       wateringReport={wateringReport}
-      isSensorCalibrated={isSensorCalibrated}
+      calibrationDueReason={calibrationDueReason}
       {...handlers}
     />,
   );
@@ -123,7 +127,7 @@ describe('PlantPageSummary', () => {
 
   it('asks to calibrate a sensor that never was', async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
-    const { onCalibrateSensor } = renderSummary({ deviceId: 12 }, { isSensorCalibrated: false });
+    const { onCalibrateSensor } = renderSummary({ deviceId: 12 }, { calibrationDueReason: 'never' });
 
     await user.click(screen.getByRole('button', { name: 'Calibrate: Basilico' }));
 

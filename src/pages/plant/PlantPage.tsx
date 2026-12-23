@@ -25,7 +25,7 @@ export default function PlantPage() {
     plants,
     snoozesByPlantId,
     readingsByPlantId,
-    uncalibratedDeviceIds,
+    calibrationDueByDeviceId,
     loadState,
     refresh,
     markAsWatered,
@@ -64,7 +64,7 @@ export default function PlantPage() {
     return <PlantNotShownMessage reason="notFound" />;
   }
 
-  const isSensorCalibrated = plant.deviceId == null || !uncalibratedDeviceIds.has(plant.deviceId);
+  const calibrationDueReason = plant.deviceId == null ? null : (calibrationDueByDeviceId.get(plant.deviceId) ?? null);
   const openCalibration = (deviceId: number) => openDialog({ kind: "calibrateSensor", deviceId });
 
   return (
@@ -73,7 +73,7 @@ export default function PlantPage() {
       <PlantPageSummary
         plant={plant}
         wateringReport={wateringReport}
-        isSensorCalibrated={isSensorCalibrated}
+        calibrationDueReason={calibrationDueReason}
         onMarkAsWatered={markAsWatered}
         onUndoWatering={unsnooze}
         onCalibrateSensor={openCalibration}

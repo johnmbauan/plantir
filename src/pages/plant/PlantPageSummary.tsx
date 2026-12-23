@@ -3,6 +3,7 @@ import { IconPencil } from "@tabler/icons-react";
 import { Link } from "react-router-dom";
 import { Trans, useTranslation } from "react-i18next";
 import type { PlantOverview } from "@/types";
+import type { CalibrationDueReason } from "@/utils/device";
 import { getMoistureBarColor } from "@/constants/plantStatus";
 import { buildPlantEditPath } from "@/constants/routes";
 import { getSpeciesName } from "@/utils/plantDisplay";
@@ -20,7 +21,8 @@ import type { Translate } from "@/i18n/translate";
 interface PlantPageSummaryProps {
   plant: PlantOverview;
   wateringReport: WateringReport | null;
-  isSensorCalibrated: boolean;
+  /** Why the plant's sensor should be calibrated, or null when it needs no calibration. */
+  calibrationDueReason: CalibrationDueReason | null;
   onMarkAsWatered: (plant: PlantOverview) => Promise<void>;
   onUndoWatering: (plantId: number) => Promise<void>;
   onCalibrateSensor: (deviceId: number) => void;
@@ -68,7 +70,7 @@ function PlantReading({ plant }: { plant: PlantOverview }) {
 export default function PlantPageSummary({
   plant,
   wateringReport,
-  isSensorCalibrated,
+  calibrationDueReason,
   onMarkAsWatered,
   onUndoWatering,
   onCalibrateSensor,
@@ -118,7 +120,7 @@ export default function PlantPageSummary({
 
         <PlantSensorNote
           plant={plant}
-          isSensorCalibrated={isSensorCalibrated}
+          calibrationDueReason={calibrationDueReason}
           onCalibrate={onCalibrateSensor}
           onShowRestartHelp={onShowRestartHelp}
         />

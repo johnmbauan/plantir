@@ -121,16 +121,21 @@ describe('usePlantsOverview', () => {
       expect(notifications.show).not.toHaveBeenCalled();
     });
 
-    it('finds the sensors that were never calibrated', async () => {
+    it('finds the sensors that were never calibrated or whose calibration is a year old', async () => {
       const config = { id: 1, deviceId: 0, minHumidityThreshold: 30, airValue: 3000, waterValue: 1200, sleepDurationSeconds: 14400, calibrationModeStartedAt: null };
+      const daysAgo = (days: number) => new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
       fetchDevices.mockResolvedValue([
         { id: 5, serialNumber: 'PLT-005', plantId: 1, plantName: 'Basilico', type: 'humidity', humidityConfig: { ...config, calibratedAt: null } },
-        { id: 6, serialNumber: 'PLT-006', plantId: 2, plantName: 'Limone', type: 'humidity', humidityConfig: { ...config, calibratedAt: '2026-12-01T10:00:00Z' } },
+        { id: 6, serialNumber: 'PLT-006', plantId: 2, plantName: 'Limone', type: 'humidity', humidityConfig: { ...config, calibratedAt: daysAgo(30) } },
+        { id: 7, serialNumber: 'PLT-007', plantId: 3, plantName: 'Felce', type: 'humidity', humidityConfig: { ...config, calibratedAt: daysAgo(400) } },
       ]);
 
       const { result } = await renderLoadedHook();
 
-      expect([...result.current.uncalibratedDeviceIds]).toEqual([5]);
+      expect([...result.current.calibrationDueByDeviceId]).toEqual([
+        [5, 'never'],
+        [7, 'expired'],
+      ]);
     });
 
     it('shows the plants without calibration notes when the sensors cannot be loaded', async () => {
@@ -139,7 +144,7 @@ describe('usePlantsOverview', () => {
       const { result } = await renderLoadedHook();
 
       expect(result.current.plants).toEqual([plant]);
-      expect(result.current.uncalibratedDeviceIds.size).toBe(0);
+      expect(result.current.calibrationDueByDeviceId.size).toBe(0);
       expect(notifications.show).not.toHaveBeenCalled();
     });
 

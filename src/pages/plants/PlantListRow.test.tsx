@@ -22,7 +22,7 @@ function Row(props: Partial<ComponentProps<typeof PlantListRow>>) {
       isHighlighted={false}
       snooze={undefined}
       wateringReport={null}
-      isSensorCalibrated
+      calibrationDueReason={null}
       onMarkAsWatered={vi.fn()}
       onUnsnooze={vi.fn()}
       onCalibrateSensor={vi.fn()}

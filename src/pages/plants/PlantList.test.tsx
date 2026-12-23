@@ -14,7 +14,7 @@ function List(props: Partial<ComponentProps<typeof PlantList>>) {
       loading={false}
       snoozesByPlantId={new Map()}
       wateringReportsByPlantId={new Map()}
-      uncalibratedDeviceIds={new Set()}
+      calibrationDueByDeviceId={new Map()}
       onMarkAsWatered={vi.fn()}
       onUnsnooze={vi.fn()}
       onCalibrateSensor={vi.fn()}
@@ -134,7 +134,7 @@ describe('PlantList', () => {
     const plant = buildPlant({ id: 4, name: 'Calathea', deviceId: 9, statuses: ['HEALTHY'] });
 
     renderWithProviders(
-      <List plants={[plant]} uncalibratedDeviceIds={new Set([9])} onCalibrateSensor={onCalibrateSensor} />,
+      <List plants={[plant]} calibrationDueByDeviceId={new Map([[9, 'never']])} onCalibrateSensor={onCalibrateSensor} />,
     );
 
     await user.click(screen.getByRole('button', { name: 'Calibrate: Calathea' }));
@@ -145,8 +145,21 @@ describe('PlantList', () => {
   it('says nothing about a calibrated sensor that is working', () => {
     const plant = buildPlant({ id: 5, name: 'Ficus', deviceId: 10, statuses: ['HEALTHY'] });
 
-    renderWithProviders(<List plants={[plant]} uncalibratedDeviceIds={new Set([99])} />);
+    renderWithProviders(<List plants={[plant]} calibrationDueByDeviceId={new Map([[99, 'never']])} />);
 
     expect(screen.queryByRole('button', { name: /Calibrate/ })).not.toBeInTheDocument();
+  });
+
+  it('asks to calibrate again only the sensor whose calibration is a year old', () => {
+    const plants = [
+      buildPlant({ id: 6, name: 'Felce', deviceId: 11, statuses: ['HEALTHY'] }),
+      buildPlant({ id: 7, name: 'Salvia', deviceId: null, statuses: ['NO_SENSOR'] }),
+    ];
+
+    renderWithProviders(<List plants={plants} calibrationDueByDeviceId={new Map([[11, 'expired']])} />);
+
+    expect(screen.getByText(/last calibrated more than a year ago/)).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: /Calibrate/ })).toHaveLength(1);
+    expect(screen.getByRole('button', { name: 'Calibrate: Felce' })).toBeInTheDocument();
   });
 });

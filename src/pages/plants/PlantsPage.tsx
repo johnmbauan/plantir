@@ -31,7 +31,7 @@ export default function PlantsPage() {
     plants,
     readingsByPlantId,
     snoozesByPlantId,
-    uncalibratedDeviceIds,
+    calibrationDueByDeviceId,
     loadState,
     refreshing,
     refresh,
@@ -151,7 +151,7 @@ export default function PlantsPage() {
         highlightedPlantId={highlightedPlantId}
         snoozesByPlantId={snoozesByPlantId}
         wateringReportsByPlantId={wateringReportsByPlantId}
-        uncalibratedDeviceIds={uncalibratedDeviceIds}
+        calibrationDueByDeviceId={calibrationDueByDeviceId}
         onPlantClick={(plant) => navigate(buildPlantPagePath(plant.id))}
         onCalibrateSensor={(deviceId) => openDialog({ kind: "calibrateSensor", deviceId })}
         onShowRestartHelp={(plant) => openDialog({ kind: "restartSensor", plant })}
