@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button, Modal, Text, Title } from "@mantine/core";
 import { useIsWideScreen } from "@/hooks/useScreenSize";
-import { notifications } from "@mantine/notifications";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import CreatureProfile from "./creatures/CreatureProfile";
@@ -24,9 +23,10 @@ import {
   markIntroCompleted,
   welcomeExpedition,
 } from "@/services/expeditionService";
-import { getErrorMessage } from "@/utils/error";
 import { joinNamesAsList } from "@/utils/text";
 import "./GardenPage.css";
+import { showErrorToast } from "@/utils/toasts";
+import { getCreatureName } from "@/utils/achievementDisplay";
 
 /** Shows the Garden: the scene across the page, the next creatures that could visit, and the latest story. */
 export default function GardenPage() {
@@ -74,7 +74,7 @@ export default function GardenPage() {
       await sanctuary.refresh();
       closePlanner();
     } catch (err) {
-      notifications.show({ color: "red", title: t("common.error"), message: getErrorMessage(err) });
+      showErrorToast(err);
     } finally {
       setBusy(false);
     }
@@ -87,7 +87,7 @@ export default function GardenPage() {
       await welcomeExpedition(readyExpedition.id);
       await sanctuary.refresh();
     } catch (err) {
-      notifications.show({ color: "red", title: t("common.error"), message: getErrorMessage(err) });
+      showErrorToast(err);
     } finally {
       setBusy(false);
     }
@@ -101,7 +101,7 @@ export default function GardenPage() {
       await sanctuary.refresh();
       setCancelOpen(false);
     } catch (err) {
-      notifications.show({ color: "red", title: t("common.error"), message: getErrorMessage(err) });
+      showErrorToast(err);
     } finally {
       setBusy(false);
     }
@@ -217,7 +217,7 @@ export default function GardenPage() {
             <p className="garden-page__gate-note" aria-live="polite">
               {t("garden.planner.gathered", {
                 count: plannedTeam.length,
-                names: joinNamesAsList(plannedTeam.map((key) => t(`garden.creatures.${key}.name`)), t("common.and")),
+                names: joinNamesAsList(plannedTeam.map((key) => getCreatureName(t, key)), t("common.and")),
               })}
             </p>
           )}

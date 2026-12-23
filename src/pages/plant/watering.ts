@@ -1,9 +1,8 @@
 import type { MeasurementPoint } from "@/types";
+import { MS_PER_DAY } from "@/utils/time";
 
 /** Minimum absolute humidity rise (percentage points) that counts as a watering event. */
 export const WATERING_HUMIDITY_INCREASE = 30;
-
-const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
 /**
  * Finds when a plant was watered, from moisture readings sorted oldest first, and lists the times oldest first.

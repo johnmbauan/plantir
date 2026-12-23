@@ -1,7 +1,6 @@
 import type { AdminFilterOptions } from "@/admin/adminService";
 import { UNASSIGNED_OWNER_FILTER, UNASSIGNED_PLANT_FILTER } from "@/admin/constants";
-
-type Translate = (key: string) => string;
+import type { Translate } from "@/i18n/translate";
 
 export function buildSerialOptions(options: AdminFilterOptions, t: Translate) {
   return [

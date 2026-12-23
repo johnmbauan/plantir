@@ -11,8 +11,8 @@ import { fetchPlants, fetchRecentHumidityReadings } from "@/services/plantServic
 import { isDeviceCalibrated } from "@/utils/device";
 import supabase from "@/supabase";
 import type { PlantOverview, MeasurementPoint, PlantSnooze } from "@/types";
-import { getErrorMessage } from "@/utils/error";
 import { getWateringPauseHours } from "@/utils/wateringReport";
+import { showErrorToast } from "@/utils/toasts";
 
 /** Holds what the dashboard needs to know about all plants. */
 interface DashboardData {
@@ -36,7 +36,7 @@ const REALTIME_DELAY_MS = 800;
 
 function showError(error: unknown) {
   console.error(error);
-  notifications.show({ color: "red", title: i18n.t("common.error"), message: getErrorMessage(error) });
+  showErrorToast(error);
 }
 
 /** Reads the recent readings. The dashboard also works without them. */

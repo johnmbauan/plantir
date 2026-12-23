@@ -1,7 +1,6 @@
 import type { PlantOverview, MeasurementPoint, PlantSnooze } from "@/types";
 import { getEffectiveHumidity } from "@domain/plantHealth";
-
-const MS_PER_HOUR = 3_600_000;
+import { MS_PER_HOUR } from "@/utils/time";
 
 /** After two days, what the person said about a watering no longer explains the reading. */
 export const WATERING_REPORT_MAX_AGE_HOURS = 48;

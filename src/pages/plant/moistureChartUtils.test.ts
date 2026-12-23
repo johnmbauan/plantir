@@ -70,9 +70,9 @@ describe('findNearestPointIndex', () => {
 });
 
 describe('formatAxisDate', () => {
-  it('formats a moment as month and day', () => {
+  it('formats a moment as day and month', () => {
     const iso = '2026-07-06T12:00:00Z';
-    expect(formatAxisDate(iso)).toBe(new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
+    expect(formatAxisDate(iso)).toBe(new Date(iso).toLocaleDateString('en-GB', { month: 'short', day: 'numeric' }));
     expect(formatAxisDate(iso, 'it')).toBe(new Date(iso).toLocaleDateString('it-IT', { month: 'short', day: 'numeric' }));
   });
 });
@@ -82,8 +82,8 @@ describe('formatHoverDate', () => {
     vi.unstubAllEnvs();
   });
 
-  it('formats a reading time with month, day, and 24-hour time', () => {
+  it('formats a reading time with day, month, and 24-hour time', () => {
     vi.stubEnv('TZ', 'UTC');
-    expect(formatHoverDate('2026-07-06T12:00:00Z')).toBe('Jul 6, 12:00');
+    expect(formatHoverDate('2026-07-06T12:00:00Z')).toBe('6 Jul, 12:00');
   });
 });

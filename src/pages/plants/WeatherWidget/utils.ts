@@ -8,8 +8,8 @@ import {
 } from "@tabler/icons-react";
 import { capitalizeFirstLetter } from "@/utils/text";
 import type { WeatherInfo } from "./types";
-
-type TFunc = (key: string, opts?: Record<string, unknown>) => string;
+import type { Translate } from "@/i18n/translate";
+import { formatDayMonth, getDateLocale } from "@/i18n/dateLocale";
 
 export function getWeatherInfo(code: number): WeatherInfo {
   if (code === 0) return { label: "Clear", WeatherIcon: IconSun, color: "var(--terracotta-500)" };
@@ -24,18 +24,14 @@ export function getWeatherInfo(code: number): WeatherInfo {
   return { label: "Unknown", WeatherIcon: IconCloud, color: "var(--ink-quiet)" };
 }
 
-function toLocaleCode(lang: string): string {
-  return lang === "it" ? "it-IT" : "en-US";
-}
-
-export function formatDayLabel(dateStr: string, index: number, t: TFunc, lang = "en"): string {
+export function formatDayLabel(dateStr: string, index: number, t: Translate, lang = "en"): string {
   if (index === 0) return t("weather.today");
   if (index === 1) return t("weather.tomorrow");
   const date = new Date(`${dateStr}T00:00:00`);
-  return capitalizeFirstLetter(date.toLocaleDateString(toLocaleCode(lang), { weekday: "short" }));
+  return capitalizeFirstLetter(date.toLocaleDateString(getDateLocale(lang), { weekday: "short" }));
 }
 
 export function formatShortDate(dateStr: string, lang = "en"): string {
   const date = new Date(`${dateStr}T00:00:00`);
-  return capitalizeFirstLetter(date.toLocaleDateString(toLocaleCode(lang), { month: "short", day: "numeric" }));
+  return capitalizeFirstLetter(formatDayMonth(date, lang));
 }

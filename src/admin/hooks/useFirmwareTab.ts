@@ -1,5 +1,4 @@
 import { useCallback } from "react";
-import { notifications } from "@mantine/notifications";
 import { useTranslation } from "react-i18next";
 import {
   fetchFirmwareChannels,
@@ -8,7 +7,7 @@ import {
   type FirmwareRelease,
 } from "@/admin/adminService";
 import { useAsyncData } from "@/hooks/useAsyncData";
-import { getErrorMessage } from "@/utils/error";
+import { showErrorToast } from "@/utils/toasts";
 
 /** Holds every firmware release and the release each board's fleet follows. */
 interface FirmwareData {
@@ -28,7 +27,7 @@ export function useFirmwareTab() {
       const [releases, channels] = await Promise.all([fetchFirmwareReleases(), fetchFirmwareChannels()]);
       return { releases, channels };
     } catch (err) {
-      notifications.show({ color: "red", title: t("admin.firmware.loadError"), message: getErrorMessage(err) });
+      showErrorToast(err, t("admin.firmware.loadError"));
       throw err;
     }
   }, [t]);

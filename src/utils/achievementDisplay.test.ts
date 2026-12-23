@@ -2,7 +2,7 @@ import { afterEach, describe, it, expect } from 'vitest';
 import i18n from '@/i18n';
 import en from '@/i18n/locales/en.json';
 import italian from '@/i18n/locales/it.json';
-import { getAchievementCopy } from '@/utils/achievementDisplay';
+import { getAchievementCopy, getCreatureName } from '@/utils/achievementDisplay';
 
 afterEach(async () => {
   await i18n.changeLanguage('en');
@@ -62,5 +62,13 @@ describe('getAchievementCopy', () => {
       expect(italianEntry.name).not.toBe('');
       expect(italianEntry.description).not.toBe('');
     }
+  });
+
+});
+
+describe('getCreatureName', () => {
+  it('gets the name of a creature, or the fallback when it has none', () => {
+    expect(getCreatureName(i18n.t, 'hello_my_name_is')).toBe('Brin');
+    expect(getCreatureName(i18n.t, 'no_such_creature', 'Visitor')).toBe('Visitor');
   });
 });

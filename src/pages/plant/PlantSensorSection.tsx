@@ -5,8 +5,7 @@ import { useTranslation } from "react-i18next";
 import type { PlantOverview } from "@/types";
 import { SENSORS_PATH } from "@/constants/routes";
 import { formatDuration, formatTimeAgo } from "@/utils/time";
-
-type Translate = ReturnType<typeof useTranslation>["t"];
+import type { Translate } from "@/i18n/translate";
 
 interface PlantSensorSectionProps {
   plant: PlantOverview;

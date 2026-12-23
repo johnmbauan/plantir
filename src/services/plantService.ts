@@ -17,6 +17,7 @@ import {
   type PotDepthClass,
 } from "@domain/plantHealth";
 import { readSignedInUser } from "@/utils/readSignedInUser";
+import { MS_PER_DAY } from "@/utils/time";
 
 // ---------------------------------------------------------------------------
 // Raw DB shapes (reflect get_user_plants RPC + history table rows)
@@ -68,8 +69,7 @@ function getPotDepthClass(value: string | null | undefined): PotDepthClass | nul
   return isPotDepthClass(value) ? value : null;
 }
 
-
-/** How far back the plant page reads moisture: its longest range. */
+/** How many days back the plant page reads moisture, which its longest chart range shows. */
 export const MOISTURE_HISTORY_DAYS = 90;
 /** The most rows the database returns for one request, as set by max_rows in supabase/config.toml. */
 const ROWS_PER_REQUEST = 1000;
@@ -280,7 +280,7 @@ export async function fetchMoistureHistory(plantId: number): Promise<Measurement
   const deviceIds = ((plantData?.devices ?? []) as RawPlantDevice[]).map((device) => device.id);
   if (deviceIds.length === 0) return [];
 
-  const since = new Date(Date.now() - MOISTURE_HISTORY_DAYS * 24 * 60 * 60 * 1000).toISOString();
+  const since = new Date(Date.now() - MOISTURE_HISTORY_DAYS * MS_PER_DAY).toISOString();
   const rows: RawMeasurement[] = [];
   for (;;) {
     const { data, error } = await supabase

@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { Button, Checkbox, Group, Modal, Stack, Text } from "@mantine/core";
-import { notifications } from "@mantine/notifications";
 import { useTranslation } from "react-i18next";
 import {
   assignFirmwareOverride,
   fetchAdminDevicesForBoard,
   type FirmwareRelease,
 } from "@/admin/adminService";
+import { showErrorToast, showSuccessToast } from "@/utils/toasts";
 
 interface AssignFirmwareModalProps {
   release: FirmwareRelease | null;
@@ -36,11 +36,7 @@ export function AssignFirmwareModal({
     void fetchAdminDevicesForBoard(release.board)
       .then(setDevices)
       .catch((err: Error) => {
-        notifications.show({
-          color: "red",
-          title: t("admin.firmware.assignModal.loadFailed"),
-          message: err.message,
-        });
+        showErrorToast(err, t("admin.firmware.assignModal.loadFailed"));
       })
       .finally(() => setLoading(false));
   }, [opened, release, t]);
@@ -50,23 +46,11 @@ export function AssignFirmwareModal({
     setSaving(true);
     try {
       await assignFirmwareOverride(selectedIds, release.id);
-      notifications.show({
-        color: "green",
-        title: t("admin.firmware.assignModal.assignedTitle"),
-        message: t("admin.firmware.assignModal.assignedMessage", {
-          version: release.version,
-          semver: release.semver,
-          count: selectedIds.length,
-        }),
-      });
+      showSuccessToast(t("admin.firmware.assignModal.assignedTitle"), t("admin.firmware.assignModal.assignedMessage", { version: release.version, semver: release.semver, count: selectedIds.length }));
       onAssigned();
       onClose();
     } catch (err) {
-      notifications.show({
-        color: "red",
-        title: t("admin.firmware.assignModal.failedTitle"),
-        message: err instanceof Error ? err.message : t("admin.firmware.unknownError"),
-      });
+      showErrorToast(err, t("admin.firmware.assignModal.failedTitle"));
     } finally {
       setSaving(false);
     }

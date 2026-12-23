@@ -15,6 +15,7 @@ import ExpeditionCreaturePicker from "./ExpeditionCreaturePicker";
 import ExpeditionGatePreview from "./ExpeditionGatePreview";
 import MissionHelpButton from "./MissionHelpButton";
 import "./ExpeditionPlanner.css";
+import { getCreatureName } from "@/utils/achievementDisplay";
 
 /** Says how the planner is laid out: everything in one panel beside the scene, or one step at a time on a phone. */
 export type PlannerLayout = "panel" | "steps";
@@ -74,7 +75,7 @@ export default function ExpeditionPlanner({
 
   const isTeamComplete = team.length === EXPEDITION_TEAM_SIZE;
   const canDepart = Boolean(destination) && isTeamComplete && !busy;
-  const teamNames = joinNamesAsList(team.map((key) => t(`garden.creatures.${key}.name`)), t("common.and"));
+  const teamNames = joinNamesAsList(team.map((key) => getCreatureName(t, key)), t("common.and"));
 
   function depart() {
     if (destination) void onDepart(destination.id, duration, team);

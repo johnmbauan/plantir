@@ -1,10 +1,9 @@
 import { useCallback, useMemo } from "react";
-import { notifications } from "@mantine/notifications";
 import { useTranslation } from "react-i18next";
 import type { PaginatedResult } from "@/admin/adminService";
 import { paginationMeta, type PaginationMeta } from "@/admin/pagination";
 import { useAsyncData } from "@/hooks/useAsyncData";
-import { getErrorMessage } from "@/utils/error";
+import { showErrorToast } from "@/utils/toasts";
 
 /** Holds the page number and the page size that a table asks for. */
 export interface PageQuery {
@@ -42,7 +41,7 @@ export function usePaginatedQuery<Query extends PageQuery, Item>(
       const { currentPage } = paginationMeta(result.totalCount, query.page, query.pageSize);
       return currentPage === query.page ? result : await fetchPage({ ...query, page: currentPage });
     } catch (err) {
-      notifications.show({ color: "red", title: t(loadErrorTitleKey), message: getErrorMessage(err) });
+      showErrorToast(err, t(loadErrorTitleKey));
       return { items: [], totalCount: 0 };
     }
   }, [query, fetchPage, loadErrorTitleKey, t]);

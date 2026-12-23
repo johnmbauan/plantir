@@ -8,7 +8,6 @@ import {
   Text,
   Title,
 } from "@mantine/core";
-import { notifications } from "@mantine/notifications";
 import {
   clearFirmwareOverridesForRelease,
   publishFirmwareToFleet,
@@ -22,6 +21,7 @@ import { RefreshButton } from "@/admin/components/RefreshButton";
 import { TableLoadingRows } from "@/components/ui/TableLoadingRows";
 import { useTranslation } from "react-i18next";
 import { useFirmwareTab } from "@/admin/hooks/useFirmwareTab";
+import { showErrorToast, showSuccessToast } from "@/utils/toasts";
 
 export function FirmwareTab() {
   const { t } = useTranslation();
@@ -41,18 +41,10 @@ export function FirmwareTab() {
     setBusyReleaseId(release.id);
     try {
       await publishFirmwareToFleet(release.board, release.id);
-      notifications.show({
-        color: "green",
-        title: t("admin.firmware.publishedTitle"),
-        message: t("admin.firmware.publishedMessage", { board: release.board, version: release.version, semver: release.semver }),
-      });
+      showSuccessToast(t("admin.firmware.publishedTitle"), t("admin.firmware.publishedMessage", { board: release.board, version: release.version, semver: release.semver }));
       await refresh();
     } catch (err) {
-      notifications.show({
-        color: "red",
-        title: t("admin.firmware.publishFailedTitle"),
-        message: err instanceof Error ? err.message : t("admin.firmware.unknownError"),
-      });
+      showErrorToast(err, t("admin.firmware.publishFailedTitle"));
     } finally {
       setBusyReleaseId(null);
     }
@@ -62,18 +54,10 @@ export function FirmwareTab() {
     setBusyReleaseId(release.id);
     try {
       await clearFirmwareOverridesForRelease(release.id);
-      notifications.show({
-        color: "green",
-        title: t("admin.firmware.clearedTitle"),
-        message: t("admin.firmware.clearedMessage", { board: release.board, version: release.version, semver: release.semver }),
-      });
+      showSuccessToast(t("admin.firmware.clearedTitle"), t("admin.firmware.clearedMessage", { board: release.board, version: release.version, semver: release.semver }));
       await refresh();
     } catch (err) {
-      notifications.show({
-        color: "red",
-        title: t("admin.firmware.clearFailedTitle"),
-        message: err instanceof Error ? err.message : t("admin.firmware.unknownError"),
-      });
+      showErrorToast(err, t("admin.firmware.clearFailedTitle"));
     } finally {
       setBusyReleaseId(null);
     }

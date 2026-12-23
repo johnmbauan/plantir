@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import type { PlantOverview, PlantSnooze } from "@/types";
 import { getMoistureBarColor } from "@/constants/plantStatus";
 import { capitalizeFirstLetter } from "@/utils/text";
-import { formatTimeAgo } from "@/utils/time";
+import { formatTimeAgo, MS_PER_HOUR, MS_PER_MINUTE } from "@/utils/time";
 import { getBatteryTextColor } from "@/utils/readingColors";
 import { getPlantThumbnailUrl } from "@/utils/plantDisplay";
 import type { WateringReport } from "@/utils/wateringReport";
@@ -13,6 +13,7 @@ import PlantSensorNote from "@/components/plants/PlantSensorNote";
 import PlantWateringActions from "@/components/plants/PlantWateringActions";
 import FilterChip from "@/components/ui/FilterChip";
 import PlantStatusChips from "@/components/plants/PlantStatusChips";
+import type { Translate } from "@/i18n/translate";
 
 function BatteryIcon({ percent, size = 15 }: { percent: number; size?: number }) {
   // Inner fill spans x=2.5 → 11.5 (9px wide) inside the battery body
@@ -39,13 +40,11 @@ function BatteryIcon({ percent, size = 15 }: { percent: number; size?: number })
   );
 }
 
-type TFunc = (key: string, opts?: Record<string, unknown>) => string;
-
-function snoozeTimeLeft(isoString: string, t: TFunc): string {
+function snoozeTimeLeft(isoString: string, t: Translate): string {
   const diffMs = new Date(isoString).getTime() - Date.now();
   if (diffMs <= 0) return t("plantLeaderboard.expiring");
-  const hrs = Math.floor(diffMs / 3_600_000);
-  const mins = Math.floor((diffMs % 3_600_000) / 60_000);
+  const hrs = Math.floor(diffMs / MS_PER_HOUR);
+  const mins = Math.floor((diffMs % MS_PER_HOUR) / MS_PER_MINUTE);
   if (hrs >= 1) return t("plantLeaderboard.hoursLeft", { hours: hrs });
   return t("plantLeaderboard.minutesLeft", { minutes: mins });
 }

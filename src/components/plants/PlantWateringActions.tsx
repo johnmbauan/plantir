@@ -4,8 +4,7 @@ import { useTranslation } from "react-i18next";
 import type { PlantOverview } from "@/types";
 import { formatDuration } from "@/utils/time";
 import type { WateringReport } from "@/utils/wateringReport";
-
-type Translate = ReturnType<typeof useTranslation>["t"];
+import type { Translate } from "@/i18n/translate";
 
 interface PlantWateringActionsProps {
   plant: PlantOverview;

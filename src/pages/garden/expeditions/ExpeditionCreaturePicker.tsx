@@ -7,6 +7,7 @@ import {
 } from "@domain/gardenCatalog";
 import type { EarnedAchievement } from "@/services/achievementService";
 import { GardenSprite } from "@/components/garden/GardenSprites";
+import { getCreatureName } from "@/utils/achievementDisplay";
 
 /** Holds the creatures who can go, the trail, the team chosen so far and what picking a creature does. */
 interface Props {
@@ -34,7 +35,7 @@ export default function ExpeditionCreaturePicker({ earned, destination, team, on
         const order = team.indexOf(creature.key) + 1;
         const isChosen = order > 0;
         const isBlocked = isTeamFull && !isChosen;
-        const name = t(`garden.creatures.${creature.key}.name`);
+        const name = getCreatureName(t, creature.key);
         const talentLabel = t(`garden.talents.${shownTalent}`);
 
         return (

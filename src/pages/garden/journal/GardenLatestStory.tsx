@@ -6,6 +6,7 @@ import type { UserExpedition } from "@/services/expeditionService";
 import { expeditionStory, storyParagraphs } from "./expeditionStory";
 import { findLatestReturn } from "./findLatestReturn";
 import { GardenSprite } from "@/components/garden/GardenSprites";
+import { formatDayMonth } from "@/i18n/dateLocale";
 
 /** Holds the expeditions to look through, the creatures who live in the Garden and the address of the page with the whole story. */
 interface Props {
@@ -20,8 +21,7 @@ export default function GardenLatestStory({ expeditions, earned, storyPath }: Pr
   const latest = findLatestReturn(expeditions);
   if (!latest) return null;
 
-  const locale = i18n.language.startsWith("it") ? "it-IT" : "en-GB";
-  const date = new Date(latest.returnsAt).toLocaleDateString(locale, { day: "numeric", month: "long" });
+  const date = formatDayMonth(latest.returnsAt, i18n.language, { month: "long" });
   const story = expeditionStory(latest, t);
   const opening = story ? storyParagraphs(story.story)[0] : null;
 

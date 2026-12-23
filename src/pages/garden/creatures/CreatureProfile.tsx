@@ -5,12 +5,13 @@ import type { AchievementKey, GardenVisualStage } from "@/constants/achievements
 import { BOND_LEVEL_THRESHOLDS, getBondProgress, getCreatureTalents } from "@domain/gardenCatalog";
 import type { AchievementDefinition, EarnedAchievement } from "@/services/achievementService";
 import type { BondEvent, CreatureBond, UserDiscovery, UserExpedition } from "@/services/expeditionService";
-import { getAchievementCopy } from "@/utils/achievementDisplay";
+import { getAchievementCopy, getCreatureName } from "@/utils/achievementDisplay";
 import { joinNamesAsList } from "@/utils/text";
 import { getGardenBackdrop } from "@/components/garden/gardenBackdrop";
 import { GardenSprite } from "@/components/garden/GardenSprites";
 import { useTimeOfDay } from "@/components/garden/useTimeOfDay";
 import "./CreatureProfile.css";
+import { formatDayMonth, getDateLocale } from "@/i18n/dateLocale";
 
 /** The first bond level that opens a mission only this creature can lead. */
 const MISSION_BOND_LEVEL = 4;
@@ -124,8 +125,7 @@ export default function CreatureProfile({
   const { t, i18n } = useTranslation();
   const isPhone = useIsPhone();
   const timeOfDay = useTimeOfDay();
-  const locale = i18n.language.startsWith("it") ? "it-IT" : "en-GB";
-  const name = t(`garden.creatures.${creatureKey}.name`);
+  const name = getCreatureName(t, creatureKey);
   const points = bond?.bondPoints ?? 0;
   const level = bond?.bondLevel ?? 1;
   const bondPath = getBondProgress(points);
@@ -138,9 +138,9 @@ export default function CreatureProfile({
     bondGrew: t("garden.profile.outingBond"),
     translate: t,
     hasText: (key) => i18n.exists(key),
-    formatDate: (iso) => new Date(iso).toLocaleDateString(locale, { day: "numeric", month: "short" }),
+    formatDate: (iso) => formatDayMonth(iso, i18n.language),
   });
-  const movedInDate = new Date(earned.unlockedAt).toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" });
+  const movedInDate = new Date(earned.unlockedAt).toLocaleDateString(getDateLocale(i18n.language), { day: "numeric", month: "long", year: "numeric" });
 
   return (
     <Modal

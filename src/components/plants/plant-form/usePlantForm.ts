@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { notifications } from "@mantine/notifications";
 import { useTranslation } from "react-i18next";
 import type { PotDepthClass } from "@domain/plantHealth";
 import type { PlantOverview } from "@/types";
 import { createPlant, deletePlantImage, updatePlant, uploadPlantImage } from "@/services/plantService";
-import { getErrorMessage } from "@/utils/error";
 import { usePlantSpeciesSelection } from "./usePlantSpeciesSelection";
 import { usePlantPreviewSource } from "./usePlantPreviewSource";
+import { showErrorToast, showSuccessToast } from "@/utils/toasts";
 
 /** Holds the values of the form when it opened, to tell whether the person changed anything. */
 interface PlantFormSnapshot {
@@ -143,15 +142,11 @@ export function usePlantForm({ plant, isActive, onSaved }: UsePlantFormOptions) 
         await createPlant(trimmedName, imageUrl, speciesId, isOutdoor, potDepthClass);
       }
 
-      notifications.show({
-        color: "green",
-        title: t("common.saved"),
-        message: plant ? t("plantForm.updatedMessage") : t("plantForm.createdMessage"),
-      });
+      showSuccessToast(t("common.saved"), plant ? t("plantForm.updatedMessage") : t("plantForm.createdMessage"));
       onSaved();
     } catch (error) {
       console.error(error);
-      notifications.show({ color: "red", title: t("common.error"), message: getErrorMessage(error) });
+      showErrorToast(error);
     } finally {
       setSaving(false);
     }

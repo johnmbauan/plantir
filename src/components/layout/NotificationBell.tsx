@@ -13,7 +13,6 @@ import {
   Text,
 } from "@mantine/core";
 import { IconBell } from "@tabler/icons-react";
-import { notifications } from "@mantine/notifications";
 import { useTranslation } from "react-i18next";
 import { useNotifications } from "./useNotifications";
 import {
@@ -23,12 +22,12 @@ import {
   type AppNotification,
 } from "@/services/notificationService";
 import { snoozeNotification } from "@/services/plantSnoozeService";
-import { getErrorMessage } from "@/utils/error";
 import { getThumbnailOrOriginalUrl, PLANT_IMAGES_BUCKET } from "@/utils/imageVariants";
 import { formatTimeAgo } from "@/utils/time";
 import { formatNotificationCopy, formatNotificationSummary, getNotificationHref } from "@/utils/notificationDisplay";
 import { WATERING_COLOR } from "@/constants/plantStatus";
 import "./NotificationBell.css";
+import { showErrorToast, showSuccessToast } from "@/utils/toasts";
 
 function notificationAvatar(notification: AppNotification): { color: string; label: string } {
   if (notification.type === "watering") return { color: WATERING_COLOR, label: "💧" };
@@ -119,7 +118,7 @@ export default function NotificationBell() {
       removeItem(notification.id);
       navigate(getNotificationHref(notification));
     } catch (err) {
-      notifications.show({ color: "red", title: t("common.error"), message: getErrorMessage(err) });
+      showErrorToast(err);
     }
   }
 
@@ -130,16 +129,9 @@ export default function NotificationBell() {
       await snoozeNotification(notification.payload.plantId, hours);
       await markNotificationRead(notification.id);
       removeItem(notification.id);
-      notifications.show({
-        color: "green",
-        title: t("notifications.snoozed.title"),
-        message: t("notifications.snoozed.message", {
-          plantName: notification.payload.plantName,
-          hours,
-        }),
-      });
+      showSuccessToast(t("notifications.snoozed.title"), t("notifications.snoozed.message", { plantName: notification.payload.plantName, hours }));
     } catch (err) {
-      notifications.show({ color: "red", title: t("common.error"), message: getErrorMessage(err) });
+      showErrorToast(err);
     } finally {
       setSnoozingId(null);
     }
@@ -151,7 +143,7 @@ export default function NotificationBell() {
       await markAllNotificationsRead();
       clearAll();
     } catch (err) {
-      notifications.show({ color: "red", title: t("common.error"), message: getErrorMessage(err) });
+      showErrorToast(err);
     } finally {
       setMarkingAll(false);
     }

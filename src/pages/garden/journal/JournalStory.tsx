@@ -7,6 +7,8 @@ import { joinNamesAsList } from "@/utils/text";
 import { expeditionStory, storyParagraphs } from "./expeditionStory";
 import { GardenSprite } from "@/components/garden/GardenSprites";
 import KeepsakeDrawing from "./KeepsakeDrawing";
+import { formatDayMonth } from "@/i18n/dateLocale";
+import { getCreatureName } from "@/utils/achievementDisplay";
 
 /** Holds the expedition the story tells, who lives in the Garden, what the team found, and whether it is the latest return. */
 interface Props {
@@ -23,13 +25,12 @@ interface Props {
 export default function JournalStory({ expedition, earned, foundIds, isLatest }: Props) {
   const { t, i18n } = useTranslation();
   const [isOpened, setIsOpened] = useState(false);
-  const locale = i18n.language.startsWith("it") ? "it-IT" : "en-GB";
-  const date = new Date(expedition.returnsAt).toLocaleDateString(locale, { day: "numeric", month: "long" });
+  const date = formatDayMonth(expedition.returnsAt, i18n.language, { month: "long" });
   const story = expeditionStory(expedition, t);
   const paragraphs = story ? [...storyParagraphs(story.story), ...(story.extra ? storyParagraphs(story.extra) : [])] : [];
   const isWhole = isLatest || isOpened || paragraphs.length === 0;
   const and = t("common.and");
-  const teamNames = expedition.team.map((key) => t(`garden.creatures.${key}.name`));
+  const teamNames = expedition.team.map((key) => getCreatureName(t, key));
   const foundNames = foundIds.map((id) => t(`garden.discoveries.${id}`));
   const hook = story?.hook ?? null;
   const titleId = `journal-story-${expedition.id}`;

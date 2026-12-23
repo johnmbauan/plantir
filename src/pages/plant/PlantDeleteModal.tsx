@@ -2,8 +2,7 @@ import { Modal, Text, Button, Group } from "@mantine/core";
 import { Trans, useTranslation } from "react-i18next";
 import type { PlantOverview } from "@/types";
 import { deletePlant } from "@/services/plantService";
-import { notifications } from "@mantine/notifications";
-import { getErrorMessage } from "@/utils/error";
+import { showErrorToast, showSuccessToast } from "@/utils/toasts";
 
 interface Props {
   opened: boolean;
@@ -19,16 +18,12 @@ export default function PlantDeleteModal({ opened, onClose, plant, onDeleted }: 
     if (!plant) return;
     try {
       await deletePlant(plant.id);
-      notifications.show({
-        color: "green",
-        title: t("plantDelete.success.title"),
-        message: t("plantDelete.success.message"),
-      });
+      showSuccessToast(t("plantDelete.success.title"), t("plantDelete.success.message"));
       onClose();
       onDeleted();
     } catch (err) {
       console.error(err);
-      notifications.show({ color: "red", title: t("common.error"), message: getErrorMessage(err) });
+      showErrorToast(err);
     }
   };
 

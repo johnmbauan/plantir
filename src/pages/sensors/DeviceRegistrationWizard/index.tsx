@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Modal, Stepper, Button, Group } from "@mantine/core";
 import { useIsPhone } from "@/hooks/useScreenSize";
 import { usePolling } from "@/hooks/usePolling";
-import { notifications } from "@mantine/notifications";
 import { useTranslation } from "react-i18next";
 import { createPairingBundle, fetchPairingTokenStatus } from "@/services/deviceService";
 import type { PairingBundle } from "@/types";
@@ -16,6 +15,7 @@ import DeviceCalibrationWizard from "@/components/sensors/DeviceCalibrationWizar
 import { useAuth } from "@/context/AuthContext";
 import { forgetSetupProgress, readSavedSetupProgress, saveSetupProgress } from "./savedSetupProgress";
 import type { PlantAssignmentOption } from "@/components/sensors/PlantAssignmentSelect/plantOptions";
+import { showErrorToast } from "@/utils/toasts";
 
 const POLL_INTERVAL_MS = 2000;
 const POLL_TIMEOUT_MS = 3 * 60 * 1000;
@@ -113,11 +113,11 @@ export default function DeviceRegistrationWizard({
       setWaitingError(null);
     } catch (err) {
       console.error(err);
-      notifications.show({ color: "red", title: t("common.error"), message: getErrorMessage(err) });
+      showErrorToast(err);
     } finally {
       setPairingLoading(false);
     }
-  }, [plantId, t]);
+  }, [plantId]);
 
   useEffect(() => {
     if (!opened) return;

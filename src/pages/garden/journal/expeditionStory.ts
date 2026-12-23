@@ -1,7 +1,7 @@
 import type { AchievementKey } from "@/constants/achievements";
 import type { UserExpedition } from "@/services/expeditionService";
-
-type TFunc = (key: string, options?: Record<string, string>) => string;
+import type { Translate } from "@/i18n/translate";
+import { getCreatureName } from "@/utils/achievementDisplay";
 
 export interface ExpeditionStory {
   story: string;
@@ -9,14 +9,14 @@ export interface ExpeditionStory {
   hook: string | null;
 }
 
-function castNames(expedition: UserExpedition, t: TFunc): Record<string, string> {
+function castNames(expedition: UserExpedition, t: Translate): Record<string, string> {
   const cast = expedition.outcome?.cast;
   const keys: (AchievementKey | undefined)[] = [
     cast?.lead ?? expedition.team[0],
     cast?.scout ?? expedition.team[1],
     cast?.anchor ?? expedition.team[2],
   ];
-  const [lead, scout, anchor] = keys.map((key) => (key ? t(`garden.creatures.${key}.name`) : ""));
+  const [lead, scout, anchor] = keys.map((key) => (key ? getCreatureName(t, key) : ""));
   return { lead, scout, anchor };
 }
 
@@ -28,7 +28,7 @@ export function storyParagraphs(text: string): string[] {
     .filter((paragraph) => paragraph.length > 0);
 }
 
-export function expeditionStory(expedition: UserExpedition, t: TFunc): ExpeditionStory | null {
+export function expeditionStory(expedition: UserExpedition, t: Translate): ExpeditionStory | null {
   const outcome = expedition.outcome;
   if (!outcome?.chapterKey) return null;
 

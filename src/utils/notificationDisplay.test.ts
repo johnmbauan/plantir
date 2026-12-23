@@ -88,9 +88,9 @@ describe('formatNotificationCopy', () => {
       });
     });
 
-    it('builds a multi-plant title and last-reading line in the given timezone', () => {
-      const lastSeenAt = '2024-01-01T12:00:00Z';
-      const time = new Date(lastSeenAt).toLocaleString('en-US', { timeZone: 'UTC' });
+    it('builds a multi-plant title and last-reading line in the given timezone, day first', () => {
+      const lastSeenAt = '2024-01-02T12:00:00Z';
+      const time = '02/01/2024, 12:00:00 PM';
 
       expect(
         formatNotificationCopy(

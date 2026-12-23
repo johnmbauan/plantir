@@ -2,8 +2,7 @@ import { Modal, Text, Button, Group } from "@mantine/core";
 import { Trans, useTranslation } from "react-i18next";
 import type { Device } from "@/types";
 import { deleteDevice } from "@/services/deviceService";
-import { notifications } from "@mantine/notifications";
-import { getErrorMessage } from "@/utils/error";
+import { showErrorToast, showSuccessToast } from "@/utils/toasts";
 
 interface Props {
   opened: boolean;
@@ -19,16 +18,12 @@ export default function DeviceDeleteModal({ opened, onClose, device, onDeleted }
     if (!device) return;
     try {
       await deleteDevice(device.id);
-      notifications.show({
-        color: "green",
-        title: t("deviceDelete.success.title"),
-        message: t("deviceDelete.success.message"),
-      });
+      showSuccessToast(t("deviceDelete.success.title"), t("deviceDelete.success.message"));
       onClose();
       onDeleted();
     } catch (err) {
       console.error(err);
-      notifications.show({ color: "red", title: t("common.error"), message: getErrorMessage(err) });
+      showErrorToast(err);
     }
   };
 

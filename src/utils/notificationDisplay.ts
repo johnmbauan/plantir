@@ -7,8 +7,9 @@ import {
   type AppNotification,
   type NotificationType,
 } from "@/services/notificationService";
-import { getAchievementCopy } from "@/utils/achievementDisplay";
+import { getAchievementCopy, getCreatureName } from "@/utils/achievementDisplay";
 import { formatTimeAgo } from "@/utils/time";
+import { formatDateAndTime } from "@/i18n/dateLocale";
 
 /** Lists the notifications about the sanctuary's creatures, which change what the Garden shows. */
 const SANCTUARY_NOTIFICATION_TYPES: readonly NotificationType[] = [
@@ -52,10 +53,6 @@ export function getNotificationHref(notification: AppNotification): string {
   return PLANTS_PATH;
 }
 
-function dateLocale(language: string): string {
-  return language.startsWith("it") ? "it-IT" : "en-US";
-}
-
 export function formatNotificationCopy(
   notification: AppNotification,
 ): { title: string; body: string } {
@@ -75,13 +72,11 @@ export function formatNotificationCopy(
 
   if (notification.type === "offline" && isOfflinePayload(notification.payload)) {
     const { plants, notificationTimezone } = notification.payload;
+    const inNotificationZone = notificationTimezone ? { timeZone: notificationTimezone } : {};
     const lines = plants.map((plant) => {
       const lastSeen = plant.lastSeenAt
         ? t("notifications.alerts.lastReading", {
-            time: new Date(plant.lastSeenAt).toLocaleString(
-              dateLocale(language),
-              notificationTimezone ? { timeZone: notificationTimezone } : undefined,
-            ),
+            time: formatDateAndTime(plant.lastSeenAt, language, inNotificationZone, inNotificationZone),
           })
         : t("notifications.alerts.neverSeen");
       return `• ${plant.plantName} (${lastSeen})`;
@@ -120,7 +115,7 @@ export function formatNotificationCopy(
   if (notification.type === "bond_level") {
     const { payload } = notification;
     const name = payload.achievementKey
-      ? t(`garden.creatures.${payload.achievementKey}.name`, { defaultValue: payload.achievementKey })
+      ? getCreatureName(t, payload.achievementKey, payload.achievementKey)
       : "";
     const level = payload.bondLevel ? t(`garden.bondLevels.${payload.bondLevel}`) : "";
     return {
@@ -132,7 +127,7 @@ export function formatNotificationCopy(
   if (notification.type === "personal_expedition") {
     const { payload } = notification;
     const name = payload.achievementKey
-      ? t(`garden.creatures.${payload.achievementKey}.name`, { defaultValue: payload.achievementKey })
+      ? getCreatureName(t, payload.achievementKey, payload.achievementKey)
       : "";
     return {
       title: t("garden.notifications.personalTitle"),

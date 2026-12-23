@@ -40,7 +40,7 @@ describe('formatDayLabel', () => {
 });
 
 describe('formatShortDate', () => {
-  it('formats a date as month and day', () => {
-    expect(formatShortDate('2026-07-06')).toBe('Jul 6');
+  it('formats a date as day and month', () => {
+    expect(formatShortDate('2026-07-06')).toBe('6 Jul');
   });
 });

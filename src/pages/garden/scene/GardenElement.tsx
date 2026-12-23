@@ -3,7 +3,7 @@ import { Popover } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 import { GARDEN_LAYOUT, type AchievementKey, type GardenPoint } from "@/constants/achievements";
 import type { AchievementDefinition } from "@/services/achievementService";
-import { getAchievementCopy } from "@/utils/achievementDisplay";
+import { getAchievementCopy, getCreatureName } from "@/utils/achievementDisplay";
 import { GardenSprite, MysterySprite } from "@/components/garden/GardenSprites";
 import GardenInspectPopover from "./GardenInspectPopover";
 
@@ -46,7 +46,7 @@ export default function GardenElement({
     .filter(Boolean)
     .join(" ");
 
-  const creatureName = t(`garden.creatures.${definition.key}.name`, { defaultValue: copy.name });
+  const creatureName = getCreatureName(t, definition.key, copy.name);
   const ariaLabel = traveling
     ? t("garden.travelMarkerAria", { name: creatureName })
     : isHiddenLocked

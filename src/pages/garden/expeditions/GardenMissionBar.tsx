@@ -6,6 +6,7 @@ import { formatReturnLabel } from "./formatReturnLabel";
 import { GardenSprite } from "@/components/garden/GardenSprites";
 import MissionHelpButton from "./MissionHelpButton";
 import "./GardenMissionBar.css";
+import { getCreatureName } from "@/utils/achievementDisplay";
 
 interface Props {
   expedition: UserExpedition;
@@ -29,7 +30,6 @@ export default function GardenMissionBar({
   onOpenHelp,
 }: Props) {
   const { t, i18n } = useTranslation();
-  const locale = i18n.language.startsWith("it") ? "it-IT" : "en-US";
 
   return (
     <aside className="garden-mission" aria-live="polite">
@@ -40,7 +40,7 @@ export default function GardenMissionBar({
             {t(`garden.destinations.${expedition.destinationId}.name`)}
           </h3>
           <Text size="sm" className="garden-mission__when">
-            {formatReturnLabel(expedition.returnsAt, locale, t)}
+            {formatReturnLabel(expedition.returnsAt, i18n.language, t)}
           </Text>
           <Text size="sm" className="garden-mission__premise">
             {t(`garden.destinations.${expedition.destinationId}.premise`)}
@@ -73,7 +73,7 @@ export default function GardenMissionBar({
           return (
             <span key={key} className="garden-mission__member">
               {member && <GardenSprite element={member.gardenElement} size={28} />}
-              <span>{t(`garden.creatures.${key}.name`)}</span>
+              <span>{getCreatureName(t, key)}</span>
             </span>
           );
         })}

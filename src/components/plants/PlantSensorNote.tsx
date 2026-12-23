@@ -3,8 +3,7 @@ import { IconTool } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import type { PlantOverview } from "@/types";
 import { formatDuration } from "@/utils/time";
-
-type Translate = ReturnType<typeof useTranslation>["t"];
+import type { Translate } from "@/i18n/translate";
 
 /** Names what is wrong with a plant's sensor: it stopped sending readings, its battery is low, or it was never calibrated. */
 type SensorProblem = "silent" | "lowBattery" | "notCalibrated";

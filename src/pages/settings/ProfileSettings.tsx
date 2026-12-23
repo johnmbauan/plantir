@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button, FileButton, Group, Stack, Text, TextInput } from "@mantine/core";
-import { notifications } from "@mantine/notifications";
 import { useTranslation } from "react-i18next";
 import LeafAvatar from "@/components/ui/LeafAvatar";
 import ProfilePhotoModal from "./ProfilePhotoModal";
@@ -12,6 +11,7 @@ import { getProfileInitials } from "@/components/ui/LeafAvatar/getProfileInitial
 import SaveStatus from "./SaveStatus";
 import SettingsSection from "./SettingsSection";
 import { useSaveStatus } from "./useSaveStatus";
+import { showErrorToast } from "@/utils/toasts";
 
 /** The most characters a nickname may have. */
 const NICKNAME_MAX_LENGTH = 50;
@@ -40,7 +40,7 @@ export default function ProfileSettings() {
 
   useEffect(() => {
     if (!profileError) return;
-    notifications.show({ color: "red", title: t("common.error"), message: profileError });
+    showErrorToast(profileError);
   }, [profileError, t]);
 
   // Saves read the latest saved values, so a nickname save never puts back a photo just replaced.
@@ -82,7 +82,7 @@ export default function ProfileSettings() {
       await savePhoto(await uploadAvatar(file));
     } catch (err) {
       console.error("Failed to save the profile photo:", err);
-      notifications.show({ color: "red", title: t("common.error"), message: t("settings.you.photoFailed") });
+      showErrorToast(t("settings.you.photoFailed"));
     } finally {
       setPendingPhoto(null);
       setIsPhotoSaving(false);
@@ -96,7 +96,7 @@ export default function ProfileSettings() {
       await savePhoto(null);
     } catch (err) {
       console.error("Failed to remove the profile photo:", err);
-      notifications.show({ color: "red", title: t("common.error"), message: t("settings.you.photoFailed") });
+      showErrorToast(t("settings.you.photoFailed"));
     } finally {
       setIsPhotoSaving(false);
     }

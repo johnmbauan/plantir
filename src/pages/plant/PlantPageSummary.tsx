@@ -14,8 +14,7 @@ import PlantSensorNote from "@/components/plants/PlantSensorNote";
 import PlantWateringActions from "@/components/plants/PlantWateringActions";
 import PlantStatusChips from "@/components/plants/PlantStatusChips";
 import PlantPhoto from "@/pages/plant/PlantPhoto";
-
-type Translate = ReturnType<typeof useTranslation>["t"];
+import type { Translate } from "@/i18n/translate";
 
 interface PlantPageSummaryProps {
   plant: PlantOverview;

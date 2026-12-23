@@ -1,12 +1,11 @@
 import { useCallback } from "react";
-import { notifications } from "@mantine/notifications";
 import { useTranslation } from "react-i18next";
 import {
   fetchAdminFilterOptions,
   type AdminFilterOptions,
 } from "@/admin/adminService";
 import { useAsyncData } from "@/hooks/useAsyncData";
-import { getErrorMessage } from "@/utils/error";
+import { showErrorToast } from "@/utils/toasts";
 
 const EMPTY_FILTER_OPTIONS: AdminFilterOptions = {
   serials: [],
@@ -27,7 +26,7 @@ export function useAdminFilterOptions() {
     try {
       return await fetchAdminFilterOptions();
     } catch (err) {
-      notifications.show({ color: "red", title: t("admin.filtersLoadError"), message: getErrorMessage(err) });
+      showErrorToast(err, t("admin.filtersLoadError"));
       throw err;
     }
   }, [t]);

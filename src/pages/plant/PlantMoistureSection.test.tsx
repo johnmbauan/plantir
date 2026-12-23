@@ -8,6 +8,7 @@ const fetchMoistureHistory = vi.fn();
 const recordClientEventAndToastUnlocks = vi.fn();
 
 vi.mock('@/services/plantService', () => ({
+  MOISTURE_HISTORY_DAYS: 90,
   fetchMoistureHistory: (...args: unknown[]) => fetchMoistureHistory(...args),
 }));
 

@@ -10,13 +10,11 @@ import {
 import { useDisclosure } from "@mantine/hooks";
 import { IconCpu } from "@tabler/icons-react";
 import { fetchDevices } from "@/services/deviceService";
-import { notifications } from "@mantine/notifications";
 import { fetchPlants } from "@/services/plantService";
 import { useTranslation } from "react-i18next";
 import { PLANTS_PATH, buildPlantPagePath } from "@/constants/routes";
 import type { Device, PlantOverview } from "@/types";
 import { buildPlantAssignmentOptions } from "@/components/sensors/PlantAssignmentSelect/plantOptions";
-import { getErrorMessage } from "@/utils/error";
 import type { SortDirection } from "@/utils/sort";
 import { nextSortState } from "@/utils/sort";
 import DeviceFormModal from "./DeviceFormModal";
@@ -37,6 +35,7 @@ import { TableLoadingRows } from "@/components/ui/TableLoadingRows";
 import { markOnboardingStepComplete } from "@/services/onboardingService";
 import { useAsyncData } from "@/hooks/useAsyncData";
 import { useConsumeSearchParam, useRemoveSearchParam } from "@/hooks/useConsumeSearchParam";
+import { showErrorToast } from "@/utils/toasts";
 
 const COLUMN_COUNT = 6;
 
@@ -100,10 +99,10 @@ export default function SensorsPage() {
       return { devices, plants };
     } catch (err) {
       console.error(err);
-      notifications.show({ color: "red", title: t("common.error"), message: getErrorMessage(err) });
+      showErrorToast(err);
       throw err;
     }
-  }, [t]);
+  }, []);
   const sensorsAndPlants = useAsyncData(loadSensorsAndPlants, { keepsDataWhileLoading: true });
   const devices = sensorsAndPlants.data?.devices ?? NO_DEVICES;
   const plants = sensorsAndPlants.data?.plants ?? NO_PLANTS;

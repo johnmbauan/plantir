@@ -2,13 +2,12 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { Device } from "@/types";
 import { createDevice, updateDevice, type DeviceInput } from "@/services/deviceService";
-import { notifications } from "@mantine/notifications";
-import { getErrorMessage } from "@/utils/error";
 import { intervalPresetSelectValue } from "@/utils/time";
 import type { PlantAssignmentOption } from "@/components/sensors/PlantAssignmentSelect/plantOptions";
 import type { DeviceFormValidationErrors } from "@/pages/sensors/DeviceFormModal/types";
 import { DEFAULT_HUMIDITY_CONFIG } from "@domain/deviceDefaults";
 import { defaultFormValues, formValuesFromDevice } from "@/pages/sensors/DeviceFormModal/utils";
+import { showErrorToast, showSuccessToast } from "@/utils/toasts";
 
 interface UseDeviceFormOptions {
   opened: boolean;
@@ -76,8 +75,7 @@ export function useDeviceForm({
     }
     setForm((prev) => ({
       ...prev,
-      humidityConfig: { ...prev.humidityConfig, [field]: value },
-    }));
+      humidityConfig: { ...prev.humidityConfig, [field]: value } }));
   };
 
   const recommendedThreshold = useMemo(() => {
@@ -99,8 +97,7 @@ export function useDeviceForm({
     const seconds = value === "" || value == null ? Number.NaN : Number(value);
     setForm((prev) => ({
       ...prev,
-      humidityConfig: { ...prev.humidityConfig, sleepDurationSeconds: seconds },
-    }));
+      humidityConfig: { ...prev.humidityConfig, sleepDurationSeconds: seconds } }));
   };
 
   const validation = useMemo((): DeviceFormValidationErrors => {
@@ -146,11 +143,7 @@ export function useDeviceForm({
     try {
       if (editingDevice) {
         await updateDevice(editingDevice.id, form);
-        notifications.show({
-          color: "green",
-          title: t("common.saved"),
-          message: t("deviceForm.updatedMessage"),
-        });
+        showSuccessToast(t("common.saved"), t("deviceForm.updatedMessage"));
         onClose();
         onSaved();
       } else {
@@ -168,7 +161,7 @@ export function useDeviceForm({
       }
     } catch (err) {
       console.error(err);
-      notifications.show({ color: "red", title: t("common.error"), message: getErrorMessage(err) });
+      showErrorToast(err);
     } finally {
       setSaving(false);
     }

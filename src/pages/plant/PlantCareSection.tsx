@@ -6,8 +6,7 @@ import { buildPlantEditPath } from "@/constants/routes";
 import { useSpeciesCareTranslation } from "@/components/plants/species/useSpeciesCareTranslation";
 import { getSpeciesName } from "@/utils/plantDisplay";
 import { capitalizeFirstLetter } from "@/utils/text";
-
-type Translate = ReturnType<typeof useTranslation>["t"];
+import type { Translate } from "@/i18n/translate";
 
 /** Holds one piece of care guidance: what it is about, and what to do. */
 interface CareEntry {

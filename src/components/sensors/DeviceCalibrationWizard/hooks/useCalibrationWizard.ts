@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { notifications } from "@mantine/notifications";
 import {
   startCalibrationMode,
   clearCalibrationMode,
@@ -9,10 +8,10 @@ import {
   fetchIsCalibrationModeActive,
 } from "@/services/deviceService";
 import type { CalibrationReading } from "@/types";
-import { getErrorMessage } from "@/utils/error";
 import { isValidDryReading, isValidWetReading } from "../calibrationValidation";
 import { STEP, isPollingStep } from "../calibrationSteps";
 import { usePolling, type PollOutcome } from "@/hooks/usePolling";
+import { showErrorToast } from "@/utils/toasts";
 
 const POLL_INTERVAL_MS = 2000;
 const READING_TIMEOUT_MS = 3 * 60 * 1000;
@@ -138,11 +137,7 @@ export function useCalibrationWizard({ opened, deviceId, onClose, onCalibrated }
       onCalibrated?.();
       setStep(STEP.COMPLETE);
     } catch (err) {
-      notifications.show({
-        color: "red",
-        title: t("calibrationWizard.saveErrorTitle"),
-        message: getErrorMessage(err),
-      });
+      showErrorToast(err, t("calibrationWizard.saveErrorTitle"));
     } finally {
       setSaving(false);
     }
@@ -224,11 +219,11 @@ export function useCalibrationWizard({ opened, deviceId, onClose, onCalibrated }
       setCalibrationStarted(true);
       setStep(STEP.WAKE_DEVICE);
     } catch (err) {
-      notifications.show({ color: "red", title: t("common.error"), message: getErrorMessage(err) });
+      showErrorToast(err);
     } finally {
       setCalibrationStarting(false);
     }
-  }, [step, deviceId, calibrationStarting, beginPollingFrom, t]);
+  }, [step, deviceId, calibrationStarting, beginPollingFrom]);
 
   return {
     step,

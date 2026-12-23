@@ -10,8 +10,7 @@ import { findWateringTimes, getAverageDaysBetweenWaterings } from "./watering";
 import MoistureChart, { type SpeciesMoistureRange } from "@/pages/plant/MoistureChart";
 import { HISTORY_RANGE_DAYS, getPointsInSpan, getRangeTimeSpan } from "@/pages/plant/moistureChartUtils";
 import { usePlantMoistureHistory } from "@/pages/plant/usePlantMoistureHistory";
-
-type Translate = ReturnType<typeof useTranslation>["t"];
+import type { Translate } from "@/i18n/translate";
 
 /** Lists the spans of days the chart can show, with the keys of their names. */
 const RANGE_OPTIONS: Array<{ value: HistoryRange; labelKey: string }> = [
