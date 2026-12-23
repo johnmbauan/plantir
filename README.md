@@ -45,10 +45,10 @@ After installation, add the Deno binary to your PATH if prompted (add the two `e
 cd supabase && deno task test
 ```
 
-To type-check edge functions without running the tests:
+To type-check every edge function the way deploy does, without running the tests:
 
 ```sh
-deno check supabase/functions/garden-achievements/badgeEligibility.ts
+cd supabase && deno task check
 ```
 
 ### VSCode Extension
