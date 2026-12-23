@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect } from "react";
 import { Menu, UnstyledButton } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
@@ -7,6 +7,7 @@ import { HEADER_AVATAR_HEIGHT, HEADER_AVATAR_WIDTH } from "@/components/ui/LeafA
 import supabase from "@/supabase";
 import { useAuth } from "@/context/AuthContext";
 import { useProfile } from "@/context/ProfileContext";
+import { useAsyncData } from "@/hooks/useAsyncData";
 import { ONBOARDING_CHANGED_EVENT } from "@/constants/onboarding";
 import { PLANTS_PATH } from "@/constants/routes";
 import {
@@ -23,42 +24,35 @@ export default function UserMenu() {
   const { session } = useAuth();
   const email = session?.user.email;
   const { nickname, avatarUrl } = useProfile();
-  const [showOnboardingItem, setShowOnboardingItem] = useState(false);
   const avatarThumbUrl = getThumbnailOrOriginalUrl(avatarUrl, AVATARS_BUCKET);
+  const userId = session?.user.id;
+
+  const loadIsOnboardingRestoreAvailable = useCallback(async () => {
+    if (!userId) return false;
+    try {
+      return isOnboardingRestoreAvailable(await fetchOnboarding());
+    } catch (err) {
+      console.error(err);
+      return false;
+    }
+  }, [userId]);
+  const onboardingRestore = useAsyncData(loadIsOnboardingRestoreAvailable, {
+    isEnabled: Boolean(userId),
+    keepsDataWhileLoading: true,
+  });
+  const showOnboardingItem = onboardingRestore.data ?? false;
+  const { reload: reloadOnboardingRestore, setData: setOnboardingRestoreAvailable } = onboardingRestore;
 
   useEffect(() => {
-    if (!session) {
-      setShowOnboardingItem(false);
-      return;
-    }
-
-    let cancelled = false;
-
-    async function load() {
-      try {
-        const progress = await fetchOnboarding();
-        if (!cancelled) setShowOnboardingItem(isOnboardingRestoreAvailable(progress));
-      } catch (err) {
-        console.error(err);
-        if (!cancelled) setShowOnboardingItem(false);
-      }
-    }
-
-    void load();
-    const onChanged = () => {
-      void load();
-    };
-    window.addEventListener(ONBOARDING_CHANGED_EVENT, onChanged);
-    return () => {
-      cancelled = true;
-      window.removeEventListener(ONBOARDING_CHANGED_EVENT, onChanged);
-    };
-  }, [session]);
+    const reloadOnChange = () => void reloadOnboardingRestore();
+    window.addEventListener(ONBOARDING_CHANGED_EVENT, reloadOnChange);
+    return () => window.removeEventListener(ONBOARDING_CHANGED_EVENT, reloadOnChange);
+  }, [reloadOnboardingRestore]);
 
   async function handleRestoreOnboarding() {
     try {
       await restoreOnboarding();
-      setShowOnboardingItem(false);
+      setOnboardingRestoreAvailable(() => false);
       navigate(PLANTS_PATH);
     } catch (err) {
       console.error(err);

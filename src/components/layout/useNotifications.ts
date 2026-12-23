@@ -15,39 +15,79 @@ import {
   isGardenNotificationType,
   isSanctuaryNotificationType,
 } from "@/utils/notificationDisplay";
+import { usePolling } from "@/hooks/usePolling";
 
+/** How often the bell reads the inbox again when live updates are not available. */
 const POLL_INTERVAL_MS = 30 * 60 * 1000;
 
+/** Holds the unread notifications shown in the bell, and whose they are. */
+interface Inbox {
+  userId: string;
+  items: AppNotification[];
+}
+
+/** Stays the same between renders while nothing is loaded. */
+const NO_NOTIFICATIONS: AppNotification[] = [];
+
+/**
+ * Reads the unread notifications and passes them to `onItems`, then passes them again without the
+ * ones that no longer apply. A failed read is logged and calls `onFailure`.
+ */
+async function readUnreadNotifications(
+  onItems: (items: AppNotification[]) => void,
+  onFailure: () => void,
+): Promise<void> {
+  try {
+    const unread = await fetchUnreadNotifications();
+    onItems(unread);
+    void resolveSettledNotifications(unread)
+      .then(onItems)
+      .catch((err) => console.error("Failed to auto-resolve notifications:", err));
+  } catch (err) {
+    console.error("Failed to fetch notifications:", err);
+    onFailure();
+  }
+}
+
+/**
+ * Keeps the unread notifications of the signed-in person for the bell.
+ * - It reads them on sign-in and when the inbox changes on this device.
+ * - It adds the ones that arrive live, and toasts them while the page has focus.
+ * - Without live updates it reads them again every 30 minutes.
+ */
 export function useNotifications() {
   const { session } = useAuth();
   const userId = session?.user?.id ?? null;
   const accessToken = session?.access_token ?? null;
 
-  const [items, setItems] = useState<AppNotification[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [inbox, setInbox] = useState<Inbox | null>(null);
   const [realtimeAvailable, setRealtimeAvailable] = useState(true);
 
-  const refresh = useCallback(async () => {
-    if (!userId) return;
+  /** Shows the unread notifications of a person, unless `isStillWanted` says no by the time they arrive. */
+  const showInboxOf = useCallback(
+    (forUserId: string, isStillWanted: () => boolean) =>
+      readUnreadNotifications(
+        (items) => {
+          if (isStillWanted()) setInbox({ userId: forUserId, items });
+        },
+        () => {
+          if (!isStillWanted()) return;
+          setInbox((current) => (current?.userId === forUserId ? current : { userId: forUserId, items: [] }));
+        },
+      ),
+    [],
+  );
 
-    try {
-      const unread = await fetchUnreadNotifications();
-      setItems(unread);
-      setLoading(false);
-      void resolveSettledNotifications(unread)
-        .then((resolved) => setItems(resolved))
-        .catch((err) => console.error("Failed to auto-resolve notifications:", err));
-    } catch (err) {
-      console.error("Failed to fetch notifications:", err);
-      setLoading(false);
-    }
-  }, [userId]);
+  const refresh = useCallback(async () => {
+    if (userId) await showInboxOf(userId, () => true);
+  }, [userId, showInboxOf]);
+
+  const updateItems = useCallback((update: (items: AppNotification[]) => AppNotification[]) => {
+    setInbox((current) => (current ? { ...current, items: update(current.items) } : current));
+  }, []);
 
   const handleIncoming = useCallback((notification: AppNotification) => {
-    setItems((current) => {
-      if (current.some((item) => item.id === notification.id)) return current;
-      return [notification, ...current];
-    });
+    updateItems((items) => (items.some((item) => item.id === notification.id) ? items : [notification, ...items]));
 
     if (isSanctuaryNotificationType(notification.type)) {
       window.dispatchEvent(new Event(NOTIFICATIONS_CHANGED_EVENT));
@@ -64,38 +104,16 @@ export function useNotifications() {
         autoClose: 8000,
       });
     }
-  }, []);
+  }, [updateItems]);
 
   useEffect(() => {
-    if (!userId) {
-      setItems([]);
-      setLoading(false);
-      return;
-    }
-
-    let cancelled = false;
-
-    void (async () => {
-      try {
-        const unread = await fetchUnreadNotifications();
-        if (cancelled) return;
-        setItems(unread);
-        setLoading(false);
-        void resolveSettledNotifications(unread)
-          .then((resolved) => {
-            if (!cancelled) setItems(resolved);
-          })
-          .catch((err) => console.error("Failed to auto-resolve notifications:", err));
-      } catch (err) {
-        console.error("Failed to fetch notifications:", err);
-        if (!cancelled) setLoading(false);
-      }
-    })();
-
+    if (!userId) return;
+    let isCurrent = true;
+    void showInboxOf(userId, () => isCurrent);
     return () => {
-      cancelled = true;
+      isCurrent = false;
     };
-  }, [userId]);
+  }, [userId, showInboxOf]);
 
   useEffect(() => {
     if (!userId) return;
@@ -117,30 +135,30 @@ export function useNotifications() {
     );
   }, [userId, accessToken, handleIncoming]);
 
-  useEffect(() => {
-    if (!userId || realtimeAvailable) return;
-
-    const pollTimer = window.setInterval(() => {
-      void refresh();
-    }, POLL_INTERVAL_MS);
-
-    return () => window.clearInterval(pollTimer);
-  }, [userId, realtimeAvailable, refresh]);
+  usePolling({
+    isEnabled: Boolean(userId) && !realtimeAvailable,
+    intervalMs: POLL_INTERVAL_MS,
+    poll: async () => {
+      await refresh();
+      return "continue";
+    },
+  });
 
   const removeItem = useCallback((id: string) => {
-    setItems((current) => current.filter((item) => item.id !== id));
-  }, []);
+    updateItems((items) => items.filter((item) => item.id !== id));
+  }, [updateItems]);
 
   const clearAll = useCallback(() => {
-    setItems([]);
-  }, []);
+    updateItems(() => []);
+  }, [updateItems]);
 
   const signedIn = Boolean(userId);
+  const items = inbox !== null && inbox.userId === userId ? inbox.items : NO_NOTIFICATIONS;
 
   return {
-    items: signedIn ? items : [],
-    loading: signedIn ? loading : false,
-    unreadCount: signedIn ? items.length : 0,
+    items,
+    loading: signedIn && inbox?.userId !== userId,
+    unreadCount: items.length,
     realtimeAvailable,
     refresh,
     removeItem,

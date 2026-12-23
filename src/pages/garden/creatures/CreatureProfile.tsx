@@ -1,5 +1,5 @@
 import { Modal, Progress, Text, Title } from "@mantine/core";
-import { useMediaQuery } from "@mantine/hooks";
+import { useIsPhone } from "@/hooks/useScreenSize";
 import { useTranslation } from "react-i18next";
 import type { AchievementKey, GardenVisualStage } from "@/constants/achievements";
 import { BOND_LEVEL_THRESHOLDS, getBondProgress, getCreatureTalents } from "@domain/gardenCatalog";
@@ -122,7 +122,7 @@ export default function CreatureProfile({
   onClose,
 }: Props) {
   const { t, i18n } = useTranslation();
-  const isPhone = useMediaQuery("(max-width: 47.99em)");
+  const isPhone = useIsPhone();
   const timeOfDay = useTimeOfDay();
   const locale = i18n.language.startsWith("it") ? "it-IT" : "en-GB";
   const name = t(`garden.creatures.${creatureKey}.name`);

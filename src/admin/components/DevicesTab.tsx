@@ -4,7 +4,7 @@ import {
   Text,
 } from "@mantine/core";
 import { useTranslation } from "react-i18next";
-import type { AdminDeviceSortKey } from "@/admin/adminService";
+import { fetchAdminDevicesPage, type AdminDeviceSortKey } from "@/admin/adminService";
 import { AdminDeviceRow } from "@/admin/components/AdminDeviceRow";
 import { DevicesTabHeader } from "@/admin/components/DevicesTabHeader";
 import { AdminTabLayout } from "@/admin/components/AdminTabLayout";
@@ -17,9 +17,8 @@ import {
   buildPlantOptions,
   buildSerialOptions,
 } from "@/admin/filterOptions";
-import { useAdminDevicesPage } from "@/admin/hooks/useAdminDevicesPage";
+import { usePaginatedQuery } from "@/admin/hooks/usePaginatedQuery";
 import { useAdminFilterOptions } from "@/admin/hooks/useAdminFilterOptions";
-import { paginationMeta } from "@/admin/pagination";
 import type { SortDirection } from "@/utils/sort";
 
 export function DevicesTab() {
@@ -56,12 +55,7 @@ export function DevicesTab() {
     [selectedSerial, selectedOwner, selectedPlant, sortKey, sortDir, page],
   );
 
-  const { items, totalCount, loading, refresh, currentPage } = useAdminDevicesPage(query);
-
-  const pagination = useMemo(
-    () => paginationMeta(totalCount, currentPage, ADMIN_PAGE_SIZE),
-    [totalCount, currentPage],
-  );
+  const { items, totalCount, loading, refresh, pagination } = usePaginatedQuery(query, fetchAdminDevicesPage, "admin.devices.loadError");
 
   const serialOptions = buildSerialOptions(filterOptions, t);
   const ownerOptions = buildOwnerOptions(filterOptions, t);
@@ -109,7 +103,7 @@ export function DevicesTab() {
 
   const footer = (
     <TablePagination
-      page={currentPage}
+      page={pagination.currentPage}
       totalPages={pagination.totalPages}
       rangeStart={pagination.rangeStart}
       rangeEnd={pagination.rangeEnd}

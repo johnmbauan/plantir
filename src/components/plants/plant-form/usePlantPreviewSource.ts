@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { useObjectUrl } from "@/hooks/useObjectUrl";
 
 interface UsePlantPreviewSourceParams {
   existingImageUrl: string | null;
@@ -13,18 +13,7 @@ export function usePlantPreviewSource({
   useSpeciesImage,
   speciesImageUrl,
 }: UsePlantPreviewSourceParams) {
-  const filePreviewUrl = useMemo(
-    () => (imageFile ? URL.createObjectURL(imageFile) : null),
-    [imageFile],
-  );
-
-  useEffect(() => {
-    return () => {
-      if (filePreviewUrl) {
-        URL.revokeObjectURL(filePreviewUrl);
-      }
-    };
-  }, [filePreviewUrl]);
+  const filePreviewUrl = useObjectUrl(imageFile);
 
   if (useSpeciesImage && speciesImageUrl) {
     return speciesImageUrl;

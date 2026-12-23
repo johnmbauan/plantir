@@ -9,9 +9,19 @@ const mockRefresh = vi.fn();
 const mockRefreshFilterOptions = vi.fn();
 const mockUseAdminDevicesPage = vi.fn();
 
-vi.mock('@/admin/hooks/useAdminDevicesPage', () => ({
-  useAdminDevicesPage: (...args: unknown[]) => mockUseAdminDevicesPage(...args),
-}));
+const mockPaginatedQuerySource = vi.fn();
+
+// Each test gives the page it shows with its current page number, and the mock splits the pages as the hook does.
+vi.mock('@/admin/hooks/usePaginatedQuery', async () => {
+  const { paginationMeta } = await import('@/admin/pagination');
+  return {
+    usePaginatedQuery: (query: { pageSize: number }, fetchPage: unknown, loadErrorTitleKey: string) => {
+      mockPaginatedQuerySource(fetchPage, loadErrorTitleKey);
+      const { currentPage, ...page } = mockUseAdminDevicesPage(query);
+      return { ...page, pagination: paginationMeta(page.totalCount, currentPage, query.pageSize) };
+    },
+  };
+});
 
 vi.mock('@/admin/hooks/useAdminFilterOptions', () => ({
   useAdminFilterOptions: () => ({
@@ -99,6 +109,13 @@ describe('Admin DevicesTab', () => {
       refresh: mockRefresh,
       currentPage: query.page,
     }));
+  });
+
+  it('loads its pages from the devices table, with the devices error title', async () => {
+    const { fetchAdminDevicesPage } = await import('@/admin/adminService');
+    renderWithProviders(<DevicesTab />);
+
+    expect(mockPaginatedQuerySource).toHaveBeenCalledWith(fetchAdminDevicesPage, 'admin.devices.loadError');
   });
 
   it('renders device rows', () => {

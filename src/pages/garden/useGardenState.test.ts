@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { renderHook, waitFor, act } from '@testing-library/react';
+import { renderHook, waitFor } from '@testing-library/react';
 import type { AchievementDefinition, EarnedAchievement } from '@/services/achievementService';
 
 const mockFetchAllDefinitions = vi.fn();
@@ -98,23 +98,6 @@ describe('useGardenState', () => {
 
       expect(mockFetchAllDefinitions).toHaveBeenCalledTimes(1);
       expect(mockFetchGardenState).toHaveBeenCalledTimes(1);
-    });
-  });
-
-  describe('refresh', () => {
-    it('re-runs the catalog and garden fetches and updates state', async () => {
-      const { result } = renderHook(() => useGardenState());
-      await waitFor(() => expect(result.current.loading).toBe(false));
-
-      mockFetchAllDefinitions.mockResolvedValue([sproutDef, sensorDef]);
-      mockFetchGardenState.mockResolvedValue({ earned: [earnedSprout], earnedCount: 1 });
-
-      await act(async () => {
-        await result.current.refresh();
-      });
-
-      expect(result.current.allDefinitions).toHaveLength(2);
-      expect(result.current.earned).toEqual([earnedSprout]);
     });
   });
 

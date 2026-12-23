@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button, Modal, Text, Title } from "@mantine/core";
-import { useMediaQuery } from "@mantine/hooks";
+import { useIsWideScreen } from "@/hooks/useScreenSize";
 import { notifications } from "@mantine/notifications";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -39,7 +39,7 @@ export default function GardenPage() {
   const [busy, setBusy] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
   const [plannedTeam, setPlannedTeam] = useState<AchievementKey[]>([]);
-  const isWideScreen = useMediaQuery("(min-width: 62em)");
+  const isWideScreen = useIsWideScreen();
   const sceneRef = useRef<HTMLDivElement>(null);
   const isPlanningBesideScene = isPlanning && isWideScreen;
 

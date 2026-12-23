@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
+import { usePolling } from "@/hooks/usePolling";
 import { createTelegramLink } from "@/services/telegramService";
 import { fetchSettings } from "@/services/userSettingsService";
 
@@ -51,25 +52,28 @@ export function useTelegramLinking({ onLinked }: Options) {
 
   const cancelLinking = useCallback(() => setOpenedLink(null), []);
 
-  useEffect(() => {
-    if (!openedLink) return;
-    const intervalId = window.setInterval(async () => {
+  usePolling({
+    isEnabled: openedLink !== null,
+    intervalMs: LINK_CHECK_INTERVAL_MS,
+    poll: async () => {
+      if (!openedLink) return "stop";
       if (Date.now() > Date.parse(openedLink.expiresAt)) {
         setOpenedLink(null);
         setHasLinkExpired(true);
-        return;
+        return "stop";
       }
       try {
         const settings = await fetchSettings();
-        if (!settings?.telegramChatId) return;
+        if (!settings?.telegramChatId) return "continue";
         setOpenedLink(null);
         onLinked(settings.telegramChatId);
+        return "stop";
       } catch (err) {
         console.error("Failed to check the Telegram link:", err);
+        return "continue";
       }
-    }, LINK_CHECK_INTERVAL_MS);
-    return () => window.clearInterval(intervalId);
-  }, [openedLink, onLinked]);
+    },
+  });
 
   return { openedLink, isCreatingLink, hasLinkFailed, hasLinkExpired, startLinking, cancelLinking };
 }

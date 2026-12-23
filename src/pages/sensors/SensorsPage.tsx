@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   Table,
@@ -35,8 +35,14 @@ import SearchFilterInput from "@/components/ui/SearchFilterInput";
 import { SortableTh } from "@/components/ui/SortableTh";
 import { TableLoadingRows } from "@/components/ui/TableLoadingRows";
 import { markOnboardingStepComplete } from "@/services/onboardingService";
+import { useAsyncData } from "@/hooks/useAsyncData";
+import { useConsumeSearchParam, useRemoveSearchParam } from "@/hooks/useConsumeSearchParam";
 
 const COLUMN_COUNT = 6;
+
+/** Stay the same between renders while the page loads, so the memos that read them do not run again. */
+const NO_DEVICES: Device[] = [];
+const NO_PLANTS: PlantOverview[] = [];
 
 /** Holds a column of the Sensors table. A column without a sort key cannot be sorted. */
 interface SensorColumn {
@@ -52,10 +58,8 @@ export default function SensorsPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { user } = useAuth();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const [devices, setDevices] = useState<Device[]>([]);
-  const [plants, setPlants] = useState<PlantOverview[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [searchParams] = useSearchParams();
+  const removeSearchParam = useRemoveSearchParam();
   const [search, setSearch] = useState("");
   const [sortKey, setSortKey] = useState<SensorSortKey>("serial");
   const [sortDir, setSortDir] = useState<SortDirection>("asc");
@@ -90,31 +94,26 @@ export default function SensorsPage() {
     { sortKey: "interval", label: t("devicesTab.columns.interval") },
   ];
 
-  const loadData = useCallback(async () => {
-    setLoading(true);
+  const loadSensorsAndPlants = useCallback(async () => {
     try {
-      const [deviceData, plantData] = await Promise.all([fetchDevices(), fetchPlants()]);
-      setDevices(deviceData);
-      setPlants(plantData);
+      const [devices, plants] = await Promise.all([fetchDevices(), fetchPlants()]);
+      return { devices, plants };
     } catch (err) {
       console.error(err);
       notifications.show({ color: "red", title: t("common.error"), message: getErrorMessage(err) });
-    } finally {
-      setLoading(false);
+      throw err;
     }
   }, [t]);
-
-  const reloadData = () => void loadData();
+  const sensorsAndPlants = useAsyncData(loadSensorsAndPlants, { keepsDataWhileLoading: true });
+  const devices = sensorsAndPlants.data?.devices ?? NO_DEVICES;
+  const plants = sensorsAndPlants.data?.plants ?? NO_PLANTS;
+  const loading = sensorsAndPlants.isLoading;
+  const reloadData = () => void sensorsAndPlants.reload();
 
   /** Closes the setup guide, and forgets the plant that a plant's page asked it to choose. */
   const closeSetupWizard = () => {
     closeWizard();
-    if (!searchParams.has("plantId")) return;
-    setSearchParams((previous) => {
-      const next = new URLSearchParams(previous);
-      next.delete("plantId");
-      return next;
-    }, { replace: true });
+    if (searchParams.has("plantId")) removeSearchParam("plantId");
   };
 
   const handleOpenEdit = (device?: Device) => {
@@ -122,35 +121,25 @@ export default function SensorsPage() {
     open();
   };
 
-  useEffect(() => {
-    void loadData();
-  }, [loadData]);
-
-  useEffect(() => {
-    const editDeviceId = searchParams.get("deviceId");
-    if (!editDeviceId || loading || devices.length === 0) return;
-    const device = devices.find((d) => d.id === Number(editDeviceId));
-    if (device) {
-      // Open edit modal from URL deep-link once data is ready.
+  // A link to a sensor opens its form once the sensors have loaded.
+  useConsumeSearchParam(
+    "deviceId",
+    (deviceId) => {
+      const device = devices.find((candidate) => candidate.id === Number(deviceId));
+      if (!device) return false;
       handleOpenEdit(device);
-      setSearchParams((prev) => {
-        const next = new URLSearchParams(prev);
-        next.delete("deviceId");
-        return next;
-      }, { replace: true });
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loading, devices]);
+    },
+    { isReady: !loading && devices.length > 0 },
+  );
 
-  useEffect(() => {
-    if (searchParams.get("register") !== "1" || loading) return;
-    openWizard();
-    setSearchParams((prev) => {
-      const next = new URLSearchParams(prev);
-      next.delete("register");
-      return next;
-    }, { replace: true });
-  }, [loading, searchParams, openWizard, setSearchParams]);
+  // A link to add a sensor opens the setup guide once the page has loaded.
+  useConsumeSearchParam(
+    "register",
+    (value) => {
+      if (value === "1") openWizard();
+    },
+    { isReady: !loading },
+  );
 
   const registrationPlantOptions = useMemo(
     () => buildPlantAssignmentOptions(plants),

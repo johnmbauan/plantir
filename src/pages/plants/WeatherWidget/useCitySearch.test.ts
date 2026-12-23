@@ -78,6 +78,41 @@ describe('useCitySearch', () => {
     expect(result.current.noResults).toBe(true);
   });
 
+  it('shows no cities when the search fails', async () => {
+    mockSearchCities.mockRejectedValue(new Error('offline'));
+    const { result } = renderHook(() => useCitySearch());
+
+    act(() => {
+      result.current.setSearchQuery('Rome');
+    });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(400);
+    });
+
+    expect(result.current.searchResults).toEqual([]);
+    expect(result.current.noResults).toBe(false);
+    expect(result.current.searching).toBe(false);
+  });
+
+  it('searches the same text again on request', async () => {
+    const { result } = renderHook(() => useCitySearch());
+    act(() => {
+      result.current.setSearchQuery('Rome');
+    });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(400);
+    });
+
+    act(() => {
+      result.current.handleSearch();
+    });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+
+    expect(mockSearchCities).toHaveBeenCalledTimes(2);
+  });
+
   it('searches immediately via handleSearch', async () => {
     const { result } = renderHook(() => useCitySearch());
 
@@ -91,24 +126,5 @@ describe('useCitySearch', () => {
 
     expect(mockSearchCities).toHaveBeenCalledWith('Rome', expect.any(String));
     expect(result.current.searchResults).toEqual(mockGeocodingResults);
-  });
-
-  it('resetSearch clears query and results', async () => {
-    const { result } = renderHook(() => useCitySearch());
-
-    act(() => {
-      result.current.setSearchQuery('Rome');
-    });
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(400);
-    });
-
-    act(() => {
-      result.current.resetSearch();
-    });
-
-    expect(result.current.searchQuery).toBe('');
-    expect(result.current.searchResults).toEqual([]);
-    expect(result.current.noResults).toBe(false);
   });
 });

@@ -9,9 +9,19 @@ const mockRefresh = vi.fn();
 const mockRefreshFilterOptions = vi.fn();
 const mockUseAdminLogsPage = vi.fn();
 
-vi.mock('@/admin/hooks/useAdminLogsPage', () => ({
-  useAdminLogsPage: (...args: unknown[]) => mockUseAdminLogsPage(...args),
-}));
+const mockPaginatedQuerySource = vi.fn();
+
+// Each test gives the page it shows with its current page number, and the mock splits the pages as the hook does.
+vi.mock('@/admin/hooks/usePaginatedQuery', async () => {
+  const { paginationMeta } = await import('@/admin/pagination');
+  return {
+    usePaginatedQuery: (query: { pageSize: number }, fetchPage: unknown, loadErrorTitleKey: string) => {
+      mockPaginatedQuerySource(fetchPage, loadErrorTitleKey);
+      const { currentPage, ...page } = mockUseAdminLogsPage(query);
+      return { ...page, pagination: paginationMeta(page.totalCount, currentPage, query.pageSize) };
+    },
+  };
+});
 
 vi.mock('@/admin/hooks/useAdminFilterOptions', () => ({
   useAdminFilterOptions: () => ({
@@ -74,6 +84,13 @@ describe('Admin LogsTab', () => {
       refresh: mockRefresh,
       currentPage: query.page,
     }));
+  });
+
+  it('loads its pages from the logs table, with the logs error title', async () => {
+    const { fetchAdminLogsPage } = await import('@/admin/adminService');
+    renderWithProviders(<LogsTab />);
+
+    expect(mockPaginatedQuerySource).toHaveBeenCalledWith(fetchAdminLogsPage, 'admin.logs.loadError');
   });
 
   it('renders log entries', () => {

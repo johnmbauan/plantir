@@ -21,7 +21,6 @@ describe('WeatherCitySearch', () => {
       searching: false,
       noResults: false,
       handleSearch: mockHandleSearch,
-      resetSearch: vi.fn(),
     });
   });
 
@@ -48,7 +47,6 @@ describe('WeatherCitySearch', () => {
       searching: false,
       noResults: true,
       handleSearch: mockHandleSearch,
-      resetSearch: vi.fn(),
     });
 
     renderWithProviders(<WeatherCitySearch onCitySelect={vi.fn()} />);
@@ -76,7 +74,6 @@ describe('WeatherCitySearch', () => {
       searching: false,
       noResults: false,
       handleSearch: mockHandleSearch,
-      resetSearch: vi.fn(),
     });
 
     renderWithProviders(<WeatherCitySearch onCitySelect={onCitySelect} />);

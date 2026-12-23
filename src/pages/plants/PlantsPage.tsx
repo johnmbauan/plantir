@@ -11,6 +11,7 @@ import { isPlantStatus } from "@/constants/plantStatus";
 import { buildPlantPagePath } from "@/constants/routes";
 import { recordDashboardVisitAndToastUnlocks } from "@/services/achievementService";
 import { usePlantsOverview } from "@/components/plants/usePlantsOverview";
+import { useConsumeSearchParam, useRemoveSearchParam } from "@/hooks/useConsumeSearchParam";
 import { usePlantDialog } from "@/components/plants/usePlantDialog";
 import PlantActionDialogs from "@/components/plants/PlantActionDialogs";
 import {
@@ -29,6 +30,7 @@ export default function PlantsPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
+  const removeSearchParam = useRemoveSearchParam();
   const {
     plants,
     readingsByPlantId,
@@ -50,7 +52,6 @@ export default function PlantsPage() {
   // The filter lives in the address, so a notification can link to the plants it is about.
   const filterInAddress = searchParams.get("filter");
   const activeFilter: PlantsFilter = isPlantStatus(filterInAddress) ? filterInAddress : "all";
-  const isAddPlantRequested = searchParams.get("addPlant") === "1";
 
   const setActiveFilter = useCallback((filter: PlantsFilter) => {
     setSearchParams((params) => {
@@ -78,24 +79,15 @@ export default function PlantsPage() {
   }, []);
 
   // The getting started list links here to add the first plant.
-  useEffect(() => {
-    if (!isAddPlantRequested) return;
-    openAddPlantForm();
-    setSearchParams((params) => {
-      params.delete("addPlant");
-      return params;
-    }, { replace: true });
-  }, [isAddPlantRequested, openAddPlantForm, setSearchParams]);
+  useConsumeSearchParam("addPlant", (value) => {
+    if (value === "1") openAddPlantForm();
+  });
 
   const locationSetupPrompt = searchParams.get("setLocation") === "1";
 
   const clearLocationSetupParam = useCallback(() => {
-    if (searchParams.get("setLocation") !== "1") return;
-    setSearchParams((params) => {
-      params.delete("setLocation");
-      return params;
-    }, { replace: true });
-  }, [searchParams, setSearchParams]);
+    if (locationSetupPrompt) removeSearchParam("setLocation");
+  }, [locationSetupPrompt, removeSearchParam]);
 
   useEffect(() => {
     if (!locationSetupPrompt) return;

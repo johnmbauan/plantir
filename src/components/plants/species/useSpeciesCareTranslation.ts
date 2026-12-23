@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useCallback } from "react";
 import { useLanguage } from "@/context/LanguageContext";
+import { useAsyncData } from "@/hooks/useAsyncData";
 import { fetchSpeciesTranslation } from "@/services/plantSpeciesService";
 import type { SpeciesCare } from "@/types";
 
@@ -28,32 +29,14 @@ export function useSpeciesCareTranslation(
   species: Partial<SpeciesCare> & { sourceSpeciesId?: string },
 ): TranslatedSpeciesCare {
   const { locale } = useLanguage();
-  const [translation, setTranslation] = useState<SpeciesCare | null>(null);
-  const [isTranslating, setIsTranslating] = useState(false);
   const sourceSpeciesId = species.sourceSpeciesId;
 
-  useEffect(() => {
-    if (locale === "en" || !sourceSpeciesId) return;
+  const loadTranslation = useCallback(
+    async () => (sourceSpeciesId ? fetchSpeciesTranslation(sourceSpeciesId, locale) : null),
+    [sourceSpeciesId, locale],
+  );
+  const translation = useAsyncData(loadTranslation, { isEnabled: locale !== "en" && Boolean(sourceSpeciesId) });
 
-    let cancelled = false;
-    setIsTranslating(true);
-
-    fetchSpeciesTranslation(sourceSpeciesId, locale)
-      .then((result) => {
-        if (!cancelled) setTranslation(result);
-      })
-      .catch(() => {
-        // The texts stay in English.
-      })
-      .finally(() => {
-        if (!cancelled) setIsTranslating(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [sourceSpeciesId, locale]);
-
-  const isTranslated = locale !== "en" && sourceSpeciesId && translation;
-  return { care: isTranslated ? translation : getSpeciesCare(species), isTranslating };
+  // When the translation fails or is missing, the texts stay in English.
+  return { care: translation.data ?? getSpeciesCare(species), isTranslating: translation.isLoading };
 }

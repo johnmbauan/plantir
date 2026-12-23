@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback } from "react";
+import { useAsyncData } from "@/hooks/useAsyncData";
 import { fetchMoistureHistory } from "@/services/plantService";
 import type { MeasurementPoint } from "@/types";
 
-/** Holds the moisture history of a plant, whether it loaded, and when it was loaded. */
-interface MoistureHistoryState {
+/** Holds the moisture history of a plant and when it was read. */
+interface MoistureHistory {
   points: MeasurementPoint[];
-  loadState: "loading" | "ready" | "failed";
   /** When the history was read, in milliseconds since 1970, so the chart ends where the readings end. */
   loadedAt: number;
 }
@@ -15,29 +15,20 @@ interface MoistureHistoryState {
  * A history that is already on screen stays there when a later load fails.
  */
 export function usePlantMoistureHistory(plantId: number, latestReadingTime: string | null) {
-  const [state, setState] = useState<MoistureHistoryState>({ points: [], loadState: "loading", loadedAt: 0 });
-  const [attempt, setAttempt] = useState(0);
+  const loadHistory = useCallback(async (): Promise<MoistureHistory> => {
+    try {
+      return { points: await fetchMoistureHistory(plantId), loadedAt: Date.now() };
+    } catch (error) {
+      console.error("Failed to load the moisture history:", error);
+      throw error;
+    }
+  }, [plantId]);
+  const { data, status, reload } = useAsyncData(loadHistory, {
+    keepsDataWhileLoading: true,
+    reloadKey: latestReadingTime,
+  });
 
-  useEffect(() => {
-    let isCurrent = true;
-    fetchMoistureHistory(plantId).then(
-      (points) => {
-        if (isCurrent) setState({ points, loadState: "ready", loadedAt: Date.now() });
-      },
-      (error: unknown) => {
-        console.error("Failed to load the moisture history:", error);
-        if (isCurrent) setState((previous) => ({ ...previous, loadState: previous.loadedAt ? "ready" : "failed" }));
-      },
-    );
-    return () => {
-      isCurrent = false;
-    };
-  }, [plantId, latestReadingTime, attempt]);
+  const retry = useCallback(() => void reload(), [reload]);
 
-  const retry = useCallback(() => {
-    setState((previous) => ({ ...previous, loadState: "loading" }));
-    setAttempt((previous) => previous + 1);
-  }, []);
-
-  return { ...state, retry };
+  return { points: data?.points ?? [], loadedAt: data?.loadedAt ?? 0, loadState: status, retry };
 }

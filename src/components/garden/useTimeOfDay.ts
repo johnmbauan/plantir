@@ -1,14 +1,10 @@
-import { useEffect, useState } from "react";
+import { useCurrentTime } from "@/hooks/useCurrentTime";
 import { getTimeOfDay, type TimeOfDay } from "./gardenBackdrop";
+
+/** How often the garden checks whether the part of the day has changed. */
+const TIME_OF_DAY_CHECK_MS = 60_000;
 
 /** Keeps the part of the day up to date, checking once a minute. */
 export function useTimeOfDay(): TimeOfDay {
-  const [timeOfDay, setTimeOfDay] = useState<TimeOfDay>(() => getTimeOfDay());
-
-  useEffect(() => {
-    const interval = window.setInterval(() => setTimeOfDay(getTimeOfDay()), 60_000);
-    return () => window.clearInterval(interval);
-  }, []);
-
-  return timeOfDay;
+  return getTimeOfDay(new Date(useCurrentTime(TIME_OF_DAY_CHECK_MS)));
 }

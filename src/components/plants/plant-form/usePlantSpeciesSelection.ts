@@ -1,8 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useDebouncedValue } from "@mantine/hooks";
 import type { PlantOverview, PlantSpecies } from "@/types";
 import { fetchPlantSpeciesDetail, searchPlantSpecies } from "@/services/plantSpeciesService";
 import { getErrorMessage } from "@/utils/error";
 
+/** How long typing must pause before species are searched. */
+const SPECIES_SEARCH_DELAY_MS = 300;
+
+/** Holds the fewest letters worth searching species for. */
+const MIN_SPECIES_SEARCH_LENGTH = 2;
+
+/** Holds one species the person can pick in the species field. */
 export interface PlantSpeciesOption {
   value: string;
   label: string;
@@ -32,7 +40,8 @@ export function usePlantSpeciesSelection({ opened }: UsePlantSpeciesSelectionPar
   const [selectedSpeciesId, setSelectedSpeciesId] = useState<string | null>(null);
   const [selectedSpecies, setSelectedSpecies] = useState<PlantSpecies | null>(null);
   const [useSpeciesImage, setUseSpeciesImage] = useState(false);
-  const [speciesSearchLoading, setSpeciesSearchLoading] = useState(false);
+  // The text whose search has finished, so the field shows a spinner until the typed text is searched.
+  const [searchedQuery, setSearchedQuery] = useState<string | null>(null);
   const [speciesDetailLoading, setSpeciesDetailLoading] = useState(false);
   const [speciesError, setSpeciesError] = useState<string | null>(null);
   const searchReqRef = useRef(0);
@@ -79,62 +88,51 @@ export function usePlantSpeciesSelection({ opened }: UsePlantSpeciesSelectionPar
     }
 
     clearSpeciesSelection();
-    setSpeciesSearchLoading(false);
     setSpeciesDetailLoading(false);
   }, [clearSpeciesSelection]);
 
   const handleSpeciesSearchChange = useCallback((value: string) => {
     setSpeciesQuery(value);
+    setSpeciesError(null);
+    if (value.trim().length < MIN_SPECIES_SEARCH_LENGTH) setSpeciesResults([]);
     if (selectedSpeciesId && value.trim() !== selectedSpeciesLabel) {
       setSelectedSpeciesId(null);
       setSelectedSpecies(null);
       setUseSpeciesImage(false);
+      setSearchedQuery(null);
     }
   }, [selectedSpeciesId, selectedSpeciesLabel]);
 
-  useEffect(() => {
-    if (!opened) return;
-    if (selectedSpeciesId) return;
-    const search = speciesQuery.trim();
-    if (search.length < 2) {
-      // Keep empty-results state in sync with short queries.
+  const typedQuery = speciesQuery.trim();
+  const [pausedQuery] = useDebouncedValue(typedQuery, SPECIES_SEARCH_DELAY_MS);
+  const isSearchAllowed = opened && !selectedSpeciesId;
+  const speciesSearchLoading =
+    isSearchAllowed && typedQuery.length >= MIN_SPECIES_SEARCH_LENGTH && searchedQuery !== typedQuery;
 
-      setSpeciesResults([]);
-      setSpeciesError(null);
-      return;
-    }
+  useEffect(() => {
+    if (!isSearchAllowed || pausedQuery.length < MIN_SPECIES_SEARCH_LENGTH) return;
 
     const requestId = ++searchReqRef.current;
-    // Mark async search lifecycle start before debounced request runs.
-    setSpeciesSearchLoading(true);
-    setSpeciesError(null);
-
-    const timer = setTimeout(() => {
-      void searchPlantSpecies(search)
-        .then((results) => {
-          if (requestId !== searchReqRef.current) return;
-          setSpeciesResults(
-            results.map((item) => ({
-              value: item.sourceSpeciesId,
-              label: item.displayName ?? item.scientificName ?? item.sourceSpeciesId,
-              scientificName: item.scientificName,
-            })),
-          );
-        })
-        .catch((error) => {
-          if (requestId !== searchReqRef.current) return;
-          setSpeciesError(getErrorMessage(error));
-          setSpeciesResults([]);
-        })
-        .finally(() => {
-          if (requestId === searchReqRef.current) {
-            setSpeciesSearchLoading(false);
-          }
-        });
-    }, 300);
-
-    return () => clearTimeout(timer);
-  }, [speciesQuery, selectedSpeciesId, opened]);
+    void searchPlantSpecies(pausedQuery)
+      .then((results) => {
+        if (requestId !== searchReqRef.current) return;
+        setSpeciesResults(
+          results.map((item) => ({
+            value: item.sourceSpeciesId,
+            label: item.displayName ?? item.scientificName ?? item.sourceSpeciesId,
+            scientificName: item.scientificName,
+          })),
+        );
+      })
+      .catch((error) => {
+        if (requestId !== searchReqRef.current) return;
+        setSpeciesError(getErrorMessage(error));
+        setSpeciesResults([]);
+      })
+      .finally(() => {
+        if (requestId === searchReqRef.current) setSearchedQuery(pausedQuery);
+      });
+  }, [pausedQuery, isSearchAllowed]);
 
   const handleSpeciesSelect = useCallback(async (sourceSpeciesId: string | null) => {
     setSelectedSpeciesId(sourceSpeciesId);
@@ -142,6 +140,7 @@ export function usePlantSpeciesSelection({ opened }: UsePlantSpeciesSelectionPar
     if (!sourceSpeciesId) {
       setSelectedSpecies(null);
       setUseSpeciesImage(false);
+      setSearchedQuery(null);
       return;
     }
 

@@ -1,4 +1,4 @@
-import { useMediaQuery } from "@mantine/hooks";
+import { useIsWideScreen } from "@/hooks/useScreenSize";
 import { useTranslation } from "react-i18next";
 import {
   GARDEN_GATE_SLOTS,
@@ -63,7 +63,7 @@ export default function GardenScene({
   const { t } = useTranslation();
   const detectedTimeOfDay = useTimeOfDay();
   const timeOfDay = timeOfDayOverride ?? detectedTimeOfDay;
-  const isWideScreen = useMediaQuery("(min-width: 62em)");
+  const isWideScreen = useIsWideScreen();
   const sizeScale = isFullWidth && isWideScreen ? WIDE_SCENE_SIZE_SCALE : 1;
 
   // Paints from back to front by layout y, so overlapping creatures look grounded.

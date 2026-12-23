@@ -1327,6 +1327,7 @@
       "clearedMessage": "Removed pilot overrides for {{board}} OTA v{{version}} ({{semver}}).",
       "clearFailedTitle": "Clear failed",
       "unknownError": "Unknown error",
+      "loadError": "Error loading firmware",
       "upload": {
         "missingFieldsTitle": "Missing fields",
         "missingFieldsMessage": "Board, OTA version (≥ 1), SemVer, and a .bin file are required.",

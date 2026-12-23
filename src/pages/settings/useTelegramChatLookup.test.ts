@@ -28,9 +28,10 @@ describe('useTelegramChatLookup', () => {
     mockLookupTelegramChat.mockResolvedValue({ type: 'private', firstName: 'Alice' });
 
     const { result, rerender } = renderHook(({ chatId }) => useTelegramChatLookup(chatId), {
-      initialProps: { chatId: '1' },
+      initialProps: { chatId: '' },
     });
 
+    rerender({ chatId: '1' });
     rerender({ chatId: '12' });
     rerender({ chatId: '123' });
 
@@ -45,6 +46,18 @@ describe('useTelegramChatLookup', () => {
     expect(mockLookupTelegramChat).toHaveBeenCalledWith('123');
     expect(result.current.status).toBe('success');
     expect(result.current.info).toEqual({ type: 'private', firstName: 'Alice' });
+  });
+
+  it('looks up a chat id that is already filled in without waiting', async () => {
+    mockLookupTelegramChat.mockResolvedValue({ type: 'private', firstName: 'Alice' });
+
+    const { result } = renderHook(() => useTelegramChatLookup('123456'));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+
+    expect(mockLookupTelegramChat).toHaveBeenCalledWith('123456');
+    expect(result.current.status).toBe('success');
   });
 
   it('returns to idle when chatId is cleared', async () => {

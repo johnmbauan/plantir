@@ -10,7 +10,7 @@ const refresh = vi.fn();
 const sanctuary: { loading: boolean; state: SanctuaryState | null } = { loading: false, state: null };
 
 vi.mock("./useGardenState", () => ({
-  useGardenState: () => ({ loading: false, allDefinitions: [], earned: [], earnedCount: 0, refresh: vi.fn() }),
+  useGardenState: () => ({ loading: false, allDefinitions: [], earned: [], earnedCount: 0 }),
 }));
 
 vi.mock("./useSanctuaryState", () => ({

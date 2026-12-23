@@ -1,5 +1,5 @@
 import { Modal, Stepper, Button, Group } from "@mantine/core";
-import { useMediaQuery } from "@mantine/hooks";
+import { useIsPhone } from "@/hooks/useScreenSize";
 import { useTranslation } from "react-i18next";
 import { useCalibrationWizard } from "./hooks/useCalibrationWizard";
 import PrepareStep from "./steps/PrepareStep";
@@ -16,7 +16,7 @@ interface Props {
 
 export default function DeviceCalibrationWizard({ opened, onClose, deviceId, onCalibrated }: Props) {
   const { t } = useTranslation();
-  const isPhone = useMediaQuery("(max-width: 47.99em)");
+  const isPhone = useIsPhone();
   const {
     step,
     calibrationStarting,

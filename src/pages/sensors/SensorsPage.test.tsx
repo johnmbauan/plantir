@@ -671,7 +671,8 @@ describe('SensorsPage', () => {
 
     await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/plants'));
     expect(markOnboardingStepComplete).toHaveBeenCalledTimes(1);
-    expect(fetchDevices).toHaveBeenCalledTimes(3);
+    // Registering and calibrating both ask for fresh sensors, and the two requests share one load.
+    await waitFor(() => expect(fetchDevices).toHaveBeenCalledTimes(2));
   });
 
   it('starts the setup guide with the plant named in the address, and forgets it on close', async () => {

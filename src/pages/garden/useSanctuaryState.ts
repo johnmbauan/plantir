@@ -1,5 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import type { AchievementKey } from "@/constants/achievements";
+import { useAsyncData } from "@/hooks/useAsyncData";
+import { usePolling } from "@/hooks/usePolling";
 import {
   bootstrapSanctuary,
   fetchSanctuaryState,
@@ -8,41 +10,52 @@ import {
 } from "@/services/expeditionService";
 import { NOTIFICATIONS_CHANGED_EVENT } from "@/services/notificationService";
 
+/** How often the garden reads the sanctuary again while explorers are away. */
+const ACTIVE_EXPEDITION_POLL_MS = 30_000;
+
+/** Sets up the sanctuary rows the person still lacks, then reads the sanctuary. */
+async function loadSanctuary(): Promise<SanctuaryState> {
+  try {
+    await bootstrapSanctuary();
+    return await fetchSanctuaryState();
+  } catch (err) {
+    console.error("Failed to load sanctuary:", err);
+    throw err;
+  }
+}
+
+/**
+ * Loads the sanctuary when the garden opens, and reads it again when a notification arrives and,
+ * every 30 seconds, while an expedition is away. The sanctuary on screen stays while it reloads.
+ */
 export function useSanctuaryState() {
-  const [state, setState] = useState<SanctuaryState | null>(null);
-  const [loading, setLoading] = useState(true);
+  const sanctuary = useAsyncData(loadSanctuary, { keepsDataWhileLoading: true });
+  const { data, status, reload: refresh, setData } = sanctuary;
+  const state = data ?? null;
 
-  const refresh = useCallback(async () => {
+  const readSanctuaryAgain = useCallback(async () => {
     try {
-      await bootstrapSanctuary();
-      setState(await fetchSanctuaryState());
+      const next = await fetchSanctuaryState();
+      setData(() => next);
     } catch (err) {
-      console.error("Failed to load sanctuary:", err);
-    } finally {
-      setLoading(false);
+      console.error(err);
     }
-  }, []);
+  }, [setData]);
 
   useEffect(() => {
-    void refresh();
-  }, [refresh]);
+    const readOnChange = () => void readSanctuaryAgain();
+    window.addEventListener(NOTIFICATIONS_CHANGED_EVENT, readOnChange);
+    return () => window.removeEventListener(NOTIFICATIONS_CHANGED_EVENT, readOnChange);
+  }, [readSanctuaryAgain]);
 
-  useEffect(() => {
-    const onChange = () => {
-      void fetchSanctuaryState().then(setState).catch((err) => console.error(err));
-    };
-    window.addEventListener(NOTIFICATIONS_CHANGED_EVENT, onChange);
-    return () => window.removeEventListener(NOTIFICATIONS_CHANGED_EVENT, onChange);
-  }, []);
-
-  useEffect(() => {
-    const hasActive = state?.expeditions.some((row) => row.status === "active");
-    if (!hasActive) return;
-    const timer = window.setInterval(() => {
-      void fetchSanctuaryState().then(setState).catch((err) => console.error(err));
-    }, 30_000);
-    return () => window.clearInterval(timer);
-  }, [state]);
+  usePolling({
+    isEnabled: state?.expeditions.some((row) => row.status === "active") ?? false,
+    intervalMs: ACTIVE_EXPEDITION_POLL_MS,
+    poll: async () => {
+      await readSanctuaryAgain();
+      return "continue";
+    },
+  });
 
   const openExpedition = useMemo(
     () => state?.expeditions.find((row) => row.status === "active" || row.status === "ready") ?? null,
@@ -54,7 +67,7 @@ export function useSanctuaryState() {
     return openExpedition.team;
   }, [openExpedition]);
 
-  return { loading, state, refresh, openExpedition, travelingKeys };
+  return { loading: status === "loading", state, refresh, openExpedition, travelingKeys };
 }
 
 export function expeditionsForCreature(

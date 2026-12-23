@@ -4,7 +4,7 @@ import {
   Text,
 } from "@mantine/core";
 import { useTranslation } from "react-i18next";
-import type { AdminLogSortKey } from "@/admin/adminService";
+import { fetchAdminLogsPage, type AdminLogSortKey } from "@/admin/adminService";
 import { AdminLogRow } from "@/admin/components/AdminLogRow";
 import { AdminTabLayout } from "@/admin/components/AdminTabLayout";
 import { LogsTabHeader } from "@/admin/components/LogsTabHeader";
@@ -17,8 +17,7 @@ import {
   buildSerialOptions,
 } from "@/admin/filterOptions";
 import { useAdminFilterOptions } from "@/admin/hooks/useAdminFilterOptions";
-import { useAdminLogsPage } from "@/admin/hooks/useAdminLogsPage";
-import { paginationMeta } from "@/admin/pagination";
+import { usePaginatedQuery } from "@/admin/hooks/usePaginatedQuery";
 import type { SortDirection } from "@/utils/sort";
 
 export function LogsTab() {
@@ -51,12 +50,7 @@ export function LogsTab() {
     [selectedSerial, selectedOwner, selectedLevel, sortKey, sortDir, page],
   );
 
-  const { items, totalCount, loading, refresh, currentPage } = useAdminLogsPage(query);
-
-  const pagination = useMemo(
-    () => paginationMeta(totalCount, currentPage, ADMIN_PAGE_SIZE),
-    [totalCount, currentPage],
-  );
+  const { items, totalCount, loading, refresh, pagination } = usePaginatedQuery(query, fetchAdminLogsPage, "admin.logs.loadError");
 
   const serialOptions = buildSerialOptions(filterOptions, t);
   const ownerOptions = buildOwnerOptions(filterOptions, t);
@@ -102,7 +96,7 @@ export function LogsTab() {
 
   const footer = (
     <TablePagination
-      page={currentPage}
+      page={pagination.currentPage}
       totalPages={pagination.totalPages}
       rangeStart={pagination.rangeStart}
       rangeEnd={pagination.rangeEnd}

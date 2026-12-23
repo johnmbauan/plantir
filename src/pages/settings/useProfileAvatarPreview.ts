@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { useObjectUrl } from "@/hooks/useObjectUrl";
 import { AVATARS_BUCKET, getThumbnailOrOriginalUrl } from "@/utils/imageVariants";
 
 export interface ProfileAvatarPreview {
@@ -12,18 +12,7 @@ export function useProfileAvatarPreview(
   avatarFile: File | null,
   savedAvatarUrl: string | null,
 ): ProfileAvatarPreview {
-  const filePreviewUrl = useMemo(
-    () => (avatarFile ? URL.createObjectURL(avatarFile) : null),
-    [avatarFile],
-  );
-
-  useEffect(() => {
-    return () => {
-      if (filePreviewUrl) {
-        URL.revokeObjectURL(filePreviewUrl);
-      }
-    };
-  }, [filePreviewUrl]);
+  const filePreviewUrl = useObjectUrl(avatarFile);
 
   if (filePreviewUrl) {
     return { leafSrc: filePreviewUrl, expandSrc: filePreviewUrl };

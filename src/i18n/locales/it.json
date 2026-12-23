@@ -1327,6 +1327,7 @@
         "clearedMessage": "Gli override pilota per {{board}} OTA v{{version}} ({{semver}}) sono stati rimossi.",
         "clearFailedTitle": "Rimozione non riuscita",
         "unknownError": "Errore sconosciuto",
+        "loadError": "Errore nel caricamento del firmware",
         "upload": {
           "missingFieldsTitle": "Campi obbligatori mancanti",
           "missingFieldsMessage": "Scheda, versione OTA (≥ 1), SemVer e file .bin sono obbligatori.",

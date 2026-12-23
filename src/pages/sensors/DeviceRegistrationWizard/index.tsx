@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Modal, Stepper, Button, Group } from "@mantine/core";
-import { useMediaQuery } from "@mantine/hooks";
+import { useIsPhone } from "@/hooks/useScreenSize";
+import { usePolling } from "@/hooks/usePolling";
 import { notifications } from "@mantine/notifications";
 import { useTranslation } from "react-i18next";
 import { createPairingBundle, fetchPairingTokenStatus } from "@/services/deviceService";
@@ -50,7 +51,7 @@ export default function DeviceRegistrationWizard({
   initialPlantId = null,
 }: Props) {
   const { t } = useTranslation();
-  const isPhone = useMediaQuery("(max-width: 47.99em)");
+  const isPhone = useIsPhone();
   const { user } = useAuth();
   const userId = user?.id ?? null;
   // Continues from where setup was when the page was closed, with the same setup code.
@@ -69,7 +70,6 @@ export default function DeviceRegistrationWizard({
   const [waitingTimedOut, setWaitingTimedOut] = useState(false);
   const [waitingError, setWaitingError] = useState<string | null>(null);
   const [pollGeneration, setPollGeneration] = useState(0);
-  const pollStartedAtRef = useRef<number | null>(null);
   const didRegisterRef = useRef(false);
   const finishAfterCalibrationRef = useRef(false);
 
@@ -83,7 +83,6 @@ export default function DeviceRegistrationWizard({
     setRegisteredDeviceId(null);
     setWaitingTimedOut(false);
     setWaitingError(null);
-    pollStartedAtRef.current = null;
     setPollGeneration(0);
   }, []);
 
@@ -128,24 +127,17 @@ export default function DeviceRegistrationWizard({
     }
   }, [opened, active, pairing, pairingLoading, generateBundle]);
 
-  useEffect(() => {
-    if (!opened || active !== WAITING_STEP || !pairing) return;
-
-    pollStartedAtRef.current = Date.now();
-    setWaitingTimedOut(false);
-    setWaitingError(null);
-
-    const intervalId = window.setInterval(async () => {
-      if (pollStartedAtRef.current && Date.now() - pollStartedAtRef.current > POLL_TIMEOUT_MS) {
-        window.clearInterval(intervalId);
-        setWaitingTimedOut(true);
-        return;
-      }
-
+  usePolling({
+    isEnabled: opened && active === WAITING_STEP && pairing !== null,
+    intervalMs: POLL_INTERVAL_MS,
+    timeoutMs: POLL_TIMEOUT_MS,
+    restartKey: pollGeneration,
+    onTimeout: () => setWaitingTimedOut(true),
+    poll: async () => {
+      if (!pairing) return "stop";
       try {
         const result = await fetchPairingTokenStatus(pairing.tokenId);
         if (result.used) {
-          window.clearInterval(intervalId);
           setRegisteredSerial(result.serialNumber ?? null);
           setRegisteredDeviceId(result.deviceId ?? null);
           forgetSetupProgress();
@@ -153,27 +145,38 @@ export default function DeviceRegistrationWizard({
           didRegisterRef.current = true;
           onRegistered();
           void evaluateAndToastUnlocks(t);
-        } else if (result.failed) {
-          window.clearInterval(intervalId);
+          return "stop";
+        }
+        if (result.failed) {
           setWaitingError(
             result.failureReason === "device_owned_by_another_user"
               ? t("registrationWizard.waiting.ownedByAnother")
               : t("registrationWizard.waiting.registrationFailed"),
           );
+          return "stop";
         }
+        return "continue";
       } catch (err) {
         console.error(err);
-        window.clearInterval(intervalId);
         setWaitingError(getErrorMessage(err));
+        return "stop";
       }
-    }, POLL_INTERVAL_MS);
+    },
+  });
 
-    return () => {
-      window.clearInterval(intervalId);
-    };
-  }, [opened, active, pairing, onRegistered, pollGeneration, t]);
+  /** Waits for the sensor again, from the start of a new timeout. */
+  const keepWaiting = () => {
+    setWaitingTimedOut(false);
+    setWaitingError(null);
+    setPollGeneration((generation) => generation + 1);
+  };
 
-  const nextStep = () => setActive((current) => Math.min(current + 1, COMPLETED_STEP));
+  const nextStep = () => {
+    // Waiting for the sensor starts with no timeout and no error from an earlier wait.
+    setWaitingTimedOut(false);
+    setWaitingError(null);
+    setActive((current) => Math.min(current + 1, COMPLETED_STEP));
+  };
   const prevStep = () => setActive((current) => Math.max(current - 1, PREPARE_STEP));
 
   return (
@@ -209,7 +212,7 @@ export default function DeviceRegistrationWizard({
           <WaitingStep
             timedOut={waitingTimedOut}
             error={waitingError}
-            onKeepWaiting={() => { setWaitingTimedOut(false); setPollGeneration((n) => n + 1); }}
+            onKeepWaiting={keepWaiting}
             onRegenerateCode={() => { setActive(CONNECT_STEP); setPairing(null); }}
           />
         </Stepper.Step>

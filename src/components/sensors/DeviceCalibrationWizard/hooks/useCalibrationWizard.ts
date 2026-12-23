@@ -12,6 +12,7 @@ import type { CalibrationReading } from "@/types";
 import { getErrorMessage } from "@/utils/error";
 import { isValidDryReading, isValidWetReading } from "../calibrationValidation";
 import { STEP, isPollingStep } from "../calibrationSteps";
+import { usePolling, type PollOutcome } from "@/hooks/usePolling";
 
 const POLL_INTERVAL_MS = 2000;
 const READING_TIMEOUT_MS = 3 * 60 * 1000;
@@ -48,12 +49,11 @@ export function useCalibrationWizard({ opened, deviceId, onClose, onCalibrated }
   const [listeningStartedAt, setListeningStartedAt] = useState<number | null>(null);
 
   // ISO timestamp: only accept readings newer than this. Updating this state
-  // remounts the poll effect (resets timeout / rejected flags).
+  // starts the polling over, with a new timeout.
   const [pollingSince, setPollingSince] = useState<string | null>(null);
 
-  // Refs mirror values the interval callback must read without stale closures.
+  // Refs mirror values a poll must read after it has awaited the server.
   const pollingSinceRef = useRef<string | null>(null);
-  const readingArrivedAtRef = useRef<number | null>(null);
   const stepRef = useRef(step);
   const dryValueRef = useRef(dryValue);
   const calibrationStartedRef = useRef(calibrationStarted);
@@ -70,9 +70,11 @@ export function useCalibrationWizard({ opened, deviceId, onClose, onCalibrated }
     calibrationStartedRef.current = calibrationStarted;
   }, [calibrationStarted]);
 
+  /** Accepts only readings newer than the given time, and starts waiting with a new timeout. */
   const beginPollingFrom = useCallback((isoTimestamp: string) => {
     pollingSinceRef.current = isoTimestamp;
     setPollingSince(isoTimestamp);
+    setTimedOut(false);
   }, []);
 
   const resetState = useCallback(() => {
@@ -88,7 +90,6 @@ export function useCalibrationWizard({ opened, deviceId, onClose, onCalibrated }
     setLastReading(null);
     setListeningStartedAt(null);
     pollingSinceRef.current = null;
-    readingArrivedAtRef.current = null;
   }, []);
 
   const handleClose = useCallback(() => {
@@ -117,7 +118,7 @@ export function useCalibrationWizard({ opened, deviceId, onClose, onCalibrated }
   /**
    * Keeps an out-of-range reading so the step can show where it landed and how to move the
    * sensor, then skips it on the next poll. Only the ref changes: calling setPollingSince would
-   * restart the poll effect and its timeout.
+   * start the polling over with a new timeout.
    */
   const rejectReading = useCallback((reading: CalibrationReading) => {
     pollingSinceRef.current = reading.createdAt;
@@ -147,97 +148,71 @@ export function useCalibrationWizard({ opened, deviceId, onClose, onCalibrated }
     }
   }, [deviceId, onCalibrated, beginPollingFrom, t]);
 
-  // Poll while on wake / dry / wet steps. Handles timeout, mode expiry, and
-  // advancing when a valid reading arrives.
-  useEffect(() => {
-    if (!opened || !deviceId || !pollingSince || calibrationExpired) return;
-    if (!isPollingStep(step)) return;
+  /** Acts on a reading the sensor sent while a step waits for one, and says whether to keep asking. */
+  async function handlePolledReading(reading: CalibrationReading): Promise<PollOutcome> {
+    const currentStep = stepRef.current;
 
-    readingArrivedAtRef.current = Date.now();
-    const resetTimer = window.setTimeout(() => {
-      setTimedOut(false);
-    }, 0);
+    // First reading after start = device is awake → move to dry reading.
+    if (currentStep === STEP.WAKE_DEVICE) {
+      setListeningStartedAt(Date.now());
+      beginPollingFrom(reading.createdAt);
+      setStep(STEP.DRY_READING);
+      return "continue";
+    }
 
-    const intervalId = window.setInterval(async () => {
-      if (
-        readingArrivedAtRef.current !== null &&
-        Date.now() - readingArrivedAtRef.current > READING_TIMEOUT_MS
-      ) {
-        window.clearInterval(intervalId);
-        setTimedOut(true);
-        return;
+    if (currentStep === STEP.DRY_READING) {
+      if (isValidDryReading(reading.rawValue)) {
+        setDryValue(reading.rawValue);
+        setLastReading(null);
+        beginPollingFrom(reading.createdAt);
+        setStep(STEP.WET_READING);
+      } else {
+        rejectReading(reading);
       }
+      return "continue";
+    }
 
+    if (currentStep === STEP.WET_READING) {
+      if (isValidWetReading(reading.rawValue)) {
+        await saveWetReading(reading);
+        return "stop";
+      }
+      rejectReading(reading);
+    }
+    return "continue";
+  }
+
+  // Asks for readings while on the wake, dry and wet steps. It gives up when no reading arrives
+  // for three minutes, stops when calibration mode has expired, and starts over with a new
+  // timeout whenever the step or the time it accepts readings from changes.
+  usePolling({
+    isEnabled: opened && deviceId !== null && pollingSince !== null && !calibrationExpired && isPollingStep(step),
+    intervalMs: POLL_INTERVAL_MS,
+    timeoutMs: READING_TIMEOUT_MS,
+    restartKey: `${step}:${pollingSince}`,
+    onTimeout: () => setTimedOut(true),
+    poll: async () => {
+      if (!deviceId) return "stop";
       try {
         if (calibrationStartedRef.current) {
           const active = await fetchIsCalibrationModeActive(deviceId);
           if (!active) {
-            window.clearInterval(intervalId);
             setCalibrationExpired(true);
-            return;
+            return "stop";
           }
         }
 
         const since = pollingSinceRef.current ?? pollingSince;
+        if (!since) return "stop";
         const reading = await fetchLatestCalibrationReading(deviceId, since);
-        if (!reading) return;
-
-        await handlePolledReading(reading, intervalId);
+        if (!reading) return "continue";
+        return await handlePolledReading(reading);
       } catch (err) {
         console.error("Calibration poll error:", err);
+        return "continue";
       }
-    }, POLL_INTERVAL_MS);
-
-    async function handlePolledReading(
-      reading: CalibrationReading,
-      intervalId: number,
-    ) {
-      const currentStep = stepRef.current;
-
-      // First reading after start = device is awake → move to dry reading.
-      if (currentStep === STEP.WAKE_DEVICE) {
-        setListeningStartedAt(Date.now());
-        beginPollingFrom(reading.createdAt);
-        setStep(STEP.DRY_READING);
-        return;
-      }
-
-      if (currentStep === STEP.DRY_READING) {
-        if (isValidDryReading(reading.rawValue)) {
-          setDryValue(reading.rawValue);
-          setLastReading(null);
-          beginPollingFrom(reading.createdAt);
-          setStep(STEP.WET_READING);
-        } else {
-          rejectReading(reading);
-        }
-        return;
-      }
-
-      if (currentStep === STEP.WET_READING) {
-        if (isValidWetReading(reading.rawValue)) {
-          window.clearInterval(intervalId);
-          await saveWetReading(reading);
-        } else {
-          rejectReading(reading);
-        }
-      }
-    }
-
-    return () => {
-      window.clearTimeout(resetTimer);
-      window.clearInterval(intervalId);
-    };
-  }, [
-    opened,
-    deviceId,
-    step,
-    pollingSince,
-    calibrationExpired,
-    rejectReading,
-    saveWetReading,
-    beginPollingFrom,
-  ]);
+    },
+  });
 
   const handleNext = useCallback(async () => {
     if (step !== STEP.PREPARE || !deviceId || calibrationStarting) return;
