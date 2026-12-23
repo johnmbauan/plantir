@@ -1,7 +1,7 @@
 import type { AccountLocale } from "../_shared/locale.ts";
 import {
-  alertText,
-  emailSubject,
+  getAlertText,
+  buildEmailSubject,
   formatLastSeen,
 } from "./i18n.ts";
 
@@ -24,6 +24,7 @@ export interface DigestEmailInput {
   offline: EmailOfflinePlant[];
 }
 
+/** Escapes the characters that would break the email HTML. */
 function escapeHtml(value: string): string {
   return value
     .replace(/&/g, "&amp;")
@@ -32,19 +33,22 @@ function escapeHtml(value: string): string {
     .replace(/"/g, "&quot;");
 }
 
-function itemSep(locale: AccountLocale): string {
+/** Gets the text that joins a plant name to its reading, which differs between Italian and English. */
+function getItemSeparator(locale: AccountLocale): string {
   return locale === "it" ? ": " : " — ";
 }
 
-function wateringLine(locale: AccountLocale, plant: EmailWateringPlant): string {
-  const humidity = alertText(locale, "wateringBody", { humidity: plant.humidity });
+/** Builds the reading line of a plant that needs water, with its rain note when there is one. */
+function buildWateringLine(locale: AccountLocale, plant: EmailWateringPlant): string {
+  const humidity = getAlertText(locale, "wateringBody", { humidity: plant.humidity });
   if (!plant.rainNote) return humidity;
   return locale === "it" ? `${humidity}. ${plant.rainNote}` : `${humidity} — ${plant.rainNote}`;
 }
 
+/** Builds the subject, HTML and plain text of one account's daily digest email. */
 export function buildDigestEmail(input: DigestEmailInput): { subject: string; html: string; text: string } {
   const { locale, timezone, appOrigin, watering, offline } = input;
-  const subject = emailSubject(
+  const subject = buildEmailSubject(
     locale,
     watering.map((p) => p.plantName),
     offline.map((p) => p.plantName),
@@ -56,30 +60,30 @@ export function buildDigestEmail(input: DigestEmailInput): { subject: string; ht
   const wateringText = watering.length === 0
     ? ""
     : [
-      alertText(locale, "emailWateringHeading"),
-      ...watering.map((p) => `• ${p.plantName}${itemSep(locale)}${wateringLine(locale, p)}`),
+      getAlertText(locale, "emailWateringHeading"),
+      ...watering.map((p) => `• ${p.plantName}${getItemSeparator(locale)}${buildWateringLine(locale, p)}`),
     ].join("\n");
 
   const offlineText = offline.length === 0
     ? ""
     : [
-      alertText(locale, "emailOfflineHeading"),
+      getAlertText(locale, "emailOfflineHeading"),
       ...offline.map((p) => `• ${p.plantName} (${formatLastSeen(locale, p.lastSeenAt, timezone)})`),
     ].join("\n");
 
   const text = [
-    alertText(locale, "emailGreeting"),
+    getAlertText(locale, "emailGreeting"),
     "",
-    alertText(locale, "emailIntro"),
+    getAlertText(locale, "emailIntro"),
     "",
     wateringText || null,
     wateringText && offlineText ? "" : null,
     offlineText || null,
     "",
-    `${alertText(locale, "emailOpenDashboard")}: ${dashboardUrl}`,
-    `${alertText(locale, "emailManagePrefs")}: ${settingsUrl}`,
+    `${getAlertText(locale, "emailOpenDashboard")}: ${dashboardUrl}`,
+    `${getAlertText(locale, "emailManagePrefs")}: ${settingsUrl}`,
     "",
-    alertText(locale, "emailTagline"),
+    getAlertText(locale, "emailTagline"),
   ].filter((line) => line !== null).join("\n");
 
   const wateringHtml = watering.length === 0
@@ -88,13 +92,13 @@ export function buildDigestEmail(input: DigestEmailInput): { subject: string; ht
           <tr>
             <td style="padding: 16px 32px 0 32px;">
               <p style="margin: 0 0 8px 0; font-size: 15px; font-weight: 600; color: #2d5241;">
-                ${escapeHtml(alertText(locale, "emailWateringHeading"))}
+                ${escapeHtml(getAlertText(locale, "emailWateringHeading"))}
               </p>
               <ul style="margin: 0; padding: 0 0 0 18px; color: #1a2e22; font-size: 15px; line-height: 1.6;">
                 ${watering.map((p) => `
                 <li style="margin: 0 0 6px 0;">
                   <strong style="color: #2d5241;">${escapeHtml(p.plantName)}</strong>
-                  ${locale === "it" ? ":" : "—"} ${escapeHtml(wateringLine(locale, p))}
+                  ${locale === "it" ? ":" : "—"} ${escapeHtml(buildWateringLine(locale, p))}
                 </li>`).join("")}
               </ul>
             </td>
@@ -106,7 +110,7 @@ export function buildDigestEmail(input: DigestEmailInput): { subject: string; ht
           <tr>
             <td style="padding: 16px 32px 0 32px;">
               <p style="margin: 0 0 8px 0; font-size: 15px; font-weight: 600; color: #2d5241;">
-                ${escapeHtml(alertText(locale, "emailOfflineHeading"))}
+                ${escapeHtml(getAlertText(locale, "emailOfflineHeading"))}
               </p>
               <ul style="margin: 0; padding: 0 0 0 18px; color: #1a2e22; font-size: 15px; line-height: 1.6;">
                 ${offline.map((p) => `
@@ -141,10 +145,10 @@ export function buildDigestEmail(input: DigestEmailInput): { subject: string; ht
           <tr>
             <td style="padding: 8px 32px 0 32px;">
               <p style="margin: 0 0 8px 0; font-size: 15px; line-height: 1.6; color: #1a2e22;">
-                ${escapeHtml(alertText(locale, "emailGreeting"))}
+                ${escapeHtml(getAlertText(locale, "emailGreeting"))}
               </p>
               <p style="margin: 0; font-size: 15px; line-height: 1.6; color: #1a2e22;">
-                ${escapeHtml(alertText(locale, "emailIntro"))}
+                ${escapeHtml(getAlertText(locale, "emailIntro"))}
               </p>
             </td>
           </tr>
@@ -153,20 +157,20 @@ export function buildDigestEmail(input: DigestEmailInput): { subject: string; ht
           <tr>
             <td style="padding: 24px 32px 0 32px; text-align: center;">
               <a href="${escapeHtml(dashboardUrl)}" style="display: inline-block; background-color: #4a7c59; color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 600; padding: 12px 28px; border-radius: 8px; line-height: 1.2;">
-                ${escapeHtml(alertText(locale, "emailOpenDashboard"))}
+                ${escapeHtml(getAlertText(locale, "emailOpenDashboard"))}
               </a>
             </td>
           </tr>
           <tr>
             <td style="padding: 16px 32px 32px 32px; text-align: center;">
               <p style="margin: 0; font-size: 12px; line-height: 1.5; color: #6fa080;">
-                <a href="${escapeHtml(settingsUrl)}" style="color: #4a7c59;">${escapeHtml(alertText(locale, "emailManagePrefs"))}</a>
+                <a href="${escapeHtml(settingsUrl)}" style="color: #4a7c59;">${escapeHtml(getAlertText(locale, "emailManagePrefs"))}</a>
               </p>
             </td>
           </tr>
         </table>
         <p style="margin: 24px 0 0 0; font-size: 12px; color: #6fa080; text-align: center;">
-          ${escapeHtml(alertText(locale, "emailTagline"))}
+          ${escapeHtml(getAlertText(locale, "emailTagline"))}
         </p>
       </td>
     </tr>

@@ -1,8 +1,11 @@
+// Adds watering and offline alerts to the app inbox and tells the open app about them.
+
 import type { PoolClient } from "postgres";
 import type { InsertedNotification } from "./types.ts";
 import { stringifyJsonWithBigInts } from "../_shared/json.ts";
 import { broadcastToUser } from "../_shared/realtimeBroadcast.ts";
 
+/** Finds the alert of the same kind that the account has not read or resolved yet, if any. */
 async function findExistingNotification(
   connection: PoolClient,
   userId: string,
@@ -40,7 +43,7 @@ async function findExistingNotification(
  * and broadcasts it over Supabase Realtime.
  * Returns the notification id, or null on failure.
  */
-export async function createInAppNotification(
+export async function upsertInAppNotification(
   connection: PoolClient,
   userId: string,
   type: "watering" | "offline",

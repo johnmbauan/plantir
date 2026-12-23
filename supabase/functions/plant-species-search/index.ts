@@ -12,7 +12,7 @@ import {
   OPEN_PLANTBOOK_BASE_URL,
   OPEN_PLANTBOOK_SOURCE,
 } from "../_shared/openPlantbook.ts";
-import { asString, objectFromUnknown } from "../_shared/normalize.ts";
+import { getFirstString, getPlainObject } from "../_shared/normalize.ts";
 
 // Edge function responsibilities:
 // 1) Validate/authenticate the caller.
@@ -38,14 +38,15 @@ interface SpeciesSearchResult {
   imageUrl: string | null;
 }
 
-function extractItems(payload: unknown): Record<string, unknown>[] {
+/** Gets the list of results out of an OpenPlantbook search answer, whichever field holds it. */
+function getSearchItems(payload: unknown): Record<string, unknown>[] {
   if (Array.isArray(payload)) {
     return payload
-      .map((entry) => objectFromUnknown(entry))
+      .map((entry) => getPlainObject(entry))
       .filter((entry): entry is Record<string, unknown> => entry !== null);
   }
 
-  const root = objectFromUnknown(payload);
+  const root = getPlainObject(payload);
   if (!root) return [];
 
   const candidateArrays = [
@@ -58,34 +59,21 @@ function extractItems(payload: unknown): Record<string, unknown>[] {
   for (const candidate of candidateArrays) {
     if (!Array.isArray(candidate)) continue;
     return candidate
-      .map((entry) => objectFromUnknown(entry))
+      .map((entry) => getPlainObject(entry))
       .filter((entry): entry is Record<string, unknown> => entry !== null);
   }
 
   return [];
 }
 
-function mapSearchItem(item: Record<string, unknown>): SpeciesSearchResult | null {
-  const sourceSpeciesId = asString(item.pid)
-    ?? asString(item.species)
-    ?? asString(item.scientific_name)
-    ?? asString(item.scientificName);
-
+/** Builds one search result from an OpenPlantbook item, or null when the item has no id. */
+function buildSearchResult(item: Record<string, unknown>): SpeciesSearchResult | null {
+  const sourceSpeciesId = getFirstString(item, ["pid", "species", "scientific_name", "scientificName"]);
   if (!sourceSpeciesId) return null;
 
-  const commonName = asString(item.common_name)
-    ?? asString(item.commonName)
-    ?? asString(item.display_name)
-    ?? asString(item.displayName);
-
-  const scientificName = asString(item.scientific_name)
-    ?? asString(item.scientificName)
-    ?? asString(item.species)
-    ?? asString(item.pid);
-
-  const imageUrl = asString(item.image_url)
-    ?? asString(item.imageUrl)
-    ?? null;
+  const commonName = getFirstString(item, ["common_name", "commonName", "display_name", "displayName"]);
+  const scientificName = getFirstString(item, ["scientific_name", "scientificName", "species", "pid"]);
+  const imageUrl = getFirstString(item, ["image_url", "imageUrl"]);
 
   const displayName = commonName ?? scientificName ?? sourceSpeciesId;
 
@@ -145,8 +133,8 @@ Deno.serve(async (req) => {
   try {
     const payload = await fetchOpenPlantbookSearch(rawSearch, openPlantbookApiKey);
     // Normalize multiple possible provider payload layouts into one result model.
-    const normalized = extractItems(payload)
-      .map(mapSearchItem)
+    const normalized = getSearchItems(payload)
+      .map(buildSearchResult)
       .filter((entry): entry is SpeciesSearchResult => entry !== null);
 
     // Deduping by sourceSpeciesId avoids repeated aliases mapping to the same species.

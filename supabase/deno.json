@@ -4,6 +4,7 @@
     "postgres": "https://deno.land/x/postgres@v0.19.3/mod.ts"
   },
   "tasks": {
+    "check": "deno check functions/*/index.ts",
     "test": "deno test --no-check functions/tests/"
   }
 }

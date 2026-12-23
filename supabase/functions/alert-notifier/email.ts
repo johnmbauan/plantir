@@ -4,11 +4,13 @@ import { getAccountLocale } from "../_shared/locale.ts";
 import { buildDigestEmail } from "./emailTemplate.ts";
 import { sendResendEmail } from "../_shared/resend.ts";
 
+/** Holds how many digest emails the run sent and how many it skipped. */
 export interface EmailDigestResult {
   sent: number;
   skipped: number;
 }
 
+/** Holds one account's digest: where it goes and the plants it lists. */
 interface DigestUser {
   userId: string;
   email: string;
@@ -18,13 +20,14 @@ interface DigestUser {
   offline: OfflineDigestItem[];
 }
 
-function groupByUser(
+/** Groups the watering and offline items into one digest per account. */
+function groupDigestItemsByUser(
   wateringItems: WateringDigestItem[],
   offlineItems: OfflineDigestItem[],
 ): DigestUser[] {
   const byUser = new Map<string, DigestUser>();
 
-  function ensure(item: { userId: string; email: string; locale: string; notificationTimezone: string }) {
+  function findOrAddUser(item: { userId: string; email: string; locale: string; notificationTimezone: string }) {
     let user = byUser.get(item.userId);
     if (!user) {
       user = {
@@ -41,15 +44,19 @@ function groupByUser(
   }
 
   for (const item of wateringItems) {
-    ensure(item).watering.push(item);
+    findOrAddUser(item).watering.push(item);
   }
   for (const item of offlineItems) {
-    ensure(item).offline.push(item);
+    findOrAddUser(item).offline.push(item);
   }
 
   return [...byUser.values()];
 }
 
+/**
+ * Claims today's email slot for an account, in its time zone, and tells whether it got it. An
+ * account gets at most one digest a day, even when two runs overlap.
+ */
 async function claimSendSlot(
   connection: PoolClient,
   userId: string,
@@ -65,6 +72,7 @@ async function claimSendSlot(
   return rows.length > 0;
 }
 
+/** Gives back today's email slot after a failed send, so a later run can try again. */
 async function releaseSendSlot(
   connection: PoolClient,
   userId: string,
@@ -93,7 +101,7 @@ export async function sendEmailDigests(
     return { sent: 0, skipped: 0 };
   }
 
-  const users = groupByUser(wateringItems, offlineItems);
+  const users = groupDigestItemsByUser(wateringItems, offlineItems);
   let sent = 0;
   let skipped = 0;
 

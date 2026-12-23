@@ -10,7 +10,7 @@ export interface BondGrant {
   subjectId?: string;
 }
 
-function grantKey(achievementKey: string, reasonCode: string, subjectId: string): string {
+function buildGrantKey(achievementKey: string, reasonCode: string, subjectId: string): string {
   return `${achievementKey}|${reasonCode}|${subjectId}`;
 }
 
@@ -38,10 +38,10 @@ export async function applyBondGrants(
 
   const have = new Set(
     (existingEvents ?? []).map((row) =>
-      grantKey(String(row.achievement_key), String(row.reason_code), String(row.subject_id)),
+      buildGrantKey(String(row.achievement_key), String(row.reason_code), String(row.subject_id)),
     ),
   );
-  const fresh = pending.filter((grant) => !have.has(grantKey(grant.achievementKey, grant.reasonCode, grant.subjectId)));
+  const fresh = pending.filter((grant) => !have.has(buildGrantKey(grant.achievementKey, grant.reasonCode, grant.subjectId)));
   if (fresh.length === 0) return;
 
   const { error: eventError } = await admin.from("user_bond_events").insert(

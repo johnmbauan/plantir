@@ -154,7 +154,7 @@ Edge Function business logic is covered by Deno tests located in [`supabase/func
 
 The test suite contains two layers:
 
-- **Unit tests** (`_shared/`, `garden-achievements/badgeEligibility.test.ts`) — test pure business logic with no network calls. `_shared/domain/` holds the rules the web app also imports (through the `@domain` alias): plant health, sensor defaults, the garden catalogue and the client events.
+- **Unit tests** (`_shared/`, and the tests of each function's own modules, such as `garden-achievements/badgeEligibility.test.ts`) — test business logic with no network calls. `_shared/domain/` holds the rules the web app also imports (through the `@domain` alias): plant health, sensor defaults, the garden catalogue and the client events. `_shared/badgeRules.ts` holds the badge rules that the badge check and the care bonds share. Tests that need a database use the fakes in `tests/utils/fake_supabase.ts` and `tests/utils/fake_postgres.ts`.
 - **Integration tests** (`plant-species-search/`, `plant-species-detail/`, `create-device-pairing/`, `garden-achievements/index.test.ts`) — call the full `Deno.serve` handler directly, mocking `globalThis.fetch` to simulate Supabase REST and external API responses. No running Supabase instance is required.
 
 **First-time setup** — cache the Supabase JS package before running integration tests for the first time:
@@ -169,6 +169,13 @@ Run all tests from the `supabase/` directory:
 ```sh
 cd supabase
 deno task test
+```
+
+Type-check every function the way deploy does (CI runs this before the tests, which run with `--no-check`):
+
+```sh
+cd supabase
+deno task check
 ```
 
 Or run a single test file directly:

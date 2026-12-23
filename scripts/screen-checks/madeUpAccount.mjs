@@ -244,7 +244,8 @@ export function answerBackendRequest({ scenario, language, method, url, wantsOne
   if (path.startsWith('/auth/v1/user')) return { status: 200, body: MADE_UP_USER };
   if (path.startsWith('/auth/v1')) return { status: 200, body: {} };
   if (path.startsWith('/functions/v1/create-device-pairing')) {
-    return { status: 200, body: { tokenId: 't1', bundle: 'PLT1.eyJ0b2tlbiI6ImRlbW8tZGVtby1kZW1vLWRlbW8tZGVtby1kZW1vIiwidXJsIjoiZXhhbXBsZSJ9', expiresAt: toIso(now + HOUR) } };
+    // The real bundle is the project address, the anon key and the token, joined by "###".
+    return { status: 200, body: { tokenId: 't1', bundle: 'https://example.supabase.co###demo-anon-key###demo-pairing-token', expiresAt: toIso(now + HOUR) } };
   }
   if (path.startsWith('/functions/')) return { status: 200, body: {} };
   if (path === '/rest/v1/rpc/get_user_plants') return { status: 200, body: scenario === 'new' ? [] : PLANT_ROWS };

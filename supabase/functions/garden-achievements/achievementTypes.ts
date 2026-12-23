@@ -1,11 +1,5 @@
-// Shared constants, types, and interfaces for the achievement system.
-// Nothing in this file imports from other modules.
-
-/**
- * Holds the battery percentage a sensor must climb above, after it needed recharging, to earn
- * the juice_box_refiller badge.
- */
-export const BATTERY_RECHARGED_PERCENT = 20;
+// Holds the row shapes the achievement system reads. The badge rules live in
+// _shared/badgeRules.ts.
 
 /** Full definition of a badge as stored in `achievement_definitions`. */
 export interface AchievementDefinition {

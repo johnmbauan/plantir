@@ -15,9 +15,9 @@ import type { DurationKey } from "../_shared/domain/gardenCatalog.ts";
 import {
   bootstrapSanctuary,
   cancelExpedition,
-  completeDue,
-  depart,
-  markIntro,
+  completeDueExpeditions,
+  setIntroCompleted,
+  startExpedition,
   welcomeExpedition,
 } from "./sanctuary.ts";
 
@@ -27,6 +27,7 @@ type Action =
   | "complete_due"
   | "cancel"
   | "welcome"
+  // Older versions of the app send grant_care, which does the same work as bootstrap.
   | "grant_care"
   | "mark_intro";
 
@@ -47,7 +48,7 @@ async function handleGardenExpeditionsRequest(req: Request): Promise<Response> {
 
   if (action === "complete_due") {
     if (!isCronRequest(req)) throw new HttpError(401, "Unauthorized");
-    const result = await completeDue(admin);
+    const result = await completeDueExpeditions(admin);
     return jsonResponse({ success: true, ...result }, CORS_HEADERS);
   }
 
@@ -61,7 +62,7 @@ async function handleGardenExpeditionsRequest(req: Request): Promise<Response> {
     if (!body.destinationId || !body.durationKey || !body.team) {
       throw new HttpError(400, "destinationId, durationKey, and team are required");
     }
-    const result = await depart(admin, user.id, body.destinationId, body.durationKey, body.team);
+    const result = await startExpedition(admin, user.id, body.destinationId, body.durationKey, body.team);
     return jsonResponse(result, CORS_HEADERS);
   }
   if (action === "cancel") {
@@ -74,7 +75,7 @@ async function handleGardenExpeditionsRequest(req: Request): Promise<Response> {
     return jsonResponse(await welcomeExpedition(admin, user.id, body.expeditionId), CORS_HEADERS);
   }
   if (action === "mark_intro") {
-    await markIntro(admin, user.id, body.introCompleted !== false);
+    await setIntroCompleted(admin, user.id, body.introCompleted !== false);
     return jsonResponse({ success: true }, CORS_HEADERS);
   }
   throw new HttpError(400, `Unknown action: ${action}`);

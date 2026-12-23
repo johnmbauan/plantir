@@ -22,3 +22,24 @@ export async function withDatabaseConnection<T>(
     await pool.end();
   }
 }
+
+/**
+ * Runs `work` inside a transaction on the connection. It commits when `work` returns and rolls
+ * back when it throws, so a caller that must record something and still fail should return a
+ * result and throw only after this returns.
+ */
+export async function withTransaction<T>(connection: PoolClient, work: () => Promise<T>): Promise<T> {
+  await connection.queryObject("BEGIN");
+  let result: T;
+  try {
+    result = await work();
+  } catch (error) {
+    // A failed rollback must not hide the error that caused it.
+    await connection.queryObject("ROLLBACK").catch((rollbackError) => {
+      console.error("Rollback failed:", rollbackError);
+    });
+    throw error;
+  }
+  await connection.queryObject("COMMIT");
+  return result;
+}

@@ -4,13 +4,16 @@ import { assertSpyCalls, stub } from "jsr:@std/testing/mock";
 import { stubEnv } from "../utils/supabase_env.ts";
 import {
   bootstrapSanctuary,
+  buildOutcomeHistory,
   cancelExpedition,
-  completeDue,
-  depart,
-  markIntro,
+  completeDueExpeditions,
+  setIntroCompleted,
+  startExpedition,
   welcomeExpedition,
 } from "../../garden-expeditions/sanctuary.ts";
-import { createClient, USER_ID } from "./mock_client.ts";
+import { createFakeSupabaseClient } from "../utils/fake_supabase.ts";
+
+const USER_ID = "user-1";
 
 const firstTeam = ["hello_my_name_is", "dirt_whisperer_initiate", "plant_texted_back"];
 const mossTeam = ["hello_my_name_is", "stalking_fern_legally", "matchmaker_of_moisture"];
@@ -21,7 +24,7 @@ function unlockRows(keys: string[]) {
 
 describe("bootstrapSanctuary", () => {
   it("creates a sanctuary row and skips care when there are no unlocks", async () => {
-    const admin = createClient({
+    const admin = createFakeSupabaseClient({
       user_achievements: { data: [] },
       "user_sanctuary:1": { data: null },
       "user_sanctuary:2": { data: null },
@@ -30,7 +33,7 @@ describe("bootstrapSanctuary", () => {
   });
 
   it("ignores a unique-constraint race when inserting the sanctuary row", async () => {
-    const admin = createClient({
+    const admin = createFakeSupabaseClient({
       user_achievements: { data: [] },
       "user_sanctuary:1": { data: null },
       "user_sanctuary:2": { data: null, error: { message: "dup", code: "23505" } },
@@ -39,7 +42,7 @@ describe("bootstrapSanctuary", () => {
   });
 
   it("throws when inserting the sanctuary row fails", async () => {
-    const admin = createClient({
+    const admin = createFakeSupabaseClient({
       user_achievements: { data: [] },
       "user_sanctuary:1": { data: null },
       "user_sanctuary:2": { data: null, error: { message: "insert failed", code: "400" } },
@@ -48,7 +51,7 @@ describe("bootstrapSanctuary", () => {
   });
 
   it("skips insert when a sanctuary row already exists", async () => {
-    const admin = createClient({
+    const admin = createFakeSupabaseClient({
       user_achievements: { data: [] },
       user_sanctuary: { data: { user_id: USER_ID } },
     });
@@ -58,58 +61,58 @@ describe("bootstrapSanctuary", () => {
 
 describe("depart", () => {
   it("rejects invalid teams and destinations", async () => {
-    const admin = createClient({});
-    await assertRejects(() => depart(admin as never, USER_ID, "first_outing", "instant", []), Error, "Team must have exactly three creatures");
+    const admin = createFakeSupabaseClient({});
+    await assertRejects(() => startExpedition(admin as never, USER_ID, "first_outing", "instant", []), Error, "Team must have exactly three creatures");
     await assertRejects(
-      () => depart(admin as never, USER_ID, "first_outing", "instant", ["a", "a", "b"]),
+      () => startExpedition(admin as never, USER_ID, "first_outing", "instant", ["a", "a", "b"]),
       Error,
       "Team members must be unique",
     );
-    await assertRejects(() => depart(admin as never, USER_ID, "nope", "instant", firstTeam), Error, "Unknown destination");
+    await assertRejects(() => startExpedition(admin as never, USER_ID, "nope", "instant", firstTeam), Error, "Unknown destination");
     await assertRejects(
-      () => depart(admin as never, USER_ID, "first_outing", "tomorrow", firstTeam),
+      () => startExpedition(admin as never, USER_ID, "first_outing", "tomorrow", firstTeam),
       Error,
       "Duration is not available for this route",
     );
   });
 
   it("rejects locked destinations, locked creatures, and an already-open expedition", async () => {
-    const tooFew = createClient({ user_achievements: { data: unlockRows(["hello_my_name_is"]) } });
+    const tooFew = createFakeSupabaseClient({ user_achievements: { data: unlockRows(["hello_my_name_is"]) } });
     await assertRejects(
-      () => depart(tooFew as never, USER_ID, "moss_lane", "laterToday", mossTeam),
+      () => startExpedition(tooFew as never, USER_ID, "moss_lane", "laterToday", mossTeam),
       Error,
       "Destination is not available yet",
     );
 
-    const lockedMember = createClient({ user_achievements: { data: unlockRows(mossTeam.slice(0, 2).concat(["dirt_whisperer_initiate"])) } });
+    const lockedMember = createFakeSupabaseClient({ user_achievements: { data: unlockRows(mossTeam.slice(0, 2).concat(["dirt_whisperer_initiate"])) } });
     await assertRejects(
-      () => depart(lockedMember as never, USER_ID, "moss_lane", "laterToday", mossTeam),
+      () => startExpedition(lockedMember as never, USER_ID, "moss_lane", "laterToday", mossTeam),
       Error,
       "Every team member must be unlocked",
     );
 
-    const busy = createClient({
+    const busy = createFakeSupabaseClient({
       user_achievements: { data: unlockRows(firstTeam) },
       user_expeditions: { data: { id: "open" } },
     });
     await assertRejects(
-      () => depart(busy as never, USER_ID, "first_outing", "instant", firstTeam),
+      () => startExpedition(busy as never, USER_ID, "first_outing", "instant", firstTeam),
       Error,
       "An expedition is already in progress",
     );
   });
 
   it("throws when listing unlocks fails", async () => {
-    const admin = createClient({
+    const admin = createFakeSupabaseClient({
       user_achievements: { data: null, error: { message: "unlocks down" } },
     });
-    await assertRejects(() => depart(admin as never, USER_ID, "first_outing", "instant", firstTeam));
+    await assertRejects(() => startExpedition(admin as never, USER_ID, "first_outing", "instant", firstTeam));
   });
 
   it("departs an instant first outing and writes a return notice", async () => {
     const restoreEnv = stubEnv({ SUPABASE_URL: "https://test.supabase.co", SUPABASE_SERVICE_ROLE_KEY: "service-key" });
     using fetchStub = stub(globalThis, "fetch", () => Promise.resolve(new Response("{}")));
-    const admin = createClient({
+    const admin = createFakeSupabaseClient({
       user_achievements: { data: unlockRows(firstTeam) },
       "user_expeditions:1": { data: null },
       user_discoveries: { data: [] },
@@ -126,7 +129,7 @@ describe("depart", () => {
         },
       },
     });
-    assertEquals(await depart(admin as never, USER_ID, "first_outing", "instant", firstTeam), {
+    assertEquals(await startExpedition(admin as never, USER_ID, "first_outing", "instant", firstTeam), {
       expeditionId: "exp-1",
       status: "ready",
       instant: true,
@@ -136,12 +139,12 @@ describe("depart", () => {
   });
 
   it("departs a timed expedition as active", async () => {
-    const admin = createClient({
+    const admin = createFakeSupabaseClient({
       user_achievements: { data: unlockRows(mossTeam) },
       "user_expeditions:1": { data: null },
       "user_expeditions:2": { data: { id: "exp-2" } },
     });
-    assertEquals(await depart(admin as never, USER_ID, "moss_lane", "laterToday", mossTeam), {
+    assertEquals(await startExpedition(admin as never, USER_ID, "moss_lane", "laterToday", mossTeam), {
       expeditionId: "exp-2",
       status: "active",
       instant: false,
@@ -149,57 +152,57 @@ describe("depart", () => {
   });
 
   it("throws when the expedition insert fails", async () => {
-    const admin = createClient({
+    const admin = createFakeSupabaseClient({
       user_achievements: { data: unlockRows(mossTeam) },
       "user_expeditions:1": { data: null },
       "user_expeditions:2": { data: null, error: { message: "insert failed" } },
     });
-    await assertRejects(() => depart(admin as never, USER_ID, "moss_lane", "laterToday", mossTeam));
+    await assertRejects(() => startExpedition(admin as never, USER_ID, "moss_lane", "laterToday", mossTeam));
   });
 });
 
-describe("completeDue", () => {
+describe("completeDueExpeditions", () => {
   it("returns zero when nothing is due", async () => {
-    const admin = createClient({ user_expeditions: { data: [] } });
-    assertEquals(await completeDue(admin as never), { completed: 0 });
+    const admin = createFakeSupabaseClient({ user_expeditions: { data: [] } });
+    assertEquals(await completeDueExpeditions(admin as never), { completed: 0 });
   });
 
   it("throws when listing due expeditions fails", async () => {
-    const admin = createClient({
+    const admin = createFakeSupabaseClient({
       user_expeditions: { data: null, error: { message: "due down" } },
     });
-    await assertRejects(() => completeDue(admin as never));
+    await assertRejects(() => completeDueExpeditions(admin as never));
   });
 
   it("skips unknown destinations and unclaimed rows", async () => {
-    const unknown = createClient({
+    const unknown = createFakeSupabaseClient({
       user_expeditions: {
         data: [{ id: "x", user_id: USER_ID, destination_id: "ghost", duration_key: "laterToday", team: firstTeam }],
       },
     });
-    assertEquals(await completeDue(unknown as never), { completed: 0 });
+    assertEquals(await completeDueExpeditions(unknown as never), { completed: 0 });
 
-    const unclaimed = createClient({
+    const unclaimed = createFakeSupabaseClient({
       "user_expeditions:1": {
         data: [{ id: "x", user_id: USER_ID, destination_id: "moss_lane", duration_key: "laterToday", team: mossTeam }],
       },
       "user_expeditions:2": { data: null },
     });
-    assertEquals(await completeDue(unclaimed as never), { completed: 0 });
+    assertEquals(await completeDueExpeditions(unclaimed as never), { completed: 0 });
   });
 
   it("throws when the claim update fails", async () => {
-    const admin = createClient({
+    const admin = createFakeSupabaseClient({
       "user_expeditions:1": {
         data: [{ id: "x", user_id: USER_ID, destination_id: "moss_lane", duration_key: "laterToday", team: mossTeam }],
       },
       "user_expeditions:2": { data: null, error: { message: "claim failed" } },
     });
-    await assertRejects(() => completeDue(admin as never));
+    await assertRejects(() => completeDueExpeditions(admin as never));
   });
 
   it("completes a due expedition and skips external notice when disabled", async () => {
-    const admin = createClient({
+    const admin = createFakeSupabaseClient({
       "user_expeditions:1": {
         data: [{ id: "x", user_id: USER_ID, destination_id: "moss_lane", duration_key: "laterToday", team: mossTeam }],
       },
@@ -211,11 +214,11 @@ describe("completeDue", () => {
       notification_settings: { data: { expedition_notifications_enabled: false } },
       "user_expeditions:5": { data: null },
     });
-    assertEquals(await completeDue(admin as never), { completed: 1 });
+    assertEquals(await completeDueExpeditions(admin as never), { completed: 1 });
   });
 
   it("throws when writing the frozen outcome fails", async () => {
-    const admin = createClient({
+    const admin = createFakeSupabaseClient({
       "user_expeditions:1": {
         data: [{ id: "x", user_id: USER_ID, destination_id: "moss_lane", duration_key: "laterToday", team: mossTeam }],
       },
@@ -224,23 +227,23 @@ describe("completeDue", () => {
       "user_expeditions:3": { data: [] },
       "user_expeditions:4": { data: null, error: { message: "outcome failed" } },
     });
-    await assertRejects(() => completeDue(admin as never));
+    await assertRejects(() => completeDueExpeditions(admin as never));
   });
 });
 
 describe("cancelExpedition", () => {
   it("cancels an active expedition", async () => {
-    const admin = createClient({ user_expeditions: { data: { id: "e1" } } });
+    const admin = createFakeSupabaseClient({ user_expeditions: { data: { id: "e1" } } });
     await cancelExpedition(admin as never, USER_ID, "e1");
   });
 
   it("throws when nothing is active", async () => {
-    const admin = createClient({ user_expeditions: { data: null } });
+    const admin = createFakeSupabaseClient({ user_expeditions: { data: null } });
     await assertRejects(() => cancelExpedition(admin as never, USER_ID, "e1"), Error, "No active expedition to cancel");
   });
 
   it("throws on update errors", async () => {
-    const admin = createClient({ user_expeditions: { data: null, error: { message: "cancel failed" } } });
+    const admin = createFakeSupabaseClient({ user_expeditions: { data: null, error: { message: "cancel failed" } } });
     await assertRejects(() => cancelExpedition(admin as never, USER_ID, "e1"));
   });
 });
@@ -258,22 +261,22 @@ describe("welcomeExpedition", () => {
   };
 
   it("throws when the expedition is not ready", async () => {
-    const missing = createClient({ user_expeditions: { data: null } });
+    const missing = createFakeSupabaseClient({ user_expeditions: { data: null } });
     await assertRejects(() => welcomeExpedition(missing as never, USER_ID, "e1"), Error, "Expedition is not ready to welcome");
 
-    const active = createClient({
+    const active = createFakeSupabaseClient({
       user_expeditions: { data: { id: "e1", destination_id: "moss_lane", outcome: readyOutcome, status: "active" } },
     });
     await assertRejects(() => welcomeExpedition(active as never, USER_ID, "e1"), Error, "Expedition is not ready to welcome");
   });
 
   it("throws when reading the expedition fails", async () => {
-    const admin = createClient({ user_expeditions: { data: null, error: { message: "read failed" } } });
+    const admin = createFakeSupabaseClient({ user_expeditions: { data: null, error: { message: "read failed" } } });
     await assertRejects(() => welcomeExpedition(admin as never, USER_ID, "e1"));
   });
 
   it("applies grants, discoveries, and marks the expedition welcomed", async () => {
-    const admin = createClient({
+    const admin = createFakeSupabaseClient({
       "user_expeditions:1": {
         data: { id: "e1", destination_id: "moss_lane", outcome: readyOutcome, status: "ready" },
       },
@@ -291,7 +294,7 @@ describe("welcomeExpedition", () => {
 
   it("skips discovery upserts when none were found", async () => {
     const outcome = { ...readyOutcome, discoveryIds: [] };
-    const admin = createClient({
+    const admin = createFakeSupabaseClient({
       "user_expeditions:1": {
         data: { id: "e1", destination_id: "first_outing", outcome, status: "ready" },
       },
@@ -307,7 +310,7 @@ describe("welcomeExpedition", () => {
   });
 
   it("throws when discovery upsert fails", async () => {
-    const admin = createClient({
+    const admin = createFakeSupabaseClient({
       "user_expeditions:1": {
         data: { id: "e1", destination_id: "moss_lane", outcome: readyOutcome, status: "ready" },
       },
@@ -323,7 +326,7 @@ describe("welcomeExpedition", () => {
 
   it("throws when the welcome update fails", async () => {
     const outcome = { ...readyOutcome, discoveryIds: [] };
-    const admin = createClient({
+    const admin = createFakeSupabaseClient({
       "user_expeditions:1": {
         data: { id: "e1", destination_id: "moss_lane", outcome, status: "ready" },
       },
@@ -338,10 +341,24 @@ describe("welcomeExpedition", () => {
   });
 });
 
-describe("markIntro", () => {
+describe("setIntroCompleted", () => {
   it("upserts the intro flag", async () => {
-    const admin = createClient({ user_sanctuary: { data: null } });
-    await markIntro(admin as never, USER_ID, true);
-    await markIntro(admin as never, USER_ID, false);
+    const admin = createFakeSupabaseClient({ user_sanctuary: { data: null } });
+    await setIntroCompleted(admin as never, USER_ID, true);
+    await setIntroCompleted(admin as never, USER_ID, false);
+  });
+});
+
+describe("buildOutcomeHistory", () => {
+  it("collects the trails walked, the visits and the chapters read on this destination", () => {
+    const history = buildOutcomeHistory("moss_lane", ["d-1"], [
+      { destination_id: "moss_lane", team: ["a", "b"], outcome: { chapterKey: "c1", extraChapterKey: "c2" } },
+      { destination_id: "first_outing", team: ["c"], outcome: { chapterKey: "other" } },
+      { destination_id: "moss_lane", team: null, outcome: null },
+    ]);
+    assertEquals(history.alreadyFound, new Set(["d-1"]));
+    assertEquals(history.visitedKeys, new Set(["moss_lane:a", "moss_lane:b", "first_outing:c"]));
+    assertEquals(history.visitIndex, 2);
+    assertEquals(history.usedChapterKeys, new Set(["c1", "c2"]));
   });
 });

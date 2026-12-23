@@ -50,5 +50,8 @@ jobs:
       - name: Cache dependencies
         run: deno cache functions/*/index.ts
 
+      - name: Type-check
+        run: deno task check
+
       - name: Test
         run: deno task test

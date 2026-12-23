@@ -6,15 +6,17 @@ import {
   persistReturnNotification,
   sendExternalReturnNotice,
 } from "../../garden-expeditions/notifications.ts";
-import { createClient, USER_ID } from "./mock_client.ts";
+import { createFakeSupabaseClient } from "../utils/fake_supabase.ts";
 import { stubEnv } from "../utils/supabase_env.ts";
+
+const USER_ID = "user-1";
 
 const BROADCAST_ENV = {
   SUPABASE_URL: "https://test.supabase.co",
   SUPABASE_SERVICE_ROLE_KEY: "service-key",
 };
 
-const adminEmpty = () => createClient({ notifications: { data: null } });
+const adminEmpty = () => createFakeSupabaseClient({ notifications: { data: null } });
 
 /** Builds a notification row as the database returns it after an insert. */
 function buildStoredNotification(type: string) {
@@ -38,7 +40,7 @@ describe("persistReturnNotification", () => {
   it("returns quietly on a unique-constraint race", async () => {
     using fetchStub = stub(globalThis, "fetch", () => Promise.resolve(new Response("{}")));
     using errorStub = stub(console, "error", () => {});
-    const admin = createClient({
+    const admin = createFakeSupabaseClient({
       notifications: { data: null, error: { message: "dup", code: "23505" } },
     });
     await persistReturnNotification(admin as never, USER_ID, "e1", "moss_lane");
@@ -48,7 +50,7 @@ describe("persistReturnNotification", () => {
 
   it("logs other insert errors", async () => {
     using errorStub = stub(console, "error", () => {});
-    const admin = createClient({
+    const admin = createFakeSupabaseClient({
       notifications: { data: null, error: { message: "insert failed", code: "400" } },
     });
     await persistReturnNotification(admin as never, USER_ID, "e1", "moss_lane");
@@ -64,7 +66,7 @@ describe("persistReturnNotification", () => {
   it("broadcasts the stored row to the user's channel", async () => {
     using fetchStub = stub(globalThis, "fetch", () => Promise.resolve(new Response("{}")));
     const stored = buildStoredNotification("expedition_returned");
-    const admin = createClient({ notifications: { data: stored } });
+    const admin = createFakeSupabaseClient({ notifications: { data: stored } });
     await persistReturnNotification(admin as never, USER_ID, "e1", "moss_lane");
 
     assertSpyCalls(fetchStub, 1);
@@ -88,7 +90,7 @@ describe("persistBondLevelNotification", () => {
 
   it("logs insert errors", async () => {
     using errorStub = stub(console, "error", () => {});
-    const admin = createClient({
+    const admin = createFakeSupabaseClient({
       notifications: { data: null, error: { message: "insert failed" } },
     });
     await persistBondLevelNotification(admin as never, USER_ID, "hello_my_name_is", 2);
@@ -103,7 +105,7 @@ describe("persistBondLevelNotification", () => {
 
   it("broadcasts the stored row", async () => {
     using fetchStub = stub(globalThis, "fetch", () => Promise.resolve(new Response("{}")));
-    const admin = createClient({ notifications: { data: buildStoredNotification("bond_level") } });
+    const admin = createFakeSupabaseClient({ notifications: { data: buildStoredNotification("bond_level") } });
     await persistBondLevelNotification(admin as never, USER_ID, "hello_my_name_is", 3);
     assertSpyCalls(fetchStub, 1);
   });
@@ -119,7 +121,7 @@ describe("sendExternalReturnNotice", () => {
 
   /** Builds a client whose settings turn every channel on, in the given language. */
   function buildAdminWithEveryChannel(locale: string, email: string | null = "gardener@example.com") {
-    return createClient(
+    return createFakeSupabaseClient(
       {
         notification_settings: {
           data: {
@@ -136,7 +138,7 @@ describe("sendExternalReturnNotice", () => {
 
   it("sends nothing when expedition notices are off", async () => {
     using fetchStub = stub(globalThis, "fetch", () => Promise.resolve(new Response("{}")));
-    const admin = createClient({ notification_settings: { data: null } });
+    const admin = createFakeSupabaseClient({ notification_settings: { data: null } });
     await sendExternalReturnNotice(admin as never, USER_ID);
     assertSpyCalls(fetchStub, 0);
   });
@@ -198,7 +200,7 @@ describe("sendExternalReturnNotice", () => {
   it("skips email when email notices are off", async () => {
     restoreEnv = stubEnv({ TELEGRAM_BOT_TOKEN: undefined, RESEND_API_KEY: "re-key", RESEND_FROM: "from@example.com" });
     using fetchStub = stub(globalThis, "fetch", () => Promise.resolve(new Response("{}")));
-    const admin = createClient(
+    const admin = createFakeSupabaseClient(
       {
         notification_settings: {
           data: {

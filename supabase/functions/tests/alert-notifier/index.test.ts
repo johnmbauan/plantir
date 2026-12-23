@@ -19,6 +19,7 @@ import {
   TEST_SERVICE_ROLE_KEY,
 } from "../utils/supabase_env.ts";
 import type { EdgeHandler } from "../utils/supabase_env.ts";
+import { createFakePostgresConnection } from "../utils/fake_postgres.ts";
 
 // ---------------------------------------------------------------------------
 // Env constants for this function
@@ -30,20 +31,8 @@ const TELEGRAM_ENV = {
   SUPABASE_DB_URL: "postgres://test:test@localhost:5432/test",
 };
 
-// ---------------------------------------------------------------------------
-// Mock PoolClient — returns empty rows for every query
-// ---------------------------------------------------------------------------
-
-function makePoolClient(responses: Array<{ rows: unknown[] }> = []) {
-  let i = 0;
-  return {
-    queryObject: async () => ({ rows: (responses[i++] ?? { rows: [] }).rows }),
-    release: () => {},
-  };
-}
-
 function emptyPoolMocks() {
-  const client = makePoolClient();
+  const client = createFakePostgresConnection();
   const connectStub = stub(Pool.prototype, "connect", async () => client as any);
   const endStub = stub(Pool.prototype, "end", async () => {});
   return { connectStub, endStub, [Symbol.dispose]() { connectStub[Symbol.dispose](); endStub[Symbol.dispose](); } };

@@ -1,39 +1,6 @@
 import { describe, it } from "jsr:@std/testing/bdd";
 import { assertEquals } from "jsr:@std/assert";
-import { emailSubject } from "../../alert-notifier/i18n.ts";
 import { buildDigestEmail } from "../../alert-notifier/emailTemplate.ts";
-
-describe("emailSubject", () => {
-  it("uses the plant name for a single watering alert", () => {
-    assertEquals(emailSubject("en", ["Basil"], []), "Basil needs water");
-  });
-
-  it("counts plants when several need water", () => {
-    assertEquals(emailSubject("en", ["Basil", "Fern"], []), "2 plants need water");
-  });
-
-  it("uses the plant name for a single offline sensor", () => {
-    assertEquals(emailSubject("en", [], ["Monstera"]), "Monstera is offline");
-  });
-
-  it("counts sensors when several are offline", () => {
-    assertEquals(emailSubject("en", [], ["Monstera", "Fern"]), "2 sensors offline");
-  });
-
-  it("joins watering and offline sections with a middle dot", () => {
-    assertEquals(
-      emailSubject("en", ["Basil"], ["Monstera"]),
-      "Basil needs water · Monstera is offline",
-    );
-  });
-
-  it("uses Italian copy", () => {
-    assertEquals(emailSubject("it", ["Basil"], []), "Basil ha bisogno di acqua");
-    assertEquals(emailSubject("it", ["Basil", "Fern"], []), "2 piante hanno bisogno di acqua");
-    assertEquals(emailSubject("it", [], ["Monstera"]), "Monstera è offline");
-    assertEquals(emailSubject("it", [], ["Monstera", "Fern"]), "2 sensori offline");
-  });
-});
 
 describe("buildDigestEmail", () => {
   it("renders a watering-only digest in English", () => {

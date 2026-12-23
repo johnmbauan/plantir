@@ -41,7 +41,7 @@ export interface OutcomeHistory {
  * left holding the team together. Ties fall back to team order so that a
  * frozen outcome always re-renders with the same names.
  */
-function castRoles(destination: ExpeditionDestination, team: string[]): StoryCast {
+function getStoryCast(destination: ExpeditionDestination, team: string[]): StoryCast {
   const remaining = [...team];
 
   const fit = (key: string) => {
@@ -66,12 +66,12 @@ function castRoles(destination: ExpeditionDestination, team: string[]): StoryCas
 }
 
 /**
- * Picks the chapter for this return. Chapters advance with the keepsakes found
+ * Gets the chapter for this return. Chapters advance with the keepsakes found
  * on the trail, so the text never runs ahead of the discoveries, and any
  * chapter already read is skipped. Once the authored arc is spent, the trail
  * falls back to its repeat beats.
  */
-function pickChapters(
+function getStoryChapters(
   destination: ExpeditionDestination,
   history: OutcomeHistory,
   discoveryCount: number,
@@ -118,13 +118,13 @@ export function computeOutcome(
     if (bonus) discoveryIds.push(bonus);
   }
 
-  const { chapter, extra } = pickChapters(destination, history, discoveryIds.length);
+  const { chapter, extra } = getStoryChapters(destination, history, discoveryIds.length);
 
   return {
     chapterKey: chapter.key,
     extraChapterKey: extra?.key ?? null,
     hookKey: (extra ?? chapter).hookKey ?? null,
-    cast: castRoles(destination, team),
+    cast: getStoryCast(destination, team),
     discoveryIds,
     talentMatches,
     observations: team.map((achievementKey) => ({

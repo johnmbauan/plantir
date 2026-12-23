@@ -45,7 +45,8 @@ interface AzureTranslateResponseItem {
   translations: AzureTranslation[];
 }
 
-async function translateTexts(
+/** Fetches the translations of several texts from Azure Translator, in the order they were sent. */
+async function fetchTranslations(
   texts: string[],
   targetLocale: string,
   apiKey: string,
@@ -141,7 +142,7 @@ Deno.serve(async (req) => {
   const translatedValues: Partial<Record<CareField, string>> = {};
   if (fieldQueue.length > 0) {
     try {
-      const translated = await translateTexts(
+      const translated = await fetchTranslations(
         fieldQueue.map((f) => f.text),
         locale,
         azureApiKey,
