@@ -1,39 +1,26 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Paper, TextInput, PasswordInput, Button, Text, Stack, Anchor } from "@mantine/core";
+import { TextInput, PasswordInput, Button, Anchor } from "@mantine/core";
 import { useTranslation } from "react-i18next";
-import { useAuth } from "@/context/AuthContext";
 import { useNativeValidation } from "./useNativeValidation";
-import SignInBackground from "./SignInBackground";
-import SignInHeader from "./SignInHeader";
+import { useRedirectWhenSignedIn } from "./useRedirectWhenSignedIn";
+import SignInFormCard from "./SignInFormCard";
 import supabase from "@/supabase";
-import { PLANTS_PATH } from "@/constants/routes";
-import { needsPasswordSetup } from "@/utils/passwordSetup";
+import { FORGOT_PASSWORD_PATH, PLANTS_PATH } from "@/constants/routes";
 import { getErrorMessage } from "@/utils/error";
 
+/** Lets a person sign in with their email and password, and shows why they were sent here, if they were. */
 export default function LoginPage() {
   const { t } = useTranslation();
   const { emailInputProps, requiredInputProps } = useNativeValidation();
   const navigate = useNavigate();
   const location = useLocation();
-  const { session, user, loading } = useAuth();
-  const authUser = user ?? session?.user;
+  const { isPageHidden } = useRedirectWhenSignedIn();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const inviteMessage = (location.state as { message?: string } | null)?.message ?? null;
-
-  useEffect(() => {
-    if (loading || !session) return;
-
-    if (needsPasswordSetup(authUser)) {
-      navigate("/set-password", { replace: true });
-      return;
-    }
-
-    navigate(PLANTS_PATH, { replace: true });
-  }, [loading, session, authUser, navigate]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -50,63 +37,38 @@ export default function LoginPage() {
     }
   }
 
-  if (loading || session) {
+  if (isPageHidden) {
     return null;
   }
 
   return (
-    <SignInBackground>
-      <Paper
-        component="form"
-        onSubmit={handleSubmit}
-        shadow="sm"
-        radius="md"
-        p="xl"
-        w={360}
-        style={{ border: "1px solid var(--line)" }}
-      >
-        <Stack gap="md">
-          <Stack gap={4}>
-            <SignInHeader />
-            <Text size="sm" c="dimmed">
-              {t("auth.login.subtitle")}
-            </Text>
-          </Stack>
+    <SignInFormCard subtitle={t("auth.login.subtitle")} error={error} notice={inviteMessage} onSubmit={handleSubmit}>
+      <TextInput
+        label={t("auth.login.email")}
+        type="email"
+        value={email}
+        onChange={(e) => setEmail(e.currentTarget.value)}
+        required
+        autoComplete="email"
+        {...emailInputProps}
+      />
 
-          {(inviteMessage || error) && (
-            <Text size="sm" c={error ? "red" : "dimmed"}>
-              {error ?? inviteMessage}
-            </Text>
-          )}
+      <PasswordInput
+        label={t("auth.login.password")}
+        value={password}
+        onChange={(e) => setPassword(e.currentTarget.value)}
+        required
+        autoComplete="current-password"
+        {...requiredInputProps}
+      />
 
-          <TextInput
-            label={t("auth.login.email")}
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.currentTarget.value)}
-            required
-            autoComplete="email"
-            {...emailInputProps}
-          />
+      <Button type="submit" loading={submitting} fullWidth mt="xs">
+        {t("auth.login.signIn")}
+      </Button>
 
-          <PasswordInput
-            label={t("auth.login.password")}
-            value={password}
-            onChange={(e) => setPassword(e.currentTarget.value)}
-            required
-            autoComplete="current-password"
-            {...requiredInputProps}
-          />
-
-          <Button type="submit" loading={submitting} fullWidth mt="xs">
-            {t("auth.login.signIn")}
-          </Button>
-
-          <Anchor component={Link} to="/forgot-password" className="touch-target" size="sm" ta="center">
-            {t("auth.login.forgotPassword")}
-          </Anchor>
-        </Stack>
-      </Paper>
-    </SignInBackground>
+      <Anchor component={Link} to={FORGOT_PASSWORD_PATH} className="touch-target" size="sm" ta="center">
+        {t("auth.login.forgotPassword")}
+      </Anchor>
+    </SignInFormCard>
   );
 }

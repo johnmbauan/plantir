@@ -135,7 +135,6 @@
         "newPassword": "Nuova password",
         "confirmNewPassword": "Conferma nuova password",
         "submit": "Reimposta password",
-        "passwordsDoNotMatch": "Le password non coincidono.",
         "recoveryExpired": "Il link di recupero è scaduto o non è valido.",
         "passwordUpdated": "Password aggiornata. Accedi con la nuova password."
       },
@@ -144,9 +143,9 @@
         "password": "Password",
         "confirmPassword": "Conferma password",
         "submit": "Imposta password",
-        "passwordsDoNotMatch": "Le password non coincidono.",
         "inviteExpired": "Il link di invito è scaduto o non è valido."
       },
+      "passwordsDoNotMatch": "Le password non coincidono.",
       "passwordRequirements": "La password deve contenere almeno 8 caratteri e includere almeno una lettera maiuscola e un numero."
     },
     "dashboard": {

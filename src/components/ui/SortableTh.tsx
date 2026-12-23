@@ -12,6 +12,10 @@ interface SortableThProps {
   w?: number | string;
 }
 
+/**
+ * Shows a table column header that sorts the table by its column when clicked.
+ * It is a real button, so Enter and Space sort too.
+ */
 export function SortableTh({
   label,
   columnKey,
@@ -32,14 +36,6 @@ export function SortableTh({
     <Table.Th w={w}>
       <UnstyledButton
         onClick={() => onSort(columnKey)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            onSort(columnKey);
-          }
-        }}
-        role="button"
-        tabIndex={0}
         aria-label={t("sortable.sortBy", { label })}
         style={{ width: "100%", cursor: "pointer" }}
       >

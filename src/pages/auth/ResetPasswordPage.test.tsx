@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { renderWithProviders, screen, waitFor } from '@/test/render';
 import { buildSession } from '@/test/builders/session';
 import { mockSession, mockGetSession, resetSupabaseMocks, supabaseMock } from '@/test/mocks/supabase';
-import { clearPendingPasswordSetup, PASSWORD_REQUIREMENTS_MESSAGE } from '@/utils/passwordSetup';
+import { clearPendingPasswordSetup } from '@/utils/passwordSetup';
 import ResetPasswordPage from './ResetPasswordPage';
 
 const { navigate } = vi.hoisted(() => ({
@@ -156,7 +156,7 @@ describe('ResetPasswordPage', () => {
     await user.type(screen.getByLabelText(/^Confirm new password/), 'secret123');
     await user.click(screen.getByRole('button', { name: 'Reset password' }));
 
-    expect(await screen.findByText(PASSWORD_REQUIREMENTS_MESSAGE)).toBeInTheDocument();
+    expect(await screen.findByText('Password must be at least 8 characters and include one uppercase letter and one number.')).toBeInTheDocument();
     expect(supabaseMock.auth.updateUser).not.toHaveBeenCalled();
   });
 });

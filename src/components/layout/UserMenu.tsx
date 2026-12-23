@@ -9,7 +9,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useProfile } from "@/context/ProfileContext";
 import { useAsyncData } from "@/hooks/useAsyncData";
 import { ONBOARDING_CHANGED_EVENT } from "@/constants/onboarding";
-import { PLANTS_PATH } from "@/constants/routes";
+import { LOGIN_PATH, PLANTS_PATH } from "@/constants/routes";
 import {
   fetchOnboarding,
   isOnboardingRestoreAvailable,
@@ -62,7 +62,7 @@ export default function UserMenu() {
   async function handleSignOut() {
     const { error } = await supabase.auth.signOut();
     if (error) return;
-    navigate("/login", { replace: true });
+    navigate(LOGIN_PATH, { replace: true });
   }
 
   const initials = getProfileInitials(nickname, email);

@@ -6,6 +6,7 @@ import PageLoading from "@/components/ui/PageLoading";
 import LandingPage from "@/pages/landing/LandingPage";
 import OldAddressRedirect from "@/pages/old-address/OldAddressRedirect";
 import AdminGuard from "@/admin/AdminGuard";
+import { FORGOT_PASSWORD_PATH, LOGIN_PATH, RESET_PASSWORD_PATH, SET_PASSWORD_PATH } from "@/constants/routes";
 
 // Every page but the landing page loads when it is first opened, so that a visitor to the landing
 // page does not download the whole app, Admin included.
@@ -31,10 +32,10 @@ function App() {
         <Suspense fallback={<PageLoading />}>
           <Routes>
             <Route path="/" element={<LandingPage />} />
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-            <Route path="/reset-password" element={<ResetPasswordPage />} />
-            <Route path="/set-password" element={<SetPasswordPage />} />
+            <Route path={LOGIN_PATH} element={<LoginPage />} />
+            <Route path={FORGOT_PASSWORD_PATH} element={<ForgotPasswordPage />} />
+            <Route path={RESET_PASSWORD_PATH} element={<ResetPasswordPage />} />
+            <Route path={SET_PASSWORD_PATH} element={<SetPasswordPage />} />
             <Route path="/dashboard" element={<OldAddressRedirect />} />
             <Route path="/plants-center" element={<OldAddressRedirect />} />
             <Route element={<AuthGuard />}>

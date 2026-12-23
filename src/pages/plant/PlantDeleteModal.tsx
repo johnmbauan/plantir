@@ -1,8 +1,8 @@
-import { Modal, Text, Button, Group } from "@mantine/core";
 import { Trans, useTranslation } from "react-i18next";
 import type { PlantOverview } from "@/types";
 import { deletePlant } from "@/services/plantService";
-import { showErrorToast, showSuccessToast } from "@/utils/toasts";
+import ConfirmDeleteModal from "@/components/ui/ConfirmDeleteModal";
+import { showSuccessToast } from "@/utils/toasts";
 
 interface Props {
   opened: boolean;
@@ -11,43 +11,23 @@ interface Props {
   onDeleted: () => void;
 }
 
+/** Asks the person to confirm deleting a plant, then deletes it and says so. */
 export default function PlantDeleteModal({ opened, onClose, plant, onDeleted }: Props) {
   const { t } = useTranslation();
 
-  const confirmDelete = async () => {
+  const deleteChosenPlant = async () => {
     if (!plant) return;
-    try {
-      await deletePlant(plant.id);
-      showSuccessToast(t("plantDelete.success.title"), t("plantDelete.success.message"));
-      onClose();
-      onDeleted();
-    } catch (err) {
-      console.error(err);
-      showErrorToast(err);
-    }
+    await deletePlant(plant.id);
+    showSuccessToast(t("plantDelete.success.title"), t("plantDelete.success.message"));
+    onClose();
+    onDeleted();
   };
 
   return (
-    <Modal
-      opened={opened}
-      onClose={onClose}
-      title={t("plantDelete.title")}
-      size="sm"
-      closeButtonProps={{ "aria-label": t("common.close") }}
-    >
-      <Text size="sm" mb="lg">
-        <Trans i18nKey="plantDelete.confirm" values={{ name: plant?.name }} components={{ bold: <b /> }} />
-        <br />
-        {t("plantDelete.unassignWarning")}
-      </Text>
-      <Group justify="flex-end" className="dialog-actions">
-        <Button variant="default" onClick={onClose}>
-          {t("common.cancel")}
-        </Button>
-        <Button color="red" onClick={confirmDelete}>
-          {t("common.delete")}
-        </Button>
-      </Group>
-    </Modal>
+    <ConfirmDeleteModal opened={opened} title={t("plantDelete.title")} onClose={onClose} onConfirm={deleteChosenPlant}>
+      <Trans i18nKey="plantDelete.confirm" values={{ name: plant?.name }} components={{ bold: <b /> }} />
+      <br />
+      {t("plantDelete.unassignWarning")}
+    </ConfirmDeleteModal>
   );
 }

@@ -14,7 +14,7 @@ export default function NotFoundPage() {
 
   return (
     <Center component="main" mih="100svh" p="md">
-      <Paper shadow="sm" radius="md" p="xl" w="100%" maw={360} style={{ border: "1px solid var(--line)" }}>
+      <Paper shadow="sm" radius="md" p="xl" w="100%" maw={360} className="surface-card">
         <Stack gap="md">
           <BrandLogo />
           <Stack gap={4}>

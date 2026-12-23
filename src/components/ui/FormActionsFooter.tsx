@@ -1,7 +1,7 @@
 import { Button, Group, Text } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 
-interface FormModalFooterProps {
+interface FormActionsFooterProps {
   helperText?: string;
   submitLabel: string;
   savingLabel?: string;
@@ -12,6 +12,10 @@ interface FormModalFooterProps {
   sticky?: boolean;
 }
 
+/**
+ * Shows a form's Cancel and submit buttons, with a short helper text on the left.
+ * By default it sticks to the bottom of a scrolling modal.
+ */
 export function FormActionsFooter({
   helperText,
   submitLabel,
@@ -21,7 +25,7 @@ export function FormActionsFooter({
   onCancel,
   onSubmit,
   sticky = true,
-}: FormModalFooterProps) {
+}: FormActionsFooterProps) {
   const { t } = useTranslation();
   const resolvedSavingLabel = savingLabel ?? t("common.saving");
 

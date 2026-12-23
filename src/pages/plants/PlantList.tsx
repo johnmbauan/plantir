@@ -1,5 +1,5 @@
 import { Skeleton, Stack, Text, Button, Tooltip } from "@mantine/core";
-import { IconBellOff, IconSun } from "@tabler/icons-react";
+import { IconBellOff } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import type { PlantOverview, PlantSnooze } from "@/types";
 import { getMoistureBarColor } from "@/constants/plantStatus";
@@ -13,32 +13,10 @@ import PlantSensorNote from "@/components/plants/PlantSensorNote";
 import PlantWateringActions from "@/components/plants/PlantWateringActions";
 import FilterChip from "@/components/ui/FilterChip";
 import PlantStatusChips from "@/components/plants/PlantStatusChips";
+import OutdoorPlantIcon from "@/components/plants/OutdoorPlantIcon";
+import IconBattery from "@/components/ui/icons/IconBattery";
 import type { Translate } from "@/i18n/translate";
-
-function BatteryIcon({ percent, size = 15 }: { percent: number; size?: number }) {
-  // Inner fill spans x=2.5 → 11.5 (9px wide) inside the battery body
-  const fillWidth = (Math.max(0, Math.min(100, percent)) / 100) * 9;
-
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <rect x="1" y="5.5" width="11.5" height="5" rx="1.5" />
-      <path d="M12.5 7.5 H15 V8.5 H12.5" />
-      {fillWidth > 0 && (
-        <rect x="2.5" y="7" width={fillWidth} height="2" rx="0.5" fill="currentColor" stroke="none" />
-      )}
-    </svg>
-  );
-}
+import "./PlantList.css";
 
 function snoozeTimeLeft(isoString: string, t: Translate): string {
   const diffMs = new Date(isoString).getTime() - Date.now();
@@ -141,11 +119,7 @@ function PlantLeaderboardRow({
               <span className="leaderboard-name">{plant.name}</span>
             )}
             {plant.isOutdoor && (
-              <Tooltip label={t("plantLeaderboard.outdoorPlant")} withArrow>
-                <span className="leaderboard-outdoor" role="img" aria-label={t("plantLeaderboard.outdoorPlant")} onClick={(e) => e.stopPropagation()}>
-                  <IconSun size={14} color="var(--terracotta-500)" />
-                </span>
-              </Tooltip>
+              <OutdoorPlantIcon size={14} className="leaderboard-outdoor" />
             )}
           </span>
           {plant.species && (
@@ -160,7 +134,7 @@ function PlantLeaderboardRow({
               className="leaderboard-battery"
               style={{ color: getBatteryTextColor(plant.batteryPercent) }}
             >
-              <BatteryIcon percent={plant.batteryPercent} />
+              <IconBattery size={15} percent={plant.batteryPercent} />
               {plant.batteryPercent}%
             </span>
           )}
@@ -220,7 +194,7 @@ function PlantLeaderboardRow({
 
       <div className="leaderboard-meta">
         <span className="leaderboard-pct">
-          {plant.humidityPercent != null ? `${plant.humidityPercent}%` : "—"}
+          {plant.humidityPercent != null ? `${plant.humidityPercent}%` : t("common.emDash")}
         </span>
         {timeAgo && (
           <span className={`leaderboard-time${readingStale ? " leaderboard-time--stale" : ""}`}>

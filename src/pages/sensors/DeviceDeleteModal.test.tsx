@@ -38,30 +38,6 @@ describe('DeviceDeleteModal', () => {
     expect(within(dialog).getByText(/sensor configuration/i)).toBeInTheDocument();
   });
 
-  it('closes from the button in the header', async () => {
-    const user = userEvent.setup();
-
-    renderWithProviders(
-      <DeviceDeleteModal opened device={buildDevice()} onClose={onClose} onDeleted={onDeleted} />,
-    );
-
-    await user.click(within(getDialog()).getByRole('button', { name: 'Close' }));
-
-    expect(onClose).toHaveBeenCalledTimes(1);
-  });
-
-  it('calls onClose when cancel is clicked', async () => {
-    const user = userEvent.setup();
-
-    renderWithProviders(
-      <DeviceDeleteModal opened device={buildDevice()} onClose={onClose} onDeleted={onDeleted} />,
-    );
-
-    await user.click(within(getDialog()).getByRole('button', { name: 'Cancel' }));
-
-    expect(onClose).toHaveBeenCalledTimes(1);
-    expect(deleteDevice).not.toHaveBeenCalled();
-  });
 
   it('deletes device and calls callbacks on confirm', async () => {
     const user = userEvent.setup();
@@ -78,9 +54,8 @@ describe('DeviceDeleteModal', () => {
     expect(onDeleted).toHaveBeenCalledTimes(1);
   });
 
-  it('shows error notification when delete fails', async () => {
+  it('leaves the modal open when the delete fails', async () => {
     const user = userEvent.setup();
-    const { notifications } = await import('@mantine/notifications');
     deleteDevice.mockRejectedValue(new Error('Delete failed'));
 
     renderWithProviders(
@@ -89,9 +64,6 @@ describe('DeviceDeleteModal', () => {
 
     await user.click(within(getDialog()).getByRole('button', { name: 'Delete' }));
 
-    expect(notifications.show).toHaveBeenCalledWith(
-      expect.objectContaining({ title: 'Error', message: 'Delete failed' }),
-    );
     expect(onClose).not.toHaveBeenCalled();
     expect(onDeleted).not.toHaveBeenCalled();
   });

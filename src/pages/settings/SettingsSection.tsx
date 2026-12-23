@@ -16,7 +16,7 @@ export default function SettingsSection({ title, description, status, children }
   return (
     <section className="settings-section" aria-labelledby={titleId}>
       <div className="settings-section__intro">
-        <h2 id={titleId} className="settings-section__title">{title}</h2>
+        <h2 id={titleId} className="section-title">{title}</h2>
         {description && <p className="settings-section__description">{description}</p>}
         {status}
       </div>

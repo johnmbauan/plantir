@@ -6,7 +6,7 @@ import { buildSession } from '@/test/builders/session';
 import { mockSession, mockGetSession, resetSupabaseMocks, supabaseMock } from '@/test/mocks/supabase';
 import { GUEST_LOCALE_STORAGE_KEY, writeGuestLocale } from '@/i18n/guestLocale';
 import { updateLocale } from '@/services/userSettingsService';
-import { clearPendingPasswordSetup, PASSWORD_REQUIREMENTS_MESSAGE } from '@/utils/passwordSetup';
+import { clearPendingPasswordSetup } from '@/utils/passwordSetup';
 import SetPasswordPage from './SetPasswordPage';
 
 const { navigate } = vi.hoisted(() => ({
@@ -216,7 +216,7 @@ describe('SetPasswordPage', () => {
     await user.type(screen.getByLabelText(/^Confirm password/), 'secret123');
     await user.click(screen.getByRole('button', { name: 'Set password' }));
 
-    expect(await screen.findByText(PASSWORD_REQUIREMENTS_MESSAGE)).toBeInTheDocument();
+    expect(await screen.findByText('Password must be at least 8 characters and include one uppercase letter and one number.')).toBeInTheDocument();
     expect(supabaseMock.auth.updateUser).not.toHaveBeenCalled();
   });
 });

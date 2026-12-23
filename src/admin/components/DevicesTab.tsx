@@ -1,15 +1,13 @@
 import { useMemo, useState } from "react";
-import {
-  Table,
-  Text,
-} from "@mantine/core";
+import { Table } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 import { fetchAdminDevicesPage, type AdminDeviceSortKey } from "@/admin/adminService";
 import { AdminDeviceRow } from "@/admin/components/AdminDeviceRow";
-import { DevicesTabHeader } from "@/admin/components/DevicesTabHeader";
+import { AdminFilterHeader } from "@/admin/components/AdminFilterHeader";
 import { AdminTabLayout } from "@/admin/components/AdminTabLayout";
 import { SortableTh } from "@/components/ui/SortableTh";
 import { TableLoadingRows } from "@/components/ui/TableLoadingRows";
+import { TableEmptyRow } from "@/components/ui/TableEmptyRow";
 import { TablePagination } from "@/admin/components/TablePagination";
 import { ADMIN_PAGE_SIZE } from "@/admin/constants";
 import {
@@ -19,8 +17,9 @@ import {
 } from "@/admin/filterOptions";
 import { usePaginatedQuery } from "@/admin/hooks/usePaginatedQuery";
 import { useAdminFilterOptions } from "@/admin/hooks/useAdminFilterOptions";
-import type { SortDirection } from "@/utils/sort";
+import { nextSortState, type SortDirection } from "@/utils/sort";
 
+/** Shows every sensor in Plantir to an admin, with filters, sorting and pages. */
 export function DevicesTab() {
   const { t } = useTranslation();
   const { filterOptions, refresh: refreshFilterOptions } = useAdminFilterOptions();
@@ -57,9 +56,6 @@ export function DevicesTab() {
 
   const { items, totalCount, loading, refresh, pagination } = usePaginatedQuery(query, fetchAdminDevicesPage, "admin.devices.loadError");
 
-  const serialOptions = buildSerialOptions(filterOptions, t);
-  const ownerOptions = buildOwnerOptions(filterOptions, t);
-  const plantOptions = buildPlantOptions(filterOptions, t);
   const hasActiveFilters = selectedSerial || selectedOwner || selectedPlant;
 
   function handleRefresh() {
@@ -68,13 +64,9 @@ export function DevicesTab() {
   }
 
   function handleSort(key: string) {
-    const column = key as AdminDeviceSortKey;
-    if (sortKey === column) {
-      setSortDir((d) => (d === "asc" ? "desc" : "asc"));
-    } else {
-      setSortKey(column);
-      setSortDir("asc");
-    }
+    const next = nextSortState(sortKey, sortDir, key as AdminDeviceSortKey);
+    setSortKey(next.sortKey);
+    setSortDir(next.sortDir);
     setPage(1);
   }
 
@@ -87,16 +79,35 @@ export function DevicesTab() {
   }
 
   const header = (
-    <DevicesTabHeader
-      serialOptions={serialOptions}
-      ownerOptions={ownerOptions}
-      plantOptions={plantOptions}
-      selectedSerial={selectedSerial}
-      selectedOwner={selectedOwner}
-      selectedPlant={selectedPlant}
-      onSerialChange={(value) => handleFilterChange(setSelectedSerial, value)}
-      onOwnerChange={(value) => handleFilterChange(setSelectedOwner, value)}
-      onPlantChange={(value) => handleFilterChange(setSelectedPlant, value)}
+    <AdminFilterHeader
+      title={t("admin.devices.title")}
+      filters={[
+        {
+          key: "serial",
+          options: buildSerialOptions(filterOptions, t),
+          value: selectedSerial,
+          placeholder: t("admin.filters.allDevices"),
+          widthPx: 200,
+          onChange: (value) => handleFilterChange(setSelectedSerial, value),
+        },
+        {
+          key: "owner",
+          options: buildOwnerOptions(filterOptions, t),
+          value: selectedOwner,
+          placeholder: t("admin.filters.allOwners"),
+          widthPx: 220,
+          onChange: (value) => handleFilterChange(setSelectedOwner, value),
+        },
+        {
+          key: "plant",
+          options: buildPlantOptions(filterOptions, t),
+          value: selectedPlant,
+          placeholder: t("admin.filters.allPlants"),
+          widthPx: 180,
+          onChange: (value) => handleFilterChange(setSelectedPlant, value),
+        },
+      ]}
+      refreshLabel={t("admin.devices.refreshLabel")}
       onRefresh={handleRefresh}
     />
   );
@@ -138,15 +149,10 @@ export function DevicesTab() {
                 columnCount={DEVICE_COLUMNS.length}
               />
             ) : items.length === 0 ? (
-              <Table.Tr>
-                <Table.Td colSpan={DEVICE_COLUMNS.length}>
-                  <Text ta="center" c="dimmed" py="xl" size="sm">
-                    {hasActiveFilters
-                      ? t("admin.devices.noMatch")
-                      : t("admin.devices.noneRegistered")}
-                  </Text>
-                </Table.Td>
-              </Table.Tr>
+              <TableEmptyRow
+                columnCount={DEVICE_COLUMNS.length}
+                message={hasActiveFilters ? t("admin.devices.noMatch") : t("admin.devices.noneRegistered")}
+              />
             ) : (
               items.map((device) => (
                 <AdminDeviceRow

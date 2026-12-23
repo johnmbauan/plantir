@@ -1,25 +1,26 @@
 import { useMemo, useState } from "react";
-import {
-  Table,
-  Text,
-} from "@mantine/core";
+import { Table } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 import { fetchAdminLogsPage, type AdminLogSortKey } from "@/admin/adminService";
 import { AdminLogRow } from "@/admin/components/AdminLogRow";
 import { AdminTabLayout } from "@/admin/components/AdminTabLayout";
-import { LogsTabHeader } from "@/admin/components/LogsTabHeader";
+import { AdminFilterHeader } from "@/admin/components/AdminFilterHeader";
 import { SortableTh } from "@/components/ui/SortableTh";
 import { TableLoadingRows } from "@/components/ui/TableLoadingRows";
+import { TableEmptyRow } from "@/components/ui/TableEmptyRow";
 import { TablePagination } from "@/admin/components/TablePagination";
 import { ADMIN_PAGE_SIZE } from "@/admin/constants";
 import {
+  buildLevelOptions,
   buildOwnerOptions,
   buildSerialOptions,
+  isAdminLogLevel,
 } from "@/admin/filterOptions";
 import { useAdminFilterOptions } from "@/admin/hooks/useAdminFilterOptions";
 import { usePaginatedQuery } from "@/admin/hooks/usePaginatedQuery";
-import type { SortDirection } from "@/utils/sort";
+import { nextSortState, type SortDirection } from "@/utils/sort";
 
+/** Shows the sensors' logs to an admin, with filters, sorting and pages. */
 export function LogsTab() {
   const { t } = useTranslation();
   const { filterOptions, refresh: refreshFilterOptions } = useAdminFilterOptions();
@@ -41,7 +42,7 @@ export function LogsTab() {
     () => ({
       serialNumber: selectedSerial,
       ownerEmail: selectedOwner,
-      level: selectedLevel as "error" | "warning" | "info" | null,
+      level: isAdminLogLevel(selectedLevel) ? selectedLevel : null,
       sortKey,
       sortDir,
       page,
@@ -52,8 +53,6 @@ export function LogsTab() {
 
   const { items, totalCount, loading, refresh, pagination } = usePaginatedQuery(query, fetchAdminLogsPage, "admin.logs.loadError");
 
-  const serialOptions = buildSerialOptions(filterOptions, t);
-  const ownerOptions = buildOwnerOptions(filterOptions, t);
   const hasActiveFilters = selectedSerial || selectedOwner || selectedLevel;
 
   function handleRefresh() {
@@ -62,13 +61,9 @@ export function LogsTab() {
   }
 
   function handleSort(key: string) {
-    const column = key as AdminLogSortKey;
-    if (sortKey === column) {
-      setSortDir((d) => (d === "asc" ? "desc" : "asc"));
-    } else {
-      setSortKey(column);
-      setSortDir("asc");
-    }
+    const next = nextSortState(sortKey, sortDir, key as AdminLogSortKey);
+    setSortKey(next.sortKey);
+    setSortDir(next.sortDir);
     setPage(1);
   }
 
@@ -81,15 +76,35 @@ export function LogsTab() {
   }
 
   const header = (
-    <LogsTabHeader
-      serialOptions={serialOptions}
-      ownerOptions={ownerOptions}
-      selectedSerial={selectedSerial}
-      selectedOwner={selectedOwner}
-      selectedLevel={selectedLevel}
-      onSerialChange={(value) => handleFilterChange(setSelectedSerial, value)}
-      onOwnerChange={(value) => handleFilterChange(setSelectedOwner, value)}
-      onLevelChange={(value) => handleFilterChange(setSelectedLevel, value)}
+    <AdminFilterHeader
+      title={t("admin.logs.title")}
+      filters={[
+        {
+          key: "serial",
+          options: buildSerialOptions(filterOptions, t),
+          value: selectedSerial,
+          placeholder: t("admin.filters.allDevices"),
+          widthPx: 200,
+          onChange: (value) => handleFilterChange(setSelectedSerial, value),
+        },
+        {
+          key: "owner",
+          options: buildOwnerOptions(filterOptions, t),
+          value: selectedOwner,
+          placeholder: t("admin.filters.allOwners"),
+          widthPx: 220,
+          onChange: (value) => handleFilterChange(setSelectedOwner, value),
+        },
+        {
+          key: "level",
+          options: buildLevelOptions(t),
+          value: selectedLevel,
+          placeholder: t("admin.filters.allLevels"),
+          widthPx: 140,
+          onChange: (value) => handleFilterChange(setSelectedLevel, value),
+        },
+      ]}
+      refreshLabel={t("admin.logs.refreshLabel")}
       onRefresh={handleRefresh}
     />
   );
@@ -131,15 +146,10 @@ export function LogsTab() {
                 columnCount={LOG_COLUMNS.length}
               />
             ) : items.length === 0 ? (
-              <Table.Tr>
-                <Table.Td colSpan={4}>
-                  <Text ta="center" c="dimmed" py="xl" size="sm">
-                    {hasActiveFilters
-                      ? t("admin.logs.noMatch")
-                      : t("admin.logs.noneFound")}
-                  </Text>
-                </Table.Td>
-              </Table.Tr>
+              <TableEmptyRow
+                columnCount={LOG_COLUMNS.length}
+                message={hasActiveFilters ? t("admin.logs.noMatch") : t("admin.logs.noneFound")}
+              />
             ) : (
               items.map((log) => (
                 <AdminLogRow key={log.id} log={log} />

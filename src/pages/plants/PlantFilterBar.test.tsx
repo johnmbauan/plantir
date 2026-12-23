@@ -12,11 +12,11 @@ function StatefulPlantFilterBar(
 }
 
 const defaultCounts = {
-  healthy: 3,
-  wateringNeeded: 1,
-  offline: 0,
-  rechargeNeeded: 2,
-  noSensor: 0,
+  HEALTHY: 3,
+  WATERING_NEEDED: 1,
+  OFFLINE: 0,
+  RECHARGE_NEEDED: 2,
+  NO_SENSOR: 0,
 };
 
 const defaultProps = {
@@ -87,7 +87,7 @@ describe('PlantFilterBar', () => {
     renderWithProviders(
       <PlantFilterBar
         {...defaultProps}
-        counts={{ ...defaultCounts, offline: 2 }}
+        counts={{ ...defaultCounts, OFFLINE: 2 }}
         onToggleFilter={onToggleFilter}
       />,
     );
@@ -111,7 +111,7 @@ describe('PlantFilterBar', () => {
     rerender(
       <PlantFilterBar
         {...defaultProps}
-        counts={{ ...defaultCounts, noSensor: 1 }}
+        counts={{ ...defaultCounts, NO_SENSOR: 1 }}
         onToggleFilter={onToggleFilter}
       />,
     );

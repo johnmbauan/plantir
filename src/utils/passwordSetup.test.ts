@@ -5,8 +5,8 @@ import {
   clearPendingPasswordSetup,
   markPendingPasswordSetup,
   needsPasswordSetup,
-  validatePassword,
-  PASSWORD_REQUIREMENTS_MESSAGE,
+  isPasswordStrongEnough,
+  getSignedInDestination,
 } from './passwordSetup';
 
 describe('needsPasswordSetup', () => {
@@ -64,20 +64,34 @@ describe('captureInviteCallbackFromUrl', () => {
   });
 });
 
-describe('validatePassword', () => {
+describe('isPasswordStrongEnough', () => {
   it('accepts a password that meets all requirements', () => {
-    expect(validatePassword('Secret123')).toBeNull();
+    expect(isPasswordStrongEnough('Secret123')).toBe(true);
   });
 
   it('rejects passwords shorter than 8 characters', () => {
-    expect(validatePassword('Secre1')).toBe(PASSWORD_REQUIREMENTS_MESSAGE);
+    expect(isPasswordStrongEnough('Secre1')).toBe(false);
   });
 
   it('rejects passwords without an uppercase letter', () => {
-    expect(validatePassword('secret123')).toBe(PASSWORD_REQUIREMENTS_MESSAGE);
+    expect(isPasswordStrongEnough('secret123')).toBe(false);
   });
 
   it('rejects passwords without a number', () => {
-    expect(validatePassword('Secretpass')).toBe(PASSWORD_REQUIREMENTS_MESSAGE);
+    expect(isPasswordStrongEnough('Secretpass')).toBe(false);
+  });
+});
+
+describe('getSignedInDestination', () => {
+  afterEach(() => {
+    clearPendingPasswordSetup();
+  });
+
+  it('sends a person who has a password to their plants', () => {
+    expect(getSignedInDestination(buildUser())).toBe('/plants');
+  });
+
+  it('sends an invited person to choose a password first', () => {
+    expect(getSignedInDestination(buildUser({ user_metadata: { needs_password_setup: true } }))).toBe('/set-password');
   });
 });

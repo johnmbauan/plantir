@@ -19,6 +19,7 @@ import { AssignFirmwareModal } from "@/admin/components/AssignFirmwareModal";
 import { FirmwareUploadForm } from "@/admin/components/FirmwareUploadForm";
 import { RefreshButton } from "@/admin/components/RefreshButton";
 import { TableLoadingRows } from "@/components/ui/TableLoadingRows";
+import { TableEmptyRow } from "@/components/ui/TableEmptyRow";
 import { useTranslation } from "react-i18next";
 import { useFirmwareTab } from "@/admin/hooks/useFirmwareTab";
 import { showErrorToast, showSuccessToast } from "@/utils/toasts";
@@ -119,13 +120,7 @@ export function FirmwareTab() {
               {loading ? (
                 <TableLoadingRows rowCount={4} columnCount={7} />
               ) : releases.length === 0 ? (
-                <Table.Tr>
-                  <Table.Td colSpan={7}>
-                    <Text ta="center" c="dimmed" py="xl" size="sm">
-                      {t("admin.firmware.noReleasesYet")}
-                    </Text>
-                  </Table.Td>
-                </Table.Tr>
+                <TableEmptyRow columnCount={7} message={t("admin.firmware.noReleasesYet")} />
               ) : (
                 releases.map((release) => {
                   const isFleet = fleetByBoard.get(release.board) === release.id;

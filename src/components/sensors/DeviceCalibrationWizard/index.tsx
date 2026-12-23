@@ -1,5 +1,5 @@
-import { Modal, Stepper, Button, Group } from "@mantine/core";
-import { useIsPhone } from "@/hooks/useScreenSize";
+import { Stepper, Button } from "@mantine/core";
+import SetupWizardModal from "@/components/sensors/SetupWizard/SetupWizardModal";
 import { useTranslation } from "react-i18next";
 import { useCalibrationWizard } from "./hooks/useCalibrationWizard";
 import PrepareStep from "./steps/PrepareStep";
@@ -16,7 +16,6 @@ interface Props {
 
 export default function DeviceCalibrationWizard({ opened, onClose, deviceId, onCalibrated }: Props) {
   const { t } = useTranslation();
-  const isPhone = useIsPhone();
   const {
     step,
     calibrationStarting,
@@ -35,73 +34,62 @@ export default function DeviceCalibrationWizard({ opened, onClose, deviceId, onC
   const readingStepProps = { lastReading, listeningStartedAt, calibrationExpired, timedOut, countdownKey, saving };
 
   return (
-    <Modal
+    <SetupWizardModal
       opened={opened}
       onClose={handleClose}
       title={t("calibrationWizard.title")}
-      size="lg"
-      fullScreen={isPhone}
-      classNames={{ content: "setup-wizard" }}
-      closeOnClickOutside={false}
-      closeButtonProps={{ "aria-label": t("calibrationWizard.closeAria") }}
-    >
-      <Stepper
-        active={step}
-        allowNextStepsSelect={false}
-        size="sm"
-        iconSize={22}
-        wrap={false}
-        className="setup-stepper"
-      >
-        <Stepper.Step label={t("calibrationWizard.steps.prepare")}>
-          <PrepareStep />
-        </Stepper.Step>
-
-        <Stepper.Step label={t("calibrationWizard.steps.wakeDevice")}>
-          <WakeDeviceStep calibrationExpired={calibrationExpired} timedOut={timedOut} />
-        </Stepper.Step>
-
-        <Stepper.Step label={t("calibrationWizard.steps.dryReading")}>
-          <ReadingStep target="dry" {...readingStepProps} />
-        </Stepper.Step>
-
-        <Stepper.Step label={t("calibrationWizard.steps.wetReading")}>
-          <ReadingStep target="wet" {...readingStepProps} />
-        </Stepper.Step>
-
-        <Stepper.Completed>
-          <CalibrationCompleteStep />
-        </Stepper.Completed>
-      </Stepper>
-
-      <Group justify="space-between" mt="xl" className="dialog-actions setup-wizard__actions">
-        {isCompleted ? (
-          <Button fullWidth onClick={handleClose}>
-            {t("common.done")}
-          </Button>
-        ) : isAutoAdvanceStep ? (
-          <Button
-            fullWidth
-            variant={timedOut || calibrationExpired ? "filled" : "default"}
-            onClick={restartCalibration}
-          >
-            {t("calibrationWizard.restart")}
-          </Button>
-        ) : (
-          <>
-            <Button variant="default" onClick={handleClose}>
-              {t("common.cancel")}
+      closeLabel={t("calibrationWizard.closeAria")}
+      activeStep={step}
+      actions={
+        <>
+          {isCompleted ? (
+            <Button fullWidth onClick={handleClose}>
+              {t("common.done")}
             </Button>
+          ) : isAutoAdvanceStep ? (
             <Button
-              onClick={() => void handleNext()}
-              loading={calibrationStarting}
-              disabled={!deviceId}
+              fullWidth
+              variant={timedOut || calibrationExpired ? "filled" : "default"}
+              onClick={restartCalibration}
             >
-              {t("calibrationWizard.startCalibration")}
+              {t("calibrationWizard.restart")}
             </Button>
-          </>
-        )}
-      </Group>
-    </Modal>
+          ) : (
+            <>
+              <Button variant="default" onClick={handleClose}>
+                {t("common.cancel")}
+              </Button>
+              <Button
+                onClick={() => void handleNext()}
+                loading={calibrationStarting}
+                disabled={!deviceId}
+              >
+                {t("calibrationWizard.startCalibration")}
+              </Button>
+            </>
+          )}
+        </>
+      }
+    >
+      <Stepper.Step label={t("calibrationWizard.steps.prepare")}>
+        <PrepareStep />
+      </Stepper.Step>
+
+      <Stepper.Step label={t("calibrationWizard.steps.wakeDevice")}>
+        <WakeDeviceStep calibrationExpired={calibrationExpired} timedOut={timedOut} />
+      </Stepper.Step>
+
+      <Stepper.Step label={t("calibrationWizard.steps.dryReading")}>
+        <ReadingStep target="dry" {...readingStepProps} />
+      </Stepper.Step>
+
+      <Stepper.Step label={t("calibrationWizard.steps.wetReading")}>
+        <ReadingStep target="wet" {...readingStepProps} />
+      </Stepper.Step>
+
+      <Stepper.Completed>
+        <CalibrationCompleteStep />
+      </Stepper.Completed>
+    </SetupWizardModal>
   );
 }

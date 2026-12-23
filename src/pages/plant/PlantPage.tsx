@@ -1,6 +1,6 @@
 import { useMemo } from "react";
-import { Button, Skeleton, Stack } from "@mantine/core";
-import { Link, useParams } from "react-router-dom";
+import { Skeleton, Stack } from "@mantine/core";
+import { useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { PLANTS_PATH } from "@/constants/routes";
 import { usePlantsOverview } from "@/components/plants/usePlantsOverview";
@@ -10,9 +10,8 @@ import PlantPageSummary from "@/pages/plant/PlantPageSummary";
 import PlantMoistureSection from "@/pages/plant/PlantMoistureSection";
 import PlantCareSection from "@/pages/plant/PlantCareSection";
 import PlantSensorSection from "@/pages/plant/PlantSensorSection";
-import PlantPageMessage, { BackLink } from "@/pages/plant/PlantPageMessage";
+import PlantNotShownMessage, { BackLink } from "@/pages/plant/PlantNotShownMessage";
 import { getWateringReportsByPlantId } from "@/utils/wateringReport";
-import "@/pages/plants/PlantsPage.css";
 import "@/pages/plant/PlantPage.css";
 
 /**
@@ -58,25 +57,11 @@ export default function PlantPage() {
   }
 
   if (loadState === "failed") {
-    return (
-      <PlantPageMessage
-        backLink={backToPlants}
-        title={t("plantPage.loadFailedTitle")}
-        description={t("plantPage.loadFailedDescription")}
-        action={<Button variant="default" onClick={() => void refresh()}>{t("dashboard.loadFailed.retry")}</Button>}
-      />
-    );
+    return <PlantNotShownMessage reason="loadFailed" onRetry={() => void refresh()} />;
   }
 
   if (!plant) {
-    return (
-      <PlantPageMessage
-        backLink={backToPlants}
-        title={t("plantPage.notFoundTitle")}
-        description={t("plantPage.notFoundDescription")}
-        action={<Button component={Link} to={PLANTS_PATH} variant="default">{t("notFound.goToPlants")}</Button>}
-      />
-    );
+    return <PlantNotShownMessage reason="notFound" />;
   }
 
   const isSensorCalibrated = plant.deviceId == null || !uncalibratedDeviceIds.has(plant.deviceId);

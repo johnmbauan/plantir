@@ -16,7 +16,7 @@ export default function ReturnSequence({ expedition, onWelcome, busy }: Props) {
   const story = expeditionStory(expedition, t);
 
   return (
-    <Paper shadow="xs" radius="md" p="lg" style={{ border: "1px solid var(--line)" }}>
+    <Paper shadow="xs" radius="md" p="lg" className="surface-card">
       <Stack gap="md">
         <Text className="card-title">{t("garden.expeditionReady")}</Text>
         {expedition.team.map((key) => (

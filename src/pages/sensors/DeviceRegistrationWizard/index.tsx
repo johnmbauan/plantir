@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Modal, Stepper, Button, Group } from "@mantine/core";
-import { useIsPhone } from "@/hooks/useScreenSize";
+import { Stepper, Button, Group } from "@mantine/core";
+import SetupWizardModal from "@/components/sensors/SetupWizard/SetupWizardModal";
 import { usePolling } from "@/hooks/usePolling";
 import { useTranslation } from "react-i18next";
 import { createPairingBundle, fetchPairingTokenStatus } from "@/services/deviceService";
@@ -51,7 +51,6 @@ export default function DeviceRegistrationWizard({
   initialPlantId = null,
 }: Props) {
   const { t } = useTranslation();
-  const isPhone = useIsPhone();
   const { user } = useAuth();
   const userId = user?.id ?? null;
   // Continues from where setup was when the page was closed, with the same setup code.
@@ -181,88 +180,84 @@ export default function DeviceRegistrationWizard({
 
   return (
     <>
-    <Modal
+    <SetupWizardModal
       opened={opened}
       onClose={handleClose}
       title={t("registrationWizard.title")}
-      size="lg"
-      fullScreen={isPhone}
-      closeOnClickOutside={false}
-      closeButtonProps={{ "aria-label": t("common.close") }}
-      classNames={{ content: "setup-wizard" }}
+      closeLabel={t("common.close")}
+      activeStep={active}
+      onStepClick={setActive}
+      actions={
+        <>
+          {active < COMPLETED_STEP ? (
+            <>
+              <Button variant="default" onClick={active === PREPARE_STEP ? handleClose : prevStep}>
+                {active === PREPARE_STEP ? t("common.cancel") : t("common.back")}
+              </Button>
+              <Button
+                onClick={nextStep}
+                disabled={(active === CONNECT_STEP && (!pairing || pairingLoading)) || active === WAITING_STEP}
+              >
+                {active === CONNECT_STEP ? t("registrationWizard.connect.pressedSave") : t("common.next")}
+              </Button>
+            </>
+          ) : (
+            <Group justify="space-between" w="100%" className="dialog-actions">
+              <Button variant="default" onClick={handleClose}>
+                {t("registrationWizard.completed.skipForNow")}
+              </Button>
+              <Button
+                onClick={() => {
+                  // Capture ID before resetState clears it, then open calibration wizard.
+                  const id = registeredDeviceId;
+                  finishAfterCalibrationRef.current = Boolean(id);
+                  resetState();
+                  onClose();
+                  if (id) {
+                    setCalibrationTargetDeviceId(id);
+                    setCalibrationWizardOpen(true);
+                  } else {
+                    notifyFinishedIfRegistered();
+                  }
+                }}
+                disabled={!registeredDeviceId}
+              >
+                {t("registrationWizard.completed.calibrateSensor")}
+              </Button>
+            </Group>
+          )}
+        </>
+      }
     >
-      <Stepper active={active} onStepClick={setActive} allowNextStepsSelect={false} size="sm" iconSize={22} wrap={false} className="setup-stepper">
-        <Stepper.Step label={t("registrationWizard.steps.prepare")}>
-          <PrepareStep
-            plantOptions={plantOptions}
-            plantId={plantId}
-            onPlantChange={setPickedPlantId}
-            onUseSerialNumber={onUseSerialNumber && (() => {
-              handleClose();
-              onUseSerialNumber();
-            })}
-          />
-        </Stepper.Step>
+      <Stepper.Step label={t("registrationWizard.steps.prepare")}>
+        <PrepareStep
+          plantOptions={plantOptions}
+          plantId={plantId}
+          onPlantChange={setPickedPlantId}
+          onUseSerialNumber={onUseSerialNumber && (() => {
+            handleClose();
+            onUseSerialNumber();
+          })}
+        />
+      </Stepper.Step>
 
-        <Stepper.Step label={t("registrationWizard.steps.connect")}>
-          <ConnectStep pairing={pairing} loading={pairingLoading} onGenerate={() => void generateBundle()} />
-        </Stepper.Step>
+      <Stepper.Step label={t("registrationWizard.steps.connect")}>
+        <ConnectStep pairing={pairing} loading={pairingLoading} onGenerate={() => void generateBundle()} />
+      </Stepper.Step>
 
-        <Stepper.Step label={t("registrationWizard.steps.waiting")}>
-          <WaitingStep
-            timedOut={waitingTimedOut}
-            error={waitingError}
-            onKeepWaiting={keepWaiting}
-            onRegenerateCode={() => { setActive(CONNECT_STEP); setPairing(null); }}
-          />
-        </Stepper.Step>
+      <Stepper.Step label={t("registrationWizard.steps.waiting")}>
+        <WaitingStep
+          timedOut={waitingTimedOut}
+          error={waitingError}
+          onKeepWaiting={keepWaiting}
+          onRegenerateCode={() => { setActive(CONNECT_STEP); setPairing(null); }}
+        />
+      </Stepper.Step>
 
-        <Stepper.Completed>
-          <CompletedStep registeredSerial={registeredSerial} />
-        </Stepper.Completed>
-      </Stepper>
-
-      <Group justify="space-between" mt="xl" className="dialog-actions setup-wizard__actions">
-        {active < COMPLETED_STEP ? (
-          <>
-            <Button variant="default" onClick={active === PREPARE_STEP ? handleClose : prevStep}>
-              {active === PREPARE_STEP ? t("common.cancel") : t("common.back")}
-            </Button>
-            <Button
-              onClick={nextStep}
-              disabled={(active === CONNECT_STEP && (!pairing || pairingLoading)) || active === WAITING_STEP}
-            >
-              {active === CONNECT_STEP ? t("registrationWizard.connect.pressedSave") : t("common.next")}
-            </Button>
-          </>
-        ) : (
-          <Group justify="space-between" w="100%" className="dialog-actions">
-            <Button variant="default" onClick={handleClose}>
-              {t("registrationWizard.completed.skipForNow")}
-            </Button>
-            <Button
-              onClick={() => {
-                // Capture ID before resetState clears it, then open calibration wizard.
-                const id = registeredDeviceId;
-                finishAfterCalibrationRef.current = Boolean(id);
-                resetState();
-                onClose();
-                if (id) {
-                  setCalibrationTargetDeviceId(id);
-                  setCalibrationWizardOpen(true);
-                } else {
-                  notifyFinishedIfRegistered();
-                }
-              }}
-              disabled={!registeredDeviceId}
-            >
-              {t("registrationWizard.completed.calibrateSensor")}
-            </Button>
-          </Group>
-        )}
-      </Group>
-
-    </Modal>
+      <Stepper.Completed>
+        <CompletedStep registeredSerial={registeredSerial} />
+      </Stepper.Completed>
+    </SetupWizardModal>
 
     <DeviceCalibrationWizard
       opened={calibrationWizardOpen}

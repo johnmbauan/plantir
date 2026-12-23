@@ -1,19 +1,16 @@
-import { Stack, Text, Code, ThemeIcon } from "@mantine/core";
-import { IconCheck } from "@tabler/icons-react";
+import { Text, Code } from "@mantine/core";
 import { useTranslation } from "react-i18next";
+import SetupWizardDoneStep from "@/components/sensors/SetupWizard/SetupWizardDoneStep";
 
 interface Props {
   registeredSerial: string | null;
 }
 
+/** Shows that the sensor is added, with its serial number when it is known. */
 export default function CompletedStep({ registeredSerial }: Props) {
   const { t } = useTranslation();
   return (
-    <Stack gap="sm" mt="md" align="center">
-      <ThemeIcon radius="xl" size="xl" color="green" variant="light">
-        <IconCheck size={24} />
-      </ThemeIcon>
-      <Text className="card-title">{t("registrationWizard.completed.title")}</Text>
+    <SetupWizardDoneStep title={t("registrationWizard.completed.title")}>
       {registeredSerial && (
         <Text size="sm" c="dimmed">
           {t("registrationWizard.completed.serialNumberLabel")} <Code>{registeredSerial}</Code>
@@ -22,6 +19,6 @@ export default function CompletedStep({ registeredSerial }: Props) {
       <Text size="sm" c="dimmed" ta="center">
         {t("registrationWizard.completed.body")}
       </Text>
-    </Stack>
+    </SetupWizardDoneStep>
   );
 }

@@ -135,7 +135,6 @@
       "newPassword": "New password",
       "confirmNewPassword": "Confirm new password",
       "submit": "Reset password",
-      "passwordsDoNotMatch": "Passwords do not match.",
       "recoveryExpired": "Recovery link expired or invalid.",
       "passwordUpdated": "Password updated. Sign in with your new password."
     },
@@ -144,9 +143,9 @@
       "password": "Password",
       "confirmPassword": "Confirm password",
       "submit": "Set password",
-      "passwordsDoNotMatch": "Passwords do not match.",
       "inviteExpired": "Invite link expired or invalid."
     },
+    "passwordsDoNotMatch": "Passwords do not match.",
     "passwordRequirements": "Password must be at least 8 characters and include one uppercase letter and one number."
   },
   "dashboard": {

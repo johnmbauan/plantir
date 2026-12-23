@@ -32,7 +32,7 @@ export default function PlantSensorSection({ plant, onCalibrateSensor }: PlantSe
 
   return (
     <section className="plant-page__card" aria-labelledby="plant-sensor-title">
-      <h2 id="plant-sensor-title" className="plant-page__card-title">{t("plantPage.sensorTitle")}</h2>
+      <h2 id="plant-sensor-title" className="section-title plant-page__card-title">{t("plantPage.sensorTitle")}</h2>
       {deviceId == null ? (
         <>
           <Text fw={600}>{t("plantPage.noSensorTitle")}</Text>

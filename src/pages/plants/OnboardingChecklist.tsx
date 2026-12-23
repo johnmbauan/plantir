@@ -137,7 +137,7 @@ export default function OnboardingChecklist() {
   }
 
   return (
-    <Paper shadow="xs" radius="md" p="lg" style={{ border: "1px solid var(--line)" }}>
+    <Paper shadow="xs" radius="md" p="lg" className="surface-card">
       <Group justify="space-between" mb="md" align="flex-start" wrap="nowrap">
         <Stack gap={2} style={{ flex: 1, minWidth: 0 }}>
           <Text className="card-title">

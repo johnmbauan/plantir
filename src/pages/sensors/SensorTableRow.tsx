@@ -34,7 +34,7 @@ export default function SensorTableRow({
   const calibrated = isDeviceCalibrated(device);
   const isSilent = plant?.statuses.includes("OFFLINE") ?? false;
   const lastReading = formatTimeAgo(plant?.lastMeasuredAt ?? null, t);
-  const emptyCell = <Text size="sm" c="dimmed">—</Text>;
+  const emptyCell = <Text size="sm" c="dimmed">{t("common.emDash")}</Text>;
 
   return (
     <Table.Tr className="stacked-table__entry">

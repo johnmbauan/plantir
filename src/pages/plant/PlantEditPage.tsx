@@ -1,14 +1,14 @@
 import { useState } from "react";
 import { Button, Skeleton, Stack, Text } from "@mantine/core";
 import { IconTrash } from "@tabler/icons-react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { PLANTS_PATH, buildPlantPagePath } from "@/constants/routes";
 import PlantDeleteModal from "./PlantDeleteModal";
 import PlantFormFields from "@/components/plants/plant-form/PlantFormFields";
 import { usePlantForm } from "@/components/plants/plant-form/usePlantForm";
 import { FormActionsFooter } from "@/components/ui/FormActionsFooter";
-import PlantPageMessage, { BackLink } from "@/pages/plant/PlantPageMessage";
+import PlantNotShownMessage, { BackLink } from "@/pages/plant/PlantNotShownMessage";
 import { usePlantForEditing } from "@/pages/plant/usePlantForEditing";
 import "@/pages/plant/PlantPage.css";
 
@@ -37,25 +37,11 @@ export default function PlantEditPage() {
   }
 
   if (loadState === "failed") {
-    return (
-      <PlantPageMessage
-        backLink={backToPlants}
-        title={t("plantPage.loadFailedTitle")}
-        description={t("plantPage.loadFailedDescription")}
-        action={<Button variant="default" onClick={retry}>{t("dashboard.loadFailed.retry")}</Button>}
-      />
-    );
+    return <PlantNotShownMessage reason="loadFailed" onRetry={retry} />;
   }
 
   if (!plant) {
-    return (
-      <PlantPageMessage
-        backLink={backToPlants}
-        title={t("plantPage.notFoundTitle")}
-        description={t("plantPage.notFoundDescription")}
-        action={<Button component={Link} to={PLANTS_PATH} variant="default">{t("notFound.goToPlants")}</Button>}
-      />
-    );
+    return <PlantNotShownMessage reason="notFound" />;
   }
 
   const cancel = () => {
@@ -81,7 +67,7 @@ export default function PlantEditPage() {
       </section>
 
       <section className="plant-page__card" aria-labelledby="plant-delete-title">
-        <h2 id="plant-delete-title" className="plant-page__card-title">{t("plantForm.deletePlant")}</h2>
+        <h2 id="plant-delete-title" className="section-title plant-page__card-title">{t("plantForm.deletePlant")}</h2>
         <Stack align="flex-start" gap="md">
           <Text>{t("plantPage.deleteBody")}</Text>
           <Button

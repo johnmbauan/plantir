@@ -87,7 +87,7 @@ export default function PlantCareSection({ plant }: { plant: PlantOverview }) {
 
   return (
     <section className="plant-page__card" aria-labelledby="plant-care-title">
-      <h2 id="plant-care-title" className="plant-page__card-title">{t("plantPage.careTitle")}</h2>
+      <h2 id="plant-care-title" className="section-title plant-page__card-title">{t("plantPage.careTitle")}</h2>
       {plant.species ? (
         <SpeciesCareList plant={plant} species={plant.species} />
       ) : (

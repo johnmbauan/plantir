@@ -5,6 +5,7 @@ import type { PlantOverview } from "@/types";
 import { formatDuration } from "@/utils/time";
 import type { WateringReport } from "@/utils/wateringReport";
 import type { Translate } from "@/i18n/translate";
+import "./PlantWateringActions.css";
 
 interface PlantWateringActionsProps {
   plant: PlantOverview;

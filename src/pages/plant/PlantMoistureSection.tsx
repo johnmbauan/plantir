@@ -68,7 +68,7 @@ export default function PlantMoistureSection({ plant }: { plant: PlantOverview }
   return (
     <section className="plant-page__card" aria-labelledby="plant-moisture-title">
       <div className="plant-page__card-header">
-        <h2 id="plant-moisture-title" className="plant-page__card-title">{t("plantPage.moistureTitle")}</h2>
+        <h2 id="plant-moisture-title" className="section-title plant-page__card-title">{t("plantPage.moistureTitle")}</h2>
         <SegmentedControl
           aria-label={t("plantPage.rangeLabel")}
           value={range}

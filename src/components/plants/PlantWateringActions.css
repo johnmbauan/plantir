@@ -1,0 +1,31 @@
+/* What the person can do about a thirsty plant, next to its status. */
+.leaderboard-watering {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: var(--text-small);
+  line-height: 1.35;
+  color: var(--ink-quiet);
+}
+
+.leaderboard-undo {
+  padding: 4px 0;
+  border: none;
+  background: none;
+  color: var(--green-700);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* On touch screens, the buttons are big enough to tap. */
+@media (pointer: coarse) {
+  .leaderboard-watered,
+  .leaderboard-undo {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

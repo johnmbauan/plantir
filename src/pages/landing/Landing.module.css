@@ -406,7 +406,7 @@
   height: 100%;
   object-fit: cover;
   display: block;
-  filter: saturate(0.6) contrast(0.86) brightness(1.07);
+  filter: var(--painting-filter);
 }
 
 .gardenSprite {

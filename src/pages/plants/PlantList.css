@@ -1,11 +1,4 @@
-/* Filter summary row */
-.dashboard-summary {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-/* Leaderboard */
+/* The list of plants, one card per plant. */
 .leaderboard {
   display: flex;
   flex-direction: column;
@@ -123,6 +116,7 @@
   display: inline-flex;
   flex-shrink: 0;
   line-height: 0;
+  color: var(--terracotta-500);
 }
 
 .leaderboard-track-wrapper {
@@ -145,68 +139,6 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 4px 8px;
-}
-
-/* What the person can do about a thirsty plant, next to its status. */
-.leaderboard-watering {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 4px 10px;
-  font-size: var(--text-small);
-  line-height: 1.35;
-  color: var(--ink-quiet);
-}
-
-.leaderboard-undo {
-  padding: 4px 0;
-  border: none;
-  background: none;
-  color: var(--green-700);
-  font: inherit;
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-
-/* Says what is wrong with the plant's sensor and what to do, set apart from the status labels above it. */
-.plant-sensor-note {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px 14px;
-  padding: 8px 12px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--page);
-  cursor: default;
-}
-
-.plant-sensor-note__text {
-  display: flex;
-  flex: 1 1 240px;
-  align-items: flex-start;
-  gap: 8px;
-  margin: 0;
-  color: var(--ink);
-  font-size: var(--text-small);
-  line-height: 1.4;
-}
-
-.plant-sensor-note__icon {
-  flex-shrink: 0;
-  margin-top: 2px;
-  color: var(--ink-quiet);
-}
-
-@media (pointer: coarse) {
-  .leaderboard-watered,
-  .leaderboard-undo,
-  .plant-sensor-note__action {
-    min-width: 44px;
-    min-height: 44px;
-  }
 }
 
 .leaderboard-unsnooze {

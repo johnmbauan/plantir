@@ -1,18 +1,23 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Paper, PasswordInput, Button, Text, Stack, Center, Loader } from "@mantine/core";
-import SignInBackground from "./SignInBackground";
-import SignInHeader from "./SignInHeader";
+import { Button } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/context/AuthContext";
 import supabase from "@/supabase";
-import { needsPasswordSetup, validatePassword } from "@/utils/passwordSetup";
+import PageLoading from "@/components/ui/PageLoading";
+import { LOGIN_PATH, SET_PASSWORD_PATH } from "@/constants/routes";
+import { needsPasswordSetup } from "@/utils/passwordSetup";
 import { getErrorMessage } from "@/utils/error";
-import { useNativeValidation } from "./useNativeValidation";
+import SignInFormCard from "./SignInFormCard";
+import NewPasswordFields from "./NewPasswordFields";
+import { getNewPasswordError } from "./getNewPasswordError";
 
+/**
+ * Lets a person who opened the link from a password reset email choose a new password.
+ * Afterwards it signs them out, so they sign in again with the new password.
+ */
 export default function ResetPasswordPage() {
   const { t } = useTranslation();
-  const { requiredInputProps } = useNativeValidation();
   const navigate = useNavigate();
   const { session, user, loading } = useAuth();
   const authUser = user ?? session?.user;
@@ -25,7 +30,7 @@ export default function ResetPasswordPage() {
     if (loading) return;
 
     if (!session) {
-      navigate("/login", {
+      navigate(LOGIN_PATH, {
         replace: true,
         state: { message: t("auth.resetPassword.recoveryExpired") },
       });
@@ -33,7 +38,7 @@ export default function ResetPasswordPage() {
     }
 
     if (needsPasswordSetup(authUser)) {
-      navigate("/set-password", { replace: true });
+      navigate(SET_PASSWORD_PATH, { replace: true });
     }
   }, [loading, session, authUser, navigate, t]);
 
@@ -41,14 +46,9 @@ export default function ResetPasswordPage() {
     e.preventDefault();
     setError(null);
 
-    const passwordError = validatePassword(password);
+    const passwordError = getNewPasswordError(password, confirmPassword, t);
     if (passwordError) {
       setError(passwordError);
-      return;
-    }
-
-    if (password !== confirmPassword) {
-      setError(t("auth.resetPassword.passwordsDoNotMatch"));
       return;
     }
 
@@ -57,7 +57,7 @@ export default function ResetPasswordPage() {
       const { error: updateError } = await supabase.auth.updateUser({ password });
       if (updateError) throw updateError;
       await supabase.auth.signOut();
-      navigate("/login", {
+      navigate(LOGIN_PATH, {
         replace: true,
         state: { message: t("auth.resetPassword.passwordUpdated") },
       });
@@ -69,11 +69,7 @@ export default function ResetPasswordPage() {
   }
 
   if (loading) {
-    return (
-      <Center h="100svh">
-        <Loader color="var(--green-500)" />
-      </Center>
-    );
+    return <PageLoading />;
   }
 
   if (!session || needsPasswordSetup(authUser)) {
@@ -81,53 +77,19 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <SignInBackground>
-      <Paper
-        component="form"
-        onSubmit={handleSubmit}
-        shadow="sm"
-        radius="md"
-        p="xl"
-        w={360}
-        style={{ border: "1px solid var(--line)" }}
-      >
-        <Stack gap="md">
-          <Stack gap={4}>
-            <SignInHeader />
-            <Text size="sm" c="dimmed">
-              {t("auth.resetPassword.subtitle")}
-            </Text>
-          </Stack>
+    <SignInFormCard subtitle={t("auth.resetPassword.subtitle")} error={error} onSubmit={handleSubmit}>
+      <NewPasswordFields
+        passwordLabel={t("auth.resetPassword.newPassword")}
+        confirmPasswordLabel={t("auth.resetPassword.confirmNewPassword")}
+        password={password}
+        confirmPassword={confirmPassword}
+        onPasswordChange={setPassword}
+        onConfirmPasswordChange={setConfirmPassword}
+      />
 
-          {error && (
-            <Text size="sm" c="red">
-              {error}
-            </Text>
-          )}
-
-          <PasswordInput
-            label={t("auth.resetPassword.newPassword")}
-            value={password}
-            onChange={(e) => setPassword(e.currentTarget.value)}
-            required
-            autoComplete="new-password"
-            {...requiredInputProps}
-          />
-
-          <PasswordInput
-            label={t("auth.resetPassword.confirmNewPassword")}
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.currentTarget.value)}
-            required
-            autoComplete="new-password"
-            {...requiredInputProps}
-          />
-
-          <Button type="submit" loading={submitting} fullWidth mt="xs">
-            {t("auth.resetPassword.submit")}
-          </Button>
-        </Stack>
-      </Paper>
-    </SignInBackground>
+      <Button type="submit" loading={submitting} fullWidth mt="xs">
+        {t("auth.resetPassword.submit")}
+      </Button>
+    </SignInFormCard>
   );
 }

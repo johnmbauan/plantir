@@ -1,27 +1,21 @@
 import { Button } from "@mantine/core";
-import { IconCpuOff, IconPlus } from "@tabler/icons-react";
+import { IconPlus } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import type { PlantStatus } from "@/types";
 import FilterChip from "@/components/ui/FilterChip";
-import IconLeaf from "@/components/ui/icons/IconLeaf";
-import IconDrop from "@/components/ui/icons/IconDrop";
-import IconOffline from "@/components/ui/icons/IconOffline";
-import IconBattery from "@/components/ui/icons/IconBattery";
+import { PLANT_STATUS_DISPLAY } from "@/components/plants/plantStatusDisplay";
 import IconRefresh from "@/components/ui/icons/IconRefresh";
 import SearchFilterInput from "@/components/ui/SearchFilterInput";
 import PlantSortMenu from "./PlantSortMenu";
 import type { PlantsSort } from "./plantsSort";
+import "./PlantFilterBar.css";
 
-interface PlantCounts {
-  healthy: number;
-  wateringNeeded: number;
-  offline: number;
-  rechargeNeeded: number;
-  noSensor: number;
-}
+/** Lists the statuses the filter always offers, in order. Plants without a sensor are offered only when there are some. */
+const ALWAYS_OFFERED_STATUSES: PlantStatus[] = ["HEALTHY", "WATERING_NEEDED", "OFFLINE", "RECHARGE_NEEDED"];
 
 interface PlantFilterBarProps {
-  counts: PlantCounts;
+  /** Holds how many plants have each status. */
+  counts: Record<PlantStatus, number>;
   activeFilter: PlantStatus | "all";
   search: string;
   sortBy: PlantsSort;
@@ -46,52 +40,26 @@ export default function PlantFilterBar({
   onAddPlant,
 }: PlantFilterBarProps) {
   const { t } = useTranslation();
+  const isNoSensorOffered = counts.NO_SENSOR > 0 || activeFilter === "NO_SENSOR";
+  const offeredStatuses: PlantStatus[] = isNoSensorOffered ? [...ALWAYS_OFFERED_STATUSES, "NO_SENSOR"] : ALWAYS_OFFERED_STATUSES;
 
   return (
     <>
       <div className="dashboard-summary">
-        <FilterChip
-          icon={<IconLeaf />}
-          count={counts.healthy}
-          label={t("plantFilter.healthy")}
-          variant="healthy"
-          active={activeFilter === "HEALTHY"}
-          onClick={() => onToggleFilter("HEALTHY")}
-        />
-        <FilterChip
-          icon={<IconDrop />}
-          count={counts.wateringNeeded}
-          label={t("plantFilter.needWatering")}
-          variant="watering"
-          active={activeFilter === "WATERING_NEEDED"}
-          onClick={() => onToggleFilter("WATERING_NEEDED")}
-        />
-        <FilterChip
-          icon={<IconOffline />}
-          count={counts.offline}
-          label={t("plantFilter.offline")}
-          variant="offline"
-          active={activeFilter === "OFFLINE"}
-          onClick={() => onToggleFilter("OFFLINE")}
-        />
-        <FilterChip
-          icon={<IconBattery />}
-          count={counts.rechargeNeeded}
-          label={t("plantFilter.needRecharge")}
-          variant="recharge"
-          active={activeFilter === "RECHARGE_NEEDED"}
-          onClick={() => onToggleFilter("RECHARGE_NEEDED")}
-        />
-        {(counts.noSensor > 0 || activeFilter === "NO_SENSOR") && (
-          <FilterChip
-            icon={<IconCpuOff size={14} />}
-            count={counts.noSensor}
-            label={t("plantFilter.noSensor")}
-            variant="offline"
-            active={activeFilter === "NO_SENSOR"}
-            onClick={() => onToggleFilter("NO_SENSOR")}
-          />
-        )}
+        {offeredStatuses.map((status) => {
+          const { chipVariant, Icon, filterLabelKey } = PLANT_STATUS_DISPLAY[status];
+          return (
+            <FilterChip
+              key={status}
+              icon={<Icon size={14} />}
+              count={counts[status]}
+              label={t(filterLabelKey)}
+              variant={chipVariant}
+              active={activeFilter === status}
+              onClick={() => onToggleFilter(status)}
+            />
+          );
+        })}
       </div>
 
       <div className="filter-toolbar">

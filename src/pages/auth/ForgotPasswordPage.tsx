@@ -1,41 +1,28 @@
-import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { Paper, TextInput, Button, Text, Stack, Anchor } from "@mantine/core";
-import SignInBackground from "./SignInBackground";
-import SignInHeader from "./SignInHeader";
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { TextInput, Button, Text, Anchor } from "@mantine/core";
 import { useTranslation } from "react-i18next";
-import { useAuth } from "@/context/AuthContext";
 import supabase from "@/supabase";
-import { PLANTS_PATH } from "@/constants/routes";
-import { needsPasswordSetup } from "@/utils/passwordSetup";
+import { LOGIN_PATH, RESET_PASSWORD_PATH } from "@/constants/routes";
 import { getErrorMessage } from "@/utils/error";
 import { useNativeValidation } from "./useNativeValidation";
+import { useRedirectWhenSignedIn } from "./useRedirectWhenSignedIn";
+import SignInFormCard from "./SignInFormCard";
 
+/** Builds the address the password reset email links to. */
 function getResetPasswordRedirectUrl(): string {
-  return `${window.location.origin}/reset-password`;
+  return `${window.location.origin}${RESET_PASSWORD_PATH}`;
 }
 
+/** Lets a person ask for an email with a link to choose a new password. */
 export default function ForgotPasswordPage() {
   const { t } = useTranslation();
   const { emailInputProps } = useNativeValidation();
-  const navigate = useNavigate();
-  const { session, user, loading } = useAuth();
-  const authUser = user ?? session?.user;
+  const { isPageHidden } = useRedirectWhenSignedIn();
   const [email, setEmail] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
-
-  useEffect(() => {
-    if (loading || !session) return;
-
-    if (needsPasswordSetup(authUser)) {
-      navigate("/set-password", { replace: true });
-      return;
-    }
-
-    navigate(PLANTS_PATH, { replace: true });
-  }, [loading, session, authUser, navigate]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -54,64 +41,41 @@ export default function ForgotPasswordPage() {
     }
   }
 
-  if (loading || session) {
+  if (isPageHidden) {
     return null;
   }
 
   return (
-    <SignInBackground>
-      <Paper
-        component="form"
-        onSubmit={handleSubmit}
-        shadow="sm"
-        radius="md"
-        p="xl"
-        w={360}
-        style={{ border: "1px solid var(--line)" }}
-      >
-        <Stack gap="md">
-          <Stack gap={4}>
-            <SignInHeader />
-            <Text size="sm" c="dimmed">
-              {submitted
-                ? t("auth.forgotPassword.subtitleSubmitted")
-                : t("auth.forgotPassword.subtitle")}
-            </Text>
-          </Stack>
+    <SignInFormCard
+      subtitle={submitted ? t("auth.forgotPassword.subtitleSubmitted") : t("auth.forgotPassword.subtitle")}
+      error={error}
+      onSubmit={handleSubmit}
+    >
+      {submitted ? (
+        <Text size="sm" c="dimmed">
+          {t("auth.forgotPassword.submittedHint")}
+        </Text>
+      ) : (
+        <TextInput
+          label={t("auth.forgotPassword.email")}
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.currentTarget.value)}
+          required
+          autoComplete="email"
+          {...emailInputProps}
+        />
+      )}
 
-          {error && (
-            <Text size="sm" c="red">
-              {error}
-            </Text>
-          )}
+      {!submitted && (
+        <Button type="submit" loading={submitting} fullWidth mt="xs">
+          {t("auth.forgotPassword.sendResetLink")}
+        </Button>
+      )}
 
-          {submitted ? (
-            <Text size="sm" c="dimmed">
-              {t("auth.forgotPassword.submittedHint")}
-            </Text>
-          ) : (
-            <TextInput
-              label={t("auth.forgotPassword.email")}
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.currentTarget.value)}
-              required
-              autoComplete="email"
-              {...emailInputProps}
-            />
-          )}
-
-          {!submitted && (
-            <Button type="submit" loading={submitting} fullWidth mt="xs">
-              {t("auth.forgotPassword.sendResetLink")}
-            </Button>
-          )}
-
-          <Anchor component={Link} to="/login" className="touch-target" size="sm" ta="center">
-            {t("auth.forgotPassword.backToSignIn")}
-          </Anchor>
-        </Stack>
-      </Paper>
-    </SignInBackground>
+      <Anchor component={Link} to={LOGIN_PATH} className="touch-target" size="sm" ta="center">
+        {t("auth.forgotPassword.backToSignIn")}
+      </Anchor>
+    </SignInFormCard>
   );
 }

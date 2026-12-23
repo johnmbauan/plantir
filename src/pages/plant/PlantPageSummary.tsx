@@ -1,5 +1,5 @@
-import { Button, Tooltip } from "@mantine/core";
-import { IconPencil, IconSun } from "@tabler/icons-react";
+import { Button } from "@mantine/core";
+import { IconPencil } from "@tabler/icons-react";
 import { Link } from "react-router-dom";
 import { Trans, useTranslation } from "react-i18next";
 import type { PlantOverview } from "@/types";
@@ -13,6 +13,7 @@ import HumidityBar from "@/components/plants/HumidityBar";
 import PlantSensorNote from "@/components/plants/PlantSensorNote";
 import PlantWateringActions from "@/components/plants/PlantWateringActions";
 import PlantStatusChips from "@/components/plants/PlantStatusChips";
+import OutdoorPlantIcon from "@/components/plants/OutdoorPlantIcon";
 import PlantPhoto from "@/pages/plant/PlantPhoto";
 import type { Translate } from "@/i18n/translate";
 
@@ -85,11 +86,7 @@ export default function PlantPageSummary({
             <h1 className="plant-page__name">
               {plant.name}
               {plant.isOutdoor && (
-                <Tooltip label={t("plantLeaderboard.outdoorPlant")} withArrow>
-                  <span className="plant-page__outdoor" role="img" aria-label={t("plantLeaderboard.outdoorPlant")}>
-                    <IconSun size={20} />
-                  </span>
-                </Tooltip>
+                <OutdoorPlantIcon size={20} className="plant-page__outdoor" />
               )}
             </h1>
             {subtitle && <p className="plant-page__subtitle">{subtitle}</p>}

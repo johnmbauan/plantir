@@ -7,7 +7,7 @@ import PlantFilterBar from "./PlantFilterBar";
 import PlantList from "./PlantList";
 import WeatherWidget from "./WeatherWidget";
 import OnboardingChecklist from "./OnboardingChecklist";
-import { isPlantStatus } from "@/constants/plantStatus";
+import { getPlantCountsByStatus, isPlantStatus } from "@/constants/plantStatus";
 import { buildPlantPagePath } from "@/constants/routes";
 import { recordDashboardVisitAndToastUnlocks } from "@/services/achievementService";
 import { usePlantsOverview } from "@/components/plants/usePlantsOverview";
@@ -22,7 +22,6 @@ import {
   type PlantsSort,
 } from "./plantsSort";
 import { getWateringReportsByPlantId } from "@/utils/wateringReport";
-import "./PlantsPage.css";
 
 type PlantsFilter = PlantStatus | "all";
 
@@ -124,13 +123,7 @@ export default function PlantsPage() {
     };
   }, [highlightedPlantId, loading, plants, setSearchParams]);
 
-  const counts = useMemo(() => ({
-    healthy: plants.filter((p) => p.statuses.includes("HEALTHY")).length,
-    wateringNeeded: plants.filter((p) => p.statuses.includes("WATERING_NEEDED")).length,
-    offline: plants.filter((p) => p.statuses.includes("OFFLINE")).length,
-    rechargeNeeded: plants.filter((p) => p.statuses.includes("RECHARGE_NEEDED")).length,
-    noSensor: plants.filter((p) => p.statuses.includes("NO_SENSOR")).length,
-  }), [plants]);
+  const counts = useMemo(() => getPlantCountsByStatus(plants), [plants]);
 
   const visible = useMemo(() => {
     const filtered = plants.filter((p) => {

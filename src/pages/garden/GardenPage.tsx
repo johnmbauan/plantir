@@ -11,7 +11,6 @@ import GardenMissionBar from "./expeditions/GardenMissionBar";
 import GardenNextVisitors from "./creatures/GardenNextVisitors";
 import GardenSection from "./scene/GardenSection";
 import ReturnSequence from "./expeditions/ReturnSequence";
-import "./expeditions/GardenMissionBar.css";
 import { expeditionsForCreature, useSanctuaryState } from "./useSanctuaryState";
 import { useGardenState } from "./useGardenState";
 import type { AchievementKey } from "@/constants/achievements";
@@ -155,7 +154,7 @@ export default function GardenPage() {
               </Text>
             )}
           </div>
-          <div className="garden-page__tools">
+          <div className="filter-toolbar">
             <Button component={Link} to={GARDEN_JOURNAL_PATH} variant="light">
               {t("garden.openJournal")}
             </Button>

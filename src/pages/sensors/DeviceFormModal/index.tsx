@@ -6,7 +6,7 @@ import AddManualIntro from "./sections/AddManualIntro";
 import AssignmentSection from "./sections/AssignmentSection";
 import CalibrationSection from "./sections/CalibrationSection";
 import CreatedDeviceSuccess from "./sections/CreatedDeviceSuccess";
-import FormFooter from "./sections/FormFooter";
+import { FormActionsFooter } from "@/components/ui/FormActionsFooter";
 import ReportingSection from "./sections/ReportingSection";
 import WateringAlertsSection from "./sections/WateringAlertsSection";
 
@@ -117,14 +117,13 @@ export default function DeviceFormModal({
               />
             )}
 
-            <FormFooter
-              isValid={isValid}
-              isDirty={isDirty}
-              saving={saving}
-              submitLabel={isEditing ? t("deviceForm.saveSubmit") : t("deviceForm.addSubmit")}
+            <FormActionsFooter
               helperText={helperText}
+              submitLabel={isEditing ? t("deviceForm.saveSubmit") : t("deviceForm.addSubmit")}
+              canSubmit={isValid && isDirty}
+              saving={saving}
               onCancel={handleClose}
-              onSave={handleSave}
+              onSubmit={handleSave}
             />
           </>
         )}
