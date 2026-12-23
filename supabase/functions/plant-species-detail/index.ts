@@ -1,5 +1,13 @@
-import { createClient } from "@supabase/supabase-js";
-import { jsonResponse, optionsResponse } from "../_shared/http.ts";
+import { createServiceRoleClient, findSignedInCaller } from "../_shared/auth.ts";
+import {
+  buildErrorResponse,
+  CORS_HEADERS,
+  HttpError,
+  jsonResponse,
+  optionsResponse,
+  readJsonBody,
+  readRequiredEnv,
+} from "../_shared/http.ts";
 import {
   fetchOpenPlantbookJson,
   OPEN_PLANTBOOK_BASE_URL,
@@ -14,11 +22,6 @@ import { asString, asStringArray, objectFromUnknown } from "../_shared/normalize
 // 4) Upsert into plant_species cache and return the saved row.
 
 const REQUEST_TIMEOUT_MS = 10000;
-
-const CORS_ORIGIN_HEADERS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
 
 interface DetailRequestBody {
   sourceSpeciesId?: string;
@@ -76,48 +79,23 @@ async function fetchOpenPlantbookDetail(
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
-    return optionsResponse(req, CORS_ORIGIN_HEADERS);
+    return optionsResponse(req, CORS_HEADERS);
   }
 
   if (req.method !== "POST") {
-    return jsonResponse({ error: "Method not allowed" }, CORS_ORIGIN_HEADERS, 405);
+    return jsonResponse({ error: "Method not allowed" }, CORS_HEADERS, 405);
   }
 
-  const supabaseUrl = Deno.env.get("SUPABASE_URL");
-  const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
-  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  if (!supabaseUrl || !anonKey || !serviceRoleKey) {
-    return jsonResponse({ error: "Missing Supabase environment variables" }, CORS_ORIGIN_HEADERS, 500);
-  }
-
-  const openPlantbookApiKey = Deno.env.get("OPENPLANTBOOK_API_KEY");
-  if (!openPlantbookApiKey) {
-    return jsonResponse({ error: "OpenPlantbook credentials not configured" }, CORS_ORIGIN_HEADERS, 500);
-  }
-
-  const authHeader = req.headers.get("Authorization");
-  if (!authHeader) {
-    return jsonResponse({ error: "Unauthorized" }, CORS_ORIGIN_HEADERS, 401);
-  }
-
-  const userClient = createClient(supabaseUrl, anonKey, {
-    global: { headers: { Authorization: authHeader } },
-  });
-  const { data: { user }, error: userError } = await userClient.auth.getUser();
-  if (userError || !user) {
-    return jsonResponse({ error: "Unauthorized" }, CORS_ORIGIN_HEADERS, 401);
-  }
-
-  let body: DetailRequestBody;
+  let sourceSpeciesId: string;
+  let openPlantbookApiKey: string;
   try {
-    body = await req.json();
-  } catch {
-    return jsonResponse({ error: "Invalid JSON body" }, CORS_ORIGIN_HEADERS, 400);
-  }
-
-  const sourceSpeciesId = body.sourceSpeciesId?.trim();
-  if (!sourceSpeciesId) {
-    return jsonResponse({ error: "sourceSpeciesId is required" }, CORS_ORIGIN_HEADERS, 400);
+    openPlantbookApiKey = readRequiredEnv("OPENPLANTBOOK_API_KEY");
+    await findSignedInCaller(req);
+    const body = await readJsonBody<DetailRequestBody>(req);
+    sourceSpeciesId = body.sourceSpeciesId?.trim() ?? "";
+    if (!sourceSpeciesId) throw new HttpError(400, "sourceSpeciesId is required");
+  } catch (error) {
+    return buildErrorResponse(error, "plant-species-detail", CORS_HEADERS);
   }
 
   try {
@@ -184,8 +162,7 @@ Deno.serve(async (req) => {
     };
 
     // Cache by provider+provider-id so repeated requests refresh instead of duplicating rows.
-    const adminClient = createClient(supabaseUrl, serviceRoleKey);
-    const { data: upserted, error: upsertError } = await adminClient
+    const { data: upserted, error: upsertError } = await createServiceRoleClient()
       .from("plant_species")
       .upsert(normalized, {
         onConflict: "source,sourceSpeciesId",
@@ -198,10 +175,10 @@ Deno.serve(async (req) => {
       throw new Error(upsertError?.message ?? "Failed to cache species");
     }
 
-    return jsonResponse({ species: upserted }, CORS_ORIGIN_HEADERS);
+    return jsonResponse({ species: upserted }, CORS_HEADERS);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     console.error("plant-species-detail:", message);
-    return jsonResponse({ error: "Failed to fetch species details" }, CORS_ORIGIN_HEADERS, 502);
+    return jsonResponse({ error: "Failed to fetch species details" }, CORS_HEADERS, 502);
   }
 });

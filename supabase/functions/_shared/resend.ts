@@ -1,3 +1,7 @@
+// Sends email through Resend. alert-notifier and garden-expeditions use it, both with the
+// RESEND_API_KEY and RESEND_FROM secrets.
+
+/** Holds one email to send: the sender, one recipient, and the HTML and plain-text bodies. */
 export interface ResendEmail {
   from: string;
   to: string;
@@ -6,6 +10,7 @@ export interface ResendEmail {
   text: string;
 }
 
+/** Sends one email through Resend, and throws with Resend's answer when it refuses. */
 export async function sendResendEmail(apiKey: string, email: ResendEmail): Promise<void> {
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",

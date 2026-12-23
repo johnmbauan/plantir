@@ -1,5 +1,7 @@
 import { describe, it } from "jsr:@std/testing/bdd";
 import { assertEquals, assertRejects } from "jsr:@std/assert";
+import { assertSpyCalls, stub } from "jsr:@std/testing/mock";
+import { stubEnv } from "../utils/supabase_env.ts";
 import { applyBondGrants, ensureBondsForUnlocks } from "../../garden-expeditions/bonds.ts";
 import { careGrant, createClient, USER_ID } from "./mock_client.ts";
 
@@ -61,6 +63,8 @@ describe("applyBondGrants", () => {
   });
 
   it("upserts points and notifies when the level increases", async () => {
+    const restoreEnv = stubEnv({ SUPABASE_URL: "https://test.supabase.co", SUPABASE_SERVICE_ROLE_KEY: "service-key" });
+    using fetchStub = stub(globalThis, "fetch", () => Promise.resolve(new Response("{}")));
     const admin = createClient({
       "user_bond_events:1": { data: [] },
       "user_bond_events:2": { data: null },
@@ -78,6 +82,8 @@ describe("applyBondGrants", () => {
       [careGrant({ points: 20 })],
       true,
     );
+    restoreEnv();
+    assertSpyCalls(fetchStub, 1);
   });
 
   it("does not notify when the level stays the same", async () => {

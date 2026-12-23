@@ -1,11 +1,18 @@
-import { describe, it } from "jsr:@std/testing/bdd";
+import { afterAll, beforeAll, describe, it } from "jsr:@std/testing/bdd";
 import { assertEquals } from "jsr:@std/assert";
 import { assertSpyCall, assertSpyCalls, stub } from "jsr:@std/testing/mock";
 import { createInAppNotification } from "../../alert-notifier/notifications.ts";
-import { routedFetch } from "../utils/supabase_env.ts";
+import { routedFetch, stubEnv } from "../utils/supabase_env.ts";
 
 const SUPABASE_URL = "https://test.supabase.co";
 const SERVICE_KEY = "test-service-key";
+
+// The realtime broadcast reads the project URL and service role key from the environment.
+let restoreEnv: () => void;
+beforeAll(() => {
+  restoreEnv = stubEnv({ SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY: SERVICE_KEY });
+});
+afterAll(() => restoreEnv());
 const USER_ID = "user-uuid-123";
 
 // ---------------------------------------------------------------------------
@@ -46,7 +53,7 @@ describe("createInAppNotification (watering)", () => {
       ]);
       using _fetch = stub(globalThis, "fetch", realtimeMock());
       const id = await createInAppNotification(
-        client as any, SUPABASE_URL, SERVICE_KEY, USER_ID,
+        client as any, USER_ID,
         "watering", "Rose needs water", "Humidity: 15%", { plantId: 7, plantName: "Rose" },
       );
       assertEquals(id, "notif-id-1");
@@ -59,7 +66,7 @@ describe("createInAppNotification (watering)", () => {
       ]);
       using _fetch = stub(globalThis, "fetch", realtimeMock());
       const id = await createInAppNotification(
-        client as any, SUPABASE_URL, SERVICE_KEY, USER_ID,
+        client as any, USER_ID,
         "watering", "title", "body", { plantId: 1 },
       );
       assertEquals(id, null);
@@ -74,7 +81,7 @@ describe("createInAppNotification (watering)", () => {
       ]);
       using _fetch = stub(globalThis, "fetch", realtimeMock());
       const id = await createInAppNotification(
-        client as any, SUPABASE_URL, SERVICE_KEY, USER_ID,
+        client as any, USER_ID,
         "watering", "title", "body", { plantId: 7 },
       );
       assertEquals(id, "existing-id");
@@ -94,7 +101,7 @@ describe("createInAppNotification (offline)", () => {
     ]);
     using _fetch = stub(globalThis, "fetch", realtimeMock());
     const id = await createInAppNotification(
-      client as any, SUPABASE_URL, SERVICE_KEY, USER_ID,
+      client as any, USER_ID,
       "offline", "2 sensors offline", "Monstera and Rose haven't reported in", { plants: [] },
     );
     assertEquals(id, "offline-notif");
@@ -107,7 +114,7 @@ describe("createInAppNotification (offline)", () => {
     ]);
     using _fetch = stub(globalThis, "fetch", realtimeMock());
     const id = await createInAppNotification(
-      client as any, SUPABASE_URL, SERVICE_KEY, USER_ID,
+      client as any, USER_ID,
       "offline", "title", "body", { plants: [] },
     );
     assertEquals(id, "old-offline");
@@ -126,7 +133,7 @@ describe("realtime broadcast", () => {
     ]);
     using fetchStub = stub(globalThis, "fetch", async () => new Response(null, { status: 200 }));
     await createInAppNotification(
-      client as any, SUPABASE_URL, SERVICE_KEY, USER_ID,
+      client as any, USER_ID,
       "watering", "title", "body", { plantId: 3 },
     );
     assertSpyCalls(fetchStub, 1);
@@ -172,7 +179,7 @@ describe("realtime broadcast", () => {
     );
     using errorStub = stub(console, "error", () => {});
     const id = await createInAppNotification(
-      client as any, SUPABASE_URL, SERVICE_KEY, USER_ID,
+      client as any, USER_ID,
       "watering", "title", "body", { plantId: 1 },
     );
     assertEquals(id, "notif-id-1");

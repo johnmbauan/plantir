@@ -8,7 +8,9 @@
 // It always answers 200 to a request with the right secret, so Telegram does not resend a message.
 
 import { createClient } from "@supabase/supabase-js";
-import { getTelegramLinkLocale, getTelegramLinkTexts, sendTelegramText } from "../_shared/telegramLink.ts";
+import { getAccountLocale } from "../_shared/locale.ts";
+import { sendTelegramText } from "../_shared/telegramBot.ts";
+import { getTelegramLinkTexts } from "../_shared/telegramLink.ts";
 
 /** The parts of a Telegram update this function reads. */
 interface TelegramUpdate {
@@ -52,7 +54,7 @@ Deno.serve(async (req) => {
   const startCommand = message?.text?.trim().match(START_COMMAND);
   if (!startCommand || chatId === undefined) return okResponse();
 
-  const senderLocale = getTelegramLinkLocale(message?.from?.language_code);
+  const senderLocale = getAccountLocale(message?.from?.language_code);
   const linkToken = startCommand[1];
   if (!linkToken) {
     await sendTelegramText(botToken, String(chatId), getTelegramLinkTexts(senderLocale).startWithoutCode);
@@ -91,7 +93,7 @@ Deno.serve(async (req) => {
     return okResponse();
   }
 
-  const accountLocale = getTelegramLinkLocale(settings?.locale ?? message?.from?.language_code);
+  const accountLocale = getAccountLocale(settings?.locale ?? message?.from?.language_code);
   await sendTelegramText(botToken, String(chatId), getTelegramLinkTexts(accountLocale).connected);
   return okResponse();
 });

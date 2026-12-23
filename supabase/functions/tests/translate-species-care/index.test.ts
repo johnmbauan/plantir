@@ -121,7 +121,7 @@ describe("environment", () => {
     try {
       const res = await handler(translateRequest());
       assertEquals(res.status, 500);
-      assertEquals((await res.json()).error, "Missing Supabase environment variables");
+      assertEquals((await res.json()).error, "Missing environment variables");
     } finally {
       testEnv.SUPABASE_URL = saved;
     }
@@ -133,7 +133,7 @@ describe("environment", () => {
     try {
       const res = await handler(translateRequest());
       assertEquals(res.status, 500);
-      assertEquals((await res.json()).error, "Azure Translator credentials not configured");
+      assertEquals((await res.json()).error, "Missing environment variables");
     } finally {
       testEnv.AZURE_TRANSLATOR_API_KEY = saved;
     }
@@ -221,6 +221,18 @@ describe("input validation", () => {
     const res = await handler(translateRequest({ sourceSpeciesId: "monstera-deliciosa", locale: "  " }));
     assertEquals(res.status, 400);
     assertEquals((await res.json()).error, "locale is required");
+  });
+
+  it("returns 400 for a locale care texts are not translated into, before any lookup", async () => {
+    using fetchStub = stub(
+      globalThis,
+      "fetch",
+      routedFetch({ "/auth/v1/user": () => authOk() }),
+    );
+    const res = await handler(translateRequest({ sourceSpeciesId: "monstera-deliciosa", locale: "it&to=fr" }));
+    assertEquals(res.status, 400);
+    assertEquals((await res.json()).error, "locale is not supported");
+    assertSpyCalls(fetchStub, 1);
   });
 });
 

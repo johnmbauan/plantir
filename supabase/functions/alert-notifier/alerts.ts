@@ -1,4 +1,4 @@
-import type { PoolClient } from "https://deno.land/x/postgres@v0.19.3/mod.ts";
+import type { PoolClient } from "postgres";
 import type {
   OfflineDigestItem,
   OfflineRow,
@@ -12,13 +12,13 @@ import {
   OFFLINE_SLEEP_MULTIPLIER,
 } from "../_shared/domain/plantHealth.ts";
 import { loadRainForecastsByCoords, rainNoteText } from "./weather.ts";
-import { sendTelegramMessage, sendTelegramPhoto } from "./telegram.ts";
+import { getAccountLocale } from "../_shared/locale.ts";
+import { sendTelegramPhoto, sendTelegramText } from "../_shared/telegramBot.ts";
 import { createInAppNotification } from "./notifications.ts";
 import {
   offlineInAppCopy,
   offlinePlantLine,
   offlineTelegramText,
-  resolveLocale,
   wateringInAppCopy,
   wateringTelegramCaption,
 } from "./i18n.ts";
@@ -85,8 +85,6 @@ export interface WateringSendResult {
 export async function sendWateringAlerts(
   connection: PoolClient,
   botToken: string,
-  supabaseUrl: string,
-  serviceRoleKey: string,
 ): Promise<WateringSendResult> {
   const { rows } = await connection.queryObject<WateringRow>(WATERING_QUERY);
   if (rows.length === 0) return { alerts: [], digestItems: [] };
@@ -117,7 +115,7 @@ export async function sendWateringAlerts(
       }
     }
 
-    const locale = resolveLocale(row.locale);
+    const locale = getAccountLocale(row.locale);
     const caption = wateringTelegramCaption(locale, row.plantName, humidity, rainNote);
 
     let telegram = false;
@@ -125,14 +123,11 @@ export async function sendWateringAlerts(
 
     if (row.chatId) {
       try {
-        if (row.imageUrl) {
-          await sendTelegramPhoto(botToken, row.chatId, row.imageUrl, caption);
-        } else {
-          await sendTelegramMessage(botToken, row.chatId, caption);
-        }
-        telegram = true;
-      } catch {
-        telegram = false;
+        telegram = row.imageUrl
+          ? await sendTelegramPhoto(botToken, row.chatId, row.imageUrl, caption)
+          : await sendTelegramText(botToken, row.chatId, caption);
+      } catch (error) {
+        console.error("Telegram watering alert failed:", error);
       }
     }
 
@@ -147,8 +142,6 @@ export async function sendWateringAlerts(
       };
       const id = await createInAppNotification(
         connection,
-        supabaseUrl,
-        serviceRoleKey,
         row.userId,
         "watering",
         title,
@@ -181,8 +174,6 @@ export interface OfflineSendResult {
 export async function sendOfflineAlerts(
   connection: PoolClient,
   botToken: string,
-  supabaseUrl: string,
-  serviceRoleKey: string,
 ): Promise<OfflineSendResult> {
   const { rows } = await connection.queryObject<OfflineRow>(OFFLINE_QUERY, [
     OFFLINE_SLEEP_MULTIPLIER,
@@ -208,22 +199,36 @@ export async function sendOfflineAlerts(
     if (digest) digestItems.push(digest);
   }
 
-  const notified: OfflineAlertResult[] = [];
+  // Keyed by plant id, so two plants with the same name keep separate results.
+  const notifiedByPlantId = new Map<number, OfflineAlertResult>();
+  const findResult = (row: OfflineRow): OfflineAlertResult => {
+    const plantId = Number(row.plantId);
+    let result = notifiedByPlantId.get(plantId);
+    if (!result) {
+      result = { plant: row.plantName, telegram: false, browser: false };
+      notifiedByPlantId.set(plantId, result);
+    }
+    return result;
+  };
 
   for (const [chatId, plants] of byTelegramChat) {
-    const locale = resolveLocale(plants[0].locale);
+    const locale = getAccountLocale(plants[0].locale);
     const lines = plants.map((r) =>
       offlinePlantLine(locale, r.plantName, r.lastSeenAt, r.notificationTimezone)
     );
 
-    await sendTelegramMessage(botToken, chatId, offlineTelegramText(locale, lines));
-    for (const r of plants) {
-      notified.push({ plant: r.plantName, telegram: true, browser: false });
+    // One failed chat must not stop the other chats, the in-app notices or the email digest.
+    let telegram = false;
+    try {
+      telegram = await sendTelegramText(botToken, chatId, offlineTelegramText(locale, lines));
+    } catch (error) {
+      console.error("Telegram offline alert failed:", error);
     }
+    for (const r of plants) findResult(r).telegram = telegram;
   }
 
   for (const [userId, plants] of byUserId) {
-    const locale = resolveLocale(plants[0].locale);
+    const locale = getAccountLocale(plants[0].locale);
     const lines = plants.map((r) =>
       offlinePlantLine(locale, r.plantName, r.lastSeenAt, r.notificationTimezone)
     );
@@ -244,8 +249,6 @@ export async function sendOfflineAlerts(
 
     const id = await createInAppNotification(
       connection,
-      supabaseUrl,
-      serviceRoleKey,
       userId,
       "offline",
       title,
@@ -253,15 +256,8 @@ export async function sendOfflineAlerts(
       payload,
     );
 
-    for (const r of plants) {
-      const existing = notified.find((n) => n.plant === r.plantName);
-      if (existing) {
-        existing.browser = id !== null;
-      } else {
-        notified.push({ plant: r.plantName, telegram: false, browser: id !== null });
-      }
-    }
+    for (const r of plants) findResult(r).browser = id !== null;
   }
 
-  return { alerts: notified, digestItems };
+  return { alerts: [...notifiedByPlantId.values()], digestItems };
 }

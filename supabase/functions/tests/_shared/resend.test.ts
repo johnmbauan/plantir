@@ -1,7 +1,7 @@
 import { describe, it } from "jsr:@std/testing/bdd";
 import { assertEquals, assertRejects } from "jsr:@std/assert";
 import { assertSpyCall, assertSpyCalls, stub } from "jsr:@std/testing/mock";
-import { sendResendEmail } from "../../alert-notifier/resend.ts";
+import { sendResendEmail } from "../../_shared/resend.ts";
 import { json } from "../utils/supabase_env.ts";
 
 const EMAIL = {

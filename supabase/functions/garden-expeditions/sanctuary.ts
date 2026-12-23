@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { HttpError } from "../_shared/http.ts";
 import {
   EXPEDITION_DURATIONS,
   EXPEDITION_TEAM_SIZE,
@@ -46,17 +47,17 @@ export async function depart(
   durationKey: DurationKey,
   team: string[],
 ): Promise<{ expeditionId: string; status: string; instant: boolean }> {
-  if (team.length !== EXPEDITION_TEAM_SIZE) throw new Error("Team must have exactly three creatures");
+  if (team.length !== EXPEDITION_TEAM_SIZE) throw new HttpError(400, "Team must have exactly three creatures");
   const unique = new Set(team);
-  if (unique.size !== team.length) throw new Error("Team members must be unique");
+  if (unique.size !== team.length) throw new HttpError(400, "Team members must be unique");
 
   const destination = getDestination(destinationId);
-  if (!destination) throw new Error("Unknown destination");
-  if (!destination.durations.includes(durationKey)) throw new Error("Duration is not available for this route");
+  if (!destination) throw new HttpError(400, "Unknown destination");
+  if (!destination.durations.includes(durationKey)) throw new HttpError(400, "Duration is not available for this route");
 
   const unlocked = await unlockedKeys(admin, userId);
-  if (unlocked.length < destination.minCreatures) throw new Error("Destination is not available yet");
-  if (team.some((key) => !unlocked.includes(key))) throw new Error("Every team member must be unlocked");
+  if (unlocked.length < destination.minCreatures) throw new HttpError(400, "Destination is not available yet");
+  if (team.some((key) => !unlocked.includes(key))) throw new HttpError(400, "Every team member must be unlocked");
 
   const { data: open } = await admin
     .from("user_expeditions")
@@ -64,7 +65,7 @@ export async function depart(
     .eq("user_id", userId)
     .in("status", ["active", "ready"])
     .maybeSingle();
-  if (open) throw new Error("An expedition is already in progress");
+  if (open) throw new HttpError(409, "An expedition is already in progress");
 
   const now = new Date();
   const returnsAt = getExpeditionReturnTime(now, EXPEDITION_DURATIONS[durationKey].hours);
@@ -199,7 +200,7 @@ export async function cancelExpedition(admin: SupabaseClient, userId: string, ex
     .select("id")
     .maybeSingle();
   if (error) throw error;
-  if (!data) throw new Error("No active expedition to cancel");
+  if (!data) throw new HttpError(404, "No active expedition to cancel");
 }
 
 export async function welcomeExpedition(
@@ -214,7 +215,7 @@ export async function welcomeExpedition(
     .eq("user_id", userId)
     .maybeSingle();
   if (error) throw error;
-  if (!row || row.status !== "ready" || !row.outcome) throw new Error("Expedition is not ready to welcome");
+  if (!row || row.status !== "ready" || !row.outcome) throw new HttpError(409, "Expedition is not ready to welcome");
 
   const outcome = row.outcome as FrozenOutcome;
 

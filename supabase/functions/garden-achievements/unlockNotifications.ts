@@ -2,57 +2,8 @@
 // them over Supabase Realtime so the bell updates without a page refresh.
 
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { broadcastToUser } from "../_shared/realtimeBroadcast.ts";
 import type { AchievementDefinition } from "./achievementTypes.ts";
-
-let broadcastAuth: { supabaseUrl: string; serviceRoleKey: string } | null = null;
-
-/**
- * Stores the Supabase URL and service-role key needed to call the Realtime
- * broadcast API. Must be called once from the edge function entrypoint before
- * any achievement evaluation that may produce unlock notifications.
- */
-export function configureAchievementBroadcast(
-  supabaseUrl: string,
-  serviceRoleKey: string,
-): void {
-  broadcastAuth = { supabaseUrl, serviceRoleKey };
-}
-
-/**
- * Pushes a `notification_created` event to the user's private Realtime channel
- * so the bell updates live without a page refresh. Errors are logged but never
- * thrown — a failed broadcast does not roll back the DB write.
- */
-async function broadcastNotification(
-  userId: string,
-  notification: Record<string, unknown>,
-): Promise<void> {
-  if (!broadcastAuth) return;
-
-  try {
-    const res = await fetch(`${broadcastAuth.supabaseUrl}/realtime/v1/api/broadcast`, {
-      method: "POST",
-      headers: {
-        apikey: broadcastAuth.serviceRoleKey,
-        Authorization: `Bearer ${broadcastAuth.serviceRoleKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        messages: [{
-          topic: `user:${userId}`,
-          event: "notification_created",
-          payload: notification,
-          private: true,
-        }],
-      }),
-    });
-    if (!res.ok) {
-      console.error("Achievement notification broadcast error:", await res.text());
-    }
-  } catch (err) {
-    console.error("Achievement notification broadcast failed:", err);
-  }
-}
 
 /**
  * For each newly unlocked achievement, inserts a persistent inbox notification
@@ -113,7 +64,7 @@ export async function persistAndBroadcastUnlockNotifications(
     }
     if (!inserted) continue;
 
-    await broadcastNotification(userId, {
+    await broadcastToUser(userId, "notification_created", {
       id: inserted.id,
       type: inserted.type,
       title: inserted.title,

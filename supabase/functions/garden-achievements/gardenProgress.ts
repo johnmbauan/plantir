@@ -3,6 +3,7 @@
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { isClientEventKey } from "../_shared/domain/clientEvents.ts";
+import { HttpError } from "../_shared/http.ts";
 import type { GardenProgress } from "./achievementTypes.ts";
 
 /**
@@ -53,7 +54,7 @@ export async function writeClientEvent(
   eventKey: string,
 ): Promise<GardenProgress> {
   if (!isClientEventKey(eventKey)) {
-    throw new Error(`Event key not allowed: ${eventKey}`);
+    throw new HttpError(400, `Event key not allowed: ${eventKey}`);
   }
 
   const progress = await getOrInsertGardenProgress(admin, userId);

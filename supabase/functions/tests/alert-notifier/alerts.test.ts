@@ -1,14 +1,21 @@
-import { describe, it } from "jsr:@std/testing/bdd";
+import { afterAll, beforeAll, describe, it } from "jsr:@std/testing/bdd";
 import { assertEquals } from "jsr:@std/assert";
 import { assertSpyCall, assertSpyCalls, stub } from "jsr:@std/testing/mock";
 import { sendOfflineAlerts, sendWateringAlerts } from "../../alert-notifier/alerts.ts";
 import type { OfflineRow, WateringRow } from "../../alert-notifier/types.ts";
 import { OFFLINE_SLEEP_MULTIPLIER } from "../../_shared/domain/plantHealth.ts";
-import { json, routedFetch } from "../utils/supabase_env.ts";
+import { json, routedFetch, stubEnv } from "../utils/supabase_env.ts";
 
 const BOT_TOKEN = "test-bot-token";
 const SUPABASE_URL = "https://test.supabase.co";
 const SERVICE_KEY = "test-service-key";
+
+// The realtime broadcast reads the project URL and service role key from the environment.
+let restoreEnv: () => void;
+beforeAll(() => {
+  restoreEnv = stubEnv({ SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY: SERVICE_KEY });
+});
+afterAll(() => restoreEnv());
 
 // ---------------------------------------------------------------------------
 // Mock PoolClient
@@ -81,7 +88,7 @@ describe("sendWateringAlerts", () => {
     it("returns an empty array when the query returns no rows", async () => {
       const client = makeClient([{ rows: [] }]);
       assertEquals(
-        (await sendWateringAlerts(client as any, BOT_TOKEN, SUPABASE_URL, SERVICE_KEY)).alerts,
+        (await sendWateringAlerts(client as any, BOT_TOKEN)).alerts,
         [],
       );
     });
@@ -101,7 +108,7 @@ describe("sendWateringAlerts", () => {
         { rows: [] },
       ]);
       using fetchStub = stub(globalThis, "fetch", async () => json({ ok: true }));
-      const result = (await sendWateringAlerts(client as any, BOT_TOKEN, SUPABASE_URL, SERVICE_KEY)).alerts;
+      const result = (await sendWateringAlerts(client as any, BOT_TOKEN)).alerts;
       assertEquals(result, []);
       assertSpyCalls(fetchStub, 0);
     });
@@ -114,7 +121,7 @@ describe("sendWateringAlerts", () => {
         { rows: [] },
       ]);
       using fetchStub = stub(globalThis, "fetch", async () => json({ ok: true }));
-      const result = (await sendWateringAlerts(client as any, BOT_TOKEN, SUPABASE_URL, SERVICE_KEY)).alerts;
+      const result = (await sendWateringAlerts(client as any, BOT_TOKEN)).alerts;
       assertEquals(result, []);
       assertSpyCalls(fetchStub, 0);
     });
@@ -125,7 +132,7 @@ describe("sendWateringAlerts", () => {
         { rows: [] },
       ]);
       using _fetchStub = stub(globalThis, "fetch", async () => json({ ok: true }));
-      const result = (await sendWateringAlerts(client as any, BOT_TOKEN, SUPABASE_URL, SERVICE_KEY)).alerts;
+      const result = (await sendWateringAlerts(client as any, BOT_TOKEN)).alerts;
       assertEquals(result.length, 1);
     });
   });
@@ -137,7 +144,7 @@ describe("sendWateringAlerts", () => {
         { rows: [] },                  // nothing snoozed
       ]);
       using fetchStub = stub(globalThis, "fetch", async () => json({ ok: true }));
-      const result = (await sendWateringAlerts(client as any, BOT_TOKEN, SUPABASE_URL, SERVICE_KEY)).alerts;
+      const result = (await sendWateringAlerts(client as any, BOT_TOKEN)).alerts;
       assertSpyCalls(fetchStub, 1);
       assertSpyCall(fetchStub, 0, {
         args: [
@@ -158,7 +165,7 @@ describe("sendWateringAlerts", () => {
         { rows: [] },
       ]);
       using fetchStub = stub(globalThis, "fetch", async () => json({ ok: true }));
-      await sendWateringAlerts(client as any, BOT_TOKEN, SUPABASE_URL, SERVICE_KEY);
+      await sendWateringAlerts(client as any, BOT_TOKEN);
       assertSpyCall(fetchStub, 0, {
         args: [
           `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`,
@@ -180,7 +187,7 @@ describe("sendWateringAlerts", () => {
         { rows: [] }, // nothing snoozed
       ]);
       using fetchStub = stub(globalThis, "fetch", async () => json({ ok: true }));
-      const result = (await sendWateringAlerts(client as any, BOT_TOKEN, SUPABASE_URL, SERVICE_KEY)).alerts;
+      const result = (await sendWateringAlerts(client as any, BOT_TOKEN)).alerts;
       assertSpyCalls(fetchStub, 1);
       assertSpyCall(fetchStub, 0, {
         args: [
@@ -207,7 +214,18 @@ describe("sendWateringAlerts", () => {
       using _fetch = stub(globalThis, "fetch", async () => {
         throw new Error("Network failure");
       });
-      const result = (await sendWateringAlerts(client as any, BOT_TOKEN, SUPABASE_URL, SERVICE_KEY)).alerts;
+      const result = (await sendWateringAlerts(client as any, BOT_TOKEN)).alerts;
+      assertEquals(result[0].telegram, false);
+    });
+
+    it("marks telegram=false when Telegram refuses the message", async () => {
+      const client = makeClient([
+        { rows: [makeWateringRow()] },
+        { rows: [] },
+      ]);
+      using _fetch = stub(globalThis, "fetch", async () => json({ ok: false, description: "chat not found" }));
+      using _error = stub(console, "error", () => {});
+      const result = (await sendWateringAlerts(client as any, BOT_TOKEN)).alerts;
       assertEquals(result[0].telegram, false);
     });
 
@@ -217,7 +235,7 @@ describe("sendWateringAlerts", () => {
         { rows: [] }, // nothing snoozed
       ]);
       using fetchStub = stub(globalThis, "fetch", async () => json({ ok: true }));
-      const result = (await sendWateringAlerts(client as any, BOT_TOKEN, SUPABASE_URL, SERVICE_KEY)).alerts;
+      const result = (await sendWateringAlerts(client as any, BOT_TOKEN)).alerts;
       assertSpyCalls(fetchStub, 0);
       assertEquals(result[0].telegram, false);
     });
@@ -234,7 +252,7 @@ describe("sendWateringAlerts", () => {
       using _fetch = stub(globalThis, "fetch", routedFetch({
         "realtime": () => new Response(null, { status: 200 }),
       }));
-      const result = (await sendWateringAlerts(client as any, BOT_TOKEN, SUPABASE_URL, SERVICE_KEY)).alerts;
+      const result = (await sendWateringAlerts(client as any, BOT_TOKEN)).alerts;
       assertEquals(result[0].browser, true);
     });
 
@@ -246,7 +264,7 @@ describe("sendWateringAlerts", () => {
       using _fetch = stub(globalThis, "fetch", routedFetch({
         "sendMessage": () => json({ ok: true }),
       }));
-      const result = (await sendWateringAlerts(client as any, BOT_TOKEN, SUPABASE_URL, SERVICE_KEY)).alerts;
+      const result = (await sendWateringAlerts(client as any, BOT_TOKEN)).alerts;
       assertEquals(result[0].browser, false);
     });
   });
@@ -257,7 +275,7 @@ describe("sendWateringAlerts", () => {
         { rows: [makeWateringRow()] },
         { rows: [{ userId: "user-1", plantId: 1 }] }, // plant 1 snoozed
       ]);
-      const result = (await sendWateringAlerts(client as any, BOT_TOKEN, SUPABASE_URL, SERVICE_KEY)).alerts;
+      const result = (await sendWateringAlerts(client as any, BOT_TOKEN)).alerts;
       assertEquals(result.length, 0);
     });
 
@@ -269,7 +287,7 @@ describe("sendWateringAlerts", () => {
       using _fetch = stub(globalThis, "fetch", routedFetch({
         "sendMessage": () => json({ ok: true }),
       }));
-      const result = (await sendWateringAlerts(client as any, BOT_TOKEN, SUPABASE_URL, SERVICE_KEY)).alerts;
+      const result = (await sendWateringAlerts(client as any, BOT_TOKEN)).alerts;
       assertEquals(result.length, 1);
     });
   });
@@ -284,7 +302,7 @@ describe("sendWateringAlerts", () => {
         "open-meteo.com": () => json({ daily: { weather_code: [51, 0] } }),
         "sendMessage": () => json({ ok: true }),
       }));
-      const result = (await sendWateringAlerts(client as any, BOT_TOKEN, SUPABASE_URL, SERVICE_KEY)).alerts;
+      const result = (await sendWateringAlerts(client as any, BOT_TOKEN)).alerts;
       assertEquals(result[0].rainNote, true);
     });
 
@@ -297,7 +315,7 @@ describe("sendWateringAlerts", () => {
         "open-meteo.com": () => json({ daily: { weather_code: [0, 1] } }),
         "sendMessage": () => json({ ok: true }),
       }));
-      const result = (await sendWateringAlerts(client as any, BOT_TOKEN, SUPABASE_URL, SERVICE_KEY)).alerts;
+      const result = (await sendWateringAlerts(client as any, BOT_TOKEN)).alerts;
       assertEquals(result[0].rainNote, false);
     });
 
@@ -309,7 +327,7 @@ describe("sendWateringAlerts", () => {
       using _fetch = stub(globalThis, "fetch", routedFetch({
         "sendMessage": () => json({ ok: true }),
       }));
-      const result = (await sendWateringAlerts(client as any, BOT_TOKEN, SUPABASE_URL, SERVICE_KEY)).alerts;
+      const result = (await sendWateringAlerts(client as any, BOT_TOKEN)).alerts;
       assertEquals(result[0].rainNote, false);
     });
   });
@@ -323,7 +341,7 @@ describe("sendWateringAlerts", () => {
       using _fetch = stub(globalThis, "fetch", routedFetch({
         "sendMessage": () => json({ ok: true }),
       }));
-      const [alert] = (await sendWateringAlerts(client as any, BOT_TOKEN, SUPABASE_URL, SERVICE_KEY)).alerts;
+      const [alert] = (await sendWateringAlerts(client as any, BOT_TOKEN)).alerts;
       assertEquals(alert.plant, "Rose");
       assertEquals(alert.humidity, 15);
     });
@@ -344,7 +362,7 @@ describe("sendOfflineAlerts", () => {
       },
       release: () => {},
     };
-    await sendOfflineAlerts(client as any, BOT_TOKEN, SUPABASE_URL, SERVICE_KEY);
+    await sendOfflineAlerts(client as any, BOT_TOKEN);
     assertEquals(queryArgs[0], [OFFLINE_SLEEP_MULTIPLIER]);
   });
 
@@ -352,7 +370,7 @@ describe("sendOfflineAlerts", () => {
     it("returns an empty array when the query returns no rows", async () => {
       const client = makeClient([{ rows: [] }]);
       assertEquals(
-        (await sendOfflineAlerts(client as any, BOT_TOKEN, SUPABASE_URL, SERVICE_KEY)).alerts,
+        (await sendOfflineAlerts(client as any, BOT_TOKEN)).alerts,
         [],
       );
     });
@@ -362,7 +380,7 @@ describe("sendOfflineAlerts", () => {
     it("sends one message for a single offline plant", async () => {
       const client = makeClient([{ rows: [makeOfflineRow()] }]);
       using fetchStub = stub(globalThis, "fetch", async () => json({ ok: true }));
-      const result = (await sendOfflineAlerts(client as any, BOT_TOKEN, SUPABASE_URL, SERVICE_KEY)).alerts;
+      const result = (await sendOfflineAlerts(client as any, BOT_TOKEN)).alerts;
       assertSpyCalls(fetchStub, 1);
       assertEquals(result[0].telegram, true);
       assertEquals(result[0].browser, false);
@@ -376,8 +394,47 @@ describe("sendOfflineAlerts", () => {
         ],
       }]);
       using fetchStub = stub(globalThis, "fetch", async () => json({ ok: true }));
-      const result = (await sendOfflineAlerts(client as any, BOT_TOKEN, SUPABASE_URL, SERVICE_KEY)).alerts;
+      const result = (await sendOfflineAlerts(client as any, BOT_TOKEN)).alerts;
       assertSpyCalls(fetchStub, 1);
+      assertEquals(result.length, 2);
+    });
+
+    it("keeps sending to other chats and building the digest when one chat fails", async () => {
+      const client = makeClient([{
+        rows: [
+          makeOfflineRow({ plantId: 1, chatId: "chat-A", emailEnabled: true, email: "a@example.com" }),
+          makeOfflineRow({ plantId: 2, chatId: "chat-B", emailEnabled: true, email: "b@example.com" }),
+        ],
+      }]);
+      let call = 0;
+      using _fetch = stub(globalThis, "fetch", async () => {
+        call++;
+        if (call === 1) throw new Error("Network failure");
+        return json({ ok: true });
+      });
+      using _error = stub(console, "error", () => {});
+      const { alerts, digestItems } = await sendOfflineAlerts(client as any, BOT_TOKEN);
+      assertEquals(alerts.map((alert) => alert.telegram), [false, true]);
+      assertEquals(digestItems.length, 2);
+    });
+
+    it("marks telegram=false when Telegram refuses the digest", async () => {
+      const client = makeClient([{ rows: [makeOfflineRow()] }]);
+      using _fetch = stub(globalThis, "fetch", async () => json({ ok: false, description: "Forbidden" }));
+      using _error = stub(console, "error", () => {});
+      const result = (await sendOfflineAlerts(client as any, BOT_TOKEN)).alerts;
+      assertEquals(result[0].telegram, false);
+    });
+
+    it("keeps separate results for two plants with the same name", async () => {
+      const client = makeClient([{
+        rows: [
+          makeOfflineRow({ plantId: 1, plantName: "Basil" }),
+          makeOfflineRow({ plantId: 2, plantName: "Basil" }),
+        ],
+      }]);
+      using _fetch = stub(globalThis, "fetch", async () => json({ ok: true }));
+      const result = (await sendOfflineAlerts(client as any, BOT_TOKEN)).alerts;
       assertEquals(result.length, 2);
     });
 
@@ -389,14 +446,14 @@ describe("sendOfflineAlerts", () => {
         ],
       }]);
       using fetchStub = stub(globalThis, "fetch", async () => json({ ok: true }));
-      await sendOfflineAlerts(client as any, BOT_TOKEN, SUPABASE_URL, SERVICE_KEY);
+      await sendOfflineAlerts(client as any, BOT_TOKEN);
       assertSpyCalls(fetchStub, 2);
     });
 
     it("sends the full offline message with 'never seen' when lastSeenAt is null", async () => {
       const client = makeClient([{ rows: [makeOfflineRow({ lastSeenAt: null })] }]);
       using fetchStub = stub(globalThis, "fetch", async () => json({ ok: true }));
-      await sendOfflineAlerts(client as any, BOT_TOKEN, SUPABASE_URL, SERVICE_KEY);
+      await sendOfflineAlerts(client as any, BOT_TOKEN);
       assertSpyCall(fetchStub, 0, {
         args: [
           `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`,
@@ -415,7 +472,7 @@ describe("sendOfflineAlerts", () => {
     it("sends Italian copy when the user's locale is it", async () => {
       const client = makeClient([{ rows: [makeOfflineRow({ locale: "it", lastSeenAt: null })] }]);
       using fetchStub = stub(globalThis, "fetch", async () => json({ ok: true }));
-      await sendOfflineAlerts(client as any, BOT_TOKEN, SUPABASE_URL, SERVICE_KEY);
+      await sendOfflineAlerts(client as any, BOT_TOKEN);
       assertSpyCall(fetchStub, 0, {
         args: [
           `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`,
@@ -442,7 +499,7 @@ describe("sendOfflineAlerts", () => {
       using _fetch = stub(globalThis, "fetch", routedFetch({
         "realtime": () => new Response(null, { status: 200 }),
       }));
-      const result = (await sendOfflineAlerts(client as any, BOT_TOKEN, SUPABASE_URL, SERVICE_KEY)).alerts;
+      const result = (await sendOfflineAlerts(client as any, BOT_TOKEN)).alerts;
       assertEquals(result[0].browser, true);
     });
 
@@ -460,7 +517,7 @@ describe("sendOfflineAlerts", () => {
       using _fetch = stub(globalThis, "fetch", routedFetch({
         "realtime": () => new Response(null, { status: 200 }),
       }));
-      const result = (await sendOfflineAlerts(client as any, BOT_TOKEN, SUPABASE_URL, SERVICE_KEY)).alerts;
+      const result = (await sendOfflineAlerts(client as any, BOT_TOKEN)).alerts;
       assertEquals(result.length, 2);
       assertEquals(result.every((r) => r.browser), true);
     });
@@ -477,7 +534,7 @@ describe("sendOfflineAlerts", () => {
         "sendMessage": () => json({ ok: true }),
         "realtime": () => new Response(null, { status: 200 }),
       }));
-      const result = (await sendOfflineAlerts(client as any, BOT_TOKEN, SUPABASE_URL, SERVICE_KEY)).alerts;
+      const result = (await sendOfflineAlerts(client as any, BOT_TOKEN)).alerts;
       assertEquals(result[0].telegram, true);
       assertEquals(result[0].browser, true);
     });
@@ -489,7 +546,7 @@ describe("sendOfflineAlerts", () => {
         { rows: [makeWateringRow({ chatId: "", emailEnabled: true, email: "a@b.com" })] },
         { rows: [] },
       ]);
-      const result = await sendWateringAlerts(client as any, BOT_TOKEN, SUPABASE_URL, SERVICE_KEY);
+      const result = await sendWateringAlerts(client as any, BOT_TOKEN);
       assertEquals(result.digestItems, [
         {
           userId: "user-1",
@@ -508,7 +565,7 @@ describe("sendOfflineAlerts", () => {
         { rows: [makeWateringRow({ chatId: "" })] },
         { rows: [] },
       ]);
-      const result = await sendWateringAlerts(client as any, BOT_TOKEN, SUPABASE_URL, SERVICE_KEY);
+      const result = await sendWateringAlerts(client as any, BOT_TOKEN);
       assertEquals(result.digestItems, []);
     });
 
@@ -516,7 +573,7 @@ describe("sendOfflineAlerts", () => {
       const client = makeClient([
         { rows: [makeOfflineRow({ chatId: "", emailEnabled: true, email: "a@b.com" })] },
       ]);
-      const result = await sendOfflineAlerts(client as any, BOT_TOKEN, SUPABASE_URL, SERVICE_KEY);
+      const result = await sendOfflineAlerts(client as any, BOT_TOKEN);
       assertEquals(result.digestItems, [
         {
           userId: "user-1",
@@ -531,7 +588,7 @@ describe("sendOfflineAlerts", () => {
 
     it("omits offline digest items when email is disabled", async () => {
       const client = makeClient([{ rows: [makeOfflineRow({ chatId: "" })] }]);
-      const result = await sendOfflineAlerts(client as any, BOT_TOKEN, SUPABASE_URL, SERVICE_KEY);
+      const result = await sendOfflineAlerts(client as any, BOT_TOKEN);
       assertEquals(result.digestItems, []);
     });
   });

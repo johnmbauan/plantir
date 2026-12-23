@@ -7,8 +7,6 @@ import { computeEligibleBadgeKeys, checkAllMonitoredPlantsHealthy } from "./badg
 import { getOrInsertGardenProgress, writeClientEvent, writeDashboardVisit } from "./gardenProgress.ts";
 import { persistAndBroadcastUnlockNotifications } from "./unlockNotifications.ts";
 
-export { configureAchievementBroadcast } from "./unlockNotifications.ts";
-
 /**
  * Core evaluation entry point. Computes which badges the user now qualifies for,
  * diffs against already-earned rows, inserts only the new ones, and returns

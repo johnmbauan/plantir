@@ -7,29 +7,14 @@
 // registration of a serial number already owned by a different user is rejected
 // and recorded on the token so the web app wizard can surface a clear error.
 
-import { Pool } from "https://deno.land/x/postgres@v0.19.3/mod.ts";
-import type { PoolClient } from "https://deno.land/x/postgres@v0.19.3/mod.ts";
+import type { PoolClient } from "postgres";
 import { DEFAULT_HUMIDITY_CONFIG } from "../_shared/domain/deviceDefaults.ts";
+import { buildErrorResponse, HttpError, jsonResponse, readJsonBody, readRequiredEnv } from "../_shared/http.ts";
+import { withDatabaseConnection } from "../_shared/postgres.ts";
 
 interface RegisterDeviceRequest {
   token?: string;
   serialNumber?: string;
-}
-
-class RegisterDeviceError extends Error {
-  status: number;
-
-  constructor(status: number, message: string) {
-    super(message);
-    this.status = status;
-  }
-}
-
-function jsonResponse(body: unknown, status = 200): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { "Content-Type": "application/json" },
-  });
 }
 
 async function registerDevice(
@@ -55,13 +40,13 @@ async function registerDevice(
 
     const pairing = tokenResult.rows[0];
     if (!pairing) {
-      throw new RegisterDeviceError(400, "Invalid pairing token");
+      throw new HttpError(400, "Invalid pairing token");
     }
     if (pairing.used_at) {
-      throw new RegisterDeviceError(400, "Pairing token already used");
+      throw new HttpError(400, "Pairing token already used");
     }
     if (pairing.expires_at.getTime() <= Date.now()) {
-      throw new RegisterDeviceError(400, "Pairing token expired");
+      throw new HttpError(400, "Pairing token expired");
     }
 
     // Check for an existing device with this serial number.
@@ -103,7 +88,7 @@ async function registerDevice(
       `;
 
       await client.queryObject("COMMIT");
-      throw new RegisterDeviceError(409, "Device serial number already registered");
+      throw new HttpError(409, "Device serial number already registered");
     }
 
     // Happy path: new device.
@@ -114,7 +99,7 @@ async function registerDevice(
     `;
     const deviceId = Number(deviceResult.rows[0]?.id);
     if (!deviceId) {
-      throw new RegisterDeviceError(500, "Failed to create device");
+      throw new HttpError(500, "Failed to create device");
     }
 
     await client.queryObject`
@@ -158,53 +143,24 @@ async function registerDevice(
 }
 
 Deno.serve(async (req) => {
-  if (req.method !== "POST") {
-    return jsonResponse({ error: "Method not allowed" }, 405);
-  }
-
-  const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
-  const databaseUrl = Deno.env.get("SUPABASE_DB_URL");
-
-  if (!anonKey || !databaseUrl) {
-    return jsonResponse({ error: "Missing environment variables" }, 500);
-  }
-
-  const apiKey = req.headers.get("apikey");
-  if (apiKey !== anonKey) {
-    return jsonResponse({ error: "Unauthorized" }, 401);
-  }
-
-  let body: RegisterDeviceRequest;
-  try {
-    body = await req.json();
-  } catch {
-    return jsonResponse({ error: "Invalid JSON body" }, 400);
-  }
-
-  const token = body.token?.trim();
-  const serialNumber = body.serialNumber?.trim();
-  if (!token || !serialNumber) {
-    return jsonResponse({ error: "token and serialNumber are required" }, 400);
-  }
-
-  const pool = new Pool(databaseUrl, 3, true);
+  if (req.method !== "POST") return jsonResponse({ error: "Method not allowed" }, {}, 405);
 
   try {
-    const connection = await pool.connect();
-    try {
-      const result = await registerDevice(connection, token, serialNumber);
-      return jsonResponse(result);
-    } catch (error) {
-      if (error instanceof RegisterDeviceError) {
-        return jsonResponse({ error: error.message }, error.status);
-      }
-      const message = error instanceof Error ? error.message : String(error);
-      console.error("register-device error:", message);
-      return jsonResponse({ error: message }, 500);
-    } finally {
-      connection.release();
-    }
-  } finally {
-    await pool.end();
+    const anonKey = readRequiredEnv("SUPABASE_ANON_KEY");
+    const databaseUrl = readRequiredEnv("SUPABASE_DB_URL");
+    if (req.headers.get("apikey") !== anonKey) throw new HttpError(401, "Unauthorized");
+
+    const body = await readJsonBody<RegisterDeviceRequest>(req);
+    const token = body.token?.trim();
+    const serialNumber = body.serialNumber?.trim();
+    if (!token || !serialNumber) throw new HttpError(400, "token and serialNumber are required");
+
+    const result = await withDatabaseConnection(
+      databaseUrl,
+      (connection) => registerDevice(connection, token, serialNumber),
+    );
+    return jsonResponse(result);
+  } catch (error) {
+    return buildErrorResponse(error, "register-device");
   }
 });

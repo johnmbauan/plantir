@@ -1,8 +1,8 @@
-import type { PoolClient } from "https://deno.land/x/postgres@v0.19.3/mod.ts";
+import type { PoolClient } from "postgres";
 import type { OfflineDigestItem, WateringDigestItem } from "./types.ts";
-import { resolveLocale } from "./i18n.ts";
+import { getAccountLocale } from "../_shared/locale.ts";
 import { buildDigestEmail } from "./emailTemplate.ts";
-import { sendResendEmail } from "./resend.ts";
+import { sendResendEmail } from "../_shared/resend.ts";
 
 export interface EmailDigestResult {
   sent: number;
@@ -109,7 +109,7 @@ export async function sendEmailDigests(
       continue;
     }
 
-    const locale = resolveLocale(user.locale);
+    const locale = getAccountLocale(user.locale);
     const { subject, html, text } = buildDigestEmail({
       locale,
       timezone: user.timezone,

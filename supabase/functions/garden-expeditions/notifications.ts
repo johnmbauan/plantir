@@ -1,35 +1,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-
-let broadcastAuth: { supabaseUrl: string; serviceRoleKey: string } | null = null;
-
-export function configureExpeditionBroadcast(supabaseUrl: string, serviceRoleKey: string): void {
-  broadcastAuth = { supabaseUrl, serviceRoleKey };
-}
-
-async function broadcastNotification(userId: string, notification: Record<string, unknown>): Promise<void> {
-  if (!broadcastAuth) return;
-  try {
-    const res = await fetch(`${broadcastAuth.supabaseUrl}/realtime/v1/api/broadcast`, {
-      method: "POST",
-      headers: {
-        apikey: broadcastAuth.serviceRoleKey,
-        Authorization: `Bearer ${broadcastAuth.serviceRoleKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        messages: [{
-          topic: `user:${userId}`,
-          event: "notification_created",
-          payload: notification,
-          private: true,
-        }],
-      }),
-    });
-    if (!res.ok) console.error("Expedition notification broadcast error:", await res.text());
-  } catch (err) {
-    console.error("Expedition notification broadcast failed:", err);
-  }
-}
+import { getAccountLocale } from "../_shared/locale.ts";
+import { broadcastToUser } from "../_shared/realtimeBroadcast.ts";
+import { sendResendEmail } from "../_shared/resend.ts";
+import { sendTelegramText } from "../_shared/telegramBot.ts";
 
 export async function persistReturnNotification(
   admin: SupabaseClient,
@@ -56,7 +29,7 @@ export async function persistReturnNotification(
     console.error("Failed to insert expedition return notification:", error.message);
     return;
   }
-  if (data) await broadcastNotification(userId, data);
+  if (data) await broadcastToUser(userId, "notification_created", data);
 }
 
 export async function persistBondLevelNotification(
@@ -81,46 +54,32 @@ export async function persistBondLevelNotification(
     console.error("Failed to insert bond notification:", error.message);
     return;
   }
-  if (data) await broadcastNotification(userId, data);
+  if (data) await broadcastToUser(userId, "notification_created", data);
 }
 
-async function sendTelegram(chatId: string, text: string): Promise<void> {
-  const token = Deno.env.get("TELEGRAM_BOT_TOKEN");
-  if (!token) return;
-  const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ chat_id: chatId, text }),
-  });
-  if (!res.ok) console.error("Telegram expedition message failed:", await res.text());
-}
+/** Holds the "explorers returned" notice in one language. */
+const RETURN_NOTICE_TEXTS = {
+  en: { subject: "Explorers returned", body: "Your explorers returned with something unusual." },
+  it: { subject: "Tornati dalla missione", body: "Sono tornati e hanno portato qualcosa di curioso." },
+};
 
-async function sendEmail(to: string, locale: string): Promise<void> {
+/** Sends the notice by email when Resend is set up, and logs a refusal instead of throwing. */
+async function sendReturnNoticeEmail(to: string, subject: string, body: string): Promise<void> {
   const apiKey = Deno.env.get("RESEND_API_KEY");
-  const from = Deno.env.get("RESEND_FROM_EMAIL");
+  const from = Deno.env.get("RESEND_FROM");
   if (!apiKey || !from) return;
-  const italian = locale.startsWith("it");
-  const subject = italian ? "Tornati dalla missione" : "Explorers returned";
-  const body = italian
-    ? "Sono tornati e hanno portato qualcosa di curioso."
-    : "Your explorers returned with something unusual.";
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      from,
-      to: [to],
-      subject,
-      text: body,
-      html: `<p>${body}</p>`,
-    }),
-  });
-  if (!res.ok) console.error("Resend expedition email failed:", await res.text());
+  try {
+    await sendResendEmail(apiKey, { from, to, subject, text: body, html: `<p>${body}</p>` });
+  } catch (error) {
+    console.error("Resend expedition email failed:", error instanceof Error ? error.message : error);
+  }
 }
 
+/**
+ * Tells the user outside the app that their explorers returned: on Telegram when a chat is
+ * linked, and by email when they turned email notifications on. Users who turned expedition
+ * notifications off get nothing.
+ */
 export async function sendExternalReturnNotice(
   admin: SupabaseClient,
   userId: string,
@@ -133,18 +92,15 @@ export async function sendExternalReturnNotice(
 
   if (!settings?.expedition_notifications_enabled) return;
 
-  const italian = String(settings.locale ?? "en").startsWith("it");
-  const text = italian
-    ? "Sono tornati e hanno portato qualcosa di curioso."
-    : "Your explorers returned with something unusual.";
-
-  if (settings.telegram_chat_id) {
-    await sendTelegram(String(settings.telegram_chat_id), text);
+  const texts = RETURN_NOTICE_TEXTS[getAccountLocale(settings.locale)];
+  const botToken = Deno.env.get("TELEGRAM_BOT_TOKEN");
+  if (settings.telegram_chat_id && botToken) {
+    await sendTelegramText(botToken, String(settings.telegram_chat_id), texts.body);
   }
 
   const { data: user } = await admin.auth.admin.getUserById(userId);
   const email = user.user?.email;
   if (email && settings.email_notifications_enabled) {
-    await sendEmail(email, String(settings.locale ?? "en"));
+    await sendReturnNoticeEmail(email, texts.subject, texts.body);
   }
 }

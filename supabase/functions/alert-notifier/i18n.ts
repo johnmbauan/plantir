@@ -1,10 +1,6 @@
-export type Locale = "it" | "en";
+import type { AccountLocale } from "../_shared/locale.ts";
 
-export function resolveLocale(value: string | null | undefined): Locale {
-  return value === "en" ? "en" : "it";
-}
-
-const BCP47: Record<Locale, string> = { it: "it-IT", en: "en-US" };
+const BCP47: Record<AccountLocale, string> = { it: "it-IT", en: "en-US" };
 
 const STRINGS = {
   en: {
@@ -67,7 +63,7 @@ function fill(template: string, vars: Record<string, string | number>): string {
 }
 
 export function alertText(
-  locale: Locale,
+  locale: AccountLocale,
   key: AlertKey,
   vars: Record<string, string | number> = {},
 ): string {
@@ -75,7 +71,7 @@ export function alertText(
 }
 
 export function formatLastSeen(
-  locale: Locale,
+  locale: AccountLocale,
   lastSeenAt: string | null,
   timeZone: string,
 ): string {
@@ -85,7 +81,7 @@ export function formatLastSeen(
 }
 
 export function wateringTelegramCaption(
-  locale: Locale,
+  locale: AccountLocale,
   plantName: string,
   humidity: number,
   rainNote: string,
@@ -95,7 +91,7 @@ export function wateringTelegramCaption(
 }
 
 export function wateringInAppCopy(
-  locale: Locale,
+  locale: AccountLocale,
   plantName: string,
   humidity: number,
   rainNote: string,
@@ -109,7 +105,7 @@ export function wateringInAppCopy(
 }
 
 export function offlinePlantLine(
-  locale: Locale,
+  locale: AccountLocale,
   plantName: string,
   lastSeenAt: string | null,
   timeZone: string,
@@ -120,12 +116,12 @@ export function offlinePlantLine(
   });
 }
 
-export function offlineTelegramText(locale: Locale, lines: string[]): string {
+export function offlineTelegramText(locale: AccountLocale, lines: string[]): string {
   return `${alertText(locale, "offlineTelegramIntro")}\n\n${lines.join("\n")}`;
 }
 
 export function offlineInAppCopy(
-  locale: Locale,
+  locale: AccountLocale,
   plantNames: string[],
   lines: string[],
 ): { title: string; body: string } {
@@ -139,7 +135,7 @@ export function offlineInAppCopy(
 }
 
 export function emailSubject(
-  locale: Locale,
+  locale: AccountLocale,
   wateringNames: string[],
   offlineNames: string[],
 ): string {

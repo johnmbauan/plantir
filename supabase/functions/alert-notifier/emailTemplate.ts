@@ -1,4 +1,4 @@
-import type { Locale } from "./i18n.ts";
+import type { AccountLocale } from "../_shared/locale.ts";
 import {
   alertText,
   emailSubject,
@@ -17,7 +17,7 @@ export interface EmailOfflinePlant {
 }
 
 export interface DigestEmailInput {
-  locale: Locale;
+  locale: AccountLocale;
   timezone: string;
   appOrigin: string;
   watering: EmailWateringPlant[];
@@ -32,11 +32,11 @@ function escapeHtml(value: string): string {
     .replace(/"/g, "&quot;");
 }
 
-function itemSep(locale: Locale): string {
+function itemSep(locale: AccountLocale): string {
   return locale === "it" ? ": " : " — ";
 }
 
-function wateringLine(locale: Locale, plant: EmailWateringPlant): string {
+function wateringLine(locale: AccountLocale, plant: EmailWateringPlant): string {
   const humidity = alertText(locale, "wateringBody", { humidity: plant.humidity });
   if (!plant.rainNote) return humidity;
   return locale === "it" ? `${humidity}. ${plant.rainNote}` : `${humidity} — ${plant.rainNote}`;

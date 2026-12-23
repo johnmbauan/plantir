@@ -1,5 +1,12 @@
-import { createClient } from "@supabase/supabase-js";
-import { jsonResponse, optionsResponse } from "../_shared/http.ts";
+import { findSignedInCaller } from "../_shared/auth.ts";
+import {
+  buildErrorResponse,
+  HttpError,
+  jsonResponse,
+  optionsResponse,
+  readJsonBody,
+  readRequiredEnv,
+} from "../_shared/http.ts";
 import {
   fetchOpenPlantbookJson,
   OPEN_PLANTBOOK_BASE_URL,
@@ -106,59 +113,33 @@ Deno.serve(async (req) => {
     return jsonResponse({ error: "Method not allowed" }, CORS_ORIGIN_HEADERS, 405);
   }
 
-  const supabaseUrl = Deno.env.get("SUPABASE_URL");
-  const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
-  if (!supabaseUrl || !anonKey) {
-    return jsonResponse({ error: "Missing Supabase environment variables" }, CORS_ORIGIN_HEADERS, 500);
-  }
-
-  const authHeader = req.headers.get("Authorization");
-  if (!authHeader) {
-    return jsonResponse({ error: "Unauthorized" }, CORS_ORIGIN_HEADERS, 401);
-  }
-
-  const userClient = createClient(supabaseUrl, anonKey, {
-    global: { headers: { Authorization: authHeader } },
-  });
-  const { data: { user }, error: userError } = await userClient.auth.getUser();
-  if (userError || !user) {
-    return jsonResponse({ error: "Unauthorized" }, CORS_ORIGIN_HEADERS, 401);
-  }
-
-  const url = new URL(req.url);
   let rawSearch = "";
-  let rawLimit: string | number | null = null;
+  let limit: number;
+  let openPlantbookApiKey: string;
+  try {
+    await findSignedInCaller(req);
 
-  if (req.method === "GET") {
-    rawSearch = (url.searchParams.get("q") ?? "").trim();
-    rawLimit = url.searchParams.get("limit");
-  } else {
-    try {
-      const body = await req.json() as { q?: string; limit?: number | string };
+    let rawLimit: string | number | null = null;
+    if (req.method === "GET") {
+      const url = new URL(req.url);
+      rawSearch = (url.searchParams.get("q") ?? "").trim();
+      rawLimit = url.searchParams.get("limit");
+    } else {
+      const body = await readJsonBody<{ q?: string; limit?: number | string }>(req);
       rawSearch = typeof body.q === "string" ? body.q.trim() : "";
       rawLimit = body.limit ?? null;
-    } catch {
-      return jsonResponse({ error: "Invalid JSON body" }, CORS_ORIGIN_HEADERS, 400);
     }
-  }
+    limit = Math.min(MAX_LIMIT, Math.max(1, Number(rawLimit ?? "8") || 8));
 
-  const limit = Math.min(MAX_LIMIT, Math.max(1, Number(rawLimit ?? "8") || 8));
-
-  if (rawSearch.length < MIN_QUERY_LENGTH) {
-    return jsonResponse({ results: [] }, CORS_ORIGIN_HEADERS);
-  }
-
-  if (rawSearch.length > MAX_QUERY_LENGTH) {
-    return jsonResponse(
-      { error: `Query too long. Maximum ${MAX_QUERY_LENGTH} characters.` },
-      CORS_ORIGIN_HEADERS,
-      400,
-    );
-  }
-
-  const openPlantbookApiKey = Deno.env.get("OPENPLANTBOOK_API_KEY");
-  if (!openPlantbookApiKey) {
-    return jsonResponse({ error: "OpenPlantbook credentials not configured" }, CORS_ORIGIN_HEADERS, 500);
+    if (rawSearch.length < MIN_QUERY_LENGTH) {
+      return jsonResponse({ results: [] }, CORS_ORIGIN_HEADERS);
+    }
+    if (rawSearch.length > MAX_QUERY_LENGTH) {
+      throw new HttpError(400, `Query too long. Maximum ${MAX_QUERY_LENGTH} characters.`);
+    }
+    openPlantbookApiKey = readRequiredEnv("OPENPLANTBOOK_API_KEY");
+  } catch (error) {
+    return buildErrorResponse(error, "plant-species-search", CORS_ORIGIN_HEADERS);
   }
 
   try {

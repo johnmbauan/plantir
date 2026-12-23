@@ -1,5 +1,6 @@
 import type { WateringRow } from "./types.ts";
-import { alertText, resolveLocale } from "./i18n.ts";
+import { getAccountLocale } from "../_shared/locale.ts";
+import { alertText } from "./i18n.ts";
 
 export interface RainForecast {
   isRainForcastedForToday: boolean;
@@ -40,7 +41,7 @@ export async function fetchRainForecast(lat: number, lng: number): Promise<RainF
 }
 
 export function rainNoteText(forecast: RainForecast, localeValue?: string | null): string {
-  const locale = resolveLocale(localeValue);
+  const locale = getAccountLocale(localeValue);
   if (forecast.isRainForcastedForToday && forecast.isRainForcastedForTomorrow) {
     return alertText(locale, "rainTodayTomorrow");
   }
