@@ -13,9 +13,21 @@ const MOISTURE_BAR_COLOR: Record<PlantStatus, string> = {
   RECHARGE_NEEDED: NO_CURRENT_READING_COLOR,
 };
 
+/** Lists every status a plant can have. */
+export const PLANT_STATUSES: PlantStatus[] = ["HEALTHY", "WATERING_NEEDED", "OFFLINE", "RECHARGE_NEEDED", "NO_SENSOR"];
+
 /** Tells whether a text, such as the filter in an address, names a plant status. */
 export function isPlantStatus(text: string | null): text is PlantStatus {
-  return text != null && Object.keys(MOISTURE_BAR_COLOR).includes(text);
+  return text != null && (PLANT_STATUSES as string[]).includes(text);
+}
+
+/** Counts how many plants have each status. A plant with two statuses counts once for each. */
+export function getPlantCountsByStatus(plants: { statuses: PlantStatus[] }[]): Record<PlantStatus, number> {
+  const counts = Object.fromEntries(PLANT_STATUSES.map((status) => [status, 0])) as Record<PlantStatus, number>;
+  for (const plant of plants) {
+    for (const status of plant.statuses) counts[status] += 1;
+  }
+  return counts;
 }
 
 /**

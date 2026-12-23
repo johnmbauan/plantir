@@ -1,4 +1,4 @@
-import type { PotDepthClass } from "@/constants/potDepth";
+import type { PotDepthClass } from "@domain/plantHealth";
 
 /**
  * Holds what the app can say about a plant right now:
@@ -14,7 +14,6 @@ export type PlantStatus =
 export type HistoryRange = "7d" | "14d" | "30d" | "90d";
 
 export type DeviceType = "humidity";
-export type { PotDepthClass };
 
 export interface HumidityConfig {
   id: number;
@@ -24,7 +23,7 @@ export interface HumidityConfig {
   waterValue: number;
   sleepDurationSeconds: number;
   calibrationModeStartedAt: string | null;
-  calibrated_at?: string | null;
+  calibratedAt?: string | null;
 }
 
 export interface CalibrationReading {
@@ -43,17 +42,18 @@ export interface Device {
   humidityConfig: HumidityConfig | null;
 }
 
-export interface EnrichedPlant {
+/** Holds what the app shows about a plant: its photo, species, sensor, latest reading and statuses. */
+export interface PlantOverview {
   id: number;
   name: string;
-  image_url: string | null;
-  created_at: string;
-  is_outdoor: boolean;
+  imageUrl: string | null;
+  createdAt: string;
+  isOutdoor: boolean;
   potDepthClass: PotDepthClass | null;
   speciesId?: number | null;
   species?: PlantSpeciesSummary | null;
   statuses: PlantStatus[];
-  threshold: number | null;
+  minHumidityThreshold: number | null;
   lastMeasuredAt: string | null;
   deviceId: number | null;
   serialNumber: string | null;
@@ -65,7 +65,17 @@ export interface EnrichedPlant {
   batteryPercent: number | null;
 }
 
-export interface PlantSpeciesSummary {
+/** Holds a species' care advice: light, soil, watering, feeding and pruning. */
+export interface SpeciesCare {
+  sunlight: string | null;
+  soil: string | null;
+  watering: string | null;
+  fertilization: string | null;
+  pruning: string | null;
+}
+
+/** Holds what the plant list shows about a plant's species. */
+export interface PlantSpeciesSummary extends SpeciesCare {
   id: number;
   source: string;
   sourceSpeciesId: string;
@@ -76,24 +86,13 @@ export interface PlantSpeciesSummary {
   maxSoilMoisture: number | null;
   minTemperatureCelsius: number | null;
   maxTemperatureCelsius: number | null;
-  sunlight?: string | null;
-  soil?: string | null;
-  watering?: string | null;
-  fertilization?: string | null;
-  pruning?: string | null;
 }
 
+/** Holds everything the species cache stores about a species. */
 export interface PlantSpecies extends PlantSpeciesSummary {
   commonNames: string[];
   minEnvHumidity: number | null;
   maxEnvHumidity: number | null;
-  minTemperatureCelsius: number | null;
-  maxTemperatureCelsius: number | null;
-  sunlight: string | null;
-  soil: string | null;
-  watering: string | null;
-  fertilization: string | null;
-  pruning: string | null;
   sourceUpdatedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -109,14 +108,6 @@ export interface PlantSnooze {
   reason: "later" | "watered";
   snoozedAt: string;
   snoozedUntil: string;
-}
-
-export interface DevicePairingToken {
-  id: string;
-  expiresAt: string;
-  usedAt: string | null;
-  registeredSerialNumber: string | null;
-  registeredDeviceId: number | null;
 }
 
 export interface PairingBundle {

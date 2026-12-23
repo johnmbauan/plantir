@@ -1,38 +1,24 @@
 // Lightweight cron target: hit PostgREST so its DB pool stays warm.
-import { createClient } from "@supabase/supabase-js";
 
-function jsonResponse(body: unknown, status = 200): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { "Content-Type": "application/json" },
-  });
-}
+import { createServiceRoleClient } from "../_shared/auth.ts";
+import { buildErrorResponse, HttpError, isCronRequest, jsonResponse } from "../_shared/http.ts";
 
 Deno.serve(async (req) => {
   if (req.method !== "POST" && req.method !== "GET") {
-    return jsonResponse({ error: "Method not allowed" }, 405);
+    return jsonResponse({ error: "Method not allowed" }, {}, 405);
   }
 
-  const supabaseUrl = Deno.env.get("SUPABASE_URL");
-  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  const cronApiKey = Deno.env.get("CRON_API_KEY");
+  try {
+    const admin = createServiceRoleClient();
+    if (!isCronRequest(req)) throw new HttpError(401, "Unauthorized");
 
-  if (!supabaseUrl || !serviceRoleKey) {
-    return jsonResponse({ error: "Missing environment variables" }, 500);
+    const { error } = await admin.from("devices").select("id").limit(1);
+    if (error) {
+      console.error("db-keepalive PostgREST ping failed:", error.message);
+      return jsonResponse({ ok: false }, {}, 500);
+    }
+    return jsonResponse({ ok: true });
+  } catch (error) {
+    return buildErrorResponse(error, "db-keepalive");
   }
-
-  const apiKey = req.headers.get("apikey");
-  if (apiKey !== serviceRoleKey && apiKey !== cronApiKey) {
-    return jsonResponse({ error: "Unauthorized" }, 401);
-  }
-
-  const admin = createClient(supabaseUrl, serviceRoleKey);
-  const { error } = await admin.from("devices").select("id").limit(1);
-
-  if (error) {
-    console.error("db-keepalive PostgREST ping failed:", error.message);
-    return jsonResponse({ ok: false, error: error.message }, 500);
-  }
-
-  return jsonResponse({ ok: true });
 });

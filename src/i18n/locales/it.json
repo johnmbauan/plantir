@@ -9,7 +9,6 @@
       "save": "Salva",
       "saved": "Salvato",
       "delete": "Elimina",
-      "deleted": "Eliminato",
       "done": "Fatto",
       "close": "Chiudi",
       "next": "Avanti",
@@ -136,7 +135,6 @@
         "newPassword": "Nuova password",
         "confirmNewPassword": "Conferma nuova password",
         "submit": "Reimposta password",
-        "passwordsDoNotMatch": "Le password non coincidono.",
         "recoveryExpired": "Il link di recupero è scaduto o non è valido.",
         "passwordUpdated": "Password aggiornata. Accedi con la nuova password."
       },
@@ -145,9 +143,9 @@
         "password": "Password",
         "confirmPassword": "Conferma password",
         "submit": "Imposta password",
-        "passwordsDoNotMatch": "Le password non coincidono.",
         "inviteExpired": "Il link di invito è scaduto o non è valido."
       },
+      "passwordsDoNotMatch": "Le password non coincidono.",
       "passwordRequirements": "La password deve contenere almeno 8 caratteri e includere almeno una lettera maiuscola e un numero."
     },
     "dashboard": {
@@ -354,7 +352,6 @@
       "accordionTitle": "Come configurare le notifiche su Telegram",
       "step1Title": "Trova il tuo Chat ID",
       "step1Body": "Apri Telegram e cerca <link>@userinfobot</link>. Tocca <bold>Avvia</bold>: il bot ti risponderà subito con il tuo Chat ID numerico (es. 123456789).",
-      "step1Start": "Avvia",
       "step2Title": "Avvia una chat con il bot di Plantir",
       "step2Body": "Cerca <link>@PlantirAlert_bot</link> su Telegram e tocca <bold>Avvia</bold>. Questo passaggio è necessario per autorizzare il bot a inviarti messaggi.",
       "step3Title": "Inserisci il Chat ID qui sotto e verifica",
@@ -463,8 +460,7 @@
       "range90d": "90 giorni"
     },
     "historyChart": {
-      "empty": "{{title}}: nessuna misurazione in questo periodo.",
-      "headerStats": "Ultimo {{latest}} · Min {{min}} · Max {{max}}"
+      "empty": "{{title}}: nessuna misurazione in questo periodo."
     },
     "devicesTab": {
       "columns": {
@@ -656,7 +652,6 @@
       "searchPlaceholder": "Cerca una città",
       "searchAria": "Cerca città per le previsioni meteo",
       "noCitiesFound": "Nessuna città trovata. Prova con un altro nome.",
-      "couldNotLoadForecast": "Impossibile caricare le previsioni meteo.",
       "today": "Oggi",
       "tomorrow": "Domani",
       "conditions": {
@@ -1330,7 +1325,7 @@
         "clearedTitle": "Override rimossi",
         "clearedMessage": "Gli override pilota per {{board}} OTA v{{version}} ({{semver}}) sono stati rimossi.",
         "clearFailedTitle": "Rimozione non riuscita",
-        "unknownError": "Errore sconosciuto",
+        "loadError": "Errore nel caricamento del firmware",
         "upload": {
           "missingFieldsTitle": "Campi obbligatori mancanti",
           "missingFieldsMessage": "Scheda, versione OTA (≥ 1), SemVer e file .bin sono obbligatori.",
@@ -1373,7 +1368,6 @@
         "overrideCleared": "Override rimosso",
         "overrideClearedMessage": "{{serial}} seguirà ora il canale fleet.",
         "clearFailed": "Rimozione non riuscita",
-        "unknownError": "Errore sconosciuto",
         "clear": "Rimuovi",
         "overrideVersion": "Override v{{version}}"
       }

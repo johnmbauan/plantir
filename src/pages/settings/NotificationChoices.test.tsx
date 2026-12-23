@@ -6,7 +6,7 @@ import NotificationChoices from './NotificationChoices';
 const saveNotificationPreferences = vi.fn();
 const markOnboardingStepComplete = vi.fn();
 
-vi.mock('@/services/notificationService', () => ({
+vi.mock('@/services/userSettingsService', () => ({
   saveNotificationPreferences: (...args: unknown[]) => saveNotificationPreferences(...args),
 }));
 

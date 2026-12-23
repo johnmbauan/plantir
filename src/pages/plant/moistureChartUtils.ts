@@ -1,9 +1,15 @@
 import type { HistoryRange, MeasurementPoint } from "@/types";
+import { MOISTURE_HISTORY_DAYS } from "@/services/plantService";
+import { formatDateAndTime, formatDayMonth } from "@/i18n/dateLocale";
+import { MS_PER_DAY } from "@/utils/time";
 
-/** Holds how many days each range of the moisture chart shows. */
-export const HISTORY_RANGE_DAYS: Record<HistoryRange, number> = { "7d": 7, "14d": 14, "30d": 30, "90d": 90 };
-
-const MS_PER_DAY = 24 * 60 * 60 * 1000;
+/** Holds how many days each range of the moisture chart shows. The longest shows all the history the page loads. */
+export const HISTORY_RANGE_DAYS: Record<HistoryRange, number> = {
+  "7d": 7,
+  "14d": 14,
+  "30d": 30,
+  "90d": MOISTURE_HISTORY_DAYS,
+};
 
 /** Holds the time a chart shows, from start to end, in milliseconds since 1970. */
 export interface ChartTimeSpan {
@@ -55,24 +61,17 @@ export function findNearestPointIndex(points: MeasurementPoint[], span: ChartTim
   return nearestIndex;
 }
 
-const LOCALE_BY_LANGUAGE: Record<string, string> = { it: "it-IT", en: "en-US" };
-
-function getLocale(language: string): string {
-  return LOCALE_BY_LANGUAGE[language] ?? "en-US";
-}
-
-/** Formats a moment as a short date for under the chart, such as "Dec 7". */
+/** Formats a moment as a short date for under the chart, such as "7 Dec". */
 export function formatAxisDate(time: string | number, language = "en"): string {
-  return new Date(time).toLocaleDateString(getLocale(language), { month: "short", day: "numeric" });
+  return formatDayMonth(time, language);
 }
 
-/** Formats the time of a reading for the chart's tooltip, such as "Dec 7, 14:00". */
+/** Formats the time of a reading for the chart's tooltip, such as "7 Dec, 14:00". */
 export function formatHoverDate(isoTime: string, language = "en"): string {
-  return new Date(isoTime).toLocaleString(getLocale(language), {
-    month: "short",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-    hour12: false,
-  });
+  return formatDateAndTime(
+    isoTime,
+    language,
+    { month: "short", day: "numeric" },
+    { hour: "numeric", minute: "2-digit", hour12: false },
+  );
 }

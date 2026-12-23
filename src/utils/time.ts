@@ -1,6 +1,6 @@
-type TFunc = (key: string, opts?: Record<string, unknown>) => string;
+import type { Translate } from "@/i18n/translate";
 
-export function relativeTime(isoString: string | null, t: TFunc): string | null {
+export function formatTimeAgo(isoString: string | null, t: Translate): string | null {
   if (!isoString) return null;
   const diffMs = Date.now() - new Date(isoString).getTime();
   const mins = Math.floor(diffMs / 60000);
@@ -11,12 +11,12 @@ export function relativeTime(isoString: string | null, t: TFunc): string | null 
   return t("time.daysAgo", { count: Math.floor(hrs / 24) });
 }
 
-const MS_PER_MINUTE = 60_000;
-const MS_PER_HOUR = 60 * MS_PER_MINUTE;
-const MS_PER_DAY = 24 * MS_PER_HOUR;
+export const MS_PER_MINUTE = 60_000;
+export const MS_PER_HOUR = 60 * MS_PER_MINUTE;
+export const MS_PER_DAY = 24 * MS_PER_HOUR;
 
 /** Formats a length of time in words, rounded to minutes, hours or days: "4 hours". */
-export function formatDuration(milliseconds: number, t: TFunc): string {
+export function formatDuration(milliseconds: number, t: Translate): string {
   const minutes = Math.max(1, Math.round(milliseconds / MS_PER_MINUTE));
   if (minutes < 60) return t("time.wholeMinutes", { count: minutes });
 
@@ -26,7 +26,7 @@ export function formatDuration(milliseconds: number, t: TFunc): string {
   return t("time.wholeDays", { count: Math.round(milliseconds / MS_PER_DAY) });
 }
 
-export function formatInterval(seconds: number, t: TFunc): string {
+export function formatInterval(seconds: number, t: Translate): string {
   if (seconds < 60) return t("time.seconds", { count: seconds });
   const mins = Math.floor(seconds / 60);
   const secs = seconds % 60;
@@ -44,7 +44,7 @@ export function formatInterval(seconds: number, t: TFunc): string {
 
 export const INTERVAL_PRESET_SECONDS = [3600, 14400, 28800, 43200, 86400] as const;
 
-export function getIntervalPresetOptions(t: TFunc): { value: string; label: string }[] {
+export function getIntervalPresetOptions(t: Translate): { value: string; label: string }[] {
   return [
     ...INTERVAL_PRESET_SECONDS.map((s) => ({ value: String(s), label: formatInterval(s, t) })),
     { value: "custom", label: t("time.customInterval") },

@@ -50,8 +50,12 @@ describe('useAdminFilterOptions', () => {
     const updated = { ...filterOptions, serials: ['SN-1', 'SN-2'] };
     mockFetchAdminFilterOptions.mockResolvedValue(updated);
 
+    let refreshDone!: Promise<void>;
+    act(() => {
+      refreshDone = result.current.refresh();
+    });
     await act(async () => {
-      await result.current.refresh();
+      await refreshDone;
     });
 
     expect(result.current.filterOptions).toEqual(updated);

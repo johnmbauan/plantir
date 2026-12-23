@@ -137,10 +137,14 @@ describe("user authentication", () => {
 });
 
 describe("user actions", () => {
-  it("bootstraps by default when the body is empty or invalid", async () => {
+  it("bootstraps by default when the body names no action", async () => {
     using _fetch = stub(globalThis, "fetch", restOk());
     const empty = await handler(postRequest({}));
     assertEquals(empty.status, 200);
+  });
+
+  it("refuses a body that is not valid JSON with a 400", async () => {
+    using _fetch = stub(globalThis, "fetch", restOk());
     const invalid = await handler(
       new Request("https://edge.fn/garden-expeditions", {
         method: "POST",
@@ -148,7 +152,8 @@ describe("user actions", () => {
         body: "not-json",
       }),
     );
-    assertEquals(invalid.status, 200);
+    assertEquals(invalid.status, 400);
+    assertEquals(await invalid.json(), { error: "Invalid JSON body" });
   });
 
   it("grant_care bootstraps the sanctuary", async () => {
@@ -164,7 +169,7 @@ describe("user actions", () => {
     assertEquals(res.status, 400);
   });
 
-  it("returns 500 when depart validation fails", async () => {
+  it("returns 400 when depart validation fails", async () => {
     using _fetch = stub(globalThis, "fetch", restOk());
     const res = await handler(postRequest({
       action: "depart",
@@ -172,7 +177,7 @@ describe("user actions", () => {
       durationKey: "instant",
       team: [],
     }));
-    assertEquals(res.status, 500);
+    assertEquals(res.status, 400);
     assertEquals((await res.json()).error, "Team must have exactly three creatures");
   });
 
@@ -203,7 +208,7 @@ describe("user actions", () => {
     assertEquals(res.status, 400);
   });
 
-  it("returns 500 when welcome is not ready", async () => {
+  it("returns 409 when welcome is not ready", async () => {
     using _fetch = stub(
       globalThis,
       "fetch",
@@ -214,7 +219,7 @@ describe("user actions", () => {
       }),
     );
     const res = await handler(postRequest({ action: "welcome", expeditionId: "e1" }));
-    assertEquals(res.status, 500);
+    assertEquals(res.status, 409);
   });
 
   it("marks intro complete", async () => {

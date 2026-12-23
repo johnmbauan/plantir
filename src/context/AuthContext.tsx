@@ -4,7 +4,7 @@ import supabase from "@/supabase";
 import {
   captureInviteCallbackFromUrl,
   clearPendingPasswordSetup,
-} from "@/pages/password/password-helper";
+} from "@/utils/passwordSetup";
 
 interface AuthContextValue {
   session: Session | null;

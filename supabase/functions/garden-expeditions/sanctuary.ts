@@ -1,19 +1,21 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { HttpError } from "../_shared/http.ts";
 import {
-  DESTINATIONS,
   EXPEDITION_DURATIONS,
   EXPEDITION_TEAM_SIZE,
   FIRST_OUTING_ID,
-  destinationById,
-  roundReturnsAt,
+  getDestination,
+  getExpeditionReturnTime,
   type DurationKey,
-} from "./catalog.ts";
+  type ExpeditionDestination,
+} from "../_shared/domain/gardenCatalog.ts";
 import { applyBondGrants, ensureBondsForUnlocks } from "./bonds.ts";
-import { computeOutcome, type FrozenOutcome } from "./outcomes.ts";
+import { computeOutcome, type FrozenOutcome, type OutcomeHistory } from "./outcomes.ts";
 import { persistReturnNotification, sendExternalReturnNotice } from "./notifications.ts";
 import { grantCareBonds } from "./care.ts";
 
-async function unlockedKeys(admin: SupabaseClient, userId: string): Promise<string[]> {
+/** Reads the keys of every achievement the account has unlocked. */
+async function readUnlockedAchievementKeys(admin: SupabaseClient, userId: string): Promise<string[]> {
   const { data, error } = await admin
     .from("user_achievements")
     .select("achievement_key")
@@ -32,6 +34,10 @@ async function ensureSanctuaryRow(admin: SupabaseClient, userId: string): Promis
   if (error && error.code !== "23505") throw error;
 }
 
+/**
+ * Makes sure the account has a sanctuary row and a bond for every unlocked creature, then grants
+ * the care points it has earned since the last visit.
+ */
 export async function bootstrapSanctuary(admin: SupabaseClient, userId: string): Promise<void> {
   await Promise.all([
     ensureBondsForUnlocks(admin, userId),
@@ -40,24 +46,28 @@ export async function bootstrapSanctuary(admin: SupabaseClient, userId: string):
   await grantCareBonds(admin, userId);
 }
 
-export async function depart(
+/**
+ * Sends a team of unlocked creatures to a destination after checking the team, the route and that
+ * no other expedition is out. An instant expedition comes back at once.
+ */
+export async function startExpedition(
   admin: SupabaseClient,
   userId: string,
   destinationId: string,
   durationKey: DurationKey,
   team: string[],
 ): Promise<{ expeditionId: string; status: string; instant: boolean }> {
-  if (team.length !== EXPEDITION_TEAM_SIZE) throw new Error("Team must have exactly three creatures");
+  if (team.length !== EXPEDITION_TEAM_SIZE) throw new HttpError(400, "Team must have exactly three creatures");
   const unique = new Set(team);
-  if (unique.size !== team.length) throw new Error("Team members must be unique");
+  if (unique.size !== team.length) throw new HttpError(400, "Team members must be unique");
 
-  const destination = destinationById(destinationId);
-  if (!destination) throw new Error("Unknown destination");
-  if (!destination.durations.includes(durationKey)) throw new Error("Duration is not available for this route");
+  const destination = getDestination(destinationId);
+  if (!destination) throw new HttpError(400, "Unknown destination");
+  if (!destination.durations.includes(durationKey)) throw new HttpError(400, "Duration is not available for this route");
 
-  const unlocked = await unlockedKeys(admin, userId);
-  if (unlocked.length < destination.minCreatures) throw new Error("Destination is not available yet");
-  if (team.some((key) => !unlocked.includes(key))) throw new Error("Every team member must be unlocked");
+  const unlocked = await readUnlockedAchievementKeys(admin, userId);
+  if (unlocked.length < destination.minCreatures) throw new HttpError(400, "Destination is not available yet");
+  if (team.some((key) => !unlocked.includes(key))) throw new HttpError(400, "Every team member must be unlocked");
 
   const { data: open } = await admin
     .from("user_expeditions")
@@ -65,10 +75,10 @@ export async function depart(
     .eq("user_id", userId)
     .in("status", ["active", "ready"])
     .maybeSingle();
-  if (open) throw new Error("An expedition is already in progress");
+  if (open) throw new HttpError(409, "An expedition is already in progress");
 
   const now = new Date();
-  const returnsAt = roundReturnsAt(now, EXPEDITION_DURATIONS[durationKey].hours);
+  const returnsAt = getExpeditionReturnTime(now, EXPEDITION_DURATIONS[durationKey].hours);
   const instant = Boolean(destination.instant || durationKey === "instant");
 
   let outcome: FrozenOutcome | null = null;
@@ -99,49 +109,73 @@ export async function depart(
   return { expeditionId: data.id, status: instant ? "ready" : "active", instant };
 }
 
-async function freezeOutcome(
-  admin: SupabaseClient,
-  userId: string,
-  destination: NonNullable<ReturnType<typeof destinationById>>,
-  durationKey: DurationKey,
-  team: string[],
-): Promise<FrozenOutcome> {
-  const dest = destination;
-  const { data: found } = await admin
-    .from("user_discoveries")
-    .select("discovery_id")
-    .eq("user_id", userId);
-  const alreadyFound = new Set((found ?? []).map((row) => String(row.discovery_id)));
+/** Holds a past expedition row, as far as the next outcome depends on it. */
+interface PastExpeditionRow {
+  destination_id: string;
+  team: string[] | null;
+  outcome: unknown;
+}
 
-  const { data: history } = await admin
-    .from("user_expeditions")
-    .select("destination_id, team, status, outcome")
-    .eq("user_id", userId)
-    .in("status", ["ready", "welcomed"]);
-
+/**
+ * Builds what the next outcome on a destination depends on from the account's past returns:
+ * - the keepsakes already found,
+ * - which creature has walked which trail,
+ * - how many times the team has visited this destination,
+ * - the chapters already read there.
+ */
+export function buildOutcomeHistory(
+  destinationId: string,
+  foundDiscoveryIds: string[],
+  pastExpeditions: PastExpeditionRow[],
+): OutcomeHistory {
   const visitedKeys = new Set<string>();
   const usedChapterKeys = new Set<string>();
   let visitIndex = 0;
-  for (const row of history ?? []) {
+  for (const row of pastExpeditions) {
     for (const member of row.team ?? []) {
       visitedKeys.add(`${row.destination_id}:${member}`);
     }
-    if (row.destination_id !== dest.id) continue;
+    if (row.destination_id !== destinationId) continue;
     visitIndex += 1;
     const past = row.outcome as FrozenOutcome | null;
     if (past?.chapterKey) usedChapterKeys.add(past.chapterKey);
     if (past?.extraChapterKey) usedChapterKeys.add(past.extraChapterKey);
   }
-
-  return computeOutcome(dest, durationKey, team, {
-    alreadyFound,
-    visitedKeys,
-    visitIndex,
-    usedChapterKeys,
-  });
+  return { alreadyFound: new Set(foundDiscoveryIds), visitedKeys, visitIndex, usedChapterKeys };
 }
 
-export async function completeDue(admin: SupabaseClient): Promise<{ completed: number }> {
+/**
+ * Reads the account's past returns and works out the outcome of this expedition once, so it
+ * reads the same every time the account opens it.
+ */
+async function freezeOutcome(
+  admin: SupabaseClient,
+  userId: string,
+  destination: ExpeditionDestination,
+  durationKey: DurationKey,
+  team: string[],
+): Promise<FrozenOutcome> {
+  const [{ data: found }, { data: pastExpeditions }] = await Promise.all([
+    admin.from("user_discoveries").select("discovery_id").eq("user_id", userId),
+    admin
+      .from("user_expeditions")
+      .select("destination_id, team, status, outcome")
+      .eq("user_id", userId)
+      .in("status", ["ready", "welcomed"]),
+  ]);
+  const history = buildOutcomeHistory(
+    destination.id,
+    (found ?? []).map((row) => String(row.discovery_id)),
+    pastExpeditions ?? [],
+  );
+  return computeOutcome(destination, durationKey, team, history);
+}
+
+/**
+ * Brings back every expedition whose return time has passed: it freezes the outcome, adds the
+ * return to the inbox and tells the account on its other channels. The cron job calls it.
+ */
+export async function completeDueExpeditions(admin: SupabaseClient): Promise<{ completed: number }> {
   const { data: due, error } = await admin
     .from("user_expeditions")
     .select("id, user_id, destination_id, duration_key, team")
@@ -151,7 +185,7 @@ export async function completeDue(admin: SupabaseClient): Promise<{ completed: n
 
   let completed = 0;
   for (const row of due ?? []) {
-    const destination = destinationById(String(row.destination_id));
+    const destination = getDestination(String(row.destination_id));
     if (!destination) continue;
 
     const { data: claimed, error: claimError } = await admin
@@ -190,6 +224,7 @@ export async function completeDue(admin: SupabaseClient): Promise<{ completed: n
   return { completed };
 }
 
+/** Calls back the account's expedition that is still out, or fails when there is none. */
 export async function cancelExpedition(admin: SupabaseClient, userId: string, expeditionId: string): Promise<void> {
   const { data, error } = await admin
     .from("user_expeditions")
@@ -200,9 +235,13 @@ export async function cancelExpedition(admin: SupabaseClient, userId: string, ex
     .select("id")
     .maybeSingle();
   if (error) throw error;
-  if (!data) throw new Error("No active expedition to cancel");
+  if (!data) throw new HttpError(404, "No active expedition to cancel");
 }
 
+/**
+ * Welcomes a returned team home: it grants the outcome's bond points, keeps its keepsakes and marks
+ * the expedition as welcomed.
+ */
 export async function welcomeExpedition(
   admin: SupabaseClient,
   userId: string,
@@ -215,7 +254,7 @@ export async function welcomeExpedition(
     .eq("user_id", userId)
     .maybeSingle();
   if (error) throw error;
-  if (!row || row.status !== "ready" || !row.outcome) throw new Error("Expedition is not ready to welcome");
+  if (!row || row.status !== "ready" || !row.outcome) throw new HttpError(409, "Expedition is not ready to welcome");
 
   const outcome = row.outcome as FrozenOutcome;
 
@@ -262,12 +301,11 @@ export async function welcomeExpedition(
   return outcome;
 }
 
-export async function markIntro(admin: SupabaseClient, userId: string, completed: boolean): Promise<void> {
+/** Records whether the account has finished the garden introduction. */
+export async function setIntroCompleted(admin: SupabaseClient, userId: string, completed: boolean): Promise<void> {
   await admin.from("user_sanctuary").upsert({
     user_id: userId,
     intro_completed: completed,
     updated_at: new Date().toISOString(),
   });
 }
-
-export { DESTINATIONS, FIRST_OUTING_ID };

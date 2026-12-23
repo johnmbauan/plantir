@@ -216,9 +216,8 @@ describe("evaluate action", () => {
     assertEquals(await res.json(), []);
   });
 
-  it("returns 200 even when the body is unparseable (defaults to evaluate)", async () => {
+  it("refuses a body that is not valid JSON with a 400", async () => {
     using _fetch = stub(globalThis, "fetch", emptyDbFetch());
-    // The handler wraps JSON parse in try/catch and falls back to {}
     const res = await handler(
       new Request("https://edge.fn/garden-achievements", {
         method: "POST",
@@ -226,7 +225,8 @@ describe("evaluate action", () => {
         body: "not-json",
       }),
     );
-    assertEquals(res.status, 200);
+    assertEquals(res.status, 400);
+    assertEquals(await res.json(), { error: "Invalid JSON body" });
   });
 });
 
@@ -246,7 +246,7 @@ describe("record_client_event action", () => {
     assertEquals((await res.json()).error, "eventKey required");
   });
 
-  it("returns 500 when eventKey is not in the server whitelist", async () => {
+  it("returns 400 when eventKey is not in the server whitelist", async () => {
     using _fetch = stub(
       globalThis,
       "fetch",
@@ -256,7 +256,8 @@ describe("record_client_event action", () => {
     const res = await handler(
       postRequest({ action: "record_client_event", eventKey: "disallowed_key" }),
     );
-    assertEquals(res.status, 500);
+    assertEquals(res.status, 400);
+    assertEquals(await res.json(), { error: "Event key not allowed: disallowed_key" });
   });
 
   it("returns 200 with eligible achievements for a whitelisted event key", async () => {

@@ -26,7 +26,7 @@ describe('ProfileContext', () => {
     mockUseAuth.mockReturnValue({ session: buildSession(), loading: false });
     mockFetchProfile.mockResolvedValue({
       nickname: 'Plant Fan',
-      avatar_url: 'https://cdn/avatar.jpg',
+      avatarUrl: 'https://cdn/avatar.jpg',
     });
   });
 
@@ -83,7 +83,7 @@ describe('ProfileContext', () => {
     act(() => {
       result.current.setLocalProfile({
         nickname: 'Green Thumb',
-        avatar_url: 'https://cdn/new.jpg',
+        avatarUrl: 'https://cdn/new.jpg',
       });
     });
 
@@ -100,7 +100,7 @@ describe('ProfileContext', () => {
     await waitFor(() => expect(result.current.error).toBe('Load failed'));
 
     act(() => {
-      result.current.setLocalProfile({ nickname: 'Recovered', avatar_url: null });
+      result.current.setLocalProfile({ nickname: 'Recovered', avatarUrl: null });
     });
 
     expect(result.current.error).toBeNull();
@@ -114,7 +114,7 @@ describe('ProfileContext', () => {
 
     mockFetchProfile.mockResolvedValue({
       nickname: 'Other User',
-      avatar_url: null,
+      avatarUrl: null,
     });
     mockUseAuth.mockReturnValue({
       session: buildSession({ user: buildUser({ id: 'user-2' }) }),
@@ -140,7 +140,7 @@ describe('ProfileContext', () => {
   });
 
   it('ignores stale fetch results after unmount', async () => {
-    let resolveFetch: (value: { nickname: string; avatar_url: string | null }) => void = () => undefined;
+    let resolveFetch: (value: { nickname: string; avatarUrl: string | null }) => void = () => undefined;
     mockFetchProfile.mockReturnValue(
       new Promise((resolve) => {
         resolveFetch = resolve;
@@ -153,7 +153,7 @@ describe('ProfileContext', () => {
     unmount();
 
     await act(async () => {
-      resolveFetch({ nickname: 'Stale', avatar_url: null });
+      resolveFetch({ nickname: 'Stale', avatarUrl: null });
     });
 
     // Hook unmounted; no throw and no further state updates expected.

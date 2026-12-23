@@ -9,7 +9,7 @@
 import { afterAll, beforeAll, describe, it } from "jsr:@std/testing/bdd";
 import { assertEquals } from "jsr:@std/assert";
 import { stub } from "jsr:@std/testing/mock";
-import { Pool } from "https://deno.land/x/postgres@v0.19.3/mod.ts";
+import { Pool } from "postgres";
 import {
   interceptServe,
   routedFetch,
@@ -19,6 +19,7 @@ import {
   TEST_SERVICE_ROLE_KEY,
 } from "../utils/supabase_env.ts";
 import type { EdgeHandler } from "../utils/supabase_env.ts";
+import { createFakePostgresConnection } from "../utils/fake_postgres.ts";
 
 // ---------------------------------------------------------------------------
 // Env constants for this function
@@ -30,20 +31,8 @@ const TELEGRAM_ENV = {
   SUPABASE_DB_URL: "postgres://test:test@localhost:5432/test",
 };
 
-// ---------------------------------------------------------------------------
-// Mock PoolClient — returns empty rows for every query
-// ---------------------------------------------------------------------------
-
-function makePoolClient(responses: Array<{ rows: unknown[] }> = []) {
-  let i = 0;
-  return {
-    queryObject: async () => ({ rows: (responses[i++] ?? { rows: [] }).rows }),
-    release: () => {},
-  };
-}
-
 function emptyPoolMocks() {
-  const client = makePoolClient();
+  const client = createFakePostgresConnection();
   const connectStub = stub(Pool.prototype, "connect", async () => client as any);
   const endStub = stub(Pool.prototype, "end", async () => {});
   return { connectStub, endStub, [Symbol.dispose]() { connectStub[Symbol.dispose](); endStub[Symbol.dispose](); } };
@@ -211,7 +200,7 @@ describe("happy path", () => {
 // ---------------------------------------------------------------------------
 
 describe("error handling", () => {
-  it("returns 500 with success=false when pool.connect throws", async () => {
+  it("returns a generic 500 when pool.connect throws, without the database message", async () => {
     using _connect = stub(Pool.prototype, "connect", async () => {
       throw new Error("connection refused");
     });
@@ -222,8 +211,6 @@ describe("error handling", () => {
       }),
     );
     assertEquals(res.status, 500);
-    const body = await res.json();
-    assertEquals(body.success, false);
-    assertEquals(typeof body.error, "string");
+    assertEquals(await res.json(), { error: "Internal error" });
   });
 });

@@ -1,12 +1,12 @@
 import { describe, it } from "jsr:@std/testing/bdd";
 import { assertEquals } from "jsr:@std/assert";
 import { computeOutcome, type OutcomeHistory } from "../../garden-expeditions/outcomes.ts";
-import { destinationById } from "../../garden-expeditions/catalog.ts";
+import { getDestination } from "../../_shared/domain/gardenCatalog.ts";
 
-const moss = destinationById("moss_lane")!;
-const first = destinationById("first_outing")!;
+const moss = getDestination("moss_lane")!;
+const first = getDestination("first_outing")!;
 
-function history(overrides: Partial<OutcomeHistory> = {}): OutcomeHistory {
+function buildHistory(overrides: Partial<OutcomeHistory> = {}): OutcomeHistory {
   return {
     alreadyFound: new Set(),
     visitedKeys: new Set(),
@@ -18,7 +18,7 @@ function history(overrides: Partial<OutcomeHistory> = {}): OutcomeHistory {
 
 describe("computeOutcome", () => {
   it("awards the next discovery without a talent bonus when the team does not match", () => {
-    const outcome = computeOutcome(moss, "laterToday", ["hello_my_name_is"], history());
+    const outcome = computeOutcome(moss, "laterToday", ["hello_my_name_is"], buildHistory());
     assertEquals(outcome.chapterKey, "moss_lane_ch1");
     assertEquals(outcome.extraChapterKey, null);
     assertEquals(outcome.hookKey, "moss_lane_hook1");
@@ -29,7 +29,7 @@ describe("computeOutcome", () => {
   });
 
   it("adds a bonus discovery and extra story when a recommended talent is present", () => {
-    const outcome = computeOutcome(moss, "tomorrow", ["stalking_fern_legally"], history());
+    const outcome = computeOutcome(moss, "tomorrow", ["stalking_fern_legally"], buildHistory());
     assertEquals(outcome.extraChapterKey, "moss_lane_ch2");
     assertEquals(outcome.talentMatches, ["observation"]);
     assertEquals(outcome.discoveryIds, ["moss_lane_map", "moss_lane_dew"]);
@@ -41,7 +41,7 @@ describe("computeOutcome", () => {
       moss,
       "fewDays",
       ["hello_my_name_is", "unknown_creature"],
-      history({
+      buildHistory({
         alreadyFound: new Set(["moss_lane_map", "moss_lane_dew", "moss_lane_keepsake"]),
         visitedKeys: new Set(["moss_lane:hello_my_name_is"]),
       }),
@@ -52,7 +52,7 @@ describe("computeOutcome", () => {
   });
 
   it("opens the first outing on its first two chapters when curiosity is present", () => {
-    const outcome = computeOutcome(first, "instant", ["hello_my_name_is"], history());
+    const outcome = computeOutcome(first, "instant", ["hello_my_name_is"], buildHistory());
     assertEquals(outcome.chapterKey, "first_outing_ch1");
     assertEquals(outcome.extraChapterKey, "first_outing_ch2");
     assertEquals(outcome.discoveryIds, ["first_outing_journal", "first_outing_pebble"]);

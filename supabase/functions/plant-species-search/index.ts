@@ -1,11 +1,18 @@
-import { createClient } from "@supabase/supabase-js";
-import { jsonResponse, optionsResponse } from "../_shared/http.ts";
+import { findSignedInCaller } from "../_shared/auth.ts";
+import {
+  buildErrorResponse,
+  HttpError,
+  jsonResponse,
+  optionsResponse,
+  readJsonBody,
+  readRequiredEnv,
+} from "../_shared/http.ts";
 import {
   fetchOpenPlantbookJson,
   OPEN_PLANTBOOK_BASE_URL,
   OPEN_PLANTBOOK_SOURCE,
 } from "../_shared/openPlantbook.ts";
-import { asString, objectFromUnknown } from "../_shared/normalize.ts";
+import { getFirstString, getPlainObject } from "../_shared/normalize.ts";
 
 // Edge function responsibilities:
 // 1) Validate/authenticate the caller.
@@ -31,14 +38,15 @@ interface SpeciesSearchResult {
   imageUrl: string | null;
 }
 
-function extractItems(payload: unknown): Record<string, unknown>[] {
+/** Gets the list of results out of an OpenPlantbook search answer, whichever field holds it. */
+function getSearchItems(payload: unknown): Record<string, unknown>[] {
   if (Array.isArray(payload)) {
     return payload
-      .map((entry) => objectFromUnknown(entry))
+      .map((entry) => getPlainObject(entry))
       .filter((entry): entry is Record<string, unknown> => entry !== null);
   }
 
-  const root = objectFromUnknown(payload);
+  const root = getPlainObject(payload);
   if (!root) return [];
 
   const candidateArrays = [
@@ -51,34 +59,21 @@ function extractItems(payload: unknown): Record<string, unknown>[] {
   for (const candidate of candidateArrays) {
     if (!Array.isArray(candidate)) continue;
     return candidate
-      .map((entry) => objectFromUnknown(entry))
+      .map((entry) => getPlainObject(entry))
       .filter((entry): entry is Record<string, unknown> => entry !== null);
   }
 
   return [];
 }
 
-function mapSearchItem(item: Record<string, unknown>): SpeciesSearchResult | null {
-  const sourceSpeciesId = asString(item.pid)
-    ?? asString(item.species)
-    ?? asString(item.scientific_name)
-    ?? asString(item.scientificName);
-
+/** Builds one search result from an OpenPlantbook item, or null when the item has no id. */
+function buildSearchResult(item: Record<string, unknown>): SpeciesSearchResult | null {
+  const sourceSpeciesId = getFirstString(item, ["pid", "species", "scientific_name", "scientificName"]);
   if (!sourceSpeciesId) return null;
 
-  const commonName = asString(item.common_name)
-    ?? asString(item.commonName)
-    ?? asString(item.display_name)
-    ?? asString(item.displayName);
-
-  const scientificName = asString(item.scientific_name)
-    ?? asString(item.scientificName)
-    ?? asString(item.species)
-    ?? asString(item.pid);
-
-  const imageUrl = asString(item.image_url)
-    ?? asString(item.imageUrl)
-    ?? null;
+  const commonName = getFirstString(item, ["common_name", "commonName", "display_name", "displayName"]);
+  const scientificName = getFirstString(item, ["scientific_name", "scientificName", "species", "pid"]);
+  const imageUrl = getFirstString(item, ["image_url", "imageUrl"]);
 
   const displayName = commonName ?? scientificName ?? sourceSpeciesId;
 
@@ -106,66 +101,40 @@ Deno.serve(async (req) => {
     return jsonResponse({ error: "Method not allowed" }, CORS_ORIGIN_HEADERS, 405);
   }
 
-  const supabaseUrl = Deno.env.get("SUPABASE_URL");
-  const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
-  if (!supabaseUrl || !anonKey) {
-    return jsonResponse({ error: "Missing Supabase environment variables" }, CORS_ORIGIN_HEADERS, 500);
-  }
-
-  const authHeader = req.headers.get("Authorization");
-  if (!authHeader) {
-    return jsonResponse({ error: "Unauthorized" }, CORS_ORIGIN_HEADERS, 401);
-  }
-
-  const userClient = createClient(supabaseUrl, anonKey, {
-    global: { headers: { Authorization: authHeader } },
-  });
-  const { data: { user }, error: userError } = await userClient.auth.getUser();
-  if (userError || !user) {
-    return jsonResponse({ error: "Unauthorized" }, CORS_ORIGIN_HEADERS, 401);
-  }
-
-  const url = new URL(req.url);
   let rawSearch = "";
-  let rawLimit: string | number | null = null;
+  let limit: number;
+  let openPlantbookApiKey: string;
+  try {
+    await findSignedInCaller(req);
 
-  if (req.method === "GET") {
-    rawSearch = (url.searchParams.get("q") ?? "").trim();
-    rawLimit = url.searchParams.get("limit");
-  } else {
-    try {
-      const body = await req.json() as { q?: string; limit?: number | string };
+    let rawLimit: string | number | null = null;
+    if (req.method === "GET") {
+      const url = new URL(req.url);
+      rawSearch = (url.searchParams.get("q") ?? "").trim();
+      rawLimit = url.searchParams.get("limit");
+    } else {
+      const body = await readJsonBody<{ q?: string; limit?: number | string }>(req);
       rawSearch = typeof body.q === "string" ? body.q.trim() : "";
       rawLimit = body.limit ?? null;
-    } catch {
-      return jsonResponse({ error: "Invalid JSON body" }, CORS_ORIGIN_HEADERS, 400);
     }
-  }
+    limit = Math.min(MAX_LIMIT, Math.max(1, Number(rawLimit ?? "8") || 8));
 
-  const limit = Math.min(MAX_LIMIT, Math.max(1, Number(rawLimit ?? "8") || 8));
-
-  if (rawSearch.length < MIN_QUERY_LENGTH) {
-    return jsonResponse({ results: [] }, CORS_ORIGIN_HEADERS);
-  }
-
-  if (rawSearch.length > MAX_QUERY_LENGTH) {
-    return jsonResponse(
-      { error: `Query too long. Maximum ${MAX_QUERY_LENGTH} characters.` },
-      CORS_ORIGIN_HEADERS,
-      400,
-    );
-  }
-
-  const openPlantbookApiKey = Deno.env.get("OPENPLANTBOOK_API_KEY");
-  if (!openPlantbookApiKey) {
-    return jsonResponse({ error: "OpenPlantbook credentials not configured" }, CORS_ORIGIN_HEADERS, 500);
+    if (rawSearch.length < MIN_QUERY_LENGTH) {
+      return jsonResponse({ results: [] }, CORS_ORIGIN_HEADERS);
+    }
+    if (rawSearch.length > MAX_QUERY_LENGTH) {
+      throw new HttpError(400, `Query too long. Maximum ${MAX_QUERY_LENGTH} characters.`);
+    }
+    openPlantbookApiKey = readRequiredEnv("OPENPLANTBOOK_API_KEY");
+  } catch (error) {
+    return buildErrorResponse(error, "plant-species-search", CORS_ORIGIN_HEADERS);
   }
 
   try {
     const payload = await fetchOpenPlantbookSearch(rawSearch, openPlantbookApiKey);
     // Normalize multiple possible provider payload layouts into one result model.
-    const normalized = extractItems(payload)
-      .map(mapSearchItem)
+    const normalized = getSearchItems(payload)
+      .map(buildSearchResult)
       .filter((entry): entry is SpeciesSearchResult => entry !== null);
 
     // Deduping by sourceSpeciesId avoids repeated aliases mapping to the same species.

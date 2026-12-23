@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { notifications } from '@mantine/notifications';
 import { renderWithProviders, screen, waitFor } from '@/test/render';
 import { buildSession } from '@/test/builders/session';
-import type { NotificationPreferences } from '@/services/notificationService';
+import type { NotificationPreferences } from '@/services/userSettingsService';
 import SettingsPage from './SettingsPage';
 
 const fetchSettings = vi.fn();
@@ -14,7 +14,7 @@ const { mockSetLocale, mockUseAuth } = vi.hoisted(() => ({
   mockUseAuth: vi.fn(),
 }));
 
-vi.mock('@/services/notificationService', () => ({
+vi.mock('@/services/userSettingsService', () => ({
   fetchSettings: (...args: unknown[]) => fetchSettings(...args),
 }));
 
@@ -58,12 +58,12 @@ describe('SettingsPage', () => {
     mockSetLocale.mockResolvedValue(undefined);
     markOnboardingStepComplete.mockResolvedValue({ newlyCompleted: true, dismissed: false });
     fetchSettings.mockResolvedValue({
-      browser_notifications_enabled: true,
-      email_notifications_enabled: false,
-      expedition_notifications_enabled: null,
-      telegram_chat_id: '12345',
-      notification_hour: 9,
-      notification_timezone: 'Europe/Rome',
+      inAppEnabled: true,
+      emailEnabled: false,
+      expeditionEnabled: null,
+      telegramChatId: '12345',
+      notificationHour: 9,
+      notificationTimezone: 'Europe/Rome',
     });
   });
 

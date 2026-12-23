@@ -1,7 +1,8 @@
 import supabase from "@/supabase";
-import { requireUser } from "@/utils/requireUser";
+import { invokeEdgeFunction } from "@/services/edgeFunctionClient";
+import { readSignedInUser } from "@/utils/readSignedInUser";
 import type { AchievementKey } from "@/constants/achievements";
-import type { DurationKey } from "@/constants/expeditions";
+import type { DurationKey } from "@domain/gardenCatalog";
 
 export type ExpeditionStatus = "active" | "ready" | "welcomed" | "cancelled";
 
@@ -22,7 +23,126 @@ export interface FrozenOutcome {
   bondGrants: { achievementKey: AchievementKey; points: number }[];
 }
 
+/** Holds one expedition of the account: where it went, for how long, with whom, and how it went. */
 export interface UserExpedition {
+  id: string;
+  destinationId: string;
+  durationKey: DurationKey;
+  team: AchievementKey[];
+  startedAt: string;
+  returnsAt: string;
+  status: ExpeditionStatus;
+  outcome: FrozenOutcome | null;
+}
+
+/** Holds how close the account is to one creature. */
+export interface CreatureBond {
+  achievementKey: AchievementKey;
+  bondPoints: number;
+  bondLevel: number;
+  updatedAt: string;
+}
+
+/** Holds one gain of bond points: for which creature, from what, and why. */
+export interface BondEvent {
+  id: string;
+  achievementKey: AchievementKey;
+  source: "expedition" | "care" | "milestone";
+  points: number;
+  reasonCode: string;
+  subjectId: string;
+  createdAt: string;
+}
+
+/** Holds a keepsake the account found, and the expedition that found it. */
+export interface UserDiscovery {
+  discoveryId: string;
+  expeditionId: string | null;
+  unlockedAt: string;
+}
+
+/** Holds the account's sanctuary settings: the introduction, the decorations and the last celebrations. */
+export interface SanctuaryRow {
+  introCompleted: boolean;
+  visibleDecorationIds: string[];
+  lastCelebratedTier: number;
+  lastWelcomedExpeditionId: string | null;
+}
+
+/** Holds everything the Garden shows about the sanctuary. */
+export interface SanctuaryState {
+  bonds: CreatureBond[];
+  events: BondEvent[];
+  expeditions: UserExpedition[];
+  discoveries: UserDiscovery[];
+  sanctuary: SanctuaryRow | null;
+}
+
+/** Names the actions the garden-expeditions function runs for the app. */
+type ExpeditionAction = "bootstrap" | "depart" | "cancel" | "welcome" | "mark_intro";
+
+/** Runs one garden-expeditions action and gives its answer. */
+async function invokeExpedition<Answer = unknown>(
+  action: ExpeditionAction,
+  extra?: Record<string, unknown>,
+): Promise<Answer> {
+  return invokeEdgeFunction<Answer>("garden-expeditions", { action, ...extra });
+}
+
+/**
+ * Sets up the account's sanctuary and grants the care points it has earned since the last time.
+ */
+export async function bootstrapSanctuary(): Promise<void> {
+  await invokeExpedition("bootstrap");
+}
+
+/**
+ * Grants the care points the account has earned, without waiting for or reporting a failure: the
+ * points are a bonus, and the next visit grants them again.
+ */
+export async function grantCareBonds(): Promise<void> {
+  try {
+    await invokeExpedition("bootstrap");
+  } catch (err) {
+    console.error("Care bond grant failed:", err);
+  }
+}
+
+/** Holds the expedition the server started, and whether it came back at once. */
+export interface StartedExpedition {
+  expeditionId: string;
+  status: ExpeditionStatus;
+  instant: boolean;
+}
+
+/** Sends a team to a destination for the chosen time. */
+export async function departExpedition(
+  destinationId: string,
+  durationKey: DurationKey,
+  team: AchievementKey[],
+): Promise<StartedExpedition> {
+  return invokeExpedition<StartedExpedition>("depart", { destinationId, durationKey, team });
+}
+
+/** Calls back an expedition that is still out. */
+export async function cancelExpedition(expeditionId: string): Promise<void> {
+  await invokeExpedition("cancel", { expeditionId });
+}
+
+/** Welcomes a returned team home and gives the outcome of its trip. */
+export async function welcomeExpedition(expeditionId: string): Promise<FrozenOutcome> {
+  return invokeExpedition<FrozenOutcome>("welcome", { expeditionId });
+}
+
+/** Records that the account finished the garden introduction. */
+export async function markIntroCompleted(): Promise<void> {
+  await invokeExpedition("mark_intro", { introCompleted: true });
+}
+
+// The rows below are the sanctuary tables as the database stores them; the functions after them
+// build the app's types from them.
+
+interface RawUserExpedition {
   id: string;
   destination_id: string;
   duration_key: DurationKey;
@@ -33,101 +153,95 @@ export interface UserExpedition {
   outcome: FrozenOutcome | null;
 }
 
-export interface CreatureBond {
+interface RawCreatureBond {
   achievement_key: AchievementKey;
   bond_points: number;
   bond_level: number;
   updated_at: string;
 }
 
-export interface BondEvent {
+interface RawBondEvent {
   id: string;
   achievement_key: AchievementKey;
-  source: "expedition" | "care" | "milestone";
+  source: BondEvent["source"];
   points: number;
   reason_code: string;
   subject_id: string;
   created_at: string;
 }
 
-export interface UserDiscovery {
+interface RawUserDiscovery {
   discovery_id: string;
   expedition_id: string | null;
   unlocked_at: string;
 }
 
-export interface SanctuaryRow {
+interface RawSanctuaryRow {
   intro_completed: boolean;
   visible_decoration_ids: string[];
   last_celebrated_tier: number;
   last_welcomed_expedition_id: string | null;
 }
 
-export interface SanctuaryState {
-  bonds: CreatureBond[];
-  events: BondEvent[];
-  expeditions: UserExpedition[];
-  discoveries: UserDiscovery[];
-  sanctuary: SanctuaryRow | null;
+/** Builds an expedition from its database row. */
+function buildUserExpedition(row: RawUserExpedition): UserExpedition {
+  return {
+    id: row.id,
+    destinationId: row.destination_id,
+    durationKey: row.duration_key,
+    team: row.team,
+    startedAt: row.started_at,
+    returnsAt: row.returns_at,
+    status: row.status,
+    outcome: row.outcome,
+  };
 }
 
-type ExpeditionAction =
-  | "bootstrap"
-  | "depart"
-  | "cancel"
-  | "welcome"
-  | "grant_care"
-  | "mark_intro";
-
-async function invokeExpedition(action: ExpeditionAction, extra?: Record<string, unknown>): Promise<unknown> {
-  const { data, error } = await supabase.functions.invoke("garden-expeditions", {
-    body: { action, ...extra },
-  });
-  if (error) throw error;
-  if (data && typeof data === "object" && "error" in data) {
-    throw new Error(String((data as { error: unknown }).error));
-  }
-  return data;
+/** Builds a creature bond from its database row. */
+function buildCreatureBond(row: RawCreatureBond): CreatureBond {
+  return {
+    achievementKey: row.achievement_key,
+    bondPoints: row.bond_points,
+    bondLevel: row.bond_level,
+    updatedAt: row.updated_at,
+  };
 }
 
-export async function bootstrapSanctuary(): Promise<void> {
-  await invokeExpedition("bootstrap");
+/** Builds a bond event from its database row. */
+function buildBondEvent(row: RawBondEvent): BondEvent {
+  return {
+    id: row.id,
+    achievementKey: row.achievement_key,
+    source: row.source,
+    points: row.points,
+    reasonCode: row.reason_code,
+    subjectId: row.subject_id,
+    createdAt: row.created_at,
+  };
 }
 
-export async function grantCareBonds(): Promise<void> {
-  try {
-    await invokeExpedition("grant_care");
-  } catch (err) {
-    console.error("Care bond grant failed:", err);
-  }
+/** Builds a found keepsake from its database row. */
+function buildUserDiscovery(row: RawUserDiscovery): UserDiscovery {
+  return {
+    discoveryId: row.discovery_id,
+    expeditionId: row.expedition_id,
+    unlockedAt: row.unlocked_at,
+  };
 }
 
-export async function departExpedition(
-  destinationId: string,
-  durationKey: DurationKey,
-  team: AchievementKey[],
-): Promise<{ expeditionId: string; status: ExpeditionStatus; instant: boolean }> {
-  return invokeExpedition("depart", { destinationId, durationKey, team }) as Promise<{
-    expeditionId: string;
-    status: ExpeditionStatus;
-    instant: boolean;
-  }>;
+/** Builds the sanctuary settings from their database row. */
+function buildSanctuaryRow(row: RawSanctuaryRow): SanctuaryRow {
+  return {
+    introCompleted: row.intro_completed,
+    visibleDecorationIds: row.visible_decoration_ids,
+    lastCelebratedTier: row.last_celebrated_tier,
+    lastWelcomedExpeditionId: row.last_welcomed_expedition_id,
+  };
 }
 
-export async function cancelExpedition(expeditionId: string): Promise<void> {
-  await invokeExpedition("cancel", { expeditionId });
-}
-
-export async function welcomeExpedition(expeditionId: string): Promise<FrozenOutcome> {
-  return invokeExpedition("welcome", { expeditionId }) as Promise<FrozenOutcome>;
-}
-
-export async function markIntroCompleted(): Promise<void> {
-  await invokeExpedition("mark_intro", { introCompleted: true });
-}
-
+/** Reads the account's bonds, recent bond events, expeditions, keepsakes and sanctuary settings. */
 export async function fetchSanctuaryState(): Promise<SanctuaryState> {
-  const user = await requireUser();
+  const user = await readSignedInUser();
 
   const [bonds, events, expeditions, discoveries, sanctuary] = await Promise.all([
     supabase
@@ -164,10 +278,10 @@ export async function fetchSanctuaryState(): Promise<SanctuaryState> {
   if (sanctuary.error) throw sanctuary.error;
 
   return {
-    bonds: (bonds.data ?? []) as CreatureBond[],
-    events: (events.data ?? []) as BondEvent[],
-    expeditions: (expeditions.data ?? []) as UserExpedition[],
-    discoveries: (discoveries.data ?? []) as UserDiscovery[],
-    sanctuary: (sanctuary.data as SanctuaryRow | null) ?? null,
+    bonds: ((bonds.data ?? []) as RawCreatureBond[]).map(buildCreatureBond),
+    events: ((events.data ?? []) as RawBondEvent[]).map(buildBondEvent),
+    expeditions: ((expeditions.data ?? []) as RawUserExpedition[]).map(buildUserExpedition),
+    discoveries: ((discoveries.data ?? []) as RawUserDiscovery[]).map(buildUserDiscovery),
+    sanctuary: sanctuary.data ? buildSanctuaryRow(sanctuary.data as RawSanctuaryRow) : null,
   };
 }

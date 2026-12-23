@@ -1,17 +1,16 @@
 import { useMemo, useState } from "react";
 import { Button, SegmentedControl, Skeleton, Text } from "@mantine/core";
 import { useTranslation } from "react-i18next";
-import type { EnrichedPlant, HistoryRange } from "@/types";
-import { recordClientEvent, showUnlockToasts } from "@/services/achievementService";
-import { getEffectiveHumidity } from "@/utils/effectiveHumidity";
-import { speciesLabel } from "@/utils/plantDisplay";
-import { relativeTime } from "@/utils/time";
-import { findWateringTimes, getAverageDaysBetweenWaterings } from "@/utils/watering";
+import type { PlantOverview, HistoryRange } from "@/types";
+import { recordClientEventAndToastUnlocks } from "@/services/achievementService";
+import { getEffectiveHumidity } from "@domain/plantHealth";
+import { getSpeciesName } from "@/utils/plantDisplay";
+import { formatTimeAgo } from "@/utils/time";
+import { findWateringTimes, getAverageDaysBetweenWaterings } from "./watering";
 import MoistureChart, { type SpeciesMoistureRange } from "@/pages/plant/MoistureChart";
 import { HISTORY_RANGE_DAYS, getPointsInSpan, getRangeTimeSpan } from "@/pages/plant/moistureChartUtils";
 import { usePlantMoistureHistory } from "@/pages/plant/usePlantMoistureHistory";
-
-type Translate = ReturnType<typeof useTranslation>["t"];
+import type { Translate } from "@/i18n/translate";
 
 /** Lists the spans of days the chart can show, with the keys of their names. */
 const RANGE_OPTIONS: Array<{ value: HistoryRange; labelKey: string }> = [
@@ -22,10 +21,10 @@ const RANGE_OPTIONS: Array<{ value: HistoryRange; labelKey: string }> = [
 ];
 
 /** Finds the moisture range that suits the plant's species, when both ends are known. */
-function getSpeciesMoistureRange(plant: EnrichedPlant): SpeciesMoistureRange | null {
+function getSpeciesMoistureRange(plant: PlantOverview): SpeciesMoistureRange | null {
   const min = plant.species?.minSoilMoisture;
   const max = plant.species?.maxSoilMoisture;
-  const speciesName = speciesLabel(plant);
+  const speciesName = getSpeciesName(plant);
   if (min == null || max == null || !speciesName) return null;
   return { speciesName, min, max };
 }
@@ -33,14 +32,14 @@ function getSpeciesMoistureRange(plant: EnrichedPlant): SpeciesMoistureRange | n
 /** Says how often the plant is watered and when it was last watered, from the waterings of the last 90 days. */
 function getWateringSummary(wateringTimes: string[], t: Translate): string {
   if (wateringTimes.length === 0) return t("plantPage.noWateringSeen");
-  const lastWatered = t("plantPage.lastWatered", { time: relativeTime(wateringTimes[wateringTimes.length - 1], t) });
+  const lastWatered = t("plantPage.lastWatered", { time: formatTimeAgo(wateringTimes[wateringTimes.length - 1], t) });
   const averageDays = getAverageDaysBetweenWaterings(wateringTimes);
   if (averageDays == null) return lastWatered;
   return `${t("plantPage.wateredEvery", { count: Math.max(1, Math.round(averageDays)) })} ${lastWatered}`;
 }
 
 /** Shows the moisture of a plant over 7 to 90 days, and how often it is watered. */
-export default function PlantMoistureSection({ plant }: { plant: EnrichedPlant }) {
+export default function PlantMoistureSection({ plant }: { plant: PlantOverview }) {
   const { t } = useTranslation();
   const [range, setRange] = useState<HistoryRange>("14d");
   const history = usePlantMoistureHistory(plant.id, plant.lastMeasuredAt);
@@ -63,15 +62,13 @@ export default function PlantMoistureSection({ plant }: { plant: EnrichedPlant }
     const nextRange = value as HistoryRange;
     setRange(nextRange);
     if (nextRange !== "30d") return;
-    void recordClientEvent("viewed_30d_history")
-      .then((newly) => showUnlockToasts(newly, t))
-      .catch((error) => console.error("History achievement event failed:", error));
+    void recordClientEventAndToastUnlocks("viewed_30d_history");
   }
 
   return (
     <section className="plant-page__card" aria-labelledby="plant-moisture-title">
       <div className="plant-page__card-header">
-        <h2 id="plant-moisture-title" className="plant-page__card-title">{t("plantPage.moistureTitle")}</h2>
+        <h2 id="plant-moisture-title" className="section-title plant-page__card-title">{t("plantPage.moistureTitle")}</h2>
         <SegmentedControl
           aria-label={t("plantPage.rangeLabel")}
           value={range}
@@ -105,7 +102,7 @@ export default function PlantMoistureSection({ plant }: { plant: EnrichedPlant }
             points={pointsInSpan}
             span={span}
             days={HISTORY_RANGE_DAYS[range]}
-            threshold={plant.threshold}
+            threshold={plant.minHumidityThreshold}
             speciesRange={getSpeciesMoistureRange(plant)}
             wateringTimes={wateringTimesInSpan}
           />

@@ -1,10 +1,9 @@
-export type Locale = "it" | "en";
+import type { AccountLocale } from "../_shared/locale.ts";
 
-export function resolveLocale(value: string | null | undefined): Locale {
-  return value === "en" ? "en" : "it";
-}
+// Holds the texts of the alert messages in each account language, and builds the messages from them.
 
-const BCP47: Record<Locale, string> = { it: "it-IT", en: "en-US" };
+/** Holds the date format of each account language; English dates are day-first, as in the app. */
+const DATE_LOCALE_BY_ACCOUNT_LOCALE: Record<AccountLocale, string> = { it: "it-IT", en: "en-GB" };
 
 const STRINGS = {
   en: {
@@ -60,99 +59,109 @@ const STRINGS = {
   },
 } as const;
 
+/** Names one alert text. */
 type AlertKey = keyof typeof STRINGS.en;
 
-function fill(template: string, vars: Record<string, string | number>): string {
+/** Fills each {{name}} in a template with its value, and with nothing when the value is missing. */
+function fillTemplate(template: string, vars: Record<string, string | number>): string {
   return template.replace(/\{\{(\w+)\}\}/g, (_, key: string) => String(vars[key] ?? ""));
 }
 
-export function alertText(
-  locale: Locale,
+/** Gets one alert text in the account language, with its values filled in. */
+export function getAlertText(
+  locale: AccountLocale,
   key: AlertKey,
   vars: Record<string, string | number> = {},
 ): string {
-  return fill(STRINGS[locale][key], vars);
+  return fillTemplate(STRINGS[locale][key], vars);
 }
 
+/** Formats when a sensor last sent a reading, in the account language and time zone. */
 export function formatLastSeen(
-  locale: Locale,
+  locale: AccountLocale,
   lastSeenAt: string | null,
   timeZone: string,
 ): string {
-  if (!lastSeenAt) return alertText(locale, "neverSeen");
-  const time = new Date(lastSeenAt).toLocaleString(BCP47[locale], { timeZone });
-  return alertText(locale, "lastReading", { time });
+  if (!lastSeenAt) return getAlertText(locale, "neverSeen");
+  const time = new Date(lastSeenAt).toLocaleString(DATE_LOCALE_BY_ACCOUNT_LOCALE[locale], { timeZone });
+  return getAlertText(locale, "lastReading", { time });
 }
 
-export function wateringTelegramCaption(
-  locale: Locale,
+/** Builds the Telegram caption of a watering alert, with the rain note below it when there is one. */
+export function buildWateringTelegramCaption(
+  locale: AccountLocale,
   plantName: string,
   humidity: number,
   rainNote: string,
 ): string {
-  const caption = alertText(locale, "wateringTelegram", { plantName, humidity });
+  const caption = getAlertText(locale, "wateringTelegram", { plantName, humidity });
   return rainNote ? `${caption}\n\n🌧️ ${rainNote}` : caption;
 }
 
-export function wateringInAppCopy(
-  locale: Locale,
+/** Builds the title and body of a watering alert in the app inbox. */
+export function buildWateringInAppCopy(
+  locale: AccountLocale,
   plantName: string,
   humidity: number,
   rainNote: string,
 ): { title: string; body: string } {
-  const title = alertText(locale, "wateringTitle", { plantName });
-  const humidityLine = alertText(locale, "wateringBody", { humidity });
+  const title = getAlertText(locale, "wateringTitle", { plantName });
+  const humidityLine = getAlertText(locale, "wateringBody", { humidity });
   return {
     title,
     body: rainNote ? `${humidityLine}\n${rainNote}` : humidityLine,
   };
 }
 
-export function offlinePlantLine(
-  locale: Locale,
+/** Builds the bullet line for one offline plant, with when its sensor was last seen. */
+export function buildOfflinePlantLine(
+  locale: AccountLocale,
   plantName: string,
   lastSeenAt: string | null,
   timeZone: string,
 ): string {
-  return alertText(locale, "plantLine", {
+  return getAlertText(locale, "plantLine", {
     plantName,
     lastSeen: formatLastSeen(locale, lastSeenAt, timeZone),
   });
 }
 
-export function offlineTelegramText(locale: Locale, lines: string[]): string {
-  return `${alertText(locale, "offlineTelegramIntro")}\n\n${lines.join("\n")}`;
+/** Builds the Telegram message that lists the offline plants. */
+export function buildOfflineTelegramText(locale: AccountLocale, lines: string[]): string {
+  return `${getAlertText(locale, "offlineTelegramIntro")}\n\n${lines.join("\n")}`;
 }
 
-export function offlineInAppCopy(
-  locale: Locale,
+/** Builds the title and body of the offline notice in the app inbox, naming the plant when there is one. */
+export function buildOfflineInAppCopy(
+  locale: AccountLocale,
   plantNames: string[],
   lines: string[],
 ): { title: string; body: string } {
   const title = plantNames.length === 1
-    ? alertText(locale, "offlineTitleSingle", { plantName: plantNames[0] })
-    : alertText(locale, "offlineTitleMulti", { count: plantNames.length });
+    ? getAlertText(locale, "offlineTitleSingle", { plantName: plantNames[0] })
+    : getAlertText(locale, "offlineTitleMulti", { count: plantNames.length });
   return {
     title,
-    body: `${alertText(locale, "offlineBodyIntro")}\n\n${lines.join("\n")}`,
+    body: `${getAlertText(locale, "offlineBodyIntro")}\n\n${lines.join("\n")}`,
   };
 }
 
-export function emailSubject(
-  locale: Locale,
+/** Builds the subject of the daily email from the plants that need water and the sensors offline. */
+export function buildEmailSubject(
+  locale: AccountLocale,
   wateringNames: string[],
   offlineNames: string[],
 ): string {
   const watering = wateringNames.length === 0
     ? ""
     : wateringNames.length === 1
-    ? alertText(locale, "wateringTitle", { plantName: wateringNames[0] })
-    : alertText(locale, "wateringSubjectMulti", { count: wateringNames.length });
+    ? getAlertText(locale, "wateringTitle", { plantName: wateringNames[0] })
+    : getAlertText(locale, "wateringSubjectMulti", { count: wateringNames.length });
   const offline = offlineNames.length === 0
     ? ""
     : offlineNames.length === 1
-    ? alertText(locale, "offlineTitleSingle", { plantName: offlineNames[0] })
-    : alertText(locale, "offlineTitleMulti", { count: offlineNames.length });
+    ? getAlertText(locale, "offlineTitleSingle", { plantName: offlineNames[0] })
+    : getAlertText(locale, "offlineTitleMulti", { count: offlineNames.length });
   if (watering && offline) return `${watering} · ${offline}`;
   return watering || offline;
 }

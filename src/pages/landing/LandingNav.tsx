@@ -1,7 +1,8 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import BrandLogo from "@/components/BrandLogo";
-import GuestLanguageToggle from "@/components/GuestLanguageToggle";
+import BrandLogo from "@/components/ui/BrandLogo";
+import GuestLanguageToggle from "@/components/ui/GuestLanguageToggle";
+import { LOGIN_PATH } from "@/constants/routes";
 import styles from "./LandingPage.module.css";
 
 export default function LandingNav() {
@@ -14,7 +15,7 @@ export default function LandingNav() {
       </Link>
       <div className={styles.navActions}>
         <GuestLanguageToggle />
-        <Link to="/login" className={`${styles.navLink} touch-target`}>
+        <Link to={LOGIN_PATH} className={`${styles.navLink} touch-target`}>
           {t("auth.login.signIn")}
         </Link>
       </div>

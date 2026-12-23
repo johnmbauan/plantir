@@ -1,18 +1,17 @@
 import { useEffect, useState } from "react";
 import { SegmentedControl, Skeleton, Stack, Text, Title } from "@mantine/core";
-import { notifications } from "@mantine/notifications";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import { useLanguage } from "@/context/LanguageContext";
-import { fetchSettings, type NotificationPreferences } from "@/services/notificationService";
+import { fetchSettings, type NotificationPreferences } from "@/services/userSettingsService";
 import { markOnboardingStepComplete } from "@/services/onboardingService";
-import { getErrorMessage } from "@/utils/error";
 import NotificationChoices from "./NotificationChoices";
 import ProfileSettings from "./ProfileSettings";
 import SettingsSection from "./SettingsSection";
 import TelegramSettings from "./TelegramSettings";
 import "./SettingsPage.css";
+import { showErrorToast, showSuccessToast } from "@/utils/toasts";
 
 const DEFAULT_TIMEZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
@@ -58,18 +57,18 @@ export default function SettingsPage() {
         if (isCancelled) return;
         setLoadedSettings(settings ? {
           preferences: {
-            notificationHour: settings.notification_hour,
-            notificationTimezone: settings.notification_timezone,
-            inAppEnabled: settings.browser_notifications_enabled,
-            emailEnabled: settings.email_notifications_enabled,
-            expeditionEnabled: Boolean(settings.expedition_notifications_enabled),
+            notificationHour: settings.notificationHour,
+            notificationTimezone: settings.notificationTimezone,
+            inAppEnabled: settings.inAppEnabled,
+            emailEnabled: settings.emailEnabled,
+            expeditionEnabled: Boolean(settings.expeditionEnabled),
           },
-          telegramChatId: settings.telegram_chat_id,
+          telegramChatId: settings.telegramChatId,
         } : DEFAULT_SETTINGS);
       })
       .catch((err) => {
         if (isCancelled) return;
-        notifications.show({ color: "red", title: t("common.error"), message: getErrorMessage(err) });
+        showErrorToast(err);
         setLoadedSettings(DEFAULT_SETTINGS);
       });
     return () => {
@@ -80,13 +79,9 @@ export default function SettingsPage() {
   async function handleLocaleChange(nextLocale: string) {
     try {
       await setLocale(nextLocale as "it" | "en");
-      notifications.show({
-        color: "green",
-        title: i18n.t("settings.language.saved.title", { lng: nextLocale }),
-        message: i18n.t("settings.language.saved.message", { lng: nextLocale }),
-      });
+      showSuccessToast(i18n.t("settings.language.saved.title", { lng: nextLocale }), i18n.t("settings.language.saved.message", { lng: nextLocale }));
     } catch (err) {
-      notifications.show({ color: "red", title: t("common.error"), message: getErrorMessage(err) });
+      showErrorToast(err);
     }
   }
 

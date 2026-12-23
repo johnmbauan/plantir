@@ -47,8 +47,15 @@ describe('profileService', () => {
 
       await expect(fetchProfile()).resolves.toEqual({
         nickname: 'GreenThumb',
-        avatar_url: 'https://cdn/avatar.jpg',
+        avatarUrl: 'https://cdn/avatar.jpg',
       });
+    });
+
+    it('returns null when the account has no profile yet', async () => {
+      mockAuthenticatedUser();
+      setupFromMocks({ profiles: { data: null, error: null } });
+
+      await expect(fetchProfile()).resolves.toBeNull();
     });
   });
 
@@ -67,61 +74,23 @@ describe('profileService', () => {
   });
 
   describe('avatar storage', () => {
-    it('uploads full and thumb variants and returns the full public URL', async () => {
+    it('uploads the photo and its thumbnail to the avatar bucket', async () => {
       mockAuthenticatedUser();
       const upload = vi.fn().mockResolvedValue({ error: null });
-      const getPublicUrl = vi.fn().mockReturnValue({
-        data: {
-          publicUrl: 'https://x.supabase.co/storage/v1/object/public/avatars/user-1/abc.jpg',
-        },
-      });
+      const getPublicUrl = vi.fn().mockReturnValue({ data: { publicUrl: 'https://x/avatars/user-1/abc.jpg' } });
       mockStorageFrom.mockReturnValue({ upload, getPublicUrl });
 
-      const file = new File(['x'], 'avatar.png', { type: 'image/png' });
-      await expect(uploadAvatar(file)).resolves.toBe(
-        'https://x.supabase.co/storage/v1/object/public/avatars/user-1/abc.jpg',
-      );
-      expect(upload).toHaveBeenCalledTimes(2);
-      expect(upload.mock.calls[1][0]).toMatch(/_thumb\.jpg$/);
+      await expect(uploadAvatar(new File(['x'], 'avatar.png'))).resolves.toBe('https://x/avatars/user-1/abc.jpg');
+      expect(mockStorageFrom).toHaveBeenCalledWith('avatars');
     });
 
-    it('rolls back the full object when thumb upload fails', async () => {
-      mockAuthenticatedUser();
-      const remove = vi.fn().mockResolvedValue({ error: null });
-      const upload = vi
-        .fn()
-        .mockResolvedValueOnce({ error: null })
-        .mockResolvedValueOnce({ error: new Error('Thumb failed') });
-      mockStorageFrom.mockReturnValue({ upload, getPublicUrl: vi.fn(), remove });
-
-      const file = new File(['x'], 'avatar.jpg', { type: 'image/jpeg' });
-      await expect(uploadAvatar(file)).rejects.toThrow('Thumb failed');
-      expect(remove).toHaveBeenCalledWith([expect.stringMatching(/\.jpg$/)]);
-    });
-
-    it('skips delete for non-storage URLs', async () => {
-      mockAuthenticatedUser();
-      await expect(deleteAvatar('https://example.com/img.jpg')).resolves.toBeUndefined();
-    });
-
-    it('skips delete when there is no public URL', async () => {
-      mockAuthenticatedUser();
-      await expect(deleteAvatar(null)).resolves.toBeUndefined();
-    });
-
-    it('skips delete when the session user is missing', async () => {
-      mockUnauthenticated();
-      const url = 'https://x.supabase.co/storage/v1/object/public/avatars/user-1/abc.jpg';
-      await expect(deleteAvatar(url)).resolves.toBeUndefined();
-    });
-
-    it('deletes full and thumb objects when URL matches bucket', async () => {
+    it('deletes the photo and its thumbnail from the avatar bucket', async () => {
       mockAuthenticatedUser();
       const remove = vi.fn().mockResolvedValue({ error: null });
       mockStorageFrom.mockReturnValue({ remove });
 
-      const url = 'https://x.supabase.co/storage/v1/object/public/avatars/user-1/abc.jpg';
-      await expect(deleteAvatar(url)).resolves.toBeUndefined();
+      await deleteAvatar('https://x.supabase.co/storage/v1/object/public/avatars/user-1/abc.jpg');
+      expect(mockStorageFrom).toHaveBeenCalledWith('avatars');
       expect(remove).toHaveBeenCalledWith(['user-1/abc.jpg', 'user-1/abc_thumb.jpg']);
     });
   });

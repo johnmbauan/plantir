@@ -88,8 +88,8 @@ describe('MoistureChart', () => {
   it('shows five dates, from the start to the end of the days shown', () => {
     renderChart();
 
-    const dates = screen.getAllByText(/^Jul \d+$/).map((date) => date.textContent);
-    expect(dates).toEqual(['Jul 1', 'Jul 4', 'Jul 8', 'Jul 11', 'Jul 15']);
+    const dates = screen.getAllByText(/^\d+ Jul$/).map((date) => date.textContent);
+    expect(dates).toEqual(['1 Jul', '4 Jul', '8 Jul', '11 Jul', '15 Jul']);
   });
 
   it('shows the nearest reading while the pointer is over the chart', () => {
@@ -98,9 +98,9 @@ describe('MoistureChart', () => {
     vi.spyOn(plot, 'getBoundingClientRect').mockReturnValue({ left: 0, width: 200 } as DOMRect);
 
     fireEvent.pointerMove(plot, { clientX: 105 });
-    expect(screen.getByText('42%, Jul 8, 00:00')).toBeInTheDocument();
+    expect(screen.getByText('42%, 8 Jul, 00:00')).toBeInTheDocument();
 
     fireEvent.pointerLeave(plot);
-    expect(screen.queryByText('42%, Jul 8, 00:00')).not.toBeInTheDocument();
+    expect(screen.queryByText('42%, 8 Jul, 00:00')).not.toBeInTheDocument();
   });
 });

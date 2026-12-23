@@ -1,63 +1,27 @@
-import { createClient } from "@supabase/supabase-js";
-import { jsonResponse, optionsResponse } from "../_shared/http.ts";
-import {
-  fetchOpenPlantbookJson,
-  OPEN_PLANTBOOK_BASE_URL,
-  OPEN_PLANTBOOK_SOURCE,
-} from "../_shared/openPlantbook.ts";
-import { asString, asStringArray, objectFromUnknown } from "../_shared/normalize.ts";
+// Edge function that fetches one species from OpenPlantbook for a signed-in caller, stores it in
+// the plant_species cache and returns the stored row.
 
-// Edge function responsibilities:
-// 1) Validate/authenticate the caller.
-// 2) Fetch one species detail payload from OpenPlantbook.
-// 3) Normalize provider fields to our internal plant_species shape.
-// 4) Upsert into plant_species cache and return the saved row.
+import { createServiceRoleClient, findSignedInCaller } from "../_shared/auth.ts";
+import {
+  buildErrorResponse,
+  CORS_HEADERS,
+  HttpError,
+  jsonResponse,
+  optionsResponse,
+  readJsonBody,
+  readRequiredEnv,
+} from "../_shared/http.ts";
+import { fetchOpenPlantbookJson, OPEN_PLANTBOOK_BASE_URL } from "../_shared/openPlantbook.ts";
+import { buildPlantSpeciesRow, getDetailPayload } from "./speciesRow.ts";
 
 const REQUEST_TIMEOUT_MS = 10000;
 
-const CORS_ORIGIN_HEADERS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
-
+/** Holds what the app sends. */
 interface DetailRequestBody {
   sourceSpeciesId?: string;
 }
 
-function asNumber(value: unknown): number | null {
-  if (typeof value === "number" && Number.isFinite(value)) return value;
-  if (typeof value === "string" && value.trim() !== "") {
-    const parsed = Number(value);
-    if (Number.isFinite(parsed)) return parsed;
-  }
-  return null;
-}
-
-function boundedPercent(value: number | null): number | null {
-  if (value == null) return null;
-  const rounded = Math.round(value);
-  if (rounded < 0 || rounded > 100) return null;
-  return rounded;
-}
-
-function boundedTemperature(value: number | null): number | null {
-  if (value == null) return null;
-  const rounded = Math.round(value);
-  if (rounded < -80 || rounded > 100) return null;
-  return rounded;
-}
-
-function extractDetailPayload(payload: unknown): Record<string, unknown> | null {
-  const root = objectFromUnknown(payload);
-  if (!root) return null;
-
-  const candidate = objectFromUnknown(root.result)
-    ?? objectFromUnknown(root.data)
-    ?? objectFromUnknown(root.plant);
-
-  return candidate ?? root;
-}
-
+/** Fetches one species detail from OpenPlantbook, with its care information. */
 async function fetchOpenPlantbookDetail(
   sourceSpeciesId: string,
   openPlantbookApiKey: string,
@@ -67,7 +31,7 @@ async function fetchOpenPlantbookDetail(
     `${OPEN_PLANTBOOK_BASE_URL}/plant/detail/${encodeURIComponent(sourceSpeciesId)}?include=care`;
   const parsed = await fetchOpenPlantbookJson(url, REQUEST_TIMEOUT_MS, openPlantbookApiKey);
 
-  const detail = extractDetailPayload(parsed);
+  const detail = getDetailPayload(parsed);
   if (!detail) {
     throw new Error("OpenPlantbook detail payload is empty");
   }
@@ -76,116 +40,32 @@ async function fetchOpenPlantbookDetail(
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
-    return optionsResponse(req, CORS_ORIGIN_HEADERS);
+    return optionsResponse(req, CORS_HEADERS);
   }
 
   if (req.method !== "POST") {
-    return jsonResponse({ error: "Method not allowed" }, CORS_ORIGIN_HEADERS, 405);
+    return jsonResponse({ error: "Method not allowed" }, CORS_HEADERS, 405);
   }
 
-  const supabaseUrl = Deno.env.get("SUPABASE_URL");
-  const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
-  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  if (!supabaseUrl || !anonKey || !serviceRoleKey) {
-    return jsonResponse({ error: "Missing Supabase environment variables" }, CORS_ORIGIN_HEADERS, 500);
-  }
-
-  const openPlantbookApiKey = Deno.env.get("OPENPLANTBOOK_API_KEY");
-  if (!openPlantbookApiKey) {
-    return jsonResponse({ error: "OpenPlantbook credentials not configured" }, CORS_ORIGIN_HEADERS, 500);
-  }
-
-  const authHeader = req.headers.get("Authorization");
-  if (!authHeader) {
-    return jsonResponse({ error: "Unauthorized" }, CORS_ORIGIN_HEADERS, 401);
-  }
-
-  const userClient = createClient(supabaseUrl, anonKey, {
-    global: { headers: { Authorization: authHeader } },
-  });
-  const { data: { user }, error: userError } = await userClient.auth.getUser();
-  if (userError || !user) {
-    return jsonResponse({ error: "Unauthorized" }, CORS_ORIGIN_HEADERS, 401);
-  }
-
-  let body: DetailRequestBody;
+  let sourceSpeciesId: string;
+  let openPlantbookApiKey: string;
   try {
-    body = await req.json();
-  } catch {
-    return jsonResponse({ error: "Invalid JSON body" }, CORS_ORIGIN_HEADERS, 400);
-  }
-
-  const sourceSpeciesId = body.sourceSpeciesId?.trim();
-  if (!sourceSpeciesId) {
-    return jsonResponse({ error: "sourceSpeciesId is required" }, CORS_ORIGIN_HEADERS, 400);
+    openPlantbookApiKey = readRequiredEnv("OPENPLANTBOOK_API_KEY");
+    await findSignedInCaller(req);
+    const body = await readJsonBody<DetailRequestBody>(req);
+    sourceSpeciesId = body.sourceSpeciesId?.trim() ?? "";
+    if (!sourceSpeciesId) throw new HttpError(400, "sourceSpeciesId is required");
+  } catch (error) {
+    return buildErrorResponse(error, "plant-species-detail", CORS_HEADERS);
   }
 
   try {
     const detail = await fetchOpenPlantbookDetail(sourceSpeciesId, openPlantbookApiKey);
 
-    // OpenPlantbook field names vary across responses; normalize defensively.
-    const scientificName = asString(detail.scientific_name)
-      ?? asString(detail.scientificName)
-      ?? asString(detail.species)
-      ?? asString(detail.pid);
-    const displayName = asString(detail.common_name)
-      ?? asString(detail.display_name)
-      ?? asString(detail.displayName)
-      ?? scientificName
-      ?? sourceSpeciesId;
-    const commonNames = asStringArray(detail.aliases);
-    if (displayName && !commonNames.includes(displayName)) commonNames.unshift(displayName);
-
-    const normalized = {
-      source: OPEN_PLANTBOOK_SOURCE,
-      sourceSpeciesId,
-      scientificName,
-      displayName,
-      commonNames,
-      imageUrl: asString(detail.image_url) ?? asString(detail.imageUrl),
-      minSoilMoisture: boundedPercent(
-        asNumber(detail.min_soil_moist)
-          ?? asNumber(detail.min_soil_moisture)
-          ?? asNumber(detail.minSoilMoisture),
-      ),
-      maxSoilMoisture: boundedPercent(
-        asNumber(detail.max_soil_moist)
-          ?? asNumber(detail.max_soil_moisture)
-          ?? asNumber(detail.maxSoilMoisture),
-      ),
-      minEnvHumidity: boundedPercent(
-        asNumber(detail.min_env_humid)
-          ?? asNumber(detail.min_env_humidity)
-          ?? asNumber(detail.minEnvHumidity),
-      ),
-      maxEnvHumidity: boundedPercent(
-        asNumber(detail.max_env_humid)
-          ?? asNumber(detail.max_env_humidity)
-          ?? asNumber(detail.maxEnvHumidity),
-      ),
-      minTemperatureCelsius: boundedTemperature(
-        asNumber(detail.min_temp)
-          ?? asNumber(detail.min_temp_celsius)
-          ?? asNumber(detail.minTemperatureCelsius),
-      ),
-      maxTemperatureCelsius: boundedTemperature(
-        asNumber(detail.max_temp)
-          ?? asNumber(detail.max_temp_celsius)
-          ?? asNumber(detail.maxTemperatureCelsius),
-      ),
-      sunlight: asString(detail.sunlight),
-      soil: asString(detail.soil),
-      watering: asString(detail.watering),
-      fertilization: asString(detail.fertilization),
-      pruning: asString(detail.pruning),
-      rawPayload: detail,
-      sourceUpdatedAt: asString(detail.updated_at) ?? asString(detail.updatedAt),
-      updatedAt: new Date().toISOString(),
-    };
+    const normalized = buildPlantSpeciesRow(sourceSpeciesId, detail, new Date().toISOString());
 
     // Cache by provider+provider-id so repeated requests refresh instead of duplicating rows.
-    const adminClient = createClient(supabaseUrl, serviceRoleKey);
-    const { data: upserted, error: upsertError } = await adminClient
+    const { data: upserted, error: upsertError } = await createServiceRoleClient()
       .from("plant_species")
       .upsert(normalized, {
         onConflict: "source,sourceSpeciesId",
@@ -198,10 +78,10 @@ Deno.serve(async (req) => {
       throw new Error(upsertError?.message ?? "Failed to cache species");
     }
 
-    return jsonResponse({ species: upserted }, CORS_ORIGIN_HEADERS);
+    return jsonResponse({ species: upserted }, CORS_HEADERS);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     console.error("plant-species-detail:", message);
-    return jsonResponse({ error: "Failed to fetch species details" }, CORS_ORIGIN_HEADERS, 502);
+    return jsonResponse({ error: "Failed to fetch species details" }, CORS_HEADERS, 502);
   }
 });

@@ -1,18 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button, FileButton, Group, Stack, Text, TextInput } from "@mantine/core";
-import { notifications } from "@mantine/notifications";
 import { useTranslation } from "react-i18next";
-import LeafAvatar from "@/components/LeafAvatar";
-import ProfilePhotoModal from "@/components/ProfilePhotoModal";
+import LeafAvatar from "@/components/ui/LeafAvatar";
+import ProfilePhotoModal from "./ProfilePhotoModal";
 import { useAuth } from "@/context/AuthContext";
 import { useProfile } from "@/context/ProfileContext";
-import { NICKNAME_MAX_LENGTH } from "@/pages/profile/constants";
-import { useProfileAvatarPreview } from "@/pages/profile/hooks/useProfileAvatarPreview";
+import { useProfileAvatarPreview } from "./useProfileAvatarPreview";
 import { deleteAvatar, uploadAvatar, upsertProfile } from "@/services/profileService";
-import { profileInitials } from "@/utils/profile";
+import { getProfileInitials } from "@/components/ui/LeafAvatar/getProfileInitials";
 import SaveStatus from "./SaveStatus";
 import SettingsSection from "./SettingsSection";
 import { useSaveStatus } from "./useSaveStatus";
+import { showErrorToast } from "@/utils/toasts";
+
+/** The most characters a nickname may have. */
+const NICKNAME_MAX_LENGTH = 50;
 
 /** How long typing must pause before the nickname saves. */
 const NICKNAME_SAVE_DELAY_MS = 800;
@@ -34,11 +36,11 @@ export default function ProfileSettings() {
   const [isPhotoOpen, setIsPhotoOpen] = useState(false);
   const resetFileRef = useRef<() => void>(null);
   const { saveState: nicknameSaveState, runSave: runNicknameSave } = useSaveStatus();
-  const { leafSrc, expandSrc } = useProfileAvatarPreview(pendingPhoto, savedAvatarUrl, false);
+  const { leafSrc, expandSrc } = useProfileAvatarPreview(pendingPhoto, savedAvatarUrl);
 
   useEffect(() => {
     if (!profileError) return;
-    notifications.show({ color: "red", title: t("common.error"), message: profileError });
+    showErrorToast(profileError);
   }, [profileError, t]);
 
   // Saves read the latest saved values, so a nickname save never puts back a photo just replaced.
@@ -54,7 +56,7 @@ export default function ProfileSettings() {
   const saveNickname = useCallback(async (nextNickname: string | null) => {
     const { avatarUrl } = savedProfileRef.current;
     await upsertProfile(nextNickname, avatarUrl);
-    setLocalProfile({ nickname: nextNickname, avatar_url: avatarUrl });
+    setLocalProfile({ nickname: nextNickname, avatarUrl: avatarUrl });
   }, [setLocalProfile]);
 
   useEffect(() => {
@@ -68,7 +70,7 @@ export default function ProfileSettings() {
   async function savePhoto(nextAvatarUrl: string | null) {
     const { nickname: currentNickname, avatarUrl: previousAvatarUrl } = savedProfileRef.current;
     await upsertProfile(currentNickname, nextAvatarUrl);
-    setLocalProfile({ nickname: currentNickname, avatar_url: nextAvatarUrl });
+    setLocalProfile({ nickname: currentNickname, avatarUrl: nextAvatarUrl });
     if (previousAvatarUrl && previousAvatarUrl !== nextAvatarUrl) void deleteAvatar(previousAvatarUrl);
   }
 
@@ -80,7 +82,7 @@ export default function ProfileSettings() {
       await savePhoto(await uploadAvatar(file));
     } catch (err) {
       console.error("Failed to save the profile photo:", err);
-      notifications.show({ color: "red", title: t("common.error"), message: t("settings.you.photoFailed") });
+      showErrorToast(t("settings.you.photoFailed"));
     } finally {
       setPendingPhoto(null);
       setIsPhotoSaving(false);
@@ -94,7 +96,7 @@ export default function ProfileSettings() {
       await savePhoto(null);
     } catch (err) {
       console.error("Failed to remove the profile photo:", err);
-      notifications.show({ color: "red", title: t("common.error"), message: t("settings.you.photoFailed") });
+      showErrorToast(t("settings.you.photoFailed"));
     } finally {
       setIsPhotoSaving(false);
     }
@@ -105,7 +107,7 @@ export default function ProfileSettings() {
       <Group gap="lg" align="center">
         <LeafAvatar
           src={leafSrc}
-          initials={profileInitials(nickname, email)}
+          initials={getProfileInitials(nickname, email)}
           alt={t("profile.avatar.alt")}
           onClick={expandSrc ? () => setIsPhotoOpen(true) : undefined}
           clickAriaLabel={t("profile.avatar.viewAria")}

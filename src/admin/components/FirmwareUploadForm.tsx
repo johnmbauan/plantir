@@ -9,6 +9,7 @@ import {
   type FirmwareRelease,
 } from "@/admin/adminService";
 import { isValidSemver } from "@/admin/semver";
+import { showErrorToast, showSuccessToast } from "@/utils/toasts";
 
 interface FirmwareUploadFormProps {
   releases: FirmwareRelease[];
@@ -73,24 +74,12 @@ export function FirmwareUploadForm({ releases, onUploaded }: FirmwareUploadFormP
     setSaving(true);
     try {
       await uploadFirmwareRelease(board, version, semver, file, label);
-      notifications.show({
-        color: "green",
-        title: t("admin.firmware.upload.stagedTitle"),
-        message: t("admin.firmware.upload.stagedMessage", {
-          board,
-          version,
-          semver: semver.trim(),
-        }),
-      });
+      showSuccessToast(t("admin.firmware.upload.stagedTitle"), t("admin.firmware.upload.stagedMessage", { board, version, semver: semver.trim() }));
       setFile(null);
       setLabel("");
       onUploaded();
     } catch (err) {
-      notifications.show({
-        color: "red",
-        title: t("admin.firmware.upload.failedTitle"),
-        message: err instanceof Error ? err.message : t("admin.firmware.unknownError"),
-      });
+      showErrorToast(err, t("admin.firmware.upload.failedTitle"));
     } finally {
       setSaving(false);
     }

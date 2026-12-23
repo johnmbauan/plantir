@@ -1,4 +1,4 @@
-/* Shared filter toolbar of the Plants and Sensors pages */
+/* Shared filter toolbar of the Plants, Sensors and Garden pages */
 .filter-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -265,4 +265,18 @@
   padding: 12px var(--mantine-spacing-md);
   border-top: 1px solid var(--line);
   background: var(--surface);
+}
+
+/* A card with the soft line around it, such as the sign-in form or the onboarding checklist. */
+.surface-card {
+  border: 1px solid var(--line);
+}
+
+/* The title of a section of a page, such as a Settings section or a card on the plant page. */
+.section-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--text-title);
+  font-weight: 650;
+  line-height: 1.3;
 }

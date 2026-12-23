@@ -48,8 +48,9 @@ describe('answerBackendRequest', () => {
     expect(ask('/rest/v1/rpc/get_user_plants', { method: 'POST' }).body).toHaveLength(9);
   });
 
-  it('makes a setup code, and answers other functions with nothing', () => {
-    expect(ask('/functions/v1/create-device-pairing', { method: 'POST' }).body.bundle).toMatch(/^PLT1\./);
+  it('makes a setup code in the real format, and answers other functions with nothing', () => {
+    const bundle = ask('/functions/v1/create-device-pairing', { method: 'POST' }).body.bundle;
+    expect(bundle.split('###')).toHaveLength(3);
     expect(ask('/functions/v1/garden-expeditions', { method: 'POST' })).toEqual({ status: 200, body: {} });
   });
 

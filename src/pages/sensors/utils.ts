@@ -9,10 +9,6 @@ import { matchesAnySearchField } from "@/utils/search";
 
 export type SensorSortKey = "serial" | "plant" | "interval";
 
-export function isDeviceCalibrated(device: Device): boolean {
-  return device.humidityConfig?.calibrated_at != null;
-}
-
 export function deviceMatchesSearch(device: Device, search: string): boolean {
   return matchesAnySearchField(search, [device.serialNumber, device.plantName]);
 }

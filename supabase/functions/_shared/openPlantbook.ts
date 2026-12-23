@@ -1,7 +1,8 @@
 export const OPEN_PLANTBOOK_BASE_URL = "https://open.plantbook.io/api/v1";
 export const OPEN_PLANTBOOK_SOURCE = "openplantbook";
 
-export function openPlantbookHeaders(apiKey: string): HeadersInit {
+/** Builds the request headers OpenPlantbook accepts, with the API key in each place it may look. */
+export function buildOpenPlantbookHeaders(apiKey: string): HeadersInit {
   const headers: Record<string, string> = { Accept: "application/json" };
   // OpenPlantbook API-key auth expects Token auth scheme.
   headers.Authorization = `Token ${apiKey}`;
@@ -27,10 +28,10 @@ export async function fetchOpenPlantbookJson(
   timeoutMs: number,
   apiKey: string,
 ): Promise<unknown> {
-  let response = await fetchWithTimeout(url, { method: "GET", headers: openPlantbookHeaders(apiKey) }, timeoutMs);
+  let response = await fetchWithTimeout(url, { method: "GET", headers: buildOpenPlantbookHeaders(apiKey) }, timeoutMs);
 
   if (response.status === 429 || response.status >= 500) {
-    response = await fetchWithTimeout(url, { method: "GET", headers: openPlantbookHeaders(apiKey) }, timeoutMs);
+    response = await fetchWithTimeout(url, { method: "GET", headers: buildOpenPlantbookHeaders(apiKey) }, timeoutMs);
   }
 
   const text = await response.text();

@@ -24,7 +24,7 @@ const release: FirmwareRelease = {
   board: 'esp32c6',
   version: 2,
   semver: '1.2.0',
-  binary_url: 'https://cdn/firmware.bin',
+  binaryUrl: 'https://cdn/firmware.bin',
   label: 'pilot',
   createdAt: '2026-08-01T00:00:00Z',
   updatedAt: '2026-08-01T00:00:00Z',
@@ -124,7 +124,7 @@ describe('AssignFirmwareModal', () => {
     expect(mockNotificationsShow).toHaveBeenCalledWith({
       color: 'green',
       title: 'Override assigned',
-      message: 'Pinned OTA v2 (1.2.0) on 1 sensor(s).',
+      message: 'Pinned OTA v2 (1.2.0) on 1 sensor.',
     });
     expect(onAssigned).toHaveBeenCalledTimes(1);
     expect(onClose).toHaveBeenCalledTimes(1);

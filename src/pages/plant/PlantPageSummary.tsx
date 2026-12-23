@@ -1,59 +1,59 @@
-import { Button, Tooltip } from "@mantine/core";
-import { IconPencil, IconSun } from "@tabler/icons-react";
+import { Button } from "@mantine/core";
+import { IconPencil } from "@tabler/icons-react";
 import { Link } from "react-router-dom";
 import { Trans, useTranslation } from "react-i18next";
-import type { EnrichedPlant } from "@/types";
+import type { PlantOverview } from "@/types";
 import { getMoistureBarColor } from "@/constants/plantStatus";
 import { buildPlantEditPath } from "@/constants/routes";
-import { speciesLabel } from "@/utils/plantDisplay";
+import { getSpeciesName } from "@/utils/plantDisplay";
 import { capitalizeFirstLetter } from "@/utils/text";
-import { relativeTime } from "@/utils/time";
+import { formatTimeAgo } from "@/utils/time";
 import type { WateringReport } from "@/utils/wateringReport";
-import HumidityBar from "@/components/HumidityBar";
-import PlantSensorNote from "@/components/PlantSensorNote";
-import PlantWateringActions from "@/components/PlantWateringActions";
-import PlantStatusChips from "@/components/shared/PlantStatusChips";
+import HumidityBar from "@/components/plants/HumidityBar";
+import PlantSensorNote from "@/components/plants/PlantSensorNote";
+import PlantWateringActions from "@/components/plants/PlantWateringActions";
+import PlantStatusChips from "@/components/plants/PlantStatusChips";
+import OutdoorPlantIcon from "@/components/plants/OutdoorPlantIcon";
 import PlantPhoto from "@/pages/plant/PlantPhoto";
-
-type Translate = ReturnType<typeof useTranslation>["t"];
+import type { Translate } from "@/i18n/translate";
 
 interface PlantPageSummaryProps {
-  plant: EnrichedPlant;
+  plant: PlantOverview;
   wateringReport: WateringReport | null;
   isSensorCalibrated: boolean;
-  onMarkAsWatered: (plant: EnrichedPlant) => Promise<void>;
+  onMarkAsWatered: (plant: PlantOverview) => Promise<void>;
   onUndoWatering: (plantId: number) => Promise<void>;
   onCalibrateSensor: (deviceId: number) => void;
-  onShowRestartHelp: (plant: EnrichedPlant) => void;
+  onShowRestartHelp: (plant: PlantOverview) => void;
 }
 
 /** Names the species of the plant and says when it is kept outdoors, or returns null when there is nothing to say. */
-function getPlantSubtitle(plant: EnrichedPlant, t: Translate): string | null {
-  const species = speciesLabel(plant);
-  if (species && plant.is_outdoor) return t("plantPage.speciesOutdoors", { species: capitalizeFirstLetter(species) });
+function getPlantSubtitle(plant: PlantOverview, t: Translate): string | null {
+  const species = getSpeciesName(plant);
+  if (species && plant.isOutdoor) return t("plantPage.speciesOutdoors", { species: capitalizeFirstLetter(species) });
   if (species) return capitalizeFirstLetter(species);
-  if (plant.is_outdoor) return t("plantPage.outdoors");
+  if (plant.isOutdoor) return t("plantPage.outdoors");
   return null;
 }
 
 /** Picks the sentence that compares the moisture of the plant with the line under which it needs water. */
-function getMoistureSentenceKey({ humidityPercent, threshold }: EnrichedPlant): string {
-  if (threshold == null) return "plantPage.moistureOnly";
-  return humidityPercent! < threshold ? "plantPage.moistureUnderLine" : "plantPage.moistureAboveLine";
+function getMoistureSentenceKey({ humidityPercent, minHumidityThreshold }: PlantOverview): string {
+  if (minHumidityThreshold == null) return "plantPage.moistureOnly";
+  return humidityPercent! < minHumidityThreshold ? "plantPage.moistureUnderLine" : "plantPage.moistureAboveLine";
 }
 
 /** Says how moist the soil is and when the sensor last read it. It says nothing for a plant without a sensor. */
-function PlantReading({ plant }: { plant: EnrichedPlant }) {
+function PlantReading({ plant }: { plant: PlantOverview }) {
   const { t } = useTranslation();
   if (plant.deviceId == null) return null;
   if (plant.humidityPercent == null) return <p className="plant-page__reading">{t("plantPage.noReadingYet")}</p>;
 
-  const time = relativeTime(plant.lastMeasuredAt, t);
+  const time = formatTimeAgo(plant.lastMeasuredAt, t);
   return (
     <p className="plant-page__reading">
       <Trans
         i18nKey={getMoistureSentenceKey(plant)}
-        values={{ moisture: plant.humidityPercent, threshold: plant.threshold }}
+        values={{ moisture: plant.humidityPercent, threshold: plant.minHumidityThreshold }}
         components={{ strong: <strong /> }}
       />
       {time && ` ${t("plantPage.lastReading", { time })}`}
@@ -85,12 +85,8 @@ export default function PlantPageSummary({
           <div className="plant-page__title">
             <h1 className="plant-page__name">
               {plant.name}
-              {plant.is_outdoor && (
-                <Tooltip label={t("plantLeaderboard.outdoorPlant")} withArrow>
-                  <span className="plant-page__outdoor" role="img" aria-label={t("plantLeaderboard.outdoorPlant")}>
-                    <IconSun size={20} />
-                  </span>
-                </Tooltip>
+              {plant.isOutdoor && (
+                <OutdoorPlantIcon size={20} className="plant-page__outdoor" />
               )}
             </h1>
             {subtitle && <p className="plant-page__subtitle">{subtitle}</p>}
@@ -114,7 +110,7 @@ export default function PlantPageSummary({
         {plant.deviceId != null && (
           <HumidityBar
             humidityPercent={plant.humidityPercent}
-            threshold={plant.threshold}
+            threshold={plant.minHumidityThreshold}
             barColor={getMoistureBarColor(plant.statuses)}
             style={{ maxWidth: 560 }}
           />

@@ -4,7 +4,7 @@ import { assertSpyCalls, returnsNext, stub } from "jsr:@std/testing/mock";
 import type { Stub } from "jsr:@std/testing/mock";
 import {
   fetchOpenPlantbookJson,
-  openPlantbookHeaders,
+  buildOpenPlantbookHeaders,
   OPEN_PLANTBOOK_BASE_URL,
   OPEN_PLANTBOOK_SOURCE,
 } from "../../_shared/openPlantbook.ts";
@@ -26,38 +26,38 @@ describe("OPEN_PLANTBOOK_SOURCE", () => {
 });
 
 // ---------------------------------------------------------------------------
-// openPlantbookHeaders
+// buildOpenPlantbookHeaders
 // ---------------------------------------------------------------------------
 
-describe("openPlantbookHeaders", () => {
+describe("buildOpenPlantbookHeaders", () => {
   it("sets Accept: application/json", () => {
     assertEquals(
-      (openPlantbookHeaders("key") as Record<string, string>)["Accept"],
+      (buildOpenPlantbookHeaders("key") as Record<string, string>)["Accept"],
       "application/json",
     );
   });
 
   it("sets Authorization using the Token scheme", () => {
     assertEquals(
-      (openPlantbookHeaders("secret") as Record<string, string>)["Authorization"],
+      (buildOpenPlantbookHeaders("secret") as Record<string, string>)["Authorization"],
       "Token secret",
     );
   });
 
   it("sets the apikey header", () => {
-    assertEquals((openPlantbookHeaders("secret") as Record<string, string>)["apikey"], "secret");
+    assertEquals((buildOpenPlantbookHeaders("secret") as Record<string, string>)["apikey"], "secret");
   });
 
   it("sets the x-api-key header", () => {
     assertEquals(
-      (openPlantbookHeaders("secret") as Record<string, string>)["x-api-key"],
+      (buildOpenPlantbookHeaders("secret") as Record<string, string>)["x-api-key"],
       "secret",
     );
   });
 
   it("uses the same key value across all auth headers", () => {
     const key = "my-api-key-123";
-    const h = openPlantbookHeaders(key) as Record<string, string>;
+    const h = buildOpenPlantbookHeaders(key) as Record<string, string>;
     assertEquals(h["Authorization"], `Token ${key}`);
     assertEquals(h["apikey"], key);
     assertEquals(h["x-api-key"], key);

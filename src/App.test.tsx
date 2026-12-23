@@ -6,19 +6,19 @@ import App from './App';
 import { mockSession, resetSupabaseMocks } from '@/test/mocks/supabase';
 import { buildSession } from '@/test/builders/session';
 
-vi.mock('@/pages/Dashboard', () => ({
+vi.mock('@/pages/plants/PlantsPage', () => ({
   default: () => <div>Dashboard page</div>,
 }));
 
-vi.mock('@/pages/PlantPage', () => ({
+vi.mock('@/pages/plant/PlantPage', () => ({
   default: () => <div>Plant page</div>,
 }));
 
-vi.mock('@/pages/PlantEditPage', () => ({
+vi.mock('@/pages/plant/PlantEditPage', () => ({
   default: () => <div>Plant edit page</div>,
 }));
 
-vi.mock('@/pages/SensorsPage', () => ({
+vi.mock('@/pages/sensors/SensorsPage', () => ({
   default: () => <div>Sensors page</div>,
 }));
 

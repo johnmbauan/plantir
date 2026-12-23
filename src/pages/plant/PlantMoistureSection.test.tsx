@@ -5,16 +5,15 @@ import { buildPlant } from '@/test/builders/plant';
 import PlantMoistureSection from './PlantMoistureSection';
 
 const fetchMoistureHistory = vi.fn();
-const recordClientEvent = vi.fn();
-const showUnlockToasts = vi.fn();
+const recordClientEventAndToastUnlocks = vi.fn();
 
 vi.mock('@/services/plantService', () => ({
+  MOISTURE_HISTORY_DAYS: 90,
   fetchMoistureHistory: (...args: unknown[]) => fetchMoistureHistory(...args),
 }));
 
 vi.mock('@/services/achievementService', () => ({
-  recordClientEvent: (...args: unknown[]) => recordClientEvent(...args),
-  showUnlockToasts: (...args: unknown[]) => showUnlockToasts(...args),
+  recordClientEventAndToastUnlocks: (...args: unknown[]) => recordClientEventAndToastUnlocks(...args),
 }));
 
 /** Readings with two waterings, on 1 July and on 9 July, the last of them six days before now. */
@@ -33,7 +32,7 @@ describe('PlantMoistureSection', () => {
     vi.setSystemTime(new Date('2026-07-15T12:00:00Z'));
     vi.spyOn(console, 'error').mockImplementation(() => {});
     fetchMoistureHistory.mockResolvedValue(readingsWithTwoWaterings);
-    recordClientEvent.mockResolvedValue([]);
+    recordClientEventAndToastUnlocks.mockResolvedValue(undefined);
   });
 
   afterEach(() => {
@@ -41,7 +40,7 @@ describe('PlantMoistureSection', () => {
   });
 
   it('draws the last 14 days and says how often the plant is watered', async () => {
-    renderWithProviders(<PlantMoistureSection plant={buildPlant({ id: 3, threshold: 28 })} />);
+    renderWithProviders(<PlantMoistureSection plant={buildPlant({ id: 3, minHumidityThreshold: 28 })} />);
 
     expect(await screen.findByRole('img')).toHaveAccessibleName(
       'Moisture over the last 14 days, on a scale from 0 to 100%. Now 40%. The plant needs water below 28%.',
@@ -53,7 +52,7 @@ describe('PlantMoistureSection', () => {
   });
 
   it('shows the moisture the plant sees in a tall pot, not the raw reading', async () => {
-    renderWithProviders(<PlantMoistureSection plant={buildPlant({ potDepthClass: 'deep', threshold: 28 })} />);
+    renderWithProviders(<PlantMoistureSection plant={buildPlant({ potDepthClass: 'deep', minHumidityThreshold: 28 })} />);
 
     expect(await screen.findByRole('img')).toHaveAccessibleName(/Now 64%\./);
   });
@@ -88,17 +87,15 @@ describe('PlantMoistureSection', () => {
 
   it('shows the readings of the days chosen, and counts a look at 30 days for the achievement', async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
-    recordClientEvent.mockResolvedValue(['history_buff']);
     renderWithProviders(<PlantMoistureSection plant={buildPlant()} />);
     await screen.findByRole('img');
 
     await user.click(screen.getByRole('radio', { name: '7 days' }));
     expect(screen.getByRole('img')).toHaveAccessibleName(/last 7 days/);
-    expect(recordClientEvent).not.toHaveBeenCalled();
+    expect(recordClientEventAndToastUnlocks).not.toHaveBeenCalled();
 
     await user.click(screen.getByRole('radio', { name: '30 days' }));
     expect(screen.getByRole('img')).toHaveAccessibleName(/last 30 days/);
-    expect(recordClientEvent).toHaveBeenCalledWith('viewed_30d_history');
-    await waitFor(() => expect(showUnlockToasts).toHaveBeenCalledWith(['history_buff'], expect.any(Function)));
+    expect(recordClientEventAndToastUnlocks).toHaveBeenCalledWith('viewed_30d_history');
   });
 });

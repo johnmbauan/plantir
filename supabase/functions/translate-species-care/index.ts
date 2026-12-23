@@ -1,19 +1,34 @@
-import { createClient } from "@supabase/supabase-js";
-import { jsonResponse, optionsResponse } from "../_shared/http.ts";
+import { createServiceRoleClient, findSignedInCaller } from "../_shared/auth.ts";
+import {
+  buildErrorResponse,
+  CORS_HEADERS,
+  HttpError,
+  jsonResponse,
+  optionsResponse,
+  readJsonBody,
+  readRequiredEnv,
+} from "../_shared/http.ts";
 
 // Secrets required:
 //   AZURE_TRANSLATOR_API_KEY  — Azure Cognitive Services key
 //   AZURE_TRANSLATOR_REGION   — Azure region (e.g. "westeurope")
 
-const CORS_ORIGIN_HEADERS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
-
 const AZURE_TRANSLATOR_BASE =
   "https://api.cognitive.microsofttranslator.com/translate?api-version=3.0";
 
 const CARE_FIELDS = ["soil", "sunlight", "watering", "fertilization", "pruning"] as const;
+
+/**
+ * Lists the languages care texts may be translated into. The texts come in English, and the
+ * locale goes into the Azure URL and the cache key, so anything else is refused.
+ */
+const SUPPORTED_TRANSLATION_LOCALES = ["it"] as const;
+type TranslationLocale = (typeof SUPPORTED_TRANSLATION_LOCALES)[number];
+
+/** Tells whether a requested locale is one care texts may be translated into. */
+function isTranslationLocale(value: string): value is TranslationLocale {
+  return (SUPPORTED_TRANSLATION_LOCALES as readonly string[]).includes(value);
+}
 type CareField = (typeof CARE_FIELDS)[number];
 
 interface TranslateRequestBody {
@@ -30,7 +45,8 @@ interface AzureTranslateResponseItem {
   translations: AzureTranslation[];
 }
 
-async function translateTexts(
+/** Fetches the translations of several texts from Azure Translator, in the order they were sent. */
+async function fetchTranslations(
   texts: string[],
   targetLocale: string,
   apiKey: string,
@@ -60,69 +76,47 @@ async function translateTexts(
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
-    return optionsResponse(req, CORS_ORIGIN_HEADERS);
+    return optionsResponse(req, CORS_HEADERS);
   }
 
   if (req.method !== "POST") {
-    return jsonResponse({ error: "Method not allowed" }, CORS_ORIGIN_HEADERS, 405);
+    return jsonResponse({ error: "Method not allowed" }, CORS_HEADERS, 405);
   }
 
-  const supabaseUrl = Deno.env.get("SUPABASE_URL");
-  const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
-  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  const azureApiKey = Deno.env.get("AZURE_TRANSLATOR_API_KEY");
-  const azureRegion = Deno.env.get("AZURE_TRANSLATOR_REGION");
-
-  if (!supabaseUrl || !anonKey || !serviceRoleKey) {
-    return jsonResponse({ error: "Missing Supabase environment variables" }, CORS_ORIGIN_HEADERS, 500);
-  }
-  if (!azureApiKey || !azureRegion) {
-    return jsonResponse({ error: "Azure Translator credentials not configured" }, CORS_ORIGIN_HEADERS, 500);
-  }
-
-  const authHeader = req.headers.get("Authorization");
-  if (!authHeader) {
-    return jsonResponse({ error: "Unauthorized" }, CORS_ORIGIN_HEADERS, 401);
-  }
-
-  const userClient = createClient(supabaseUrl, anonKey, {
-    global: { headers: { Authorization: authHeader } },
-  });
-  const { data: { user }, error: userError } = await userClient.auth.getUser();
-  if (userError || !user) {
-    return jsonResponse({ error: "Unauthorized" }, CORS_ORIGIN_HEADERS, 401);
-  }
-
-  let body: TranslateRequestBody;
+  let sourceSpeciesId: string;
+  let locale: TranslationLocale;
+  let azureApiKey: string;
+  let azureRegion: string;
   try {
-    body = await req.json();
-  } catch {
-    return jsonResponse({ error: "Invalid JSON body" }, CORS_ORIGIN_HEADERS, 400);
+    azureApiKey = readRequiredEnv("AZURE_TRANSLATOR_API_KEY");
+    azureRegion = readRequiredEnv("AZURE_TRANSLATOR_REGION");
+    await findSignedInCaller(req);
+    const body = await readJsonBody<TranslateRequestBody>(req);
+    sourceSpeciesId = body.sourceSpeciesId?.trim() ?? "";
+    if (!sourceSpeciesId) throw new HttpError(400, "sourceSpeciesId is required");
+    const requestedLocale = body.locale?.trim() ?? "";
+    if (!requestedLocale) throw new HttpError(400, "locale is required");
+    if (!isTranslationLocale(requestedLocale)) throw new HttpError(400, "locale is not supported");
+    locale = requestedLocale;
+  } catch (error) {
+    return buildErrorResponse(error, "translate-species-care", CORS_HEADERS);
   }
 
-  const { sourceSpeciesId, locale } = body;
-  if (!sourceSpeciesId?.trim()) {
-    return jsonResponse({ error: "sourceSpeciesId is required" }, CORS_ORIGIN_HEADERS, 400);
-  }
-  if (!locale?.trim()) {
-    return jsonResponse({ error: "locale is required" }, CORS_ORIGIN_HEADERS, 400);
-  }
-
-  const adminClient = createClient(supabaseUrl, serviceRoleKey);
+  const adminClient = createServiceRoleClient();
 
   // 1. Fetch the species row to get its primary key and English care text.
   const { data: species, error: speciesError } = await adminClient
     .from("plant_species")
     .select("id, soil, sunlight, watering, fertilization, pruning")
-    .eq("sourceSpeciesId", sourceSpeciesId.trim())  // column name is camelCase in the DB
+    .eq("sourceSpeciesId", sourceSpeciesId)  // column name is camelCase in the DB
     .maybeSingle();
 
   if (speciesError) {
     console.error("translate-species-care: species lookup error:", speciesError.message);
-    return jsonResponse({ error: "Failed to look up species" }, CORS_ORIGIN_HEADERS, 500);
+    return jsonResponse({ error: "Failed to look up species" }, CORS_HEADERS, 500);
   }
   if (!species) {
-    return jsonResponse({ error: "Species not found" }, CORS_ORIGIN_HEADERS, 404);
+    return jsonResponse({ error: "Species not found" }, CORS_HEADERS, 404);
   }
 
   // 2. Check for a cached translation.
@@ -134,7 +128,7 @@ Deno.serve(async (req) => {
     .maybeSingle();
 
   if (cached) {
-    return jsonResponse({ translation: cached }, CORS_ORIGIN_HEADERS);
+    return jsonResponse({ translation: cached }, CORS_HEADERS);
   }
 
   // 3. Collect the non-null English texts to translate.
@@ -148,7 +142,7 @@ Deno.serve(async (req) => {
   const translatedValues: Partial<Record<CareField, string>> = {};
   if (fieldQueue.length > 0) {
     try {
-      const translated = await translateTexts(
+      const translated = await fetchTranslations(
         fieldQueue.map((f) => f.text),
         locale,
         azureApiKey,
@@ -160,7 +154,7 @@ Deno.serve(async (req) => {
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       console.error("translate-species-care: translation error:", msg);
-      return jsonResponse({ error: "Translation failed" }, CORS_ORIGIN_HEADERS, 502);
+      return jsonResponse({ error: "Translation failed" }, CORS_HEADERS, 502);
     }
   }
 
@@ -184,8 +178,8 @@ Deno.serve(async (req) => {
 
   if (upsertError || !upserted) {
     console.error("translate-species-care: upsert error:", upsertError?.message);
-    return jsonResponse({ error: "Failed to save translation" }, CORS_ORIGIN_HEADERS, 500);
+    return jsonResponse({ error: "Failed to save translation" }, CORS_HEADERS, 500);
   }
 
-  return jsonResponse({ translation: upserted }, CORS_ORIGIN_HEADERS);
+  return jsonResponse({ translation: upserted }, CORS_HEADERS);
 });

@@ -1,20 +1,20 @@
 import { Table, Group, Text, Anchor, Avatar, Tooltip, UnstyledButton } from "@mantine/core";
 import { useTranslation } from "react-i18next";
-import type { Device, EnrichedPlant } from "@/types";
-import { formatInterval, relativeTime } from "@/utils/time";
-import { getBatteryTextColor } from "@/utils/color-utils";
-import { plantThumbnailUrl } from "@/utils/plantDisplay";
-import { isDeviceCalibrated } from "@/pages/sensors/utils";
-import FilterChip from "@/components/shared/FilterChip";
-import IconEdit from "@/components/icons/IconEdit";
-import IconTrash from "@/components/icons/IconTrash";
-import IconCalibrate from "@/components/icons/IconCalibrate";
-import IconOffline from "@/components/icons/IconOffline";
+import type { Device, PlantOverview } from "@/types";
+import { formatInterval, formatTimeAgo } from "@/utils/time";
+import { getBatteryTextColor } from "@/utils/readingColors";
+import { getPlantThumbnailUrl } from "@/utils/plantDisplay";
+import { isDeviceCalibrated } from "@/utils/device";
+import FilterChip from "@/components/ui/FilterChip";
+import IconEdit from "@/components/ui/icons/IconEdit";
+import IconTrash from "@/components/ui/icons/IconTrash";
+import IconCalibrate from "@/components/ui/icons/IconCalibrate";
+import IconOffline from "@/components/ui/icons/IconOffline";
 
 interface SensorTableRowProps {
   device: Device;
   /** The plant the sensor is in, which holds its battery and last reading. Null when the sensor has no plant. */
-  plant: EnrichedPlant | null;
+  plant: PlantOverview | null;
   onEdit: (device: Device) => void;
   onDelete: (device: Device) => void;
   onCalibrate: (device: Device) => void;
@@ -33,8 +33,8 @@ export default function SensorTableRow({
   const { t } = useTranslation();
   const calibrated = isDeviceCalibrated(device);
   const isSilent = plant?.statuses.includes("OFFLINE") ?? false;
-  const lastReading = relativeTime(plant?.lastMeasuredAt ?? null, t);
-  const emptyCell = <Text size="sm" c="dimmed">—</Text>;
+  const lastReading = formatTimeAgo(plant?.lastMeasuredAt ?? null, t);
+  const emptyCell = <Text size="sm" c="dimmed">{t("common.emDash")}</Text>;
 
   return (
     <Table.Tr className="stacked-table__entry">
@@ -59,7 +59,7 @@ export default function SensorTableRow({
         {device.plantName && device.plantId != null ? (
           <UnstyledButton className="touch-target" onClick={() => onOpenPlant(device.plantId!)}>
             <Group gap="sm" wrap="nowrap">
-              <Avatar src={plant ? plantThumbnailUrl(plant) : null} radius="sm" size={36} alt="" aria-hidden>
+              <Avatar src={plant ? getPlantThumbnailUrl(plant) : null} radius="sm" size={36} alt="" aria-hidden>
                 {device.plantName.charAt(0).toUpperCase()}
               </Avatar>
               <Anchor size="sm" component="span">

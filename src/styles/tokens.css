@@ -94,6 +94,9 @@
   /* The one shadow, for menus and pop-ups that float above the page */
   --shadow-floating: 0 6px 20px color-mix(in srgb, var(--ink) 12%, transparent);
 
+  /* Tones the garden paintings down to sit with the matte colours, which also makes the creatures stand out */
+  --painting-filter: saturate(0.6) contrast(0.86) brightness(1.07);
+
   /* The only six text sizes: 14, 16, 18, 21, 28 and 40 px */
   --text-small: 0.875rem;
   --text-body: 1rem;

@@ -1,19 +1,22 @@
 // Garden achievements: evaluate unlocks, record client events / dashboard visits,
 // and run the daily healthy-streak snapshot (cron).
 
-import { createClient } from "@supabase/supabase-js";
+import { createServiceRoleClient, findSignedInCaller } from "../_shared/auth.ts";
 import {
-  configureAchievementBroadcast,
+  buildErrorResponse,
+  CORS_HEADERS,
+  HttpError,
+  isCronRequest,
+  jsonResponse,
+  optionsResponse,
+  readJsonBody,
+} from "../_shared/http.ts";
+import {
   evaluateUserAchievements,
   trackClientEventAndEvaluate,
   trackDashboardVisitAndEvaluate,
   runDailyHealthyStreakSnapshot,
 } from "./gardenAchievements.ts";
-
-const CORS_ORIGIN_HEADERS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
 
 type Action =
   | "evaluate"
@@ -26,94 +29,40 @@ interface RequestBody {
   eventKey?: string;
 }
 
-function jsonResponse(body: unknown, status = 200): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { "Content-Type": "application/json", ...CORS_ORIGIN_HEADERS },
-  });
+/** Runs the requested action and builds its response; errors are turned into responses by the caller. */
+async function handleGardenAchievementsRequest(req: Request): Promise<Response> {
+  const body = await readJsonBody<RequestBody>(req);
+  const action: Action = body.action ?? "evaluate";
+  const admin = createServiceRoleClient();
+
+  if (action === "snapshot_streaks") {
+    if (!isCronRequest(req)) throw new HttpError(401, "Unauthorized");
+    const result = await runDailyHealthyStreakSnapshot(admin);
+    return jsonResponse({ success: true, ...result }, CORS_HEADERS);
+  }
+
+  const { user } = await findSignedInCaller(req);
+
+  if (action === "evaluate") {
+    return jsonResponse(await evaluateUserAchievements(admin, user.id), CORS_HEADERS);
+  }
+  if (action === "record_client_event") {
+    if (!body.eventKey) throw new HttpError(400, "eventKey required");
+    return jsonResponse(await trackClientEventAndEvaluate(admin, user.id, body.eventKey), CORS_HEADERS);
+  }
+  if (action === "dashboard_visit") {
+    return jsonResponse(await trackDashboardVisitAndEvaluate(admin, user.id), CORS_HEADERS);
+  }
+  throw new HttpError(400, `Unknown action: ${action}`);
 }
 
 Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") {
-    const requestedHeaders = req.headers.get("Access-Control-Request-Headers") ?? "";
-    return new Response(null, {
-      status: 204,
-      headers: {
-        ...CORS_ORIGIN_HEADERS,
-        "Access-Control-Allow-Headers": requestedHeaders,
-      },
-    });
-  }
-
-  if (req.method !== "POST") {
-    return jsonResponse({ error: "Method not allowed" }, 405);
-  }
-
-  const supabaseUrl = Deno.env.get("SUPABASE_URL");
-  const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
-  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  const cronApiKey = Deno.env.get("CRON_API_KEY");
-
-  if (!supabaseUrl || !anonKey || !serviceRoleKey) {
-    return jsonResponse({ error: "Missing environment variables" }, 500);
-  }
-
-  let body: RequestBody = {};
-  try {
-    body = await req.json();
-  } catch {
-    body = {};
-  }
-
-  const action: Action = body.action ?? "evaluate";
-  const admin = createClient(supabaseUrl, serviceRoleKey);
-  configureAchievementBroadcast(supabaseUrl, serviceRoleKey);
+  if (req.method === "OPTIONS") return optionsResponse(req, CORS_HEADERS);
+  if (req.method !== "POST") return jsonResponse({ error: "Method not allowed" }, CORS_HEADERS, 405);
 
   try {
-    if (action === "snapshot_streaks") {
-      const apiKey = req.headers.get("apikey");
-      if (apiKey !== serviceRoleKey && apiKey !== cronApiKey) {
-        return jsonResponse({ error: "Unauthorized" }, 401);
-      }
-      const result = await runDailyHealthyStreakSnapshot(admin);
-      return jsonResponse({ success: true, ...result });
-    }
-
-    const authHeader = req.headers.get("Authorization");
-    if (!authHeader) {
-      return jsonResponse({ error: "Unauthorized" }, 401);
-    }
-
-    const userClient = createClient(supabaseUrl, anonKey, {
-      global: { headers: { Authorization: authHeader } },
-    });
-    const { data: { user }, error: userError } = await userClient.auth.getUser();
-    if (userError || !user) {
-      return jsonResponse({ error: "Unauthorized" }, 401);
-    }
-
-    if (action === "evaluate") {
-      const newly = await evaluateUserAchievements(admin, user.id);
-      return jsonResponse(newly);
-    }
-
-    if (action === "record_client_event") {
-      if (!body.eventKey) {
-        return jsonResponse({ error: "eventKey required" }, 400);
-      }
-      const newly = await trackClientEventAndEvaluate(admin, user.id, body.eventKey);
-      return jsonResponse(newly);
-    }
-
-    if (action === "dashboard_visit") {
-      const newly = await trackDashboardVisitAndEvaluate(admin, user.id);
-      return jsonResponse(newly);
-    }
-
-    return jsonResponse({ error: `Unknown action: ${action}` }, 400);
-  } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
-    console.error("garden-achievements error:", message);
-    return jsonResponse({ error: message }, 500);
+    return await handleGardenAchievementsRequest(req);
+  } catch (error) {
+    return buildErrorResponse(error, "garden-achievements", CORS_HEADERS);
   }
 });

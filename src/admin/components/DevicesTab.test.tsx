@@ -9,9 +9,19 @@ const mockRefresh = vi.fn();
 const mockRefreshFilterOptions = vi.fn();
 const mockUseAdminDevicesPage = vi.fn();
 
-vi.mock('@/admin/hooks/useAdminDevicesPage', () => ({
-  useAdminDevicesPage: (...args: unknown[]) => mockUseAdminDevicesPage(...args),
-}));
+const mockPaginatedQuerySource = vi.fn();
+
+// Each test gives the page it shows with its current page number, and the mock splits the pages as the hook does.
+vi.mock('@/admin/hooks/usePaginatedQuery', async () => {
+  const { paginationMeta } = await import('@/admin/pagination');
+  return {
+    usePaginatedQuery: (query: { pageSize: number }, fetchPage: unknown, loadErrorTitleKey: string) => {
+      mockPaginatedQuerySource(fetchPage, loadErrorTitleKey);
+      const { currentPage, ...page } = mockUseAdminDevicesPage(query);
+      return { ...page, pagination: paginationMeta(page.totalCount, currentPage, query.pageSize) };
+    },
+  };
+});
 
 vi.mock('@/admin/hooks/useAdminFilterOptions', () => ({
   useAdminFilterOptions: () => ({
@@ -40,8 +50,8 @@ const devices: AdminDevice[] = [
     id: 1,
     serialNumber: 'SN-001',
     type: 'humidity',
-    user_id: 'user-1',
-    owner_email: 'alice@example.com',
+    userId: 'user-1',
+    ownerEmail: 'alice@example.com',
     plantName: 'Monstera',
     lastHumidity: 55,
     lastBattery: 80,
@@ -52,8 +62,8 @@ const devices: AdminDevice[] = [
     id: 2,
     serialNumber: 'SN-002',
     type: 'humidity',
-    user_id: 'user-2',
-    owner_email: 'bob@example.com',
+    userId: 'user-2',
+    ownerEmail: 'bob@example.com',
     plantName: 'Fern',
     lastHumidity: 40,
     lastBattery: 60,
@@ -72,7 +82,7 @@ function makeDevices(count: number): AdminDevice[] {
     sampleDevice({
       id: i + 1,
       serialNumber: `SN-${String(i + 1).padStart(3, '0')}`,
-      owner_email: `user${i + 1}@example.com`,
+      ownerEmail: `user${i + 1}@example.com`,
       plantName: `Plant ${i + 1}`,
       lastSeenAt: new Date(2026, 0, count - i).toISOString(),
     }),
@@ -99,6 +109,13 @@ describe('Admin DevicesTab', () => {
       refresh: mockRefresh,
       currentPage: query.page,
     }));
+  });
+
+  it('loads its pages from the devices table, with the devices error title', async () => {
+    const { fetchAdminDevicesPage } = await import('@/admin/adminService');
+    renderWithProviders(<DevicesTab />);
+
+    expect(mockPaginatedQuerySource).toHaveBeenCalledWith(fetchAdminDevicesPage, 'admin.devices.loadError');
   });
 
   it('renders device rows', () => {
@@ -207,7 +224,7 @@ describe('Admin DevicesTab', () => {
     mockUseAdminDevicesPage.mockReturnValue({
       items: [{
         ...sampleDevice(),
-        owner_email: null,
+        ownerEmail: null,
         plantName: null,
         lastHumidity: null,
         lastBattery: null,

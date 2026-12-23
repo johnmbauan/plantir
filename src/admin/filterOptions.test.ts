@@ -1,8 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import {
+  buildLevelOptions,
   buildOwnerOptions,
   buildPlantOptions,
   buildSerialOptions,
+  isAdminLogLevel,
 } from '@/admin/filterOptions';
 import {
   UNASSIGNED_OWNER_FILTER,
@@ -76,5 +78,27 @@ describe('buildPlantOptions', () => {
       { value: 'Fern', label: 'Fern' },
       { value: 'Monstera', label: 'Monstera' },
     ]);
+  });
+});
+
+describe('buildLevelOptions', () => {
+  it('lists every log level after the choice for all of them', () => {
+    expect(buildLevelOptions(t)).toEqual([
+      { value: '', label: 'All levels' },
+      { value: 'error', label: 'Error' },
+      { value: 'warning', label: 'Warning' },
+      { value: 'info', label: 'Info' },
+    ]);
+  });
+});
+
+describe('isAdminLogLevel', () => {
+  it('accepts the levels a log can have', () => {
+    expect(isAdminLogLevel('warning')).toBe(true);
+  });
+
+  it('rejects anything else, and no value', () => {
+    expect(isAdminLogLevel('debug')).toBe(false);
+    expect(isAdminLogLevel(null)).toBe(false);
   });
 });

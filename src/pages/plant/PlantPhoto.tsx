@@ -2,16 +2,16 @@ import { useState } from "react";
 import { Box, Center, CloseButton, FocusTrap, Image, Overlay, Portal, UnstyledButton } from "@mantine/core";
 import { useFocusReturn, useWindowEvent } from "@mantine/hooks";
 import { useTranslation } from "react-i18next";
-import type { EnrichedPlant } from "@/types";
+import type { PlantOverview } from "@/types";
 
 /**
  * Shows the photo of a plant, or the photo of its species when it has none, and opens it in full size on request.
  * A plant without either photo gets a potted plant drawing.
  */
-export default function PlantPhoto({ plant }: { plant: EnrichedPlant }) {
+export default function PlantPhoto({ plant }: { plant: PlantOverview }) {
   const { t } = useTranslation();
   const [isFullSize, setIsFullSize] = useState(false);
-  const photoUrl = plant.image_url ?? plant.species?.imageUrl ?? null;
+  const photoUrl = plant.imageUrl ?? plant.species?.imageUrl ?? null;
   useFocusReturn({ opened: isFullSize });
   useWindowEvent("keydown", (event) => {
     if (event.key === "Escape") setIsFullSize(false);

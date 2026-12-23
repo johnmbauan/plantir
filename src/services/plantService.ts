@@ -1,21 +1,23 @@
 import supabase from "@/supabase";
 import type {
-  EnrichedPlant,
+  PlantOverview,
   MeasurementPoint,
   PlantSpeciesSummary,
   PlantStatus,
 } from "@/types";
-import type { PotDepthClass } from "@/constants/potDepth";
-import { isPotDepthClass } from "@/constants/potDepth";
 import { evaluateAndToastUnlocks } from "@/services/achievementService";
+import { deleteImageWithThumbnail, uploadImageWithThumbnail } from "@/services/imageStorageService";
+import { PLANT_IMAGES_BUCKET } from "@/utils/imageVariants";
 import {
-  PLANT_IMAGES_BUCKET,
-  pairedThumbPath,
-  prepareImageVariants,
-  storageObjectPathFromPublicUrl,
-} from "@/utils/imageVariants";
-import { getEffectiveHumidity } from "@/utils/effectiveHumidity";
-import { getSessionUser, requireUser } from "@/utils/requireUser";
+  getEffectiveHumidity,
+  isBatteryRechargeNeeded,
+  isPotDepthClass,
+  isReadingOffline,
+  isWateringNeeded,
+  type PotDepthClass,
+} from "@domain/plantHealth";
+import { readSignedInUser } from "@/utils/readSignedInUser";
+import { MS_PER_DAY } from "@/utils/time";
 
 // ---------------------------------------------------------------------------
 // Raw DB shapes (reflect get_user_plants RPC + history table rows)
@@ -40,7 +42,7 @@ interface RawPlantDevice {
   id: number;
 }
 
-interface RawDevice {
+interface RawPlantSensor {
   id: number;
   serialNumber: string;
   humidity_sensors_config: RawSensorConfig[];
@@ -58,35 +60,16 @@ interface RawPlant {
   is_outdoor?: boolean;
   pot_depth_class?: string | null;
   species_id?: number | null;
-  plant_species?: RawPlantSpeciesSummary | null;
-  devices: RawDevice[];
+  plant_species?: PlantSpeciesSummary | null;
+  devices: RawPlantSensor[];
 }
 
-function resolvePotDepthClass(value: string | null | undefined): PotDepthClass | null {
+/** Gets a stored pot depth as a known class, or null when it is missing or unknown. */
+function getPotDepthClass(value: string | null | undefined): PotDepthClass | null {
   return isPotDepthClass(value) ? value : null;
 }
 
-interface RawPlantSpeciesSummary {
-  id: number;
-  source: string;
-  sourceSpeciesId: string;
-  scientificName: string | null;
-  displayName: string | null;
-  imageUrl: string | null;
-  minSoilMoisture: number | null;
-  maxSoilMoisture: number | null;
-  minTemperatureCelsius: number | null;
-  maxTemperatureCelsius: number | null;
-  sunlight: string | null;
-  soil: string | null;
-  watering: string | null;
-  fertilization: string | null;
-  pruning: string | null;
-}
-
-const BATTERY_WARNING_THRESHOLD = 10; // Percent below which we consider the battery needs recharge
-const OFFLINE_SLEEP_MULTIPLIER = 2; // How many sleep cycles without measurements before considering the plant offline
-/** How far back the plant page reads moisture: its longest range. */
+/** How many days back the plant page reads moisture, which its longest chart range shows. */
 export const MOISTURE_HISTORY_DAYS = 90;
 /** The most rows the database returns for one request, as set by max_rows in supabase/config.toml. */
 const ROWS_PER_REQUEST = 1000;
@@ -95,7 +78,11 @@ const ROWS_PER_REQUEST = 1000;
 // Enrichment helpers
 // ---------------------------------------------------------------------------
 
-function computeStatuses(
+/**
+ * Gets a plant's statuses from its latest reading, by the shared plant health rules. A plant with
+ * no reading counts as offline.
+ */
+function getPlantStatuses(
   latestMeasurement: RawMeasurement | null,
   minHumidityThreshold: number,
   sleepDurationSeconds: number,
@@ -103,10 +90,9 @@ function computeStatuses(
 ): PlantStatus[] {
   if (!latestMeasurement) return ["OFFLINE"];
 
-  const ageMs = Date.now() - new Date(latestMeasurement.createdAt).getTime();
-  const isOffline = ageMs > sleepDurationSeconds * OFFLINE_SLEEP_MULTIPLIER * 1000;
+  const isOffline = isReadingOffline(latestMeasurement.createdAt, sleepDurationSeconds, Date.now());
   const humidity = getEffectiveHumidity(latestMeasurement.humidityPercentage, potDepthClass);
-  const needsWater = humidity < minHumidityThreshold;
+  const needsWater = isWateringNeeded(humidity, minHumidityThreshold);
 
   if (isOffline && needsWater) return ["OFFLINE", "WATERING_NEEDED"];
   if (isOffline) return ["OFFLINE"];
@@ -114,7 +100,8 @@ function computeStatuses(
   return ["HEALTHY"];
 }
 
-function deviceHumidity(device: RawDevice): RawMeasurement | null {
+/** Gets the sensor's latest humidity reading, or null when it has none. */
+function getLatestHumidity(device: RawPlantSensor): RawMeasurement | null {
   if (device.humidityPercentage == null || !device.humidity_created_at) return null;
   return {
     humidityPercentage: device.humidityPercentage,
@@ -122,7 +109,8 @@ function deviceHumidity(device: RawDevice): RawMeasurement | null {
   };
 }
 
-function deviceBattery(device: RawDevice): RawBatteryMeasurement | null {
+/** Gets the sensor's latest battery reading, or null when it has none. */
+function getLatestBattery(device: RawPlantSensor): RawBatteryMeasurement | null {
   if (device.batteryPercent == null || !device.battery_created_at) return null;
   return {
     batteryPercent: device.batteryPercent,
@@ -130,44 +118,30 @@ function deviceBattery(device: RawDevice): RawBatteryMeasurement | null {
   };
 }
 
-function enrichPlant(plant: RawPlant): EnrichedPlant {
-  const species: PlantSpeciesSummary | null = plant.plant_species
-    ? {
-        id: plant.plant_species.id,
-        source: plant.plant_species.source,
-        sourceSpeciesId: plant.plant_species.sourceSpeciesId,
-        scientificName: plant.plant_species.scientificName,
-        displayName: plant.plant_species.displayName,
-        imageUrl: plant.plant_species.imageUrl,
-        minSoilMoisture: plant.plant_species.minSoilMoisture,
-        maxSoilMoisture: plant.plant_species.maxSoilMoisture,
-        minTemperatureCelsius: plant.plant_species.minTemperatureCelsius,
-        maxTemperatureCelsius: plant.plant_species.maxTemperatureCelsius,
-        sunlight: plant.plant_species.sunlight,
-        soil: plant.plant_species.soil,
-        watering: plant.plant_species.watering,
-        fertilization: plant.plant_species.fertilization,
-        pruning: plant.plant_species.pruning,
-      }
-    : null;
+/**
+ * Builds what the app shows about a plant from its database row: its latest reading boosted for
+ * the pot depth, its statuses and its sensor.
+ */
+function buildPlantOverview(plant: RawPlant): PlantOverview {
+  const species = plant.plant_species ?? null;
 
-  const potDepthClass = resolvePotDepthClass(plant.pot_depth_class);
+  const potDepthClass = getPotDepthClass(plant.pot_depth_class);
   const humidityDevice = plant.devices?.find((d) => d.humidity_sensors_config?.length > 0);
 
   if (!humidityDevice) {
     return {
       id: plant.id,
       name: plant.name,
-      image_url: plant.imageUrl,
-      created_at: plant.createdAt,
-      is_outdoor: plant.is_outdoor ?? false,
+      imageUrl: plant.imageUrl,
+      createdAt: plant.createdAt,
+      isOutdoor: plant.is_outdoor ?? false,
       potDepthClass,
       speciesId: plant.species_id ?? null,
       species,
       statuses: ["NO_SENSOR"],
       humidityPercent: null,
       rawHumidityPercent: null,
-      threshold: null,
+      minHumidityThreshold: null,
       lastMeasuredAt: null,
       deviceId: null,
       serialNumber: null,
@@ -177,35 +151,35 @@ function enrichPlant(plant: RawPlant): EnrichedPlant {
   }
 
   const config = humidityDevice.humidity_sensors_config[0];
-  const latest = deviceHumidity(humidityDevice);
-  const latestBattery = deviceBattery(humidityDevice);
+  const latest = getLatestHumidity(humidityDevice);
+  const latestBattery = getLatestBattery(humidityDevice);
   const rawHumidity = latest?.humidityPercentage ?? null;
   const humidityPercent =
     rawHumidity == null ? null : getEffectiveHumidity(rawHumidity, potDepthClass);
 
-  const statuses = computeStatuses(
+  const statuses = getPlantStatuses(
     latest,
     config.minHumidityThreshold,
     config.sleepDurationSeconds,
     potDepthClass,
   );
-  if (latestBattery !== null && latestBattery.batteryPercent < BATTERY_WARNING_THRESHOLD) {
+  if (latestBattery !== null && isBatteryRechargeNeeded(latestBattery.batteryPercent)) {
     statuses.push("RECHARGE_NEEDED");
   }
 
   return {
     id: plant.id,
     name: plant.name,
-    image_url: plant.imageUrl,
-    created_at: plant.createdAt,
-    is_outdoor: plant.is_outdoor ?? false,
+    imageUrl: plant.imageUrl,
+    createdAt: plant.createdAt,
+    isOutdoor: plant.is_outdoor ?? false,
     potDepthClass,
     speciesId: plant.species_id ?? null,
     species,
     statuses,
     humidityPercent,
     rawHumidityPercent: potDepthClass != null ? rawHumidity : null,
-    threshold: config.minHumidityThreshold,
+    minHumidityThreshold: config.minHumidityThreshold,
     lastMeasuredAt: latest?.createdAt ?? null,
     deviceId: humidityDevice.id,
     serialNumber: humidityDevice.serialNumber,
@@ -214,7 +188,11 @@ function enrichPlant(plant: RawPlant): EnrichedPlant {
   };
 }
 
-function sortPlants(plants: EnrichedPlant[]): EnrichedPlant[] {
+/**
+ * Sorts plants from the wettest to the driest, then by name, with plants without a reading last.
+ * The Sensors plant picker shows plants in this order.
+ */
+function sortPlantsByHumidity(plants: PlantOverview[]): PlantOverview[] {
   return [...plants].sort((a, b) => {
     if (a.humidityPercent === null && b.humidityPercent === null)
       return a.name.localeCompare(b.name);
@@ -225,8 +203,9 @@ function sortPlants(plants: EnrichedPlant[]): EnrichedPlant[] {
   });
 }
 
+/** Reads the signed-in account's plants with their sensors and latest readings, or only the given ones. */
 async function fetchUserPlantsRaw(plantIds?: number[]): Promise<RawPlant[]> {
-  await requireUser();
+  await readSignedInUser();
 
   const { data, error } = await supabase.rpc("get_user_plants", {
     p_plant_ids: plantIds ?? null,
@@ -240,18 +219,26 @@ async function fetchUserPlantsRaw(plantIds?: number[]): Promise<RawPlant[]> {
 // Public API
 // ---------------------------------------------------------------------------
 
-export async function fetchPlants(): Promise<EnrichedPlant[]> {
+/** Reads the signed-in account's plants, sorted from the wettest to the driest. */
+export async function fetchPlants(): Promise<PlantOverview[]> {
   const plants = await fetchUserPlantsRaw();
-  return sortPlants(plants.map(enrichPlant));
+  return sortPlantsByHumidity(plants.map(buildPlantOverview));
 }
 
+/** Reads one of the signed-in account's plants, or null when it has no plant with that id. */
+export async function fetchPlant(plantId: number): Promise<PlantOverview | null> {
+  const [plant] = await fetchUserPlantsRaw([plantId]);
+  return plant ? buildPlantOverview(plant) : null;
+}
+
+/** Reads the current statuses of the given plants, by plant id. */
 export async function fetchPlantStatusesByIds(plantIds: number[]): Promise<Map<number, PlantStatus[]>> {
   if (plantIds.length === 0) return new Map();
 
   const uniqueIds = [...new Set(plantIds)];
   const plants = await fetchUserPlantsRaw(uniqueIds);
 
-  return new Map(plants.map((plant) => [plant.id, enrichPlant(plant).statuses]));
+  return new Map(plants.map((plant) => [plant.id, buildPlantOverview(plant).statuses]));
 }
 
 /**
@@ -259,7 +246,7 @@ export async function fetchPlantStatusesByIds(plantIds: number[]): Promise<Map<n
  * at most one reading an hour. The values are what the sensors measured, without the pot height correction.
  */
 export async function fetchRecentHumidityReadings(): Promise<Map<number, MeasurementPoint[]>> {
-  await requireUser();
+  await readSignedInUser();
 
   const { data, error } = await supabase.rpc("get_recent_humidity_readings");
   if (error) throw error;
@@ -268,7 +255,8 @@ export async function fetchRecentHumidityReadings(): Promise<Map<number, Measure
   return new Map(Object.entries(readingsByPlantId).map(([plantId, readings]) => [Number(plantId), readings]));
 }
 
-function toHumidityPoints(rows: RawMeasurement[]): MeasurementPoint[] {
+/** Builds chart points from humidity rows. */
+function buildHumidityPoints(rows: RawMeasurement[]): MeasurementPoint[] {
   return rows.map((row) => ({ value: row.humidityPercentage, createdAt: row.createdAt }));
 }
 
@@ -278,7 +266,7 @@ function toHumidityPoints(rows: RawMeasurement[]): MeasurementPoint[] {
  * so it reads them in parts until a part comes back empty or short.
  */
 export async function fetchMoistureHistory(plantId: number): Promise<MeasurementPoint[]> {
-  const user = await requireUser();
+  const user = await readSignedInUser();
 
   const { data: plantData, error: plantError } = await supabase
     .from("plants")
@@ -292,7 +280,7 @@ export async function fetchMoistureHistory(plantId: number): Promise<Measurement
   const deviceIds = ((plantData?.devices ?? []) as RawPlantDevice[]).map((device) => device.id);
   if (deviceIds.length === 0) return [];
 
-  const since = new Date(Date.now() - MOISTURE_HISTORY_DAYS * 24 * 60 * 60 * 1000).toISOString();
+  const since = new Date(Date.now() - MOISTURE_HISTORY_DAYS * MS_PER_DAY).toISOString();
   const rows: RawMeasurement[] = [];
   for (;;) {
     const { data, error } = await supabase
@@ -309,7 +297,7 @@ export async function fetchMoistureHistory(plantId: number): Promise<Measurement
     if (part.length < ROWS_PER_REQUEST) break;
   }
 
-  return toHumidityPoints(rows);
+  return buildHumidityPoints(rows);
 }
 
 // ---------------------------------------------------------------------------
@@ -323,7 +311,7 @@ export async function createPlant(
   isOutdoor = false,
   potDepthClass: PotDepthClass | null = null,
 ) {
-  const user = await requireUser();
+  const user = await readSignedInUser();
 
   const { error } = await supabase
     .from("plants")
@@ -348,7 +336,7 @@ export async function updatePlant(
   isOutdoor = false,
   potDepthClass: PotDepthClass | null = null,
 ) {
-  const user = await requireUser();
+  const user = await readSignedInUser();
 
   const { error } = await supabase
     .from("plants")
@@ -367,61 +355,18 @@ export async function updatePlant(
 }
 
 export async function deletePlant(id: number) {
-  const user = await requireUser();
+  const user = await readSignedInUser();
 
   const { error } = await supabase.from("plants").delete().eq("id", id).eq("user_id", user.id);
   if (error) throw error;
 }
 
-// ---------------------------------------------------------------------------
-// Plant Image Storage
-// ---------------------------------------------------------------------------
-
-/** Uploads full + thumbnail variants and returns the full-size public URL. */
+/** Uploads a plant photo and its thumbnail, and gives the photo's public address. */
 export async function uploadPlantImage(file: File): Promise<string> {
-  const user = await requireUser();
-  const id = crypto.randomUUID();
-  const fullPath = `${user.id}/${id}.jpg`;
-  const thumbPath = `${user.id}/${id}_thumb.jpg`;
-  const { full, thumb } = await prepareImageVariants(file, id);
-
-  const bucket = supabase.storage.from(PLANT_IMAGES_BUCKET);
-  const { error: fullError } = await bucket.upload(fullPath, full, {
-    upsert: false,
-    contentType: "image/jpeg",
-  });
-  if (fullError) throw fullError;
-
-  const { error: thumbError } = await bucket.upload(thumbPath, thumb, {
-    upsert: false,
-    contentType: "image/jpeg",
-  });
-  if (thumbError) {
-    await bucket.remove([fullPath]);
-    throw thumbError;
-  }
-
-  const { data } = bucket.getPublicUrl(fullPath);
-  return data.publicUrl;
+  return uploadImageWithThumbnail(PLANT_IMAGES_BUCKET, file);
 }
 
-/**
- * Deletes a previously uploaded plant image (full + thumb) from storage.
- * Extracts the storage path from the full public URL.
- * Safe to call with null/undefined (no-op).
- */
+/** Deletes a plant photo and its thumbnail; it does nothing for an empty address. */
 export async function deletePlantImage(publicUrl: string | null | undefined): Promise<void> {
-  if (!publicUrl) return;
-
-  const user = await getSessionUser();
-  if (!user) return;
-
-  const path = storageObjectPathFromPublicUrl(publicUrl, PLANT_IMAGES_BUCKET);
-  if (!path) return;
-
-  const paths = [path];
-  const thumb = pairedThumbPath(path);
-  if (thumb && thumb !== path) paths.push(thumb);
-
-  await supabase.storage.from(PLANT_IMAGES_BUCKET).remove(paths);
+  await deleteImageWithThumbnail(PLANT_IMAGES_BUCKET, publicUrl);
 }

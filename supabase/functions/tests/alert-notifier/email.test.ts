@@ -4,22 +4,12 @@ import { assertSpyCall, assertSpyCalls, stub } from "jsr:@std/testing/mock";
 import { sendEmailDigests } from "../../alert-notifier/email.ts";
 import type { OfflineDigestItem, WateringDigestItem } from "../../alert-notifier/types.ts";
 import { json } from "../utils/supabase_env.ts";
+import { createFakePostgresConnection } from "../utils/fake_postgres.ts";
 
 const APP_ORIGIN = "https://plantir.green";
 const FROM = "Plantir <alerts@plantir.green>";
 const API_KEY = "re_test";
 
-function makeClient(responses: Array<{ rows: unknown[] }> = []) {
-  const sqls: string[] = [];
-  let i = 0;
-  return {
-    sqls,
-    queryObject: async (sql: string) => {
-      sqls.push(sql);
-      return { rows: (responses[i++] ?? { rows: [] }).rows };
-    },
-  };
-}
 
 function wateringItem(overrides: Partial<WateringDigestItem> = {}): WateringDigestItem {
   return {
@@ -49,7 +39,7 @@ function offlineItem(overrides: Partial<OfflineDigestItem> = {}): OfflineDigestI
 describe("sendEmailDigests", () => {
   it("skips sending when the Resend API key is missing", async () => {
     using warnStub = stub(console, "warn", () => {});
-    const client = makeClient();
+    const client = createFakePostgresConnection();
     const result = await sendEmailDigests(
       client as any,
       [wateringItem()],
@@ -59,7 +49,7 @@ describe("sendEmailDigests", () => {
       APP_ORIGIN,
     );
     assertEquals(result, { sent: 0, skipped: 0 });
-    assertEquals(client.sqls.length, 0);
+    assertEquals(client.queries.length, 0);
     assertSpyCall(warnStub, 0, {
       args: ["Skipping email digests: RESEND_API_KEY or RESEND_FROM is not set"],
     });
@@ -68,7 +58,7 @@ describe("sendEmailDigests", () => {
   it("does not warn when there is nothing to send and secrets are missing", async () => {
     using warnStub = stub(console, "warn", () => {});
     const result = await sendEmailDigests(
-      makeClient() as any,
+      createFakePostgresConnection() as any,
       [],
       [],
       undefined,
@@ -80,7 +70,7 @@ describe("sendEmailDigests", () => {
   });
 
   it("sends one combined digest per user", async () => {
-    const client = makeClient([{ rows: [{ userId: "user-1" }] }]);
+    const client = createFakePostgresConnection([{ rows: [{ userId: "user-1" }] }]);
     using fetchStub = stub(globalThis, "fetch", async () => json({ id: "re_1" }));
 
     const result = await sendEmailDigests(
@@ -98,11 +88,11 @@ describe("sendEmailDigests", () => {
     assertEquals(body.to, ["a@b.com"]);
     assertEquals(body.from, FROM);
     assertEquals(body.subject, "Basil needs water · Monstera is offline");
-    assertEquals(client.sqls[0].includes("INSERT INTO notification_email_log"), true);
+    assertEquals(client.queries[0].sql.includes("INSERT INTO notification_email_log"), true);
   });
 
   it("skips a user already logged for today", async () => {
-    const client = makeClient([{ rows: [] }]);
+    const client = createFakePostgresConnection([{ rows: [] }]);
     using fetchStub = stub(globalThis, "fetch", async () => json({ id: "re_1" }));
     const result = await sendEmailDigests(
       client as any,
@@ -117,7 +107,7 @@ describe("sendEmailDigests", () => {
   });
 
   it("releases the send slot when Resend fails", async () => {
-    const client = makeClient([{ rows: [{ userId: "user-1" }] }, { rows: [] }]);
+    const client = createFakePostgresConnection([{ rows: [{ userId: "user-1" }] }, { rows: [] }]);
     using _fetch = stub(
       globalThis,
       "fetch",
@@ -135,12 +125,12 @@ describe("sendEmailDigests", () => {
     );
 
     assertEquals(result, { sent: 0, skipped: 1 });
-    assertEquals(client.sqls[1].includes("DELETE FROM notification_email_log"), true);
+    assertEquals(client.queries[1].sql.includes("DELETE FROM notification_email_log"), true);
     assertSpyCalls(errorStub, 1);
   });
 
   it("skips a user with an empty email without claiming a slot", async () => {
-    const client = makeClient();
+    const client = createFakePostgresConnection();
     using fetchStub = stub(globalThis, "fetch", async () => json({ id: "re_1" }));
     const result = await sendEmailDigests(
       client as any,
@@ -151,12 +141,12 @@ describe("sendEmailDigests", () => {
       APP_ORIGIN,
     );
     assertEquals(result, { sent: 0, skipped: 1 });
-    assertEquals(client.sqls.length, 0);
+    assertEquals(client.queries.length, 0);
     assertSpyCalls(fetchStub, 0);
   });
 
   it("sends a separate email per user", async () => {
-    const client = makeClient([
+    const client = createFakePostgresConnection([
       { rows: [{ userId: "user-1" }] },
       { rows: [{ userId: "user-2" }] },
     ]);

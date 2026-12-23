@@ -8,6 +8,8 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
+      // Rules the web app shares with the Edge Functions, kept in one copy that Deno can import.
+      '@domain': fileURLToPath(new URL('./supabase/functions/_shared/domain', import.meta.url)),
     },
   },
   test: {

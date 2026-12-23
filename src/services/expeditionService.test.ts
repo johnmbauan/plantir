@@ -7,8 +7,8 @@ import {
   setupFromMocks,
 } from "@/test/mocks/supabase";
 
-vi.mock("@/utils/requireUser", async () => {
-  const actual = await vi.importActual<typeof import("@/utils/requireUser")>("@/utils/requireUser");
+vi.mock("@/utils/readSignedInUser", async () => {
+  const actual = await vi.importActual<typeof import("@/utils/readSignedInUser")>("@/utils/readSignedInUser");
   return actual;
 });
 
@@ -75,21 +75,74 @@ describe("expeditionService", () => {
     mockInvoke.mockResolvedValue({ data: { ok: true }, error: null });
     await grantCareBonds();
     expect(mockInvoke).toHaveBeenCalledWith("garden-expeditions", {
-      body: { action: "grant_care" },
+      body: { action: "bootstrap" },
     });
   });
 
-  it("loads sanctuary rows", async () => {
+  it("loads the sanctuary rows and gives them the app's field names", async () => {
     setupFromMocks({
-      user_creature_bonds: { data: [], error: null },
-      user_bond_events: { data: [], error: null },
-      user_expeditions: { data: [], error: null },
-      user_discoveries: { data: [], error: null },
-      user_sanctuary: { data: { intro_completed: true, visible_decoration_ids: [], last_celebrated_tier: 1, last_welcomed_expedition_id: null }, error: null },
+      user_creature_bonds: {
+        data: [{ achievement_key: "hello_my_name_is", bond_points: 24, bond_level: 2, updated_at: "2026-09-24T00:00:00Z" }],
+        error: null,
+      },
+      user_bond_events: {
+        data: [{
+          id: "b1",
+          achievement_key: "hello_my_name_is",
+          source: "care",
+          points: 4,
+          reason_code: "care_weather",
+          subject_id: "weather",
+          created_at: "2026-09-24T00:00:00Z",
+        }],
+        error: null,
+      },
+      user_expeditions: {
+        data: [{
+          id: "e1",
+          destination_id: "moss_lane",
+          duration_key: "laterToday",
+          team: ["hello_my_name_is"],
+          started_at: "2026-09-24T00:00:00Z",
+          returns_at: "2026-09-24T08:00:00Z",
+          status: "active",
+          outcome: null,
+        }],
+        error: null,
+      },
+      user_discoveries: {
+        data: [{ discovery_id: "moss_lane_map", expedition_id: "e1", unlocked_at: "2026-09-24T08:00:00Z" }],
+        error: null,
+      },
+      user_sanctuary: { data: { intro_completed: true, visible_decoration_ids: ["lantern"], last_celebrated_tier: 1, last_welcomed_expedition_id: null }, error: null },
     });
+
     const state = await fetchSanctuaryState();
-    expect(state.sanctuary?.intro_completed).toBe(true);
-    expect(state.bonds).toEqual([]);
+
+    expect(state).toEqual({
+      bonds: [{ achievementKey: "hello_my_name_is", bondPoints: 24, bondLevel: 2, updatedAt: "2026-09-24T00:00:00Z" }],
+      events: [{
+        id: "b1",
+        achievementKey: "hello_my_name_is",
+        source: "care",
+        points: 4,
+        reasonCode: "care_weather",
+        subjectId: "weather",
+        createdAt: "2026-09-24T00:00:00Z",
+      }],
+      expeditions: [{
+        id: "e1",
+        destinationId: "moss_lane",
+        durationKey: "laterToday",
+        team: ["hello_my_name_is"],
+        startedAt: "2026-09-24T00:00:00Z",
+        returnsAt: "2026-09-24T08:00:00Z",
+        status: "active",
+        outcome: null,
+      }],
+      discoveries: [{ discoveryId: "moss_lane_map", expeditionId: "e1", unlockedAt: "2026-09-24T08:00:00Z" }],
+      sanctuary: { introCompleted: true, visibleDecorationIds: ["lantern"], lastCelebratedTier: 1, lastWelcomedExpeditionId: null },
+    });
   });
 
   it("defaults missing sanctuary collections", async () => {

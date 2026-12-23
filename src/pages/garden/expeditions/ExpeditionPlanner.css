@@ -1,0 +1,296 @@
+.expedition-planner {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+/* Sits beside the scene on wide screens, with its own scrolling and the send button always in view. */
+.expedition-planner--panel {
+  height: 100%;
+  border-left: 1px solid var(--line);
+}
+
+/* Fills the phone screen, one step at a time. Only the middle scrolls, so the title and buttons stay in view. */
+.expedition-planner--steps {
+  height: 100dvh;
+}
+
+.expedition-planner__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--mantine-spacing-sm);
+  padding: var(--mantine-spacing-lg) var(--mantine-spacing-lg) var(--mantine-spacing-sm);
+}
+
+.expedition-planner__title {
+  margin: 0 0 4px;
+  font-family: var(--mantine-headings-font-family);
+  font-size: 21px;
+  font-weight: 600;
+}
+
+.expedition-planner__progress {
+  display: grid;
+  gap: 8px;
+  padding: 0 var(--mantine-spacing-lg) var(--mantine-spacing-sm);
+}
+
+.expedition-planner__progress-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+
+.expedition-planner__progress-bar span {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--stone-100);
+}
+
+.expedition-planner__progress-bar span[data-done] {
+  background: var(--green-700);
+}
+
+.expedition-planner__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  align-content: start;
+  gap: var(--mantine-spacing-lg);
+  padding: var(--mantine-spacing-sm) var(--mantine-spacing-lg) var(--mantine-spacing-lg);
+}
+
+.expedition-planner__choice {
+  margin: 0;
+  padding: 0;
+  border: none;
+  min-width: 0;
+}
+
+.expedition-planner__legend {
+  padding: 0;
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+
+.expedition-planner__trails {
+  display: grid;
+  gap: 8px;
+}
+
+.expedition-planner__trail {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--mantine-radius-md);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.expedition-planner__trail[data-chosen] {
+  border: 2px solid var(--green-700);
+  padding: 11px 13px;
+  background: var(--green-50);
+}
+
+.expedition-planner__trail input,
+.expedition-planner__return input {
+  accent-color: var(--green-700);
+}
+
+.expedition-planner__trail input {
+  margin-top: 4px;
+}
+
+.expedition-planner__trail-name {
+  display: block;
+  font-weight: 700;
+}
+
+.expedition-planner__trail-premise {
+  display: block;
+  margin-top: 2px;
+  font-size: 14px;
+  color: var(--ink-quiet);
+}
+
+.expedition-planner__returns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Shows each return time as a pill. The radio stays in the pill, so it works without a pointer. */
+.expedition-planner__return {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 22px;
+  border: 1px solid var(--stone-200);
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.expedition-planner__return[data-chosen] {
+  border-color: var(--green-700);
+  background: var(--green-700);
+  color: var(--surface);
+  font-weight: 700;
+}
+
+.expedition-planner__return[data-chosen] input {
+  accent-color: var(--surface);
+}
+
+.expedition-planner__creatures {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.expedition-planner__creature {
+  position: relative;
+  width: 100%;
+  min-height: 116px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 4px;
+  border-radius: var(--mantine-radius-md);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.expedition-planner__creature[data-chosen] {
+  border: 2px solid var(--green-700);
+  padding: 9px 3px;
+  background: var(--green-50);
+}
+
+.expedition-planner__creature[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.expedition-planner__creature:focus-visible {
+  outline: 2px solid var(--green-700);
+  outline-offset: 2px;
+}
+
+.expedition-planner__order {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 22px;
+  height: 22px;
+  border-radius: 11px;
+  background: var(--green-700);
+  color: var(--surface);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 22px;
+  text-align: center;
+}
+
+.expedition-planner__creature-name {
+  font-weight: 700;
+}
+
+.expedition-planner__creature-talent {
+  font-size: 14px;
+  color: var(--ink-quiet);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.expedition-planner__creature-talent[data-helpful] {
+  color: var(--green-700);
+}
+
+.expedition-planner__footer {
+  display: grid;
+  gap: 8px;
+  padding: var(--mantine-spacing-md) var(--mantine-spacing-lg) var(--mantine-spacing-lg);
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.expedition-planner__footer--steps {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  gap: 8px;
+  padding-bottom: calc(var(--mantine-spacing-md) + env(safe-area-inset-bottom));
+}
+
+/* Gives the back button only the room its word needs, and the main button the rest. */
+.expedition-planner__footer--steps > .expedition-planner__back {
+  flex: none;
+}
+
+.expedition-planner__footer--steps > .expedition-planner__main-action {
+  flex: 1;
+}
+
+.expedition-planner__back-icon {
+  display: none;
+}
+
+/* Keeps only the arrow of the back button on the narrowest phones, so the main button has room for its words. */
+@media (max-width: 360px) {
+  .expedition-planner__footer--steps > .expedition-planner__back {
+    padding-inline: 12px;
+  }
+
+  .expedition-planner__back-icon {
+    display: block;
+  }
+
+  .expedition-planner__back-label {
+    display: none;
+  }
+}
+
+/* Shows the team on the path on phones, where the scene itself is out of view. */
+.expedition-gate {
+  position: relative;
+  height: 170px;
+  overflow: hidden;
+  margin-inline: calc(-1 * var(--mantine-spacing-lg));
+}
+
+.expedition-gate__painting {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: var(--painting-filter);
+}
+
+.expedition-gate__member {
+  position: absolute;
+  transform: translate(-50%, -60%);
+  line-height: 0;
+  transition: left 0.9s ease-in-out, top 0.9s ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .expedition-gate__member {
+    transition: none;
+  }
+}

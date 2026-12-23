@@ -8,7 +8,6 @@ import {
   Text,
   Title,
 } from "@mantine/core";
-import { notifications } from "@mantine/notifications";
 import {
   clearFirmwareOverridesForRelease,
   publishFirmwareToFleet,
@@ -19,10 +18,20 @@ import { AdminTabLayout } from "@/admin/components/AdminTabLayout";
 import { AssignFirmwareModal } from "@/admin/components/AssignFirmwareModal";
 import { FirmwareUploadForm } from "@/admin/components/FirmwareUploadForm";
 import { RefreshButton } from "@/admin/components/RefreshButton";
-import { TableLoadingRows } from "@/components/shared/TableLoadingRows";
+import { TableLoadingRows } from "@/components/ui/TableLoadingRows";
+import { TableEmptyRow } from "@/components/ui/TableEmptyRow";
 import { useTranslation } from "react-i18next";
 import { useFirmwareTab } from "@/admin/hooks/useFirmwareTab";
+import { showErrorToast, showSuccessToast } from "@/utils/toasts";
 
+/** Holds the toasts that say how an action on a release went. */
+interface ReleaseActionToasts {
+  successTitle: string;
+  successMessage: string;
+  failureTitle: string;
+}
+
+/** Lists the firmware releases per board, and lets an admin upload, publish, assign and clear them. */
 export function FirmwareTab() {
   const { t } = useTranslation();
   const { releases, channels, loading, refresh } = useFirmwareTab();
@@ -32,51 +41,45 @@ export function FirmwareTab() {
   const fleetByBoard = useMemo(() => {
     const map = new Map<FirmwareBoard, number>();
     for (const channel of channels) {
-      map.set(channel.board, channel.release_id);
+      map.set(channel.board, channel.releaseId);
     }
     return map;
   }, [channels]);
 
-  async function handlePublish(release: FirmwareRelease) {
+  /** Runs one action on a release with its buttons turned off, says how it went, and loads the list again. */
+  async function runReleaseAction(
+    release: FirmwareRelease,
+    applyAction: () => Promise<unknown>,
+    toasts: ReleaseActionToasts,
+  ) {
     setBusyReleaseId(release.id);
     try {
-      await publishFirmwareToFleet(release.board, release.id);
-      notifications.show({
-        color: "green",
-        title: t("admin.firmware.publishedTitle"),
-        message: t("admin.firmware.publishedMessage", { board: release.board, version: release.version, semver: release.semver }),
-      });
+      await applyAction();
+      showSuccessToast(toasts.successTitle, toasts.successMessage);
       await refresh();
     } catch (err) {
-      notifications.show({
-        color: "red",
-        title: t("admin.firmware.publishFailedTitle"),
-        message: err instanceof Error ? err.message : t("admin.firmware.unknownError"),
-      });
+      showErrorToast(err, toasts.failureTitle);
     } finally {
       setBusyReleaseId(null);
     }
   }
 
-  async function handleClearOverrides(release: FirmwareRelease) {
-    setBusyReleaseId(release.id);
-    try {
-      await clearFirmwareOverridesForRelease(release.id);
-      notifications.show({
-        color: "green",
-        title: t("admin.firmware.clearedTitle"),
-        message: t("admin.firmware.clearedMessage", { board: release.board, version: release.version, semver: release.semver }),
-      });
-      await refresh();
-    } catch (err) {
-      notifications.show({
-        color: "red",
-        title: t("admin.firmware.clearFailedTitle"),
-        message: err instanceof Error ? err.message : t("admin.firmware.unknownError"),
-      });
-    } finally {
-      setBusyReleaseId(null);
-    }
+  function handlePublish(release: FirmwareRelease) {
+    const releaseNames = { board: release.board, version: release.version, semver: release.semver };
+    return runReleaseAction(release, () => publishFirmwareToFleet(release.board, release.id), {
+      successTitle: t("admin.firmware.publishedTitle"),
+      successMessage: t("admin.firmware.publishedMessage", releaseNames),
+      failureTitle: t("admin.firmware.publishFailedTitle"),
+    });
+  }
+
+  function handleClearOverrides(release: FirmwareRelease) {
+    const releaseNames = { board: release.board, version: release.version, semver: release.semver };
+    return runReleaseAction(release, () => clearFirmwareOverridesForRelease(release.id), {
+      successTitle: t("admin.firmware.clearedTitle"),
+      successMessage: t("admin.firmware.clearedMessage", releaseNames),
+      failureTitle: t("admin.firmware.clearFailedTitle"),
+    });
   }
 
   const header = (
@@ -135,13 +138,7 @@ export function FirmwareTab() {
               {loading ? (
                 <TableLoadingRows rowCount={4} columnCount={7} />
               ) : releases.length === 0 ? (
-                <Table.Tr>
-                  <Table.Td colSpan={7}>
-                    <Text ta="center" c="dimmed" py="xl" size="sm">
-                      {t("admin.firmware.noReleasesYet")}
-                    </Text>
-                  </Table.Td>
-                </Table.Tr>
+                <TableEmptyRow columnCount={7} message={t("admin.firmware.noReleasesYet")} />
               ) : (
                 releases.map((release) => {
                   const isFleet = fleetByBoard.get(release.board) === release.id;

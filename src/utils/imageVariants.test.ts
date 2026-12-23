@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import {
   AVATARS_BUCKET,
+  getThumbnailOrOriginalUrl,
   isStorageImageUrl,
   isThumbnailUrl,
   pairedThumbPath,
@@ -61,6 +62,29 @@ describe("imageVariants URL helpers", () => {
     expect(storageObjectPathFromPublicUrl(url, AVATARS_BUCKET)).toBeNull();
     expect(isStorageImageUrl(url, PLANT_IMAGES_BUCKET)).toBe(true);
     expect(isStorageImageUrl(url, AVATARS_BUCKET)).toBe(false);
+  });
+});
+
+describe("getThumbnailOrOriginalUrl", () => {
+  const storedUrl = "https://x.supabase.co/storage/v1/object/public/plant-images/u1/plant.jpg";
+
+  it("gives the thumbnail of an image stored in the bucket", () => {
+    expect(getThumbnailOrOriginalUrl(storedUrl, PLANT_IMAGES_BUCKET)).toBe(
+      "https://x.supabase.co/storage/v1/object/public/plant-images/u1/plant_thumb.jpg",
+    );
+  });
+
+  it("gives an image from elsewhere as it is, since it has no thumbnail", () => {
+    expect(getThumbnailOrOriginalUrl("https://cdn/species.jpg", PLANT_IMAGES_BUCKET)).toBe("https://cdn/species.jpg");
+  });
+
+  it("gives an image stored in another bucket as it is", () => {
+    expect(getThumbnailOrOriginalUrl(storedUrl, AVATARS_BUCKET)).toBe(storedUrl);
+  });
+
+  it("gives null when there is no image", () => {
+    expect(getThumbnailOrOriginalUrl(null, PLANT_IMAGES_BUCKET)).toBeNull();
+    expect(getThumbnailOrOriginalUrl(undefined, AVATARS_BUCKET)).toBeNull();
   });
 });
 

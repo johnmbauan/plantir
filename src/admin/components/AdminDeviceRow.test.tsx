@@ -20,8 +20,8 @@ const device = (overrides: Partial<AdminDevice> = {}): AdminDevice => ({
   id: 1,
   serialNumber: 'SN-001',
   type: 'humidity',
-  user_id: 'user-1',
-  owner_email: 'alice@example.com',
+  userId: 'user-1',
+  ownerEmail: 'alice@example.com',
   plantName: 'Monstera',
   lastHumidity: 55,
   lastBattery: 80,
@@ -134,7 +134,7 @@ describe('AdminDeviceRow', () => {
 
   it('renders placeholders for missing values', () => {
     renderRow(device({
-      owner_email: null,
+      ownerEmail: null,
       plantName: null,
       lastHumidity: null,
       lastBattery: null,

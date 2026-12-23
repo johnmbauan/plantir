@@ -1,14 +1,15 @@
 import { useCallback, useState } from "react";
 import { Anchor, Button, Collapse, Group, Loader, Stack, Text, UnstyledButton } from "@mantine/core";
-import { notifications } from "@mantine/notifications";
 import { IconBrandTelegram, IconCheck } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
-import TelegramSetupAccordion from "@/components/TelegramSetupAccordion";
-import { TelegramChatIdField } from "@/components/TelegramChatIdField";
-import { recordNotificationSettingsSaved, saveTelegramChatId, sendTelegramTestMessage } from "@/services/notificationService";
+import TelegramSetupAccordion from "./TelegramSetupAccordion";
+import { TelegramChatIdField } from "./TelegramChatIdField";
+import { recordClientEventAndToastUnlocks } from "@/services/achievementService";
+import { saveTelegramChatId, sendTelegramTestMessage } from "@/services/telegramService";
 import { markOnboardingStepComplete } from "@/services/onboardingService";
 import SettingsSection from "./SettingsSection";
 import { useTelegramLinking } from "./useTelegramLinking";
+import { showErrorToast, showSuccessToast } from "@/utils/toasts";
 
 /** What happened to the last test message: not sent yet, under way, arrived at Telegram, or refused. */
 type TestMessageState = "idle" | "sending" | "sent" | "failed";
@@ -30,8 +31,8 @@ export default function TelegramSettings({ initialChatId }: Props) {
 
   const handleLinked = useCallback((linkedChatId: string) => {
     setChatId(linkedChatId);
-    notifications.show({ color: "green", title: t("settings.telegram.connected"), message: t("settings.telegram.connectedHint") });
-    void recordNotificationSettingsSaved();
+    showSuccessToast(t("settings.telegram.connected"), t("settings.telegram.connectedHint"));
+    void recordClientEventAndToastUnlocks("notification_settings_saved");
     void markOnboardingStepComplete("notifications").catch((err) => {
       console.error("Failed to record onboarding notifications step:", err);
     });
@@ -57,7 +58,7 @@ export default function TelegramSettings({ initialChatId }: Props) {
       setTestMessageState("idle");
     } catch (err) {
       console.error("Failed to disconnect Telegram:", err);
-      notifications.show({ color: "red", title: t("common.error"), message: t("settings.saveStatus.failed") });
+      showErrorToast(t("settings.saveStatus.failed"));
     } finally {
       setIsDisconnecting(false);
     }
@@ -76,7 +77,7 @@ export default function TelegramSettings({ initialChatId }: Props) {
       });
     } catch (err) {
       console.error("Failed to save the Telegram chat id:", err);
-      notifications.show({ color: "red", title: t("common.error"), message: t("settings.saveStatus.failed") });
+      showErrorToast(t("settings.saveStatus.failed"));
     } finally {
       setIsSavingManualChat(false);
     }

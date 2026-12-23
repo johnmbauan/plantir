@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Select, SimpleGrid, Stack, Switch } from "@mantine/core";
 import { useTranslation } from "react-i18next";
-import { saveNotificationPreferences, type NotificationPreferences } from "@/services/notificationService";
+import { saveNotificationPreferences, type NotificationPreferences } from "@/services/userSettingsService";
 import { markOnboardingStepComplete } from "@/services/onboardingService";
 import SaveStatus from "./SaveStatus";
 import SettingsSection from "./SettingsSection";

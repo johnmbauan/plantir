@@ -301,7 +301,7 @@ describe("error handling", () => {
         }),
       );
       assertEquals(res.status, 500);
-      assertStringIncludes(await res.text(), "OpenPlantbook credentials");
+      assertStringIncludes(await res.text(), "Missing environment variables");
     } finally {
       testEnv.OPENPLANTBOOK_API_KEY = savedKey;
     }

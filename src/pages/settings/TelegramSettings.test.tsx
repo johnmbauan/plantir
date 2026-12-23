@@ -7,17 +7,20 @@ import type { useTelegramLinking } from './useTelegramLinking';
 
 const saveTelegramChatId = vi.fn();
 const sendTelegramTestMessage = vi.fn();
-const recordNotificationSettingsSaved = vi.fn();
+const recordClientEventAndToastUnlocks = vi.fn();
 const markOnboardingStepComplete = vi.fn();
 const startLinking = vi.fn();
 const cancelLinking = vi.fn();
 let linkingState: Partial<ReturnType<typeof useTelegramLinking>> = {};
 let reportLinkedChat: (chatId: string) => void = () => {};
 
-vi.mock('@/services/notificationService', () => ({
+vi.mock('@/services/telegramService', () => ({
   saveTelegramChatId: (...args: unknown[]) => saveTelegramChatId(...args),
   sendTelegramTestMessage: (...args: unknown[]) => sendTelegramTestMessage(...args),
-  recordNotificationSettingsSaved: (...args: unknown[]) => recordNotificationSettingsSaved(...args),
+}));
+
+vi.mock('@/services/achievementService', () => ({
+  recordClientEventAndToastUnlocks: (...args: unknown[]) => recordClientEventAndToastUnlocks(...args),
 }));
 
 vi.mock('@/services/onboardingService', () => ({
@@ -39,9 +42,9 @@ vi.mock('./useTelegramLinking', () => ({
   },
 }));
 
-vi.mock('@/components/TelegramSetupAccordion', () => ({ default: () => <div>Telegram setup instructions</div> }));
+vi.mock('./TelegramSetupAccordion', () => ({ default: () => <div>Telegram setup instructions</div> }));
 
-vi.mock('@/components/TelegramChatIdField', () => ({
+vi.mock('./TelegramChatIdField', () => ({
   TelegramChatIdField: ({ value, onChange }: { value: string; onChange: (value: string) => void }) => (
     <input aria-label="Telegram Chat ID" value={value} onChange={(event) => onChange(event.currentTarget.value)} />
   ),
@@ -55,7 +58,7 @@ describe('TelegramSettings', () => {
     linkingState = {};
     saveTelegramChatId.mockResolvedValue(undefined);
     sendTelegramTestMessage.mockResolvedValue(undefined);
-    recordNotificationSettingsSaved.mockResolvedValue(undefined);
+    recordClientEventAndToastUnlocks.mockResolvedValue(undefined);
     markOnboardingStepComplete.mockResolvedValue({ newlyCompleted: true, dismissed: false });
   });
 
@@ -107,7 +110,7 @@ describe('TelegramSettings', () => {
 
       expect(await screen.findByText('Connected to Telegram')).toBeInTheDocument();
       expect(notifications.show).toHaveBeenCalledWith(expect.objectContaining({ title: 'Connected to Telegram' }));
-      expect(recordNotificationSettingsSaved).toHaveBeenCalled();
+      expect(recordClientEventAndToastUnlocks).toHaveBeenCalledWith('notification_settings_saved');
       expect(markOnboardingStepComplete).toHaveBeenCalledWith('notifications');
     });
 

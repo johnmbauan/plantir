@@ -1,0 +1,26 @@
+import { useObjectUrl } from "@/hooks/useObjectUrl";
+import { AVATARS_BUCKET, getThumbnailOrOriginalUrl } from "@/utils/imageVariants";
+
+export interface ProfileAvatarPreview {
+  /** Small surfaces (leaf avatar). */
+  leafSrc: string | null;
+  /** Lightbox / expanded modal. */
+  expandSrc: string | null;
+}
+
+export function useProfileAvatarPreview(
+  avatarFile: File | null,
+  savedAvatarUrl: string | null,
+): ProfileAvatarPreview {
+  const filePreviewUrl = useObjectUrl(avatarFile);
+
+  if (filePreviewUrl) {
+    return { leafSrc: filePreviewUrl, expandSrc: filePreviewUrl };
+  }
+
+  if (!savedAvatarUrl) {
+    return { leafSrc: null, expandSrc: null };
+  }
+
+  return { leafSrc: getThumbnailOrOriginalUrl(savedAvatarUrl, AVATARS_BUCKET), expandSrc: savedAvatarUrl };
+}

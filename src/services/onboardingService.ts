@@ -1,7 +1,7 @@
 import { notifications } from "@mantine/notifications";
 import supabase from "@/supabase";
 import i18n from "@/i18n";
-import { requireUser } from "@/utils/requireUser";
+import { readSignedInUser } from "@/utils/readSignedInUser";
 import { NOTIFICATIONS_CHANGED_EVENT } from "@/services/notificationService";
 import {
   ONBOARDING_CHANGED_EVENT,
@@ -166,7 +166,7 @@ function celebrateIfOnboardingFinished(before: OnboardingProgress, after: Onboar
 }
 
 async function persistOnboardingCompleteNotification(title: string, body: string): Promise<void> {
-  const user = await requireUser();
+  const user = await readSignedInUser();
 
   const { error } = await supabase.from("notifications").insert({
     user_id: user.id,
@@ -181,7 +181,7 @@ async function persistOnboardingCompleteNotification(title: string, body: string
 }
 
 export async function fetchOnboarding(): Promise<OnboardingProgress> {
-  const user = await requireUser();
+  const user = await readSignedInUser();
 
   const { data, error } = await supabase
     .from("user_onboarding")
@@ -203,7 +203,7 @@ export async function fetchOnboarding(): Promise<OnboardingProgress> {
 export async function markOnboardingStepComplete(
   step: OnboardingStep,
 ): Promise<OnboardingStepResult> {
-  const user = await requireUser();
+  const user = await readSignedInUser();
   const column = ONBOARDING_STEP_COLUMNS[step];
   const now = new Date().toISOString();
 
@@ -226,7 +226,7 @@ export async function markOnboardingStepComplete(
 }
 
 export async function skipOnboardingStep(step: SkippableOnboardingStep): Promise<void> {
-  const user = await requireUser();
+  const user = await readSignedInUser();
   const column = ONBOARDING_SKIP_COLUMNS[step];
   const now = new Date().toISOString();
 
@@ -245,7 +245,7 @@ export async function skipOnboardingStep(step: SkippableOnboardingStep): Promise
 }
 
 export async function dismissOnboarding(): Promise<void> {
-  const user = await requireUser();
+  const user = await readSignedInUser();
   const now = new Date().toISOString();
 
   await fetchOnboarding();
@@ -261,7 +261,7 @@ export async function dismissOnboarding(): Promise<void> {
 }
 
 export async function restoreOnboarding(): Promise<void> {
-  const user = await requireUser();
+  const user = await readSignedInUser();
   const now = new Date().toISOString();
 
   await fetchOnboarding();

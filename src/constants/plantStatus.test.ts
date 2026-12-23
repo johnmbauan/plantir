@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { getMoistureBarColor, isPlantStatus, WATERING_COLOR } from './plantStatus';
+import { getMoistureBarColor, getPlantCountsByStatus, isPlantStatus, WATERING_COLOR } from './plantStatus';
 import type { PlantStatus } from '@/types';
 
 describe('getMoistureBarColor', () => {
@@ -34,5 +34,17 @@ describe('isPlantStatus', () => {
 
   it.each([null, '', 'offline', 'toString'])('rejects %s', (text) => {
     expect(isPlantStatus(text)).toBe(false);
+  });
+});
+
+describe('getPlantCountsByStatus', () => {
+  it('counts each plant once for each of its statuses', () => {
+    const counts = getPlantCountsByStatus([
+      { statuses: ['HEALTHY'] },
+      { statuses: ['WATERING_NEEDED', 'RECHARGE_NEEDED'] },
+      { statuses: ['WATERING_NEEDED'] },
+    ]);
+
+    expect(counts).toEqual({ HEALTHY: 1, WATERING_NEEDED: 2, OFFLINE: 0, RECHARGE_NEEDED: 1, NO_SENSOR: 0 });
   });
 });

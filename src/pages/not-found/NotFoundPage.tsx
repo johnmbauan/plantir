@@ -1,0 +1,35 @@
+import { Button, Center, Paper, Stack, Text, Title } from "@mantine/core";
+import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
+import BrandLogo from "@/components/ui/BrandLogo";
+import { PLANTS_PATH } from "@/constants/routes";
+import { useAuth } from "@/context/AuthContext";
+
+/** Shows a way back when the address does not match any page. */
+export default function NotFoundPage() {
+  const { t } = useTranslation();
+  const { session, loading } = useAuth();
+
+  if (loading) return null;
+
+  return (
+    <Center component="main" mih="100svh" p="md">
+      <Paper shadow="sm" radius="md" p="xl" w="100%" maw={360} className="surface-card">
+        <Stack gap="md">
+          <BrandLogo />
+          <Stack gap={4}>
+            <Title order={1} size="h2">
+              {t("notFound.title")}
+            </Title>
+            <Text size="sm" c="dimmed">
+              {t("notFound.body")}
+            </Text>
+          </Stack>
+          <Button component={Link} to={session ? PLANTS_PATH : "/"} fullWidth>
+            {session ? t("notFound.goToPlants") : t("notFound.goToHome")}
+          </Button>
+        </Stack>
+      </Paper>
+    </Center>
+  );
+}

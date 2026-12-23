@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { searchCities, getWeatherForecast, reverseGeocode } from './weatherService';
+import { searchCities, fetchWeatherForecast, fetchPlaceName } from './weatherService';
 import { mockGeocodingResults, mockForecastResponse } from '@/test/msw/handlers';
 
 describe('weatherService', () => {
@@ -10,9 +10,9 @@ describe('weatherService', () => {
     });
   });
 
-  describe('getWeatherForecast', () => {
+  describe('fetchWeatherForecast', () => {
     it('maps forecast API response to day forecasts', async () => {
-      const forecast = await getWeatherForecast(41.89, 12.49);
+      const forecast = await fetchWeatherForecast(41.89, 12.49);
       expect(forecast).toHaveLength(mockForecastResponse.daily.time.length);
       expect(forecast[0]).toEqual({
         date: '2026-07-06',
@@ -23,9 +23,9 @@ describe('weatherService', () => {
     });
   });
 
-  describe('reverseGeocode', () => {
+  describe('fetchPlaceName', () => {
     it('returns the city name from reverse geocoding', async () => {
-      await expect(reverseGeocode(41.89, 12.49)).resolves.toBe('Rome');
+      await expect(fetchPlaceName(41.89, 12.49)).resolves.toBe('Rome');
     });
   });
 });

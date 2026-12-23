@@ -1,0 +1,6 @@
+/* The row of status filters above the plant list. */
+.dashboard-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

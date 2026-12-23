@@ -15,6 +15,7 @@ import {
   updatePlant,
   deletePlant,
   fetchMoistureHistory,
+  fetchPlant,
   fetchPlantStatusesByIds,
   fetchRecentHumidityReadings,
   uploadPlantImage,
@@ -382,7 +383,7 @@ describe('plantService', () => {
 
       const plants = await fetchPlants();
       expect(plants[0]).toMatchObject({
-        is_outdoor: true,
+        isOutdoor: true,
         statuses: ['WATERING_NEEDED'],
         batteryPercent: 80,
       });
@@ -600,6 +601,25 @@ describe('plantService', () => {
     });
   });
 
+  describe('fetchPlant', () => {
+    it('reads only the requested plant', async () => {
+      mockAuthenticatedUser();
+      mockUserPlants([{ id: 3, name: 'Fern', imageUrl: null, createdAt: '2026-01-01', devices: [] }]);
+
+      const plant = await fetchPlant(3);
+
+      expect(plant?.name).toBe('Fern');
+      expect(mockRpc).toHaveBeenCalledWith('get_user_plants', { p_plant_ids: [3] });
+    });
+
+    it('gives null when the account has no such plant', async () => {
+      mockAuthenticatedUser();
+      mockUserPlants([]);
+
+      await expect(fetchPlant(99)).resolves.toBeNull();
+    });
+  });
+
   describe('fetchPlantStatusesByIds', () => {
     it('returns empty map for empty input', async () => {
       await expect(fetchPlantStatusesByIds([])).resolves.toEqual(new Map());
@@ -720,75 +740,23 @@ describe('plantService', () => {
   });
 
   describe('plant images', () => {
-    it('uploads full and thumb variants and returns the full public URL', async () => {
+    it('uploads the photo and its thumbnail to the plant bucket', async () => {
       mockAuthenticatedUser();
       const upload = vi.fn().mockResolvedValue({ error: null });
-      const getPublicUrl = vi.fn().mockReturnValue({
-        data: {
-          publicUrl:
-            'https://x.supabase.co/storage/v1/object/public/plant-images/user-1/abc.jpg',
-        },
-      });
+      const getPublicUrl = vi.fn().mockReturnValue({ data: { publicUrl: 'https://x/plant-images/user-1/abc.jpg' } });
       mockStorageFrom.mockReturnValue({ upload, getPublicUrl });
 
-      const file = new File(['x'], 'plant.png', { type: 'image/png' });
-      await expect(uploadPlantImage(file)).resolves.toBe(
-        'https://x.supabase.co/storage/v1/object/public/plant-images/user-1/abc.jpg',
-      );
-      expect(upload).toHaveBeenCalledTimes(2);
-      expect(upload.mock.calls[0][0]).toMatch(/\.jpg$/);
-      expect(upload.mock.calls[1][0]).toMatch(/_thumb\.jpg$/);
+      await expect(uploadPlantImage(new File(['x'], 'plant.png'))).resolves.toBe('https://x/plant-images/user-1/abc.jpg');
+      expect(mockStorageFrom).toHaveBeenCalledWith('plant-images');
     });
 
-    it('throws when image upload fails', async () => {
-      mockAuthenticatedUser();
-      mockStorageFrom.mockReturnValue({
-        upload: vi.fn().mockResolvedValue({ error: new Error('Upload failed') }),
-        getPublicUrl: vi.fn(),
-        remove: vi.fn(),
-      });
-
-      const file = new File(['x'], 'plant.jpg', { type: 'image/jpeg' });
-      await expect(uploadPlantImage(file)).rejects.toThrow('Upload failed');
-    });
-
-    it('rolls back the full object when thumb upload fails', async () => {
-      mockAuthenticatedUser();
-      const remove = vi.fn().mockResolvedValue({ error: null });
-      const upload = vi
-        .fn()
-        .mockResolvedValueOnce({ error: null })
-        .mockResolvedValueOnce({ error: new Error('Thumb failed') });
-      mockStorageFrom.mockReturnValue({ upload, getPublicUrl: vi.fn(), remove });
-
-      const file = new File(['x'], 'plant.jpg', { type: 'image/jpeg' });
-      await expect(uploadPlantImage(file)).rejects.toThrow('Thumb failed');
-      expect(remove).toHaveBeenCalledWith([expect.stringMatching(/\.jpg$/)]);
-    });
-
-    it('skips delete for non-storage URLs', async () => {
-      mockAuthenticatedUser();
-      await expect(deletePlantImage('https://example.com/img.jpg')).resolves.toBeUndefined();
-    });
-
-    it('skips delete when there is no public URL', async () => {
-      mockAuthenticatedUser();
-      await expect(deletePlantImage(null)).resolves.toBeUndefined();
-    });
-
-    it('skips delete when the session user is missing', async () => {
-      mockUnauthenticated();
-      const url = 'https://x.supabase.co/storage/v1/object/public/plant-images/user-1/abc.jpg';
-      await expect(deletePlantImage(url)).resolves.toBeUndefined();
-    });
-
-    it('deletes full and thumb objects when URL matches bucket', async () => {
+    it('deletes the photo and its thumbnail from the plant bucket', async () => {
       mockAuthenticatedUser();
       const remove = vi.fn().mockResolvedValue({ error: null });
       mockStorageFrom.mockReturnValue({ remove });
 
-      const url = 'https://x.supabase.co/storage/v1/object/public/plant-images/user-1/abc.jpg';
-      await expect(deletePlantImage(url)).resolves.toBeUndefined();
+      await deletePlantImage('https://x.supabase.co/storage/v1/object/public/plant-images/user-1/abc.jpg');
+      expect(mockStorageFrom).toHaveBeenCalledWith('plant-images');
       expect(remove).toHaveBeenCalledWith(['user-1/abc.jpg', 'user-1/abc_thumb.jpg']);
     });
   });

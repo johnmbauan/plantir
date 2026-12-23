@@ -51,6 +51,16 @@ export function isStorageImageUrl(url: string, bucket: string): boolean {
   return url.includes(`/object/public/${bucket}/`);
 }
 
+/**
+ * Gets the thumbnail of an image this app stored in the bucket, or the image's own address for
+ * any other image (such as a species photo from elsewhere), which has no thumbnail.
+ */
+export function getThumbnailOrOriginalUrl(url: string | null | undefined, bucket: string): string | null {
+  if (!url) return null;
+  if (!isStorageImageUrl(url, bucket)) return url;
+  return toThumbnailUrl(url) ?? url;
+}
+
 function insertBeforeExtension(value: string, suffix: string): string | null {
   const queryIndex = value.search(/[?#]/);
   const base = queryIndex === -1 ? value : value.slice(0, queryIndex);

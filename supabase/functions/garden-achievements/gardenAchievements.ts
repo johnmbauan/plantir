@@ -3,14 +3,14 @@
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { type AchievementDefinition } from "./achievementTypes.ts";
-import { computeEligibleBadgeKeys, checkAllMonitoredPlantsHealthy } from "./badgeEligibility.ts";
-import { getOrInsertGardenProgress, writeClientEvent, writeDashboardVisit } from "./gardenProgress.ts";
+import { findMonitoredPlantHealth, getEligibleBadgeKeys, readBadgeFacts } from "./badgeEligibility.ts";
+import {
+  findOrCreateGardenProgress,
+  getNextHealthyStreak,
+  writeClientEvent,
+  writeDashboardVisit,
+} from "./gardenProgress.ts";
 import { persistAndBroadcastUnlockNotifications } from "./unlockNotifications.ts";
-
-export { configureAchievementBroadcast } from "./unlockNotifications.ts";
-export type { AchievementDefinition, ClientEventKey } from "./achievementTypes.ts";
-export { ALLOWED_CLIENT_EVENTS } from "./achievementTypes.ts";
-export { getOrInsertGardenProgress } from "./gardenProgress.ts";
 
 /**
  * Core evaluation entry point. Computes which badges the user now qualifies for,
@@ -26,7 +26,7 @@ export async function evaluateUserAchievements(
   admin: SupabaseClient,
   userId: string,
 ): Promise<AchievementDefinition[]> {
-  const progress = await getOrInsertGardenProgress(admin, userId);
+  const progress = await findOrCreateGardenProgress(admin, userId);
 
   const { data: allDefs, error: defsError } = await admin
     .from("achievement_definitions")
@@ -44,7 +44,7 @@ export async function evaluateUserAchievements(
     return [];
   }
 
-  const eligible = await computeEligibleBadgeKeys(admin, userId, progress);
+  const eligible = getEligibleBadgeKeys(await readBadgeFacts(admin, userId, progress));
   const toInsert = eligible.filter((k) => !earnedBefore.has(k));
   if (toInsert.length === 0) return [];
 
@@ -120,22 +120,15 @@ export async function runDailyHealthyStreakSnapshot(
   const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
 
   for (const userId of userIds) {
-    const progress = await getOrInsertGardenProgress(admin, userId);
-    const { monitored, allHealthy } = await checkAllMonitoredPlantsHealthy(admin, userId);
-    if (monitored < 1) continue;
+    const progress = await findOrCreateGardenProgress(admin, userId);
+    const { monitoredPlantCount, areAllHealthy } = await findMonitoredPlantHealth(admin, userId);
+    if (monitoredPlantCount < 1) continue;
 
-    if (allHealthy) {
-      let streak = 1;
-      if (progress.last_all_healthy_date === todayUtc) {
-        streak = progress.healthy_streak_days;
-      } else if (progress.last_all_healthy_date === yesterday) {
-        streak = (progress.healthy_streak_days ?? 0) + 1;
-      }
-
+    if (areAllHealthy) {
       const { error: updError } = await admin
         .from("user_garden_progress")
         .update({
-          healthy_streak_days: streak,
+          healthy_streak_days: getNextHealthyStreak(progress, todayUtc, yesterday),
           last_all_healthy_date: todayUtc,
         })
         .eq("user_id", userId);

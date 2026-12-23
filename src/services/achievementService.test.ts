@@ -14,13 +14,20 @@ vi.mock('@mantine/notifications', () => ({
   notifications: { show: (...args: unknown[]) => mockNotificationsShow(...args) },
 }));
 
+vi.mock('@/services/expeditionService', () => ({
+  grantCareBonds: vi.fn().mockResolvedValue(undefined),
+}));
+
 import {
   fetchAllDefinitions,
   fetchGardenState,
+  recordClientEventAndToastUnlocks,
+  recordDashboardVisitAndToastUnlocks,
   showUnlockToasts,
   type AchievementDefinition,
 } from './achievementService';
 
+/** Holds a badge row as the database stores it. */
 const defRow = {
   key: 'hello_my_name_is',
   name: 'Sprout Wars',
@@ -34,9 +41,9 @@ const sproutDef: AchievementDefinition = {
   key: 'hello_my_name_is',
   name: 'Sprout Wars',
   description: 'Create your first plant.',
-  garden_element: 'sprout',
-  sort_order: 1,
-  is_hidden: false,
+  gardenElement: 'sprout',
+  sortOrder: 1,
+  isHidden: false,
 };
 
 describe('achievementService', () => {
@@ -52,14 +59,7 @@ describe('achievementService', () => {
       const defs = await fetchAllDefinitions();
 
       expect(defs).toHaveLength(1);
-      expect(defs[0]).toEqual({
-        key: 'hello_my_name_is',
-        name: 'Sprout Wars',
-        description: 'Create your first plant.',
-        garden_element: 'sprout',
-        sort_order: 1,
-        is_hidden: false,
-      });
+      expect(defs[0]).toEqual(sproutDef);
     });
 
     it('returns multiple definitions preserving order', async () => {
@@ -90,7 +90,7 @@ describe('achievementService', () => {
       await expect(fetchGardenState()).rejects.toThrow('Not authenticated');
     });
 
-    it('returns earned achievements sorted by sort_order', async () => {
+    it('returns earned achievements in catalogue order, with when each was earned', async () => {
       mockAuthenticatedUser();
       const rows = [
         {
@@ -109,6 +109,7 @@ describe('achievementService', () => {
       expect(state.earned).toHaveLength(2);
       expect(state.earned[0].key).toBe('hello_my_name_is');
       expect(state.earned[1].key).toBe('stalking_fern_legally');
+      expect(state.earned[0].unlockedAt).toBe('2026-07-02T00:00:00Z');
     });
   });
 
@@ -196,6 +197,54 @@ describe('achievementService', () => {
       call[0].onClick();
 
       expect(assign).toHaveBeenCalledWith('/garden');
+    });
+  });
+
+  describe('recordClientEventAndToastUnlocks', () => {
+    it('records the event and shows a toast for the badge it unlocked', async () => {
+      mockInvoke.mockResolvedValue({ data: [defRow], error: null });
+
+      await recordClientEventAndToastUnlocks('weather_city_set');
+
+      expect(mockInvoke).toHaveBeenCalledWith('garden-achievements', {
+        body: { action: 'record_client_event', eventKey: 'weather_city_set' },
+      });
+      expect(mockNotificationsShow).toHaveBeenCalledTimes(1);
+    });
+
+    it('only logs when the event cannot be recorded', async () => {
+      const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+      mockInvoke.mockResolvedValue({ data: null, error: new Error('Edge function failed') });
+
+      await expect(recordClientEventAndToastUnlocks('viewed_30d_history')).resolves.toBeUndefined();
+
+      expect(mockNotificationsShow).not.toHaveBeenCalled();
+      expect(consoleError).toHaveBeenCalledWith(
+        'Failed to record the viewed_30d_history achievement event:',
+        expect.any(Error),
+      );
+      consoleError.mockRestore();
+    });
+  });
+
+  describe('recordDashboardVisitAndToastUnlocks', () => {
+    it('records the visit and shows a toast for the badge it unlocked', async () => {
+      mockInvoke.mockResolvedValue({ data: [defRow], error: null });
+
+      await recordDashboardVisitAndToastUnlocks();
+
+      expect(mockInvoke).toHaveBeenCalledWith('garden-achievements', { body: { action: 'dashboard_visit' } });
+      expect(mockNotificationsShow).toHaveBeenCalledTimes(1);
+    });
+
+    it('only logs when the visit cannot be recorded', async () => {
+      const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+      mockInvoke.mockResolvedValue({ data: null, error: new Error('Edge function failed') });
+
+      await expect(recordDashboardVisitAndToastUnlocks()).resolves.toBeUndefined();
+
+      expect(consoleError).toHaveBeenCalledWith('Failed to record the dashboard visit:', expect.any(Error));
+      consoleError.mockRestore();
     });
   });
 });

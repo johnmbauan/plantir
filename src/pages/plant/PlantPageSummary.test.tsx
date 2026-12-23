@@ -1,27 +1,23 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import { renderWithProviders, screen } from '@/test/render';
-import { buildPlant } from '@/test/builders/plant';
-import type { EnrichedPlant } from '@/types';
+import { buildPlant, buildSpeciesSummary } from '@/test/builders/plant';
+import type { PlantOverview } from '@/types';
 import type { WateringReport } from '@/utils/wateringReport';
 import PlantPageSummary from './PlantPageSummary';
 
-const basil = {
+const basil = buildSpeciesSummary({
   id: 1,
-  source: 'openplantbook',
   sourceSpeciesId: 'ocimum_basilicum',
   scientificName: 'Ocimum basilicum',
   displayName: 'basil',
-  imageUrl: null,
   minSoilMoisture: 20,
   maxSoilMoisture: 60,
-  minTemperatureCelsius: null,
-  maxTemperatureCelsius: null,
-};
+});
 
 /** Renders the summary of a plant and returns the handlers, so tests can check the calls. */
 function renderSummary(
-  changes: Partial<EnrichedPlant> = {},
+  changes: Partial<PlantOverview> = {},
   { wateringReport = null, isSensorCalibrated = true }: { wateringReport?: WateringReport | null; isSensorCalibrated?: boolean } = {},
 ) {
   const plant = buildPlant({ id: 4, name: 'Basilico', ...changes });
@@ -53,7 +49,7 @@ describe('PlantPageSummary', () => {
   });
 
   it('names the plant and its species, and links to the page that edits it', () => {
-    renderSummary({ species: basil, is_outdoor: true });
+    renderSummary({ species: basil, isOutdoor: true });
 
     expect(screen.getByRole('heading', { level: 1, name: /^Basilico\s*Outdoor plant$/ })).toBeInTheDocument();
     expect(screen.getByText('Basil, kept outdoors')).toBeInTheDocument();
@@ -62,7 +58,7 @@ describe('PlantPageSummary', () => {
 
   it.each([
     [{ species: basil }, 'Basil'],
-    [{ is_outdoor: true }, 'Kept outdoors'],
+    [{ isOutdoor: true }, 'Kept outdoors'],
   ])('names what it knows about the plant', (changes, subtitle) => {
     renderSummary(changes);
 
@@ -70,7 +66,7 @@ describe('PlantPageSummary', () => {
   });
 
   it('compares the moisture with the line under which the plant needs water', () => {
-    renderSummary({ humidityPercent: 17, threshold: 28, statuses: ['WATERING_NEEDED'] });
+    renderSummary({ humidityPercent: 17, minHumidityThreshold: 28, statuses: ['WATERING_NEEDED'] });
 
     expect(screen.getByText(/, under its 28% line\. Last reading 1h ago\./)).toBeInTheDocument();
     expect(screen.getByText('17%', { selector: 'strong' })).toBeInTheDocument();
@@ -79,12 +75,12 @@ describe('PlantPageSummary', () => {
   });
 
   it('says when the moisture is above the line, or when the plant has no line', () => {
-    renderSummary({ humidityPercent: 40, threshold: 28 });
+    renderSummary({ humidityPercent: 40, minHumidityThreshold: 28 });
     expect(screen.getByText(/, above its 28% line\./)).toBeInTheDocument();
   });
 
   it('gives only the moisture when the plant has no line', () => {
-    renderSummary({ humidityPercent: 40, threshold: null, lastMeasuredAt: null });
+    renderSummary({ humidityPercent: 40, minHumidityThreshold: null, lastMeasuredAt: null });
 
     expect(screen.getByText((_, element) => element?.tagName === 'P' && element.textContent === '40%.')).toBeInTheDocument();
   });
@@ -104,7 +100,7 @@ describe('PlantPageSummary', () => {
 
   it('reports a watering, and says what that does', async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
-    const { plant, onMarkAsWatered } = renderSummary({ humidityPercent: 17, threshold: 28, statuses: ['WATERING_NEEDED'] });
+    const { plant, onMarkAsWatered } = renderSummary({ humidityPercent: 17, minHumidityThreshold: 28, statuses: ['WATERING_NEEDED'] });
 
     const button = screen.getByRole('button', { name: 'I watered it: Basilico' });
     expect(button).toHaveAccessibleDescription("Pauses the reminder until the sensor's next reading.");
@@ -116,7 +112,7 @@ describe('PlantPageSummary', () => {
   it('takes back a reported watering', async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     const { onUndoWatering } = renderSummary(
-      { humidityPercent: 17, threshold: 28, statuses: ['WATERING_NEEDED'] },
+      { humidityPercent: 17, minHumidityThreshold: 28, statuses: ['WATERING_NEEDED'] },
       { wateringReport: 'waiting' },
     );
 

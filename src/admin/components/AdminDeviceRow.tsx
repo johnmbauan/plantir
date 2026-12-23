@@ -1,5 +1,4 @@
 import { Badge, Button, Group, Stack, Table, Text } from "@mantine/core";
-import { notifications } from "@mantine/notifications";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { AdminDevice } from "@/admin/adminService";
@@ -7,8 +6,9 @@ import { clearFirmwareOverrides } from "@/admin/adminService";
 import {
   batteryMantineColor,
   humidityMantineColor,
-} from "@/utils/color-utils";
-import { relativeTime } from "@/utils/time";
+} from "@/utils/readingColors";
+import { formatTimeAgo } from "@/utils/time";
+import { showErrorToast, showSuccessToast } from "@/utils/toasts";
 
 interface AdminDeviceRowProps {
   device: AdminDevice;
@@ -23,18 +23,10 @@ export function AdminDeviceRow({ device, onOverrideCleared }: AdminDeviceRowProp
     setClearing(true);
     try {
       await clearFirmwareOverrides([device.id]);
-      notifications.show({
-        color: "green",
-        title: t("admin.device.overrideCleared"),
-        message: t("admin.device.overrideClearedMessage", { serial: device.serialNumber }),
-      });
+      showSuccessToast(t("admin.device.overrideCleared"), t("admin.device.overrideClearedMessage", { serial: device.serialNumber }));
       onOverrideCleared?.();
     } catch (err) {
-      notifications.show({
-        color: "red",
-        title: t("admin.device.clearFailed"),
-        message: err instanceof Error ? err.message : t("admin.device.unknownError"),
-      });
+      showErrorToast(err, t("admin.device.clearFailed"));
     } finally {
       setClearing(false);
     }
@@ -44,8 +36,8 @@ export function AdminDeviceRow({ device, onOverrideCleared }: AdminDeviceRowProp
     <Table.Tr>
       <Table.Td fw={500} ff="monospace">{device.serialNumber}</Table.Td>
       <Table.Td>
-        {device.owner_email
-          ? <Text size="sm">{device.owner_email}</Text>
+        {device.ownerEmail
+          ? <Text size="sm">{device.ownerEmail}</Text>
           : <Text size="sm" c="dimmed">{t("common.emDash")}</Text>}
       </Table.Td>
       <Table.Td>
@@ -69,7 +61,7 @@ export function AdminDeviceRow({ device, onOverrideCleared }: AdminDeviceRowProp
           : <Text size="sm" c="dimmed">{t("common.emDash")}</Text>}
       </Table.Td>
       <Table.Td>
-        <Text size="sm" c="dimmed">{relativeTime(device.lastSeenAt, t) ?? t("common.emDash")}</Text>
+        <Text size="sm" c="dimmed">{formatTimeAgo(device.lastSeenAt, t) ?? t("common.emDash")}</Text>
       </Table.Td>
       <Table.Td>
         <Stack gap={4}>
