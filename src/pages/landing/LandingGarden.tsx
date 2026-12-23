@@ -1,8 +1,8 @@
 import { useTranslation } from "react-i18next";
 import type { GardenElementId } from "@/constants/achievements";
-import { getGardenBackdrop } from "@/components/Garden/gardenBackdrop";
-import { GardenSprite } from "@/components/Garden/GardenSprites";
-import { useTimeOfDay } from "@/components/Garden/useTimeOfDay";
+import { getGardenBackdrop } from "@/components/garden/gardenBackdrop";
+import { GardenSprite } from "@/components/garden/GardenSprites";
+import { useTimeOfDay } from "@/components/garden/useTimeOfDay";
 import styles from "./Landing.module.css";
 
 /** Holds a creature to draw in the landing Garden and where it stands, in percent of the painting's width and height. */

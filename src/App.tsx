@@ -1,27 +1,27 @@
 import { lazy, Suspense } from "react";
 import { BrowserRouter, Navigate, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/context/AuthContext";
-import AuthGuard from "@/components/AuthGuard";
-import PageLoading from "@/components/PageLoading";
-import LandingPage from "@/pages/LandingPage";
-import OldAddressRedirect from "@/pages/OldAddressRedirect";
+import AuthGuard from "@/components/layout/AuthGuard";
+import PageLoading from "@/components/ui/PageLoading";
+import LandingPage from "@/pages/landing/LandingPage";
+import OldAddressRedirect from "@/pages/old-address/OldAddressRedirect";
 import AdminGuard from "@/admin/AdminGuard";
 
 // Every page but the landing page loads when it is first opened, so that a visitor to the landing
 // page does not download the whole app, Admin included.
-const Layout = lazy(() => import("@/components/Layout"));
-const Dashboard = lazy(() => import("@/pages/Dashboard"));
-const PlantPage = lazy(() => import("@/pages/PlantPage"));
-const PlantEditPage = lazy(() => import("@/pages/PlantEditPage"));
-const SensorsPage = lazy(() => import("@/pages/SensorsPage"));
+const Layout = lazy(() => import("@/components/layout/Layout"));
+const PlantsPage = lazy(() => import("@/pages/plants/PlantsPage"));
+const PlantPage = lazy(() => import("@/pages/plant/PlantPage"));
+const PlantEditPage = lazy(() => import("@/pages/plant/PlantEditPage"));
+const SensorsPage = lazy(() => import("@/pages/sensors/SensorsPage"));
 const SettingsPage = lazy(() => import("@/pages/settings/SettingsPage"));
-const GardenPage = lazy(() => import("@/pages/GardenPage"));
-const GardenJournalPage = lazy(() => import("@/pages/GardenJournalPage"));
-const LoginPage = lazy(() => import("@/pages/LoginPage"));
-const SetPasswordPage = lazy(() => import("@/pages/SetPasswordPage"));
-const ForgotPasswordPage = lazy(() => import("@/pages/ForgotPasswordPage"));
-const ResetPasswordPage = lazy(() => import("@/pages/ResetPasswordPage"));
-const NotFoundPage = lazy(() => import("@/pages/NotFoundPage"));
+const GardenPage = lazy(() => import("@/pages/garden/GardenPage"));
+const GardenJournalPage = lazy(() => import("@/pages/garden/GardenJournalPage"));
+const LoginPage = lazy(() => import("@/pages/auth/LoginPage"));
+const SetPasswordPage = lazy(() => import("@/pages/auth/SetPasswordPage"));
+const ForgotPasswordPage = lazy(() => import("@/pages/auth/ForgotPasswordPage"));
+const ResetPasswordPage = lazy(() => import("@/pages/auth/ResetPasswordPage"));
+const NotFoundPage = lazy(() => import("@/pages/not-found/NotFoundPage"));
 const AdminPage = lazy(() => import("@/admin/AdminPage"));
 
 function App() {
@@ -39,7 +39,7 @@ function App() {
             <Route path="/plants-center" element={<OldAddressRedirect />} />
             <Route element={<AuthGuard />}>
               <Route element={<Layout />}>
-                <Route path="plants" element={<Dashboard />} />
+                <Route path="plants" element={<PlantsPage />} />
                 <Route path="plants/:plantId" element={<PlantPage />} />
                 <Route path="plants/:plantId/edit" element={<PlantEditPage />} />
                 <Route path="sensors" element={<SensorsPage />} />

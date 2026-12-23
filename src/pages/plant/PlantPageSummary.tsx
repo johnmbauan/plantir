@@ -9,10 +9,10 @@ import { speciesLabel } from "@/utils/plantDisplay";
 import { capitalizeFirstLetter } from "@/utils/text";
 import { relativeTime } from "@/utils/time";
 import type { WateringReport } from "@/utils/wateringReport";
-import HumidityBar from "@/components/HumidityBar";
-import PlantSensorNote from "@/components/PlantSensorNote";
-import PlantWateringActions from "@/components/PlantWateringActions";
-import PlantStatusChips from "@/components/shared/PlantStatusChips";
+import HumidityBar from "@/components/plants/HumidityBar";
+import PlantSensorNote from "@/components/plants/PlantSensorNote";
+import PlantWateringActions from "@/components/plants/PlantWateringActions";
+import PlantStatusChips from "@/components/plants/PlantStatusChips";
 import PlantPhoto from "@/pages/plant/PlantPhoto";
 
 type Translate = ReturnType<typeof useTranslation>["t"];

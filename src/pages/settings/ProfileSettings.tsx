@@ -2,17 +2,19 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Button, FileButton, Group, Stack, Text, TextInput } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { useTranslation } from "react-i18next";
-import LeafAvatar from "@/components/LeafAvatar";
-import ProfilePhotoModal from "@/components/ProfilePhotoModal";
+import LeafAvatar from "@/components/ui/LeafAvatar";
+import ProfilePhotoModal from "./ProfilePhotoModal";
 import { useAuth } from "@/context/AuthContext";
 import { useProfile } from "@/context/ProfileContext";
-import { NICKNAME_MAX_LENGTH } from "@/pages/profile/constants";
-import { useProfileAvatarPreview } from "@/pages/profile/hooks/useProfileAvatarPreview";
+import { useProfileAvatarPreview } from "./useProfileAvatarPreview";
 import { deleteAvatar, uploadAvatar, upsertProfile } from "@/services/profileService";
-import { profileInitials } from "@/utils/profile";
+import { getProfileInitials } from "@/components/ui/LeafAvatar/getProfileInitials";
 import SaveStatus from "./SaveStatus";
 import SettingsSection from "./SettingsSection";
 import { useSaveStatus } from "./useSaveStatus";
+
+/** The most characters a nickname may have. */
+const NICKNAME_MAX_LENGTH = 50;
 
 /** How long typing must pause before the nickname saves. */
 const NICKNAME_SAVE_DELAY_MS = 800;
@@ -105,7 +107,7 @@ export default function ProfileSettings() {
       <Group gap="lg" align="center">
         <LeafAvatar
           src={leafSrc}
-          initials={profileInitials(nickname, email)}
+          initials={getProfileInitials(nickname, email)}
           alt={t("profile.avatar.alt")}
           onClick={expandSrc ? () => setIsPhotoOpen(true) : undefined}
           clickAriaLabel={t("profile.avatar.viewAria")}

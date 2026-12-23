@@ -1,5 +1,5 @@
 import i18n from "@/i18n";
-import { supabaseAuthErrorsIT } from "./supabaseErrors.it";
+import { supabaseAuthErrorsIT } from "./supabaseAuthErrorsItalian.ts";
 
 interface CodedError {
   message: string;

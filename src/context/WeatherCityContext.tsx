@@ -1,13 +1,22 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import type { GeocodingResult, WeatherForecast } from "@/services/weatherService";
 import { UNNAMED_LOCATION, getWeatherForecast, reverseGeocode } from "@/services/weatherService";
-import type { StoredCity, LocationSource } from "@/components/WeatherWidget/types";
 import { recordClientEvent, showUnlockToasts } from "@/services/achievementService";
 import { fetchSettings, updateWeatherLocation } from "@/services/notificationService";
 import { markOnboardingStepComplete } from "@/services/onboardingService";
 import { useAuth } from "@/context/AuthContext";
 
 export const WEATHER_CITY_STORAGE_KEY = "weather_city";
+
+/** Holds the city whose weather the Plants page shows, with its coordinates. */
+export interface StoredCity {
+  name: string;
+  lat: number;
+  lng: number;
+}
+
+/** Says where the weather city came from: nowhere yet, the saved settings, or the person's own choice. */
+export type LocationSource = "none" | "stored" | "manual";
 
 interface WeatherCityContextValue {
   city: StoredCity | null;

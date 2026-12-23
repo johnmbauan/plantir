@@ -7,7 +7,7 @@ import {
   type AdminLog,
 } from "@/admin/adminService";
 import { getErrorMessage } from "@/utils/error";
-import { paginationMeta } from "@/utils/pagination";
+import { paginationMeta } from "@/admin/pagination";
 
 export function useAdminLogsPage(query: AdminLogsQuery) {
   const { t } = useTranslation();

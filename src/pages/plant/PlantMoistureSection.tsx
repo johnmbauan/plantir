@@ -6,7 +6,7 @@ import { recordClientEvent, showUnlockToasts } from "@/services/achievementServi
 import { getEffectiveHumidity } from "@/utils/effectiveHumidity";
 import { speciesLabel } from "@/utils/plantDisplay";
 import { relativeTime } from "@/utils/time";
-import { findWateringTimes, getAverageDaysBetweenWaterings } from "@/utils/watering";
+import { findWateringTimes, getAverageDaysBetweenWaterings } from "./watering";
 import MoistureChart, { type SpeciesMoistureRange } from "@/pages/plant/MoistureChart";
 import { HISTORY_RANGE_DAYS, getPointsInSpan, getRangeTimeSpan } from "@/pages/plant/moistureChartUtils";
 import { usePlantMoistureHistory } from "@/pages/plant/usePlantMoistureHistory";

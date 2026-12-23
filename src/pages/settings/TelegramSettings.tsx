@@ -3,8 +3,8 @@ import { Anchor, Button, Collapse, Group, Loader, Stack, Text, UnstyledButton } 
 import { notifications } from "@mantine/notifications";
 import { IconBrandTelegram, IconCheck } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
-import TelegramSetupAccordion from "@/components/TelegramSetupAccordion";
-import { TelegramChatIdField } from "@/components/TelegramChatIdField";
+import TelegramSetupAccordion from "./TelegramSetupAccordion";
+import { TelegramChatIdField } from "./TelegramChatIdField";
 import { recordNotificationSettingsSaved, saveTelegramChatId, sendTelegramTestMessage } from "@/services/notificationService";
 import { markOnboardingStepComplete } from "@/services/onboardingService";
 import SettingsSection from "./SettingsSection";

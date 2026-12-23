@@ -8,8 +8,8 @@ import type { AdminDeviceSortKey } from "@/admin/adminService";
 import { AdminDeviceRow } from "@/admin/components/AdminDeviceRow";
 import { DevicesTabHeader } from "@/admin/components/DevicesTabHeader";
 import { AdminTabLayout } from "@/admin/components/AdminTabLayout";
-import { SortableTh } from "@/components/shared/SortableTh";
-import { TableLoadingRows } from "@/components/shared/TableLoadingRows";
+import { SortableTh } from "@/components/ui/SortableTh";
+import { TableLoadingRows } from "@/components/ui/TableLoadingRows";
 import { TablePagination } from "@/admin/components/TablePagination";
 import { ADMIN_PAGE_SIZE } from "@/admin/constants";
 import {
@@ -19,7 +19,7 @@ import {
 } from "@/admin/filterOptions";
 import { useAdminDevicesPage } from "@/admin/hooks/useAdminDevicesPage";
 import { useAdminFilterOptions } from "@/admin/hooks/useAdminFilterOptions";
-import { paginationMeta } from "@/utils/pagination";
+import { paginationMeta } from "@/admin/pagination";
 import type { SortDirection } from "@/utils/sort";
 
 export function DevicesTab() {

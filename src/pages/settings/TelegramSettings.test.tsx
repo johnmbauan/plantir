@@ -39,9 +39,9 @@ vi.mock('./useTelegramLinking', () => ({
   },
 }));
 
-vi.mock('@/components/TelegramSetupAccordion', () => ({ default: () => <div>Telegram setup instructions</div> }));
+vi.mock('./TelegramSetupAccordion', () => ({ default: () => <div>Telegram setup instructions</div> }));
 
-vi.mock('@/components/TelegramChatIdField', () => ({
+vi.mock('./TelegramChatIdField', () => ({
   TelegramChatIdField: ({ value, onChange }: { value: string; onChange: (value: string) => void }) => (
     <input aria-label="Telegram Chat ID" value={value} onChange={(event) => onChange(event.currentTarget.value)} />
   ),

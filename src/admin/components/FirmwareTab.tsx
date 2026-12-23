@@ -19,7 +19,7 @@ import { AdminTabLayout } from "@/admin/components/AdminTabLayout";
 import { AssignFirmwareModal } from "@/admin/components/AssignFirmwareModal";
 import { FirmwareUploadForm } from "@/admin/components/FirmwareUploadForm";
 import { RefreshButton } from "@/admin/components/RefreshButton";
-import { TableLoadingRows } from "@/components/shared/TableLoadingRows";
+import { TableLoadingRows } from "@/components/ui/TableLoadingRows";
 import { useTranslation } from "react-i18next";
 import { useFirmwareTab } from "@/admin/hooks/useFirmwareTab";
 

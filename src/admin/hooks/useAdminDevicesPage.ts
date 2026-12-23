@@ -7,7 +7,7 @@ import {
   type AdminDevice,
 } from "@/admin/adminService";
 import { getErrorMessage } from "@/utils/error";
-import { paginationMeta } from "@/utils/pagination";
+import { paginationMeta } from "@/admin/pagination";
 
 export function useAdminDevicesPage(query: AdminDevicesQuery) {
   const { t } = useTranslation();

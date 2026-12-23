@@ -1,0 +1,26 @@
+import { Navigate } from "react-router-dom";
+import { useAuth } from "@/context/AuthContext";
+import { PLANTS_PATH } from "@/constants/routes";
+import { needsPasswordSetup } from "@/utils/passwordSetup";
+import LandingMain from "./LandingMain";
+import styles from "./LandingPage.module.css";
+
+export default function LandingPage() {
+  const { session, user, loading } = useAuth();
+  const authUser = user ?? session?.user;
+
+  if (loading) return null;
+
+  if (session) {
+    if (needsPasswordSetup(authUser)) {
+      return <Navigate to="/set-password" replace />;
+    }
+    return <Navigate to={PLANTS_PATH} replace />;
+  }
+
+  return (
+    <div className={styles.page}>
+      <LandingMain />
+    </div>
+  );
+}

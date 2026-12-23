@@ -8,8 +8,8 @@ import type { AdminLogSortKey } from "@/admin/adminService";
 import { AdminLogRow } from "@/admin/components/AdminLogRow";
 import { AdminTabLayout } from "@/admin/components/AdminTabLayout";
 import { LogsTabHeader } from "@/admin/components/LogsTabHeader";
-import { SortableTh } from "@/components/shared/SortableTh";
-import { TableLoadingRows } from "@/components/shared/TableLoadingRows";
+import { SortableTh } from "@/components/ui/SortableTh";
+import { TableLoadingRows } from "@/components/ui/TableLoadingRows";
 import { TablePagination } from "@/admin/components/TablePagination";
 import { ADMIN_PAGE_SIZE } from "@/admin/constants";
 import {
@@ -18,7 +18,7 @@ import {
 } from "@/admin/filterOptions";
 import { useAdminFilterOptions } from "@/admin/hooks/useAdminFilterOptions";
 import { useAdminLogsPage } from "@/admin/hooks/useAdminLogsPage";
-import { paginationMeta } from "@/utils/pagination";
+import { paginationMeta } from "@/admin/pagination";
 import type { SortDirection } from "@/utils/sort";
 
 export function LogsTab() {

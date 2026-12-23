@@ -2,14 +2,14 @@ import { Table, Group, Text, Anchor, Avatar, Tooltip, UnstyledButton } from "@ma
 import { useTranslation } from "react-i18next";
 import type { Device, EnrichedPlant } from "@/types";
 import { formatInterval, relativeTime } from "@/utils/time";
-import { getBatteryTextColor } from "@/utils/color-utils";
+import { getBatteryTextColor } from "@/utils/readingColors";
 import { plantThumbnailUrl } from "@/utils/plantDisplay";
-import { isDeviceCalibrated } from "@/pages/sensors/utils";
-import FilterChip from "@/components/shared/FilterChip";
-import IconEdit from "@/components/icons/IconEdit";
-import IconTrash from "@/components/icons/IconTrash";
-import IconCalibrate from "@/components/icons/IconCalibrate";
-import IconOffline from "@/components/icons/IconOffline";
+import { isDeviceCalibrated } from "@/utils/device";
+import FilterChip from "@/components/ui/FilterChip";
+import IconEdit from "@/components/ui/icons/IconEdit";
+import IconTrash from "@/components/ui/icons/IconTrash";
+import IconCalibrate from "@/components/ui/icons/IconCalibrate";
+import IconOffline from "@/components/ui/icons/IconOffline";
 
 interface SensorTableRowProps {
   device: Device;

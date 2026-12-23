@@ -6,7 +6,7 @@ import PlantCareSection from './PlantCareSection';
 
 const translation = vi.hoisted(() => ({ isTranslating: false }));
 
-vi.mock('@/components/shared/useSpeciesCareTranslation', () => ({
+vi.mock('@/components/plants/species/useSpeciesCareTranslation', () => ({
   useSpeciesCareTranslation: (care: Record<string, unknown>) => ({ care, isTranslating: translation.isTranslating }),
 }));
 

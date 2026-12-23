@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import type { EnrichedPlant, PlantSpeciesSummary } from "@/types";
 import { buildPlantEditPath } from "@/constants/routes";
-import { useSpeciesCareTranslation } from "@/components/shared/useSpeciesCareTranslation";
+import { useSpeciesCareTranslation } from "@/components/plants/species/useSpeciesCareTranslation";
 import { speciesLabel } from "@/utils/plantDisplay";
 import { capitalizeFirstLetter } from "@/utils/text";
 

@@ -7,7 +7,7 @@ import { clearFirmwareOverrides } from "@/admin/adminService";
 import {
   batteryMantineColor,
   humidityMantineColor,
-} from "@/utils/color-utils";
+} from "@/utils/readingColors";
 import { relativeTime } from "@/utils/time";
 
 interface AdminDeviceRowProps {
