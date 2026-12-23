@@ -127,7 +127,7 @@ CREATE POLICY "authenticated users read own expeditions"
   FOR SELECT TO authenticated
   USING (user_id = auth.uid());
 
-ALTER TABLE public.user_expeditions ENABLE REPLICA IDENTITY FULL;
+ALTER TABLE public.user_expeditions REPLICA IDENTITY FULL;
 
 -- ============================================================
 -- user_discoveries
