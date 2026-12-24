@@ -1,11 +1,9 @@
 import { Button } from "@mantine/core";
 import { IconPencil } from "@tabler/icons-react";
-import { Link } from "react-router-dom";
 import { Trans, useTranslation } from "react-i18next";
 import type { PlantOverview } from "@/types";
 import type { CalibrationDueReason } from "@/utils/device";
 import { getMoistureBarColor } from "@/constants/plantStatus";
-import { buildPlantEditPath } from "@/constants/routes";
 import { getSpeciesName } from "@/utils/plantDisplay";
 import { capitalizeFirstLetter } from "@/utils/text";
 import { formatTimeAgo } from "@/utils/time";
@@ -23,6 +21,8 @@ interface PlantPageSummaryProps {
   wateringReport: WateringReport | null;
   /** Why the plant's sensor should be calibrated, or null when it needs no calibration. */
   calibrationDueReason: CalibrationDueReason | null;
+  /** Opens the dialog that edits the plant. */
+  onEdit: () => void;
   onMarkAsWatered: (plant: PlantOverview) => Promise<void>;
   onUndoWatering: (plantId: number) => Promise<void>;
   onCalibrateSensor: (deviceId: number) => void;
@@ -71,6 +71,7 @@ export default function PlantPageSummary({
   plant,
   wateringReport,
   calibrationDueReason,
+  onEdit,
   onMarkAsWatered,
   onUndoWatering,
   onCalibrateSensor,
@@ -94,8 +95,7 @@ export default function PlantPageSummary({
             {subtitle && <p className="plant-page__subtitle">{subtitle}</p>}
           </div>
           <Button
-            component={Link}
-            to={buildPlantEditPath(plant.id)}
+            onClick={onEdit}
             variant="default"
             leftSection={<IconPencil size={16} />}
             className="plant-page__edit"

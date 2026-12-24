@@ -380,6 +380,7 @@
     },
     "plantForm": {
       "addTitle": "Aggiungi pianta",
+      "editTitle": "Modifica pianta",
       "name": "Nome",
       "nameDescription": "Dai a questa pianta un nome facile da riconoscere.",
       "namePlaceholder": "es. Ficus",
@@ -1426,9 +1427,6 @@
       "intervalLine": "Legge ogni {{interval}}.",
       "noSensorTitle": "Ancora nessun sensore",
       "noSensorBody": "Metti un sensore Plantir nel suo terriccio per seguirne l'umidità e ricevere un promemoria quando ha bisogno d'acqua.",
-      "editTitle": "Modifica {{name}}",
-      "deleteBody": "Rimuove la pianta da Plantir. Il sensore resta, pronto per un'altra pianta.",
-      "deleteNamed": "Elimina {{name}}",
       "chartAriaWithoutLine": "Umidità degli ultimi {{days}} giorni, su una scala da 0 a 100%. Ora {{moisture}}%.",
       "backToPlants": "Piante",
       "edit": "Modifica",

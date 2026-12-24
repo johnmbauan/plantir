@@ -4,6 +4,9 @@ import { useSingleOpenDialog, type LastDialogOfEachKind } from "@/hooks/useSingl
 /** Names a dialog of the Plants page or a plant's page, with the plant or sensor it is about. */
 export type PlantDialog =
   | { kind: "addPlant" }
+  /** Edits a plant. It holds the plant as the page showed it, and the dialog reads the saved plant to fill its form. */
+  | { kind: "editPlant"; plant: PlantOverview }
+  | { kind: "deletePlant"; plant: PlantOverview }
   | { kind: "calibrateSensor"; deviceId: number }
   | { kind: "restartSensor"; plant: PlantOverview };
 

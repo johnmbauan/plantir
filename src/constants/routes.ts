@@ -11,8 +11,3 @@ export const SET_PASSWORD_PATH = "/set-password";
 export function buildPlantPagePath(plantId: number): string {
   return `${PLANTS_PATH}/${plantId}`;
 }
-
-/** Builds the address of the page that edits a plant. */
-export function buildPlantEditPath(plantId: number): string {
-  return `${PLANTS_PATH}/${plantId}/edit`;
-}

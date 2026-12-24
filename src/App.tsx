@@ -13,7 +13,6 @@ import { FORGOT_PASSWORD_PATH, LOGIN_PATH, RESET_PASSWORD_PATH, SET_PASSWORD_PAT
 const Layout = lazy(() => import("@/components/layout/Layout"));
 const PlantsPage = lazy(() => import("@/pages/plants/PlantsPage"));
 const PlantPage = lazy(() => import("@/pages/plant/PlantPage"));
-const PlantEditPage = lazy(() => import("@/pages/plant/PlantEditPage"));
 const SensorsPage = lazy(() => import("@/pages/sensors/SensorsPage"));
 const SettingsPage = lazy(() => import("@/pages/settings/SettingsPage"));
 const GardenPage = lazy(() => import("@/pages/garden/GardenPage"));
@@ -42,7 +41,8 @@ function App() {
               <Route element={<Layout />}>
                 <Route path="plants" element={<PlantsPage />} />
                 <Route path="plants/:plantId" element={<PlantPage />} />
-                <Route path="plants/:plantId/edit" element={<PlantEditPage />} />
+                {/* A plant is now edited in a dialog on its page, so the old editing address opens that page. */}
+                <Route path="plants/:plantId/edit" element={<Navigate to=".." relative="path" replace />} />
                 <Route path="sensors" element={<SensorsPage />} />
                 <Route path="garden" element={<GardenPage />} />
                 <Route path="garden/journal" element={<GardenJournalPage />} />

@@ -2,6 +2,15 @@
 // on its page and then clicks its way to what it checks. The text helper gives the words the app
 // shows in the language being checked, so the same steps work in English and in Italian.
 
+/**
+ * Opens the dialog that edits a plant, from the Edit button of the plant page, which "Edit sensor" also contains.
+ * It waits for the form, which shows once the dialog has read the plant.
+ */
+async function openPlantForm(page, text) {
+  await page.getByRole('button', { name: text('plantPage.edit'), exact: true }).click();
+  await page.getByRole('dialog').getByRole('button', { name: text('plantForm.saveSubmit') }).waitFor();
+}
+
 /** Opens the Garden element nearest to one side of the scene, which shows its pop-up. */
 async function focusGardenElementAtSide(page, side) {
   const elements = page.locator('.garden-scene button');
@@ -33,7 +42,6 @@ export const SCREENS = [
   { name: 'plants-getting-started', path: '/plants', isSignedIn: true, scenario: 'new' },
   { name: 'plant-page', path: '/plants/1', isSignedIn: true },
   { name: 'plant-page-without-sensor', path: '/plants/8', isSignedIn: true },
-  { name: 'plant-edit', path: '/plants/1/edit', isSignedIn: true },
   { name: 'sensors', path: '/sensors', isSignedIn: true },
   { name: 'garden', path: '/garden', isSignedIn: true },
   { name: 'settings', path: '/settings', isSignedIn: true },
@@ -46,8 +54,17 @@ export const SCREENS = [
   },
 
   { name: 'add-plant', path: '/plants', isSignedIn: true, openOnPage: (page, text) => page.getByRole('button', { name: text('dashboard.addPlant') }).first().click() },
+  { name: 'plant-edit', path: '/plants/1', isSignedIn: true, openOnPage: openPlantForm },
   { name: 'plant-photo', path: '/plants/1', isSignedIn: true, openOnPage: (page, text) => page.getByRole('button', { name: text('plantDetail.viewFullSizeAria', { name: 'Basilico' }) }).click() },
-  { name: 'delete-plant', path: '/plants/1/edit', isSignedIn: true, openOnPage: (page, text) => page.getByRole('button', { name: text('plantPage.deleteNamed', { name: 'Basilico' }) }).click() },
+  {
+    name: 'delete-plant',
+    path: '/plants/1',
+    isSignedIn: true,
+    openOnPage: async (page, text) => {
+      await openPlantForm(page, text);
+      await page.getByRole('dialog').getByRole('button', { name: text('plantForm.deletePlant') }).click();
+    },
+  },
   { name: 'profile-photo', path: '/settings', isSignedIn: true, openOnPage: (page, text) => page.getByRole('button', { name: text('profile.avatar.viewAria') }).click() },
   { name: 'sensor-setup', path: '/sensors?register=1', isSignedIn: true },
   {

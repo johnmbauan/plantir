@@ -3,6 +3,7 @@ import { IconChevronLeft } from "@tabler/icons-react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { PLANTS_PATH } from "@/constants/routes";
+import { PLANT_NOT_SHOWN_MESSAGE_KEYS } from "@/components/plants/plantNotShownMessageKeys";
 
 /** Links back to the page the person came from, such as the list of plants. */
 export function BackLink({ to, label }: { to: string; label: string }) {
@@ -17,18 +18,13 @@ export function BackLink({ to, label }: { to: string; label: string }) {
 /** Holds why a plant cannot be shown: its load failed (and can be tried again), or it is not in the list. */
 type PlantNotShownMessageProps = { reason: "loadFailed"; onRetry: () => void } | { reason: "notFound" };
 
-const MESSAGE_KEYS_BY_REASON = {
-  loadFailed: { title: "plantPage.loadFailedTitle", description: "plantPage.loadFailedDescription" },
-  notFound: { title: "plantPage.notFoundTitle", description: "plantPage.notFoundDescription" },
-} as const;
-
 /**
  * Shows, in place of a plant, why it cannot be shown and what to do next:
  * try again after a failed load, or go to the list of plants when the plant is not there.
  */
 export default function PlantNotShownMessage(props: PlantNotShownMessageProps) {
   const { t } = useTranslation();
-  const messageKeys = MESSAGE_KEYS_BY_REASON[props.reason];
+  const messageKeys = PLANT_NOT_SHOWN_MESSAGE_KEYS[props.reason];
 
   return (
     <div className="plant-page">

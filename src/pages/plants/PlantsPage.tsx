@@ -162,6 +162,7 @@ export default function PlantsPage() {
       <PlantActionDialogs
         currentDialog={currentDialog}
         lastDialogByKind={lastDialogByKind}
+        onOpenDialog={openDialog}
         onClose={closeDialog}
         onPlantsChanged={() => void refresh()}
       />

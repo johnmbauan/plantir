@@ -197,11 +197,6 @@ button.plant-page__photo {
   letter-spacing: 0.02em;
 }
 
-/* The edit page keeps its form to a width that is easy to read. */
-.plant-edit-page {
-  max-width: 760px;
-}
-
 .plant-page__page-title {
   margin: 0;
   font-family: var(--font-heading);
