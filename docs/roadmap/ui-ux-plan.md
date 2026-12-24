@@ -185,6 +185,7 @@ Done in step 4, with photos instead of the pot drawing, which step 3 withdrew:
 - The page is at `/plants/:id`, and a row on the Plants page opens it. Watering and single-plant offline notifications, the Sensors page and the old `/plants-center?plantId=` address link to it.
 - The top shows the photo, the species, the moisture against the alert line, the sensor note and "I watered it".
 - The chart shows 7 to 90 days and says how often the plant was watered lately. Care is a list of plain sentences. The sensor card gives battery, reading interval and last reading, with Calibrate and Edit sensor.
+- Later, the battery history came back as a second, shorter chart under the moisture chart, in the same card. It follows the same 7 to 90 day buttons and uses the same fixed 0 to 100% scale, so a small drop looks small, with a line at 10%, where the Plants page asks to charge the sensor.
 - Editing is a page of its own, at `/plants/:id/edit`, with the existing form fields and a delete section. Adding a plant stays a dialog on the Plants page.
 
 ### Sensors

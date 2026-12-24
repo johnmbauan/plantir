@@ -3,16 +3,16 @@ import { Button, SegmentedControl, Skeleton, Text } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 import type { PlantOverview, HistoryRange } from "@/types";
 import { recordClientEventAndToastUnlocks } from "@/services/achievementService";
-import { getEffectiveHumidity } from "@domain/plantHealth";
+import { BATTERY_RECHARGE_THRESHOLD, getEffectiveHumidity } from "@domain/plantHealth";
 import { getSpeciesName } from "@/utils/plantDisplay";
 import { formatTimeAgo } from "@/utils/time";
 import { findWateringTimes, getAverageDaysBetweenWaterings } from "./watering";
-import MoistureChart, { type SpeciesMoistureRange } from "@/pages/plant/MoistureChart";
-import { HISTORY_RANGE_DAYS, getPointsInSpan, getRangeTimeSpan } from "@/pages/plant/moistureChartUtils";
-import { usePlantMoistureHistory } from "@/pages/plant/usePlantMoistureHistory";
+import HistoryChart, { type ChartAlertLine, type ChartGoodRange } from "@/pages/plant/HistoryChart";
+import { HISTORY_RANGE_DAYS, getPointsInSpan, getRangeTimeSpan } from "@/pages/plant/historyChartUtils";
+import { usePlantHistory } from "@/pages/plant/usePlantHistory";
 import type { Translate } from "@/i18n/translate";
 
-/** Lists the spans of days the chart can show, with the keys of their names. */
+/** Lists the spans of days the charts can show, with the keys of their names. */
 const RANGE_OPTIONS: Array<{ value: HistoryRange; labelKey: string }> = [
   { value: "7d", labelKey: "plantDetail.range7d" },
   { value: "14d", labelKey: "plantDetail.range14d" },
@@ -20,13 +20,13 @@ const RANGE_OPTIONS: Array<{ value: HistoryRange; labelKey: string }> = [
   { value: "90d", labelKey: "plantDetail.range90d" },
 ];
 
-/** Finds the moisture range that suits the plant's species, when both ends are known. */
-function getSpeciesMoistureRange(plant: PlantOverview): SpeciesMoistureRange | null {
+/** Finds the moisture range that suits the plant's species, when both ends are known, and names it. */
+function getSpeciesMoistureRange(plant: PlantOverview, t: Translate): ChartGoodRange | null {
   const min = plant.species?.minSoilMoisture;
   const max = plant.species?.maxSoilMoisture;
-  const speciesName = getSpeciesName(plant);
-  if (min == null || max == null || !speciesName) return null;
-  return { speciesName, min, max };
+  const species = getSpeciesName(plant);
+  if (min == null || max == null || !species) return null;
+  return { min, max, label: t("plantPage.goodRange", { species, min, max }) };
 }
 
 /** Says how often the plant is watered and when it was last watered, from the waterings of the last 90 days. */
@@ -38,25 +38,35 @@ function getWateringSummary(wateringTimes: string[], t: Translate): string {
   return `${t("plantPage.wateredEvery", { count: Math.max(1, Math.round(averageDays)) })} ${lastWatered}`;
 }
 
-/** Shows the moisture of a plant over 7 to 90 days, and how often it is watered. */
-export default function PlantMoistureSection({ plant }: { plant: PlantOverview }) {
+/** Shows the moisture and the sensor battery of a plant over 7 to 90 days, and how often the plant is watered. */
+export default function PlantHistorySection({ plant }: { plant: PlantOverview }) {
   const { t } = useTranslation();
   const [range, setRange] = useState<HistoryRange>("14d");
-  const history = usePlantMoistureHistory(plant.id, plant.lastMeasuredAt);
+  const history = usePlantHistory(plant.id, plant.lastMeasuredAt);
+  const days = HISTORY_RANGE_DAYS[range];
 
-  const wateringTimes = useMemo(() => findWateringTimes(history.points), [history.points]);
+  const wateringTimes = useMemo(() => findWateringTimes(history.moisturePoints), [history.moisturePoints]);
   const span = useMemo(() => getRangeTimeSpan(range, history.loadedAt), [range, history.loadedAt]);
-  const pointsInSpan = useMemo(
+  const moisturePointsInSpan = useMemo(
     () =>
-      getPointsInSpan(history.points, span).map((point) => ({
+      getPointsInSpan(history.moisturePoints, span).map((point) => ({
         ...point,
         value: getEffectiveHumidity(point.value, plant.potDepthClass),
       })),
-    [history.points, span, plant.potDepthClass],
+    [history.moisturePoints, span, plant.potDepthClass],
   );
+  const batteryPointsInSpan = useMemo(() => getPointsInSpan(history.batteryPoints, span), [history.batteryPoints, span]);
   const wateringTimesInSpan = getPointsInSpan(wateringTimes.map((time) => ({ createdAt: time })), span).map(
     (watering) => watering.createdAt,
   );
+
+  const threshold = plant.minHumidityThreshold;
+  const wateringLine: ChartAlertLine | null =
+    threshold == null ? null : { value: threshold, label: t("plantPage.waterBelow", { threshold }) };
+  const rechargeLine: ChartAlertLine = {
+    value: BATTERY_RECHARGE_THRESHOLD,
+    label: t("plantPage.chargeBelow", { threshold: BATTERY_RECHARGE_THRESHOLD }),
+  };
 
   function changeRange(value: string) {
     const nextRange = value as HistoryRange;
@@ -98,15 +108,31 @@ export default function PlantMoistureSection({ plant }: { plant: PlantOverview }
       )}
       {history.loadState === "ready" && (
         <>
-          <MoistureChart
-            points={pointsInSpan}
+          <HistoryChart
+            variant="moisture"
+            points={moisturePointsInSpan}
             span={span}
-            days={HISTORY_RANGE_DAYS[range]}
-            threshold={plant.minHumidityThreshold}
-            speciesRange={getSpeciesMoistureRange(plant)}
+            getAriaLabel={(moisture) =>
+              threshold == null
+                ? t("plantPage.chartAriaWithoutLine", { days, moisture })
+                : t("plantPage.chartAria", { days, moisture, threshold })
+            }
+            alertLine={wateringLine}
+            goodRange={getSpeciesMoistureRange(plant, t)}
             wateringTimes={wateringTimesInSpan}
           />
           <Text mt="md">{getWateringSummary(wateringTimes, t)}</Text>
+
+          <h3 className="plant-page__history-subtitle">{t("plantPage.batteryTitle")}</h3>
+          <HistoryChart
+            variant="battery"
+            points={batteryPointsInSpan}
+            span={span}
+            getAriaLabel={(battery) =>
+              t("plantPage.batteryChartAria", { days, battery, threshold: BATTERY_RECHARGE_THRESHOLD })
+            }
+            alertLine={rechargeLine}
+          />
         </>
       )}
     </section>

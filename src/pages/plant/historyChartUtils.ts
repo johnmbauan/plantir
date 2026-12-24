@@ -1,14 +1,14 @@
 import type { HistoryRange, MeasurementPoint } from "@/types";
-import { MOISTURE_HISTORY_DAYS } from "@/services/plantService";
+import { PLANT_HISTORY_DAYS } from "@/services/plantService";
 import { formatDateAndTime, formatDayMonth } from "@/i18n/dateLocale";
 import { MS_PER_DAY } from "@/utils/time";
 
-/** Holds how many days each range of the moisture chart shows. The longest shows all the history the page loads. */
+/** Holds how many days each range of the plant page charts shows. The longest shows all the history the page loads. */
 export const HISTORY_RANGE_DAYS: Record<HistoryRange, number> = {
   "7d": 7,
   "14d": 14,
   "30d": 30,
-  "90d": MOISTURE_HISTORY_DAYS,
+  "90d": PLANT_HISTORY_DAYS,
 };
 
 /** Holds the time a chart shows, from start to end, in milliseconds since 1970. */
@@ -36,9 +36,9 @@ export function getChartLeftPercent(isoTime: string, span: ChartTimeSpan): numbe
   return Math.min(100, Math.max(0, fraction * 100));
 }
 
-/** Works out how far down the chart a moisture value is: 0 at 100% moisture, 100 at 0%. */
-export function getChartTopPercent(moisturePercent: number): number {
-  return 100 - Math.min(100, Math.max(0, moisturePercent));
+/** Works out how far down the chart a value in percent is: 0 at 100%, 100 at 0%. */
+export function getChartTopPercent(valuePercent: number): number {
+  return 100 - Math.min(100, Math.max(0, valuePercent));
 }
 
 /** Picks the moments for the dates under the chart: the start, the end, and evenly spaced ones between. */

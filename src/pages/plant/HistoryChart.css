@@ -1,5 +1,5 @@
-/* The moisture chart of the plant page: a scale on the left, the drawing, and dates underneath. */
-.moisture-chart {
+/* The history charts of the plant page: a scale on the left, the drawing, and dates underneath. */
+.history-chart {
   display: grid;
   grid-template-columns: 44px minmax(0, 1fr);
   row-gap: 8px;
@@ -8,25 +8,25 @@
   color: var(--ink-quiet);
 }
 
-.moisture-chart__scale {
+.history-chart__scale {
   position: relative;
   height: 260px;
 }
 
-.moisture-chart__scale span {
+.history-chart__scale span {
   position: absolute;
   right: 8px;
   transform: translateY(-50%);
   white-space: nowrap;
 }
 
-.moisture-chart__plot {
+.history-chart__plot {
   position: relative;
   height: 260px;
   touch-action: pan-y;
 }
 
-.moisture-chart__drawing {
+.history-chart__drawing {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -34,32 +34,32 @@
   overflow: visible;
 }
 
-.moisture-chart__drawing * {
+.history-chart__drawing * {
   vector-effect: non-scaling-stroke;
 }
 
-.moisture-chart__species-range {
+.history-chart__good-range {
   fill: var(--green-50);
 }
 
-.moisture-chart__grid {
+.history-chart__grid {
   stroke: var(--line);
   stroke-width: 1;
 }
 
-.moisture-chart__watering-line {
+.history-chart__watering-line {
   stroke: var(--water-300);
   stroke-width: 1;
   stroke-dasharray: 3 4;
 }
 
-.moisture-chart__threshold {
+.history-chart__alert-line {
   stroke: var(--water-700);
   stroke-width: 1.5;
   stroke-dasharray: 7 5;
 }
 
-.moisture-chart__line {
+.history-chart__line {
   fill: none;
   stroke: var(--green-700);
   stroke-width: 2.5;
@@ -67,23 +67,23 @@
   stroke-linecap: round;
 }
 
-.moisture-chart__labels {
+.history-chart__labels {
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
 
-.moisture-chart__labels > span {
+.history-chart__labels > span {
   position: absolute;
   white-space: nowrap;
 }
 
-.moisture-chart__species-label {
+.history-chart__good-range-label {
   right: 8px;
   color: var(--green-800);
 }
 
-.moisture-chart__threshold-label {
+.history-chart__alert-label {
   left: 8px;
   padding: 0 4px;
   border-radius: 4px;
@@ -91,7 +91,7 @@
   color: var(--water-800);
 }
 
-.moisture-chart__watering-mark {
+.history-chart__watering-mark {
   top: -10px;
   display: inline-flex;
   align-items: center;
@@ -105,7 +105,7 @@
   transform: translateX(-50%);
 }
 
-.moisture-chart__dot {
+.history-chart__dot {
   width: 12px;
   height: 12px;
   border-radius: 50%;
@@ -114,17 +114,17 @@
   transform: translate(-50%, -50%);
 }
 
-.moisture-chart__dot--hovered {
+.history-chart__dot--hovered {
   background: var(--ink);
 }
 
-.moisture-chart__now-label {
+.history-chart__now-label {
   transform: translateX(-100%);
   font-weight: 700;
   color: var(--ink);
 }
 
-.moisture-chart__tooltip {
+.history-chart__tooltip {
   padding: 4px 8px;
   border-radius: 6px;
   border: 1px solid var(--line);
@@ -133,19 +133,19 @@
   box-shadow: 0 2px 6px rgb(55 69 60 / 12%);
 }
 
-.moisture-chart__dates {
+.history-chart__dates {
   grid-column: 2;
   position: relative;
   height: 20px;
 }
 
-.moisture-chart__date {
+.history-chart__date {
   position: absolute;
   top: 0;
   white-space: nowrap;
 }
 
-.moisture-chart__legend {
+.history-chart__legend {
   grid-column: 2;
   display: flex;
   align-items: center;
@@ -153,24 +153,57 @@
   margin: 4px 0 0;
 }
 
-.moisture-chart__legend .moisture-chart__watering-mark--legend {
+.history-chart__legend .history-chart__watering-mark--legend {
   position: static;
   transform: none;
 }
 
-.moisture-chart__empty {
+.history-chart__empty {
   margin: 20px 0 0;
   color: var(--ink-quiet);
 }
 
 /* Phones keep three dates and a shorter chart, so the labels never touch. */
 @media (max-width: 600px) {
-  .moisture-chart__scale,
-  .moisture-chart__plot {
+  .history-chart__scale,
+  .history-chart__plot {
     height: 200px;
   }
 
-  .moisture-chart__date--minor {
+  .history-chart__date--minor {
     display: none;
+  }
+}
+
+/* The battery chart is shorter, with a quiet line, and a terracotta line to charge under, the colour of what needs attention soon. */
+.history-chart--battery .history-chart__scale,
+.history-chart--battery .history-chart__plot {
+  height: 160px;
+}
+
+.history-chart--battery .history-chart__line {
+  stroke: var(--ink-quiet);
+}
+
+.history-chart--battery .history-chart__dot {
+  background: var(--ink-quiet);
+}
+
+.history-chart--battery .history-chart__dot--hovered {
+  background: var(--ink);
+}
+
+.history-chart--battery .history-chart__alert-line {
+  stroke: var(--terracotta-700);
+}
+
+.history-chart--battery .history-chart__alert-label {
+  color: var(--terracotta-700);
+}
+
+@media (max-width: 600px) {
+  .history-chart--battery .history-chart__scale,
+  .history-chart--battery .history-chart__plot {
+    height: 140px;
   }
 }

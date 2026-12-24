@@ -8,7 +8,7 @@ import {
   getDateTicks,
   getPointsInSpan,
   getRangeTimeSpan,
-} from './moistureChartUtils';
+} from './historyChartUtils';
 
 const NOW = Date.parse('2026-07-15T00:00:00Z');
 const span = getRangeTimeSpan('14d', NOW);
@@ -41,7 +41,7 @@ describe('getChartLeftPercent', () => {
 });
 
 describe('getChartTopPercent', () => {
-  it('puts full moisture at the top and none at the bottom, on a fixed scale', () => {
+  it('puts 100% at the top and 0% at the bottom, on a fixed scale', () => {
     expect(getChartTopPercent(100)).toBe(0);
     expect(getChartTopPercent(28)).toBe(72);
     expect(getChartTopPercent(0)).toBe(100);
