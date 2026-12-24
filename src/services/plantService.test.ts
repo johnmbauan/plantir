@@ -14,7 +14,7 @@ import {
   createPlant,
   updatePlant,
   deletePlant,
-  fetchMoistureHistory,
+  fetchPlantHistory,
   fetchPlant,
   fetchPlantStatusesByIds,
   fetchRecentHumidityReadings,
@@ -661,17 +661,27 @@ describe('plantService', () => {
     });
   });
 
-  describe('fetchMoistureHistory', () => {
+  describe('fetchPlantHistory', () => {
+    /** Finds the queries made on a table, in the order they were made. */
+    function findQueriesOn(table: string) {
+      return mockFrom.mock.calls
+        .map(([name], index) => ({ name, query: mockFrom.mock.results[index].value }))
+        .filter(({ name }) => name === table)
+        .map(({ query }) => query);
+    }
+
     it('returns no readings when the plant has no sensor', async () => {
       mockAuthenticatedUser();
       setupFromMocks({
         plants: { data: { devices: [] }, error: null },
       });
 
-      await expect(fetchMoistureHistory(1)).resolves.toEqual([]);
+      await expect(fetchPlantHistory(1)).resolves.toEqual({ moisture: [], battery: [] });
+      expect(findQueriesOn('humidity_measurements')).toHaveLength(0);
+      expect(findQueriesOn('battery_measurements')).toHaveLength(0);
     });
 
-    it('returns the readings of the plant sensors from the last 90 days', async () => {
+    it('returns the moisture and battery readings of the plant sensors from the last 90 days', async () => {
       mockAuthenticatedUser();
       setupFromMocks({
         plants: { data: { devices: [{ id: 10 }] }, error: null },
@@ -679,12 +689,21 @@ describe('plantService', () => {
           data: [{ humidityPercentage: 42, createdAt: '2026-07-06T10:00:00Z' }],
           error: null,
         },
+        battery_measurements: {
+          data: [{ batteryPercent: 81, createdAt: '2026-07-06T10:00:00Z' }],
+          error: null,
+        },
       });
 
-      await expect(fetchMoistureHistory(1)).resolves.toEqual([{ value: 42, createdAt: '2026-07-06T10:00:00Z' }]);
-      const readingsQuery = mockFrom.mock.results[1].value;
-      expect(readingsQuery.in).toHaveBeenCalledWith('deviceId', [10]);
-      expect(readingsQuery.gte).toHaveBeenCalledWith('createdAt', '2026-04-07T12:00:00.000Z');
+      await expect(fetchPlantHistory(1)).resolves.toEqual({
+        moisture: [{ value: 42, createdAt: '2026-07-06T10:00:00Z' }],
+        battery: [{ value: 81, createdAt: '2026-07-06T10:00:00Z' }],
+      });
+      for (const table of ['humidity_measurements', 'battery_measurements']) {
+        const [readingsQuery] = findQueriesOn(table);
+        expect(readingsQuery.in).toHaveBeenCalledWith('deviceId', [10]);
+        expect(readingsQuery.gte).toHaveBeenCalledWith('createdAt', '2026-04-07T12:00:00.000Z');
+      }
     });
 
     it('reads in parts, because the database returns at most 1,000 rows at a time', async () => {
@@ -701,12 +720,22 @@ describe('plantService', () => {
         ],
       });
 
-      const readings = await fetchMoistureHistory(1);
+      const { moisture } = await fetchPlantHistory(1);
 
-      expect(readings).toHaveLength(1001);
-      expect(readings[1000]).toEqual({ value: 7, createdAt: '2026-07-06T11:00:00Z' });
-      expect(mockFrom.mock.results[1].value.range).toHaveBeenCalledWith(0, 999);
-      expect(mockFrom.mock.results[2].value.range).toHaveBeenCalledWith(1000, 1999);
+      expect(moisture).toHaveLength(1001);
+      expect(moisture[1000]).toEqual({ value: 7, createdAt: '2026-07-06T11:00:00Z' });
+      const [firstPart, secondPart] = findQueriesOn('humidity_measurements');
+      expect(firstPart.range).toHaveBeenCalledWith(0, 999);
+      expect(secondPart.range).toHaveBeenCalledWith(1000, 1999);
+    });
+
+    it('returns no readings when the plant row comes back without its sensors', async () => {
+      mockAuthenticatedUser();
+      setupFromMocks({
+        plants: { data: null, error: null },
+      });
+
+      await expect(fetchPlantHistory(1)).resolves.toEqual({ moisture: [], battery: [] });
     });
 
     it('throws when the plant lookup fails', async () => {
@@ -715,17 +744,27 @@ describe('plantService', () => {
         plants: { data: null, error: new Error('Plant missing') },
       });
 
-      await expect(fetchMoistureHistory(1)).rejects.toThrow('Plant missing');
+      await expect(fetchPlantHistory(1)).rejects.toThrow('Plant missing');
     });
 
-    it('throws when the readings cannot be read', async () => {
+    it('throws when the moisture readings cannot be read', async () => {
       mockAuthenticatedUser();
       setupFromMocks({
         plants: { data: { devices: [{ id: 10 }] }, error: null },
         humidity_measurements: { data: null, error: new Error('Humidity failed') },
       });
 
-      await expect(fetchMoistureHistory(1)).rejects.toThrow('Humidity failed');
+      await expect(fetchPlantHistory(1)).rejects.toThrow('Humidity failed');
+    });
+
+    it('throws when the battery readings cannot be read', async () => {
+      mockAuthenticatedUser();
+      setupFromMocks({
+        plants: { data: { devices: [{ id: 10 }] }, error: null },
+        battery_measurements: { data: null, error: new Error('Battery failed') },
+      });
+
+      await expect(fetchPlantHistory(1)).rejects.toThrow('Battery failed');
     });
 
     it('treats missing rows as no readings', async () => {
@@ -733,9 +772,10 @@ describe('plantService', () => {
       setupFromMocks({
         plants: { data: { devices: [{ id: 10 }] }, error: null },
         humidity_measurements: { data: null, error: null },
+        battery_measurements: { data: null, error: null },
       });
 
-      await expect(fetchMoistureHistory(1)).resolves.toEqual([]);
+      await expect(fetchPlantHistory(1)).resolves.toEqual({ moisture: [], battery: [] });
     });
   });
 

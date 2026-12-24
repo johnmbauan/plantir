@@ -7,7 +7,7 @@ import { usePlantsOverview } from "@/components/plants/usePlantsOverview";
 import { usePlantDialog } from "@/components/plants/usePlantDialog";
 import PlantActionDialogs from "@/components/plants/PlantActionDialogs";
 import PlantPageSummary from "@/pages/plant/PlantPageSummary";
-import PlantMoistureSection from "@/pages/plant/PlantMoistureSection";
+import PlantHistorySection from "@/pages/plant/PlantHistorySection";
 import PlantCareSection from "@/pages/plant/PlantCareSection";
 import PlantSensorSection from "@/pages/plant/PlantSensorSection";
 import PlantNotShownMessage, { BackLink } from "@/pages/plant/PlantNotShownMessage";
@@ -79,7 +79,7 @@ export default function PlantPage() {
         onCalibrateSensor={openCalibration}
         onShowRestartHelp={(thePlant) => openDialog({ kind: "restartSensor", plant: thePlant })}
       />
-      {plant.deviceId != null && <PlantMoistureSection plant={plant} />}
+      {plant.deviceId != null && <PlantHistorySection plant={plant} />}
       <div className="plant-page__cards">
         <PlantCareSection plant={plant} />
         <PlantSensorSection plant={plant} onCalibrateSensor={openCalibration} />

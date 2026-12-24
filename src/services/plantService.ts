@@ -69,8 +69,8 @@ function getPotDepthClass(value: string | null | undefined): PotDepthClass | nul
   return isPotDepthClass(value) ? value : null;
 }
 
-/** How many days back the plant page reads moisture, which its longest chart range shows. */
-export const MOISTURE_HISTORY_DAYS = 90;
+/** How many days back the plant page reads moisture and battery, which its longest chart range shows. */
+export const PLANT_HISTORY_DAYS = 90;
 /** The most rows the database returns for one request, as set by max_rows in supabase/config.toml. */
 const ROWS_PER_REQUEST = 1000;
 
@@ -260,12 +260,43 @@ function buildHumidityPoints(rows: RawMeasurement[]): MeasurementPoint[] {
   return rows.map((row) => ({ value: row.humidityPercentage, createdAt: row.createdAt }));
 }
 
+/** Holds the readings of a plant's sensors over the last 90 days, oldest first. */
+export interface PlantHistory {
+  moisture: MeasurementPoint[];
+  battery: MeasurementPoint[];
+}
+
 /**
- * Reads the moisture readings of a plant's sensors over the last 90 days, oldest first.
+ * Reads every row of a reading table for the given sensors since a moment, oldest first.
  * The database returns at most 1,000 rows a request, which an hourly sensor passes in 42 days,
- * so it reads them in parts until a part comes back empty or short.
+ * so it reads them in parts until a part comes back short.
  */
-export async function fetchMoistureHistory(plantId: number): Promise<MeasurementPoint[]> {
+async function readAllReadingsSince<Row>(
+  table: "humidity_measurements" | "battery_measurements",
+  columns: string,
+  deviceIds: number[],
+  since: string,
+): Promise<Row[]> {
+  const rows: Row[] = [];
+  for (;;) {
+    const { data, error } = await supabase
+      .from(table)
+      .select(columns)
+      .in("deviceId", deviceIds)
+      .gte("createdAt", since)
+      .order("createdAt", { ascending: true })
+      .range(rows.length, rows.length + ROWS_PER_REQUEST - 1);
+
+    if (error) throw error;
+    const part = (data ?? []) as Row[];
+    rows.push(...part);
+    if (part.length < ROWS_PER_REQUEST) break;
+  }
+  return rows;
+}
+
+/** Reads the moisture and battery readings of a plant's sensors over the last 90 days, oldest first. */
+export async function fetchPlantHistory(plantId: number): Promise<PlantHistory> {
   const user = await readSignedInUser();
 
   const { data: plantData, error: plantError } = await supabase
@@ -278,26 +309,18 @@ export async function fetchMoistureHistory(plantId: number): Promise<Measurement
   if (plantError) throw plantError;
 
   const deviceIds = ((plantData?.devices ?? []) as RawPlantDevice[]).map((device) => device.id);
-  if (deviceIds.length === 0) return [];
+  if (deviceIds.length === 0) return { moisture: [], battery: [] };
 
-  const since = new Date(Date.now() - MOISTURE_HISTORY_DAYS * MS_PER_DAY).toISOString();
-  const rows: RawMeasurement[] = [];
-  for (;;) {
-    const { data, error } = await supabase
-      .from("humidity_measurements")
-      .select("humidityPercentage, createdAt")
-      .in("deviceId", deviceIds)
-      .gte("createdAt", since)
-      .order("createdAt", { ascending: true })
-      .range(rows.length, rows.length + ROWS_PER_REQUEST - 1);
+  const since = new Date(Date.now() - PLANT_HISTORY_DAYS * MS_PER_DAY).toISOString();
+  const [moistureRows, batteryRows] = await Promise.all([
+    readAllReadingsSince<RawMeasurement>("humidity_measurements", "humidityPercentage, createdAt", deviceIds, since),
+    readAllReadingsSince<RawBatteryMeasurement>("battery_measurements", "batteryPercent, createdAt", deviceIds, since),
+  ]);
 
-    if (error) throw error;
-    const part = (data ?? []) as RawMeasurement[];
-    rows.push(...part);
-    if (part.length < ROWS_PER_REQUEST) break;
-  }
-
-  return buildHumidityPoints(rows);
+  return {
+    moisture: buildHumidityPoints(moistureRows),
+    battery: batteryRows.map((row) => ({ value: row.batteryPercent, createdAt: row.createdAt })),
+  };
 }
 
 // ---------------------------------------------------------------------------

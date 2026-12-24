@@ -15,8 +15,8 @@ vi.mock('@/components/plants/usePlantsOverview', () => ({
   usePlantsOverview: () => dashboardPlants.current,
 }));
 
-vi.mock('@/pages/plant/PlantMoistureSection', () => ({
-  default: ({ plant }: { plant: { name: string } }) => <p>Moisture history of {plant.name}</p>,
+vi.mock('@/pages/plant/PlantHistorySection', () => ({
+  default: ({ plant }: { plant: { name: string } }) => <p>History of {plant.name}</p>,
 }));
 
 vi.mock('@/components/plants/PlantActionDialogs', () => ({
@@ -84,7 +84,7 @@ describe('PlantPage', () => {
 
     expect(screen.getByRole('link', { name: 'Plants' })).toHaveAttribute('href', '/plants');
     expect(screen.getByRole('heading', { level: 1, name: 'Basilico' })).toBeInTheDocument();
-    expect(screen.getByText('Moisture history of Basilico')).toBeInTheDocument();
+    expect(screen.getByText('History of Basilico')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Care' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Sensor' })).toBeInTheDocument();
   });
@@ -94,7 +94,7 @@ describe('PlantPage', () => {
 
     renderPage();
 
-    expect(screen.queryByText('Moisture history of Basilico')).not.toBeInTheDocument();
+    expect(screen.queryByText('History of Basilico')).not.toBeInTheDocument();
   });
 
   it('reports a watering', async () => {

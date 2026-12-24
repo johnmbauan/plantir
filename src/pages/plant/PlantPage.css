@@ -140,6 +140,21 @@ button.plant-page__photo {
   margin-top: 20px;
 }
 
+/* Names the battery chart, which sits under the moisture chart in the same card, set apart by a line. */
+.plant-page__history-subtitle {
+  margin: 24px 0 0;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+  font-family: var(--font-heading);
+  font-size: var(--text-large);
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.plant-page__history-subtitle + .history-chart {
+  margin-top: 12px;
+}
+
 .plant-page__cards {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
