@@ -1,6 +1,10 @@
 import type { Device, HumidityConfig } from '@/types';
 import { DEFAULT_HUMIDITY_CONFIG } from '@domain/deviceDefaults';
 
+// The tests start with every sensor calibrated, so none of them is a year old whatever day the tests run.
+// The time is taken once, so two sensors built in the same test are equal.
+const CALIBRATED_WHEN_TESTS_START = new Date().toISOString();
+
 export function buildHumidityConfig(overrides: Partial<HumidityConfig> = {}): HumidityConfig {
   return {
     id: 1,
@@ -10,7 +14,7 @@ export function buildHumidityConfig(overrides: Partial<HumidityConfig> = {}): Hu
     waterValue: DEFAULT_HUMIDITY_CONFIG.waterValue,
     sleepDurationSeconds: DEFAULT_HUMIDITY_CONFIG.sleepDurationSeconds,
     calibrationModeStartedAt: null,
-    calibratedAt: '2026-01-01T00:00:00Z',
+    calibratedAt: CALIBRATED_WHEN_TESTS_START,
     ...overrides,
   };
 }

@@ -1,10 +1,11 @@
+import { useState } from "react";
 import { Table, Group, Text, Anchor, Avatar, Tooltip, UnstyledButton } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 import type { Device, PlantOverview } from "@/types";
 import { formatInterval, formatTimeAgo } from "@/utils/time";
 import { getBatteryTextColor } from "@/utils/readingColors";
 import { getPlantThumbnailUrl } from "@/utils/plantDisplay";
-import { isDeviceCalibrated } from "@/utils/device";
+import { getCalibrationDueReason } from "@/utils/device";
 import FilterChip from "@/components/ui/FilterChip";
 import IconEdit from "@/components/ui/icons/IconEdit";
 import IconTrash from "@/components/ui/icons/IconTrash";
@@ -31,7 +32,9 @@ export default function SensorTableRow({
   onOpenPlant,
 }: SensorTableRowProps) {
   const { t } = useTranslation();
-  const calibrated = isDeviceCalibrated(device);
+  // A calibration stays current for a year, so the time the row was first shown is precise enough.
+  const [shownAtMs] = useState(() => Date.now());
+  const isCalibrationCurrent = getCalibrationDueReason(device, shownAtMs) == null;
   const isSilent = plant?.statuses.includes("OFFLINE") ?? false;
   const lastReading = formatTimeAgo(plant?.lastMeasuredAt ?? null, t);
   const emptyCell = <Text size="sm" c="dimmed">{t("common.emDash")}</Text>;
@@ -46,7 +49,7 @@ export default function SensorTableRow({
           {isSilent && (
             <FilterChip variant="offline" icon={<IconOffline size={12} />} label={t("plantStatus.offline")} />
           )}
-          {!calibrated && (
+          {!isCalibrationCurrent && (
             <FilterChip
               variant="calibration"
               icon={<IconCalibrate size={12} />}
@@ -94,11 +97,11 @@ export default function SensorTableRow({
         <Group gap={4} wrap="nowrap">
           {device.type === "humidity" && (
             <Tooltip
-              label={calibrated ? t("devicesTab.calibrateSensor") : t("devicesTab.calibrateSensorRequired")}
+              label={isCalibrationCurrent ? t("devicesTab.calibrateSensor") : t("devicesTab.calibrateSensorRequired")}
               withArrow
             >
               <FilterChip
-                variant={calibrated ? "healthy" : "calibration"}
+                variant={isCalibrationCurrent ? "healthy" : "calibration"}
                 icon={<IconCalibrate size={12} />}
                 label={t("devicesTab.calibrateSensor")}
                 iconOnly

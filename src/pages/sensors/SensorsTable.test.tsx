@@ -51,13 +51,13 @@ describe('SensorsTable', () => {
   });
 
   it('does not recommend calibrating a calibrated sensor', () => {
-    renderTable([buildDevice({ humidityConfig: buildHumidityConfig({ calibratedAt: '2026-06-01T00:00:00Z' }) })]);
+    renderTable([buildDevice()]);
 
     expect(screen.queryByText('Calibration recommended')).not.toBeInTheDocument();
   });
 
   it('shows the action buttons as icons without a label that expands', () => {
-    renderTable([buildDevice({ humidityConfig: buildHumidityConfig({ calibratedAt: '2026-06-01T00:00:00Z' }) })]);
+    renderTable([buildDevice()]);
 
     const calibrate = screen.getByRole('button', { name: 'Calibrate sensor' });
     expect(calibrate).toHaveClass('filter-chip--healthy');

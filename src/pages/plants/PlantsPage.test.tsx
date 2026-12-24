@@ -79,7 +79,7 @@ function setupPlants(changes: Partial<PlantsOverview> = {}): PlantsOverview {
     plants: [monstera, ficus],
     readingsByPlantId: new Map(),
     snoozesByPlantId: new Map(),
-    uncalibratedDeviceIds: new Set(),
+    calibrationDueByDeviceId: new Map(),
     loadState: 'ready',
     refreshing: false,
     refresh: vi.fn().mockResolvedValue(undefined),
@@ -363,7 +363,7 @@ describe('PlantsPage', () => {
         buildPlant({ id: 3, name: 'Limone', deviceId: 8, statuses: ['OFFLINE'], lastMeasuredAt: null }),
         buildPlant({ id: 4, name: 'Calathea', deviceId: 9, statuses: ['HEALTHY'] }),
       ],
-      uncalibratedDeviceIds: new Set([9]),
+      calibrationDueByDeviceId: new Map([[9, 'never']]),
     });
     renderWithProviders(<PlantsPage />);
 

@@ -8,7 +8,7 @@ import {
 } from "@/services/plantSnoozeService";
 import { fetchDevices } from "@/services/deviceService";
 import { fetchPlants, fetchRecentHumidityReadings } from "@/services/plantService";
-import { isDeviceCalibrated } from "@/utils/device";
+import { getCalibrationDueReason, type CalibrationDueReason } from "@/utils/device";
 import supabase from "@/supabase";
 import type { PlantOverview, MeasurementPoint, PlantSnooze } from "@/types";
 import { getWateringPauseHours } from "@/utils/wateringReport";
@@ -20,15 +20,18 @@ interface DashboardData {
   snoozesByPlantId: Map<number, PlantSnooze>;
   /** Recent readings, to check reported waterings against. Empty when no watering was reported. */
   readingsByPlantId: Map<number, MeasurementPoint[]>;
-  /** Sensors that were never calibrated, so their plants can say so. Empty when the sensors could not be read. */
-  uncalibratedDeviceIds: Set<number>;
+  /**
+   * Why each sensor that needs calibrating needs it, keyed by sensor id, so its plant can say so.
+   * Empty when the sensors could not be read.
+   */
+  calibrationDueByDeviceId: Map<number, CalibrationDueReason>;
 }
 
 const NO_DATA: DashboardData = {
   plants: [],
   snoozesByPlantId: new Map(),
   readingsByPlantId: new Map(),
-  uncalibratedDeviceIds: new Set(),
+  calibrationDueByDeviceId: new Map(),
 };
 
 /** New readings often arrive together, so the page waits this long and then loads once. */
@@ -49,28 +52,37 @@ async function readReadingsIfPossible(): Promise<Map<number, MeasurementPoint[]>
   }
 }
 
-/** Reads which sensors were never calibrated. The dashboard also works without knowing. */
-async function readUncalibratedDeviceIdsIfPossible(): Promise<Set<number>> {
+/**
+ * Reads which sensors should be calibrated, because they never were or their calibration is a year old.
+ * The dashboard also works without knowing.
+ */
+async function readCalibrationDueByDeviceIdIfPossible(): Promise<Map<number, CalibrationDueReason>> {
   try {
     const devices = await fetchDevices();
-    return new Set(devices.filter((device) => !isDeviceCalibrated(device)).map((device) => device.id));
+    const nowMs = Date.now();
+    const calibrationDueByDeviceId = new Map<number, CalibrationDueReason>();
+    for (const device of devices) {
+      const reason = getCalibrationDueReason(device, nowMs);
+      if (reason) calibrationDueByDeviceId.set(device.id, reason);
+    }
+    return calibrationDueByDeviceId;
   } catch (error) {
     console.error("Failed to load sensors:", error);
-    return new Set();
+    return new Map();
   }
 }
 
 /** Reads everything the dashboard needs. Returns null, and tells the person, when that fails. */
 async function readDashboardData(): Promise<DashboardData | null> {
   try {
-    const [plants, snoozesByPlantId, uncalibratedDeviceIds] = await Promise.all([
+    const [plants, snoozesByPlantId, calibrationDueByDeviceId] = await Promise.all([
       fetchPlants(),
       fetchRecentSnoozes(),
-      readUncalibratedDeviceIdsIfPossible(),
+      readCalibrationDueByDeviceIdIfPossible(),
     ]);
     const hasReportedWatering = [...snoozesByPlantId.values()].some((snooze) => snooze.reason === "watered");
     const readingsByPlantId = hasReportedWatering ? await readReadingsIfPossible() : NO_DATA.readingsByPlantId;
-    return { plants, snoozesByPlantId, readingsByPlantId, uncalibratedDeviceIds };
+    return { plants, snoozesByPlantId, readingsByPlantId, calibrationDueByDeviceId };
   } catch (error) {
     showError(error);
     return null;

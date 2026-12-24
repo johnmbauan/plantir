@@ -69,6 +69,14 @@ describe('SensorTableRow', () => {
     expect(screen.getByText('Calibration recommended')).toBeInTheDocument();
   });
 
+  it('recommends calibrating again a sensor whose calibration is a year old', () => {
+    const calibratedAt = new Date(Date.now() - 400 * 24 * HOUR).toISOString();
+    renderRow(buildDevice({ humidityConfig: buildHumidityConfig({ calibratedAt }) }), null);
+
+    expect(screen.getByText('Calibration recommended')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Calibrate sensor' })).toHaveClass('filter-chip--calibration');
+  });
+
   it('opens the plant, and calibrates, edits or deletes the sensor', async () => {
     const user = userEvent.setup();
     const device = buildDevice({ id: 4, plantId: 10, plantName: 'Basilico' });

@@ -1378,6 +1378,7 @@
       "neverRead": "Ancora nessuna lettura. Premi Restart sul sensore e controlla che il Wi-Fi lo raggiunga.",
       "lowBattery": "La batteria segna {{battery}}%. Ricaricala presto, o il sensore smetterà di inviare letture.",
       "notCalibrated": "Le letture potrebbero essere imprecise finché non calibri il sensore. Basta circa un minuto e un bicchiere d'acqua.",
+      "calibrationExpired": "L'ultima calibrazione del sensore risale a più di un anno fa, quindi le letture potrebbero non essere più precise. Per ricalibrarlo basta circa un minuto e un bicchiere d'acqua.",
       "showMeHow": "Mostrami come",
       "calibrate": "Calibra"
     },

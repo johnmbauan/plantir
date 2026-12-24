@@ -1,6 +1,7 @@
 import { Skeleton, Stack, Text, Button } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 import type { PlantOverview, PlantSnooze } from "@/types";
+import type { CalibrationDueReason } from "@/utils/device";
 import type { WateringReport } from "@/utils/wateringReport";
 import PlantListRow from "./PlantListRow";
 import "./PlantList.css";
@@ -12,7 +13,8 @@ interface PlantListProps {
   highlightedPlantId?: number | null;
   snoozesByPlantId: Map<number, PlantSnooze>;
   wateringReportsByPlantId: Map<number, WateringReport>;
-  uncalibratedDeviceIds: Set<number>;
+  /** Why each sensor that needs calibrating needs it, keyed by sensor id. */
+  calibrationDueByDeviceId: Map<number, CalibrationDueReason>;
   onPlantClick?: (plant: PlantOverview) => void;
   onMarkAsWatered: (plant: PlantOverview) => Promise<void>;
   onUnsnooze: (plantId: number) => Promise<void>;
@@ -33,7 +35,7 @@ export default function PlantList({
   highlightedPlantId = null,
   snoozesByPlantId,
   wateringReportsByPlantId,
-  uncalibratedDeviceIds,
+  calibrationDueByDeviceId,
   onPlantClick,
   onMarkAsWatered,
   onUnsnooze,
@@ -83,7 +85,7 @@ export default function PlantList({
           isHighlighted={plant.id === highlightedPlantId}
           snooze={snoozesByPlantId.get(plant.id)}
           wateringReport={wateringReportsByPlantId.get(plant.id) ?? null}
-          isSensorCalibrated={plant.deviceId == null || !uncalibratedDeviceIds.has(plant.deviceId)}
+          calibrationDueReason={plant.deviceId == null ? null : (calibrationDueByDeviceId.get(plant.deviceId) ?? null)}
           onOpen={onPlantClick ? () => onPlantClick(plant) : undefined}
           onMarkAsWatered={onMarkAsWatered}
           onUnsnooze={onUnsnooze}

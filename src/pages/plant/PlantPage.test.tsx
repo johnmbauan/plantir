@@ -51,7 +51,7 @@ function setupPlants(changes: Partial<PlantsOverview> = {}): PlantsOverview {
     plants: [basilico],
     readingsByPlantId: new Map(),
     snoozesByPlantId: new Map(),
-    uncalibratedDeviceIds: new Set(),
+    calibrationDueByDeviceId: new Map(),
     loadState: 'ready',
     refreshing: false,
     refresh: vi.fn().mockResolvedValue(undefined),
@@ -109,7 +109,7 @@ describe('PlantPage', () => {
 
   it('opens the calibration of the sensor, and loads the plant again after a change', async () => {
     const user = userEvent.setup();
-    const { refresh } = setupPlants({ uncalibratedDeviceIds: new Set([12]) });
+    const { refresh } = setupPlants({ calibrationDueByDeviceId: new Map([[12, 'never']]) });
     renderPage();
 
     await user.click(screen.getByRole('button', { name: 'Calibrate the sensor of Basilico' }));

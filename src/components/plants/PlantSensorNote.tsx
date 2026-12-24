@@ -2,26 +2,38 @@ import { Button } from "@mantine/core";
 import { IconTool } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import type { PlantOverview } from "@/types";
+import type { CalibrationDueReason } from "@/utils/device";
 import { formatDuration } from "@/utils/time";
 import type { Translate } from "@/i18n/translate";
 import "./PlantSensorNote.css";
 
-/** Names what is wrong with a plant's sensor: it stopped sending readings, its battery is low, or it was never calibrated. */
-type SensorProblem = "silent" | "lowBattery" | "notCalibrated";
+/**
+ * Names what is wrong with a plant's sensor:
+ * - "silent": it stopped sending readings.
+ * - "lowBattery": its battery is low.
+ * - "notCalibrated": it was never calibrated.
+ * - "calibrationExpired": its last calibration is a year old or more.
+ */
+type SensorProblem = "silent" | "lowBattery" | "notCalibrated" | "calibrationExpired";
 
 interface PlantSensorNoteProps {
   plant: PlantOverview;
-  isSensorCalibrated: boolean;
+  /** Why the sensor should be calibrated, or null when it needs no calibration. */
+  calibrationDueReason: CalibrationDueReason | null;
   onCalibrate: (deviceId: number) => void;
   onShowRestartHelp: (plant: PlantOverview) => void;
 }
 
 /** Finds the most urgent problem with the sensor of a plant, or null when the plant has no sensor or it works. */
-function findSensorProblem(plant: PlantOverview, isSensorCalibrated: boolean): SensorProblem | null {
+function findSensorProblem(
+  plant: PlantOverview,
+  calibrationDueReason: CalibrationDueReason | null,
+): SensorProblem | null {
   if (plant.deviceId == null) return null;
   if (plant.statuses.includes("OFFLINE")) return "silent";
   if (plant.statuses.includes("RECHARGE_NEEDED")) return "lowBattery";
-  if (!isSensorCalibrated) return "notCalibrated";
+  if (calibrationDueReason === "never") return "notCalibrated";
+  if (calibrationDueReason === "expired") return "calibrationExpired";
   return null;
 }
 
@@ -41,12 +53,12 @@ function getSilentText(plant: PlantOverview, t: Translate): string {
  */
 export default function PlantSensorNote({
   plant,
-  isSensorCalibrated,
+  calibrationDueReason,
   onCalibrate,
   onShowRestartHelp,
 }: PlantSensorNoteProps) {
   const { t } = useTranslation();
-  const problem = findSensorProblem(plant, isSensorCalibrated);
+  const problem = findSensorProblem(plant, calibrationDueReason);
   if (!problem) return null;
 
   const getLabelWithPlant = (label: string) => t("plantLeaderboard.forPlant", { action: label, name: plant.name });
@@ -54,6 +66,7 @@ export default function PlantSensorNote({
     silent: () => getSilentText(plant, t),
     lowBattery: () => t("sensorNote.lowBattery", { battery: plant.batteryPercent }),
     notCalibrated: () => t("sensorNote.notCalibrated"),
+    calibrationExpired: () => t("sensorNote.calibrationExpired"),
   }[problem]();
 
   return (
@@ -74,7 +87,7 @@ export default function PlantSensorNote({
           {t("sensorNote.showMeHow")}
         </Button>
       )}
-      {problem === "notCalibrated" && (
+      {(problem === "notCalibrated" || problem === "calibrationExpired") && (
         <Button
           className="plant-sensor-note__action"
           size="xs"
