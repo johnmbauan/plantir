@@ -20,10 +20,11 @@ vi.mock('@/pages/plant/PlantHistorySection', () => ({
 }));
 
 vi.mock('@/components/plants/PlantActionDialogs', () => ({
-  default: (props: { currentDialog: PlantDialog | null; onPlantsChanged: () => void }) => (
+  default: (props: { currentDialog: PlantDialog | null; onPlantsChanged: () => void; onPlantDeleted: () => void }) => (
     <div>
       <p>Open dialog: {describeDialog(props.currentDialog)}</p>
       <button type="button" onClick={props.onPlantsChanged}>Change plants</button>
+      <button type="button" onClick={props.onPlantDeleted}>Delete the plant</button>
     </div>
   ),
 }));
@@ -32,7 +33,7 @@ vi.mock('@/components/plants/PlantActionDialogs', () => ({
 function describeDialog(dialog: PlantDialog | null): string {
   if (dialog == null) return 'none';
   if (dialog.kind === 'calibrateSensor') return `calibrateSensor ${dialog.deviceId}`;
-  if (dialog.kind === 'restartSensor') return `restartSensor ${dialog.plant.name}`;
+  if (dialog.kind === 'restartSensor' || dialog.kind === 'editPlant') return `${dialog.kind} ${dialog.plant.name}`;
   return dialog.kind;
 }
 
@@ -66,6 +67,7 @@ function setupPlants(changes: Partial<PlantsOverview> = {}): PlantsOverview {
 function renderPage(route = '/plants/4') {
   return renderWithProviders(
     <Routes>
+      <Route path="/plants" element={<p>Plants list</p>} />
       <Route path="/plants/:plantId" element={<PlantPage />} />
     </Routes>,
     { route },
@@ -127,6 +129,29 @@ describe('PlantPage', () => {
     await user.click(screen.getByRole('button', { name: 'Show me how: Basilico' }));
 
     expect(screen.getByText('Open dialog: restartSensor Basilico')).toBeInTheDocument();
+  });
+
+  it('edits the plant in a dialog, from the Edit button or by choosing a species', async () => {
+    const user = userEvent.setup();
+    setupPlants({ plants: [{ ...basilico, species: null }] });
+    renderPage();
+    expect(screen.getByText('Open dialog: none')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Edit' }));
+    expect(screen.getByText('Open dialog: editPlant Basilico')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Choose a species' }));
+    expect(screen.getByText('Open dialog: editPlant Basilico')).toBeInTheDocument();
+  });
+
+  it('shows the list of plants once the plant is deleted', async () => {
+    const user = userEvent.setup();
+    setupPlants();
+    renderPage();
+
+    await user.click(screen.getByRole('button', { name: 'Delete the plant' }));
+
+    expect(screen.getByText('Plants list')).toBeInTheDocument();
   });
 
   it('shows a placeholder while the plant loads', () => {

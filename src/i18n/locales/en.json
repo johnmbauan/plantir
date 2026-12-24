@@ -380,6 +380,7 @@
   },
   "plantForm": {
     "addTitle": "Add plant",
+    "editTitle": "Edit plant",
     "name": "Name",
     "nameDescription": "Give this plant a name you can recognize quickly.",
     "namePlaceholder": "e.g. Ficus",
@@ -1426,9 +1427,6 @@
     "intervalLine": "Reads every {{interval}}.",
     "noSensorTitle": "No sensor yet",
     "noSensorBody": "Put a Plantir sensor in its soil to follow its moisture and get a reminder when it needs water.",
-    "editTitle": "Edit {{name}}",
-    "deleteBody": "Removes the plant from Plantir. Its sensor stays, ready to go in another plant.",
-    "deleteNamed": "Delete {{name}}",
     "chartAriaWithoutLine": "Moisture over the last {{days}} days, on a scale from 0 to 100%. Now {{moisture}}%.",
     "backToPlants": "Plants",
     "edit": "Edit",

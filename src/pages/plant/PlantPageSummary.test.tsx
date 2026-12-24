@@ -26,6 +26,7 @@ function renderSummary(
 ) {
   const plant = buildPlant({ id: 4, name: 'Basilico', ...changes });
   const handlers = {
+    onEdit: vi.fn(),
     onMarkAsWatered: vi.fn().mockResolvedValue(undefined),
     onUndoWatering: vi.fn().mockResolvedValue(undefined),
     onCalibrateSensor: vi.fn(),
@@ -52,12 +53,14 @@ describe('PlantPageSummary', () => {
     vi.useRealTimers();
   });
 
-  it('names the plant and its species, and links to the page that edits it', () => {
-    renderSummary({ species: basil, isOutdoor: true });
+  it('names the plant and its species, and opens the dialog that edits it', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const { onEdit } = renderSummary({ species: basil, isOutdoor: true });
 
     expect(screen.getByRole('heading', { level: 1, name: /^Basilico\s*Outdoor plant$/ })).toBeInTheDocument();
     expect(screen.getByText('Basil, kept outdoors')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Edit' })).toHaveAttribute('href', '/plants/4/edit');
+    await user.click(screen.getByRole('button', { name: 'Edit' }));
+    expect(onEdit).toHaveBeenCalledTimes(1);
   });
 
   it.each([

@@ -14,10 +14,6 @@ vi.mock('@/pages/plant/PlantPage', () => ({
   default: () => <div>Plant page</div>,
 }));
 
-vi.mock('@/pages/plant/PlantEditPage', () => ({
-  default: () => <div>Plant edit page</div>,
-}));
-
 vi.mock('@/pages/sensors/SensorsPage', () => ({
   default: () => <div>Sensors page</div>,
 }));
@@ -85,12 +81,13 @@ describe('App', () => {
     expect(await screen.findByText('Plant page')).toBeInTheDocument();
   });
 
-  it('renders the page that edits a plant', async () => {
+  it('sends the old address that edited a plant to the plant page, where a dialog edits it now', async () => {
     mockSession(buildSession());
 
     renderApp('/plants/4/edit');
 
-    expect(await screen.findByText('Plant edit page')).toBeInTheDocument();
+    expect(await screen.findByText('Plant page')).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/plants/4');
   });
 
   it('renders the Sensors page for authenticated users', async () => {

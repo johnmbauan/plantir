@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import userEvent from '@testing-library/user-event';
 import { renderWithProviders, screen } from '@/test/render';
 import { buildPlant } from '@/test/builders/plant';
 import type { PlantSpeciesSummary } from '@/types';
@@ -36,7 +37,7 @@ function readCareList(): string[][] {
 
 describe('PlantCareSection', () => {
   it('lists how to look after the species, leaving out what is not known', () => {
-    renderWithProviders(<PlantCareSection plant={buildPlant({ species: basil })} />);
+    renderWithProviders(<PlantCareSection plant={buildPlant({ species: basil })} onChooseSpecies={vi.fn()} />);
 
     expect(screen.getByRole('heading', { name: 'Care' })).toBeInTheDocument();
     expect(readCareList()).toEqual([
@@ -49,7 +50,7 @@ describe('PlantCareSection', () => {
 
   it('ends the watering advice with a full stop before the moisture the species likes', () => {
     renderWithProviders(
-      <PlantCareSection plant={buildPlant({ species: { ...basil, watering: 'Keep soil moist, avoid waterlogging' } })} />,
+      <PlantCareSection plant={buildPlant({ species: { ...basil, watering: 'Keep soil moist, avoid waterlogging' } })} onChooseSpecies={vi.fn()} />,
     );
 
     expect(readCareList()).toContainEqual([
@@ -59,7 +60,7 @@ describe('PlantCareSection', () => {
   });
 
   it('gives the moisture the species likes even without watering advice', () => {
-    renderWithProviders(<PlantCareSection plant={buildPlant({ species: { ...basil, watering: null } })} />);
+    renderWithProviders(<PlantCareSection plant={buildPlant({ species: { ...basil, watering: null } })} onChooseSpecies={vi.fn()} />);
 
     expect(readCareList()).toContainEqual(['Water', 'Basil does best between 20 and 60% moisture.']);
   });
@@ -74,7 +75,7 @@ describe('PlantCareSection', () => {
       soil: null,
     };
 
-    renderWithProviders(<PlantCareSection plant={buildPlant({ species })} />);
+    renderWithProviders(<PlantCareSection plant={buildPlant({ species })} onChooseSpecies={vi.fn()} />);
 
     expect(screen.getByText('There is no care guidance for Basil yet.')).toBeInTheDocument();
   });
@@ -82,16 +83,19 @@ describe('PlantCareSection', () => {
   it('waits for the guidance to be translated', () => {
     translation.isTranslating = true;
 
-    renderWithProviders(<PlantCareSection plant={buildPlant({ species: basil })} />);
+    renderWithProviders(<PlantCareSection plant={buildPlant({ species: basil })} onChooseSpecies={vi.fn()} />);
 
     expect(screen.getByText('Translating care guidance…')).toBeInTheDocument();
     translation.isTranslating = false;
   });
 
-  it('asks for the species of a plant that has none', () => {
-    renderWithProviders(<PlantCareSection plant={buildPlant({ id: 4, species: null })} />);
+  it('asks for the species of a plant that has none, and opens the dialog that edits the plant', async () => {
+    const user = userEvent.setup();
+    const onChooseSpecies = vi.fn();
+    renderWithProviders(<PlantCareSection plant={buildPlant({ id: 4, species: null })} onChooseSpecies={onChooseSpecies} />);
 
     expect(screen.getByText('Choose its species to see how to look after it.')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Choose a species' })).toHaveAttribute('href', '/plants/4/edit');
+    await user.click(screen.getByRole('button', { name: 'Choose a species' }));
+    expect(onChooseSpecies).toHaveBeenCalledTimes(1);
   });
 });

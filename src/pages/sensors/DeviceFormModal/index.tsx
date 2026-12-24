@@ -1,4 +1,4 @@
-import { Modal, Stack, Text } from "@mantine/core";
+import { Modal, Stack } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 import { useDeviceForm } from "./hooks/useDeviceForm";
 import type { DeviceFormModalProps } from "./types";
@@ -6,6 +6,7 @@ import AddManualIntro from "./sections/AddManualIntro";
 import AssignmentSection from "./sections/AssignmentSection";
 import CalibrationSection from "./sections/CalibrationSection";
 import CreatedDeviceSuccess from "./sections/CreatedDeviceSuccess";
+import { DialogTitleWithSubtitle } from "@/components/ui/DialogTitleWithSubtitle";
 import { FormActionsFooter } from "@/components/ui/FormActionsFooter";
 import ReportingSection from "./sections/ReportingSection";
 import WateringAlertsSection from "./sections/WateringAlertsSection";
@@ -59,12 +60,7 @@ export default function DeviceFormModal({
         createdDevice ? (
           t("deviceForm.createdTitle")
         ) : isEditing ? (
-          <Stack gap={2}>
-            <Text inherit>{t("deviceForm.editTitle")}</Text>
-            <Text size="sm" ff="text" c="dimmed">
-              {editingDevice!.serialNumber}
-            </Text>
-          </Stack>
+          <DialogTitleWithSubtitle title={t("deviceForm.editTitle")} subtitle={editingDevice!.serialNumber} />
         ) : (
           t("deviceForm.addTitle")
         )

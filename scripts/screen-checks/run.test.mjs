@@ -6,7 +6,7 @@ describe('createTextHelper', () => {
   const translations = readTranslations();
 
   it('gives the text of a key in the language asked for, with its values filled in', () => {
-    expect(createTextHelper(translations, 'en')('plantPage.deleteNamed', { name: 'Basilico' })).toBe('Delete Basilico');
+    expect(createTextHelper(translations, 'en')('plantPage.calibrateAria', { name: 'Basilico' })).toBe('Calibrate the sensor of Basilico');
     expect(createTextHelper(translations, 'it')('common.next')).toBe('Avanti');
   });
 

@@ -1,8 +1,6 @@
 import { Button, Skeleton, Text } from "@mantine/core";
-import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import type { PlantOverview, PlantSpeciesSummary, SpeciesCare } from "@/types";
-import { buildPlantEditPath } from "@/constants/routes";
 import { useSpeciesCareTranslation } from "@/components/plants/species/useSpeciesCareTranslation";
 import { getSpeciesName } from "@/utils/plantDisplay";
 import { capitalizeFirstLetter } from "@/utils/text";
@@ -81,8 +79,14 @@ function SpeciesCareList({ plant, species }: { plant: PlantOverview; species: Pl
   );
 }
 
+interface PlantCareSectionProps {
+  plant: PlantOverview;
+  /** Opens the dialog that edits the plant, where the person can choose its species. */
+  onChooseSpecies: () => void;
+}
+
 /** Shows how to look after the plant, or asks for its species when it has none. */
-export default function PlantCareSection({ plant }: { plant: PlantOverview }) {
+export default function PlantCareSection({ plant, onChooseSpecies }: PlantCareSectionProps) {
   const { t } = useTranslation();
 
   return (
@@ -93,7 +97,7 @@ export default function PlantCareSection({ plant }: { plant: PlantOverview }) {
       ) : (
         <>
           <Text>{t("plantPage.careNoSpecies")}</Text>
-          <Button component={Link} to={buildPlantEditPath(plant.id)} variant="default" mt="md">
+          <Button onClick={onChooseSpecies} variant="default" mt="md">
             {t("plantPage.chooseSpecies")}
           </Button>
         </>

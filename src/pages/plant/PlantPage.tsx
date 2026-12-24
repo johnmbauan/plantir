@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { Skeleton, Stack } from "@mantine/core";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { PLANTS_PATH } from "@/constants/routes";
 import { usePlantsOverview } from "@/components/plants/usePlantsOverview";
@@ -17,9 +17,11 @@ import "@/pages/plant/PlantPage.css";
 /**
  * Shows one plant on its own page: its state, what to do about it now, its moisture over time,
  * how to look after it and its sensor. The plant stays up to date while the page is open.
+ * The plant is edited and deleted in dialogs over the page.
  */
 export default function PlantPage() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const plantId = Number(useParams().plantId);
   const {
     plants,
@@ -66,6 +68,7 @@ export default function PlantPage() {
 
   const calibrationDueReason = plant.deviceId == null ? null : (calibrationDueByDeviceId.get(plant.deviceId) ?? null);
   const openCalibration = (deviceId: number) => openDialog({ kind: "calibrateSensor", deviceId });
+  const openPlantForm = () => openDialog({ kind: "editPlant", plant });
 
   return (
     <div className="plant-page">
@@ -74,6 +77,7 @@ export default function PlantPage() {
         plant={plant}
         wateringReport={wateringReport}
         calibrationDueReason={calibrationDueReason}
+        onEdit={openPlantForm}
         onMarkAsWatered={markAsWatered}
         onUndoWatering={unsnooze}
         onCalibrateSensor={openCalibration}
@@ -81,14 +85,16 @@ export default function PlantPage() {
       />
       {plant.deviceId != null && <PlantHistorySection plant={plant} />}
       <div className="plant-page__cards">
-        <PlantCareSection plant={plant} />
+        <PlantCareSection plant={plant} onChooseSpecies={openPlantForm} />
         <PlantSensorSection plant={plant} onCalibrateSensor={openCalibration} />
       </div>
       <PlantActionDialogs
         currentDialog={currentDialog}
         lastDialogByKind={lastDialogByKind}
+        onOpenDialog={openDialog}
         onClose={closeDialog}
         onPlantsChanged={() => void refresh()}
+        onPlantDeleted={() => navigate(PLANTS_PATH)}
       />
     </div>
   );
