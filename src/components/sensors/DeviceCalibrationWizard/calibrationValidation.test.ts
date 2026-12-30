@@ -8,27 +8,31 @@ import {
 } from './calibrationValidation';
 
 describe('isValidDryReading', () => {
-  it('accepts values within ±350 of 2650', () => {
+  it('accepts values from 2000 to 3000', () => {
     expect(isValidDryReading(2650)).toBe(true);
-    expect(isValidDryReading(2300)).toBe(true);
+    expect(isValidDryReading(2000)).toBe(true);
     expect(isValidDryReading(3000)).toBe(true);
   });
 
-  it('rejects values outside ±350 of 2650', () => {
-    expect(isValidDryReading(2299)).toBe(false);
+  it('accepts a dry probe that reads lower than most in open air', () => {
+    expect(isValidDryReading(2169)).toBe(true);
+  });
+
+  it('rejects values outside 2000 to 3000', () => {
+    expect(isValidDryReading(1999)).toBe(false);
     expect(isValidDryReading(3001)).toBe(false);
     expect(isValidDryReading(512)).toBe(false);
   });
 });
 
 describe('isValidWetReading', () => {
-  it('accepts values within ±350 of 950', () => {
+  it('accepts values from 600 to 1300', () => {
     expect(isValidWetReading(950)).toBe(true);
     expect(isValidWetReading(600)).toBe(true);
     expect(isValidWetReading(1300)).toBe(true);
   });
 
-  it('rejects values outside ±350 of 950', () => {
+  it('rejects values outside 600 to 1300', () => {
     expect(isValidWetReading(599)).toBe(false);
     expect(isValidWetReading(1301)).toBe(false);
     expect(isValidWetReading(320)).toBe(false);
@@ -48,7 +52,7 @@ describe('getReadingOffset', () => {
 
   it('calls a reading inside the accepted range in range', () => {
     expect(getReadingOffset('wet', 950)).toBe('inRange');
-    expect(getReadingOffset('dry', 2300)).toBe('inRange');
+    expect(getReadingOffset('dry', 2000)).toBe('inRange');
   });
 });
 
@@ -69,7 +73,7 @@ describe('getTargetZonePercents', () => {
   it('places the dry zone at the air end', () => {
     const zone = getTargetZonePercents('dry');
     expect(zone.start).toBe(0);
-    expect(zone.end).toBeCloseTo(29.17, 1);
+    expect(zone.end).toBeCloseTo(41.67, 1);
   });
 
   it('places the wet zone at the water end', () => {

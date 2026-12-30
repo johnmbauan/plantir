@@ -1,8 +1,14 @@
-export const CALIBRATION_IDEAL = { dry: 2650, wet: 950 } as const;
-export const CALIBRATION_TOLERANCE = 350;
+/**
+ * The lowest and highest raw values each calibration step accepts. The dry range starts at 2000
+ * because one of our probes reads 2169 in open air, well below the usual 2650.
+ */
+export const ACCEPTED_CALIBRATION_RANGES = {
+  dry: { min: 2000, max: 3000 },
+  wet: { min: 600, max: 1300 },
+} as const;
 
 /** Which reading a calibration step is waiting for: the tip in open air, or the tip in water. */
-export type CalibrationTarget = keyof typeof CALIBRATION_IDEAL;
+export type CalibrationTarget = keyof typeof ACCEPTED_CALIBRATION_RANGES;
 
 /**
  * Where a reading sits compared with the range the step accepts. The sensor's raw value rises as
@@ -11,27 +17,23 @@ export type CalibrationTarget = keyof typeof CALIBRATION_IDEAL;
 export type ReadingOffset = "tooDry" | "tooWet" | "inRange";
 
 /** The raw value shown at the "In air" end of the gauge: the driest reading calibration accepts. */
-const GAUGE_AIR_END = CALIBRATION_IDEAL.dry + CALIBRATION_TOLERANCE;
+const GAUGE_AIR_END = ACCEPTED_CALIBRATION_RANGES.dry.max;
 /** The raw value shown at the "In water" end of the gauge: the wettest reading calibration accepts. */
-const GAUGE_WATER_END = CALIBRATION_IDEAL.wet - CALIBRATION_TOLERANCE;
-
-function isWithinTolerance(value: number, ideal: number): boolean {
-  return Math.abs(value - ideal) <= CALIBRATION_TOLERANCE;
-}
+const GAUGE_WATER_END = ACCEPTED_CALIBRATION_RANGES.wet.min;
 
 export function isValidDryReading(value: number): boolean {
-  return isWithinTolerance(value, CALIBRATION_IDEAL.dry);
+  return getReadingOffset("dry", value) === "inRange";
 }
 
 export function isValidWetReading(value: number): boolean {
-  return isWithinTolerance(value, CALIBRATION_IDEAL.wet);
+  return getReadingOffset("wet", value) === "inRange";
 }
 
 /** Works out whether a reading is too dry, too wet or inside the range the step accepts. */
 export function getReadingOffset(target: CalibrationTarget, rawValue: number): ReadingOffset {
-  const ideal = CALIBRATION_IDEAL[target];
-  if (rawValue > ideal + CALIBRATION_TOLERANCE) return "tooDry";
-  if (rawValue < ideal - CALIBRATION_TOLERANCE) return "tooWet";
+  const acceptedRange = ACCEPTED_CALIBRATION_RANGES[target];
+  if (rawValue > acceptedRange.max) return "tooDry";
+  if (rawValue < acceptedRange.min) return "tooWet";
   return "inRange";
 }
 
@@ -43,9 +45,9 @@ export function getWaterGaugePercent(rawValue: number): number {
 
 /** Works out which stretch of the gauge, in percent from the air end, the step accepts. */
 export function getTargetZonePercents(target: CalibrationTarget): { start: number; end: number } {
-  const ideal = CALIBRATION_IDEAL[target];
+  const acceptedRange = ACCEPTED_CALIBRATION_RANGES[target];
   return {
-    start: getWaterGaugePercent(ideal + CALIBRATION_TOLERANCE),
-    end: getWaterGaugePercent(ideal - CALIBRATION_TOLERANCE),
+    start: getWaterGaugePercent(acceptedRange.max),
+    end: getWaterGaugePercent(acceptedRange.min),
   };
 }
